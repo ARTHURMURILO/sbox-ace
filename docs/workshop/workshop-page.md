@@ -12,14 +12,14 @@ Early Alpha, unofficial fan port of ACE to S&box: armor, ballistics, guns, ammo 
 
 ## Preview image
 
-- Preferred: `docs/workshop/ace_workshop_preview_1600x900.png` (16:9, like other s&box addon pages).
-- If the dialog asks for a square icon: `docs/workshop/ace_workshop_preview_512.png`.
+- In the Workshop Publisher dialog: `docs/workshop/ace_workshop_preview_512.png`. The dialog's preview slot is square, and this one reads well there.
+- For a wide page banner or sharing: `docs/workshop/ace_workshop_preview_1600x900.png` (16:9).
 
 Both use the ACE Workshop icon with the red UNOFFICIAL pill and the amber EARLY ALPHA - WIP pill added. Source art credit is in `CREDITS.md`.
 
 ## First upload settings
 
-- **Visibility:** Unlisted (new items start Unlisted; use this for the friend / clean-install test first).
+- **Visibility:** Unlisted (new items start Unlisted; use this for the friend / clean-install test first). Friends only also works for the friend test; switch to Public after it passes.
 - **Addon types:** pick whatever Sandbox offers that fits (Tools, Weapons, Building), or leave empty if the list is not shown.
 - **Change log:** the v0.1.0 text below.
 

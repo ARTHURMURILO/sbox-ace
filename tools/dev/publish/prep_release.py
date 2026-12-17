@@ -14,8 +14,12 @@ project under `release/ace/` containing only what the addon needs:
 No tests, no probes, no unreferenced models/materials, no editor caches. A clean
 `Assets/scenes/testing_scene.scene` (Map object only) is included because the
 addon template ships a startup scene; the dev project's probe objects are left
-out. `release/` is gitignored. Open `release/ace/ace.sbproj` in the S&box editor
-and use Project -> Publish.. to upload it with the Workshop Publisher.
+out. The project sets `Resources: "ace/ui/*.scss"` so the Workshop Publisher
+ships the loose UI stylesheets (it does not auto-include loose .scss files).
+The publisher stages compiled assets, not sources: expect roughly 750 files and
+49 MB in its Files tab (plus metadata.json), not the 1,522 source files / 199 MB.
+`release/` is gitignored. Open `release/ace/ace.sbproj` in the S&box editor and
+use Project -> Publish.. to upload it with the Workshop Publisher.
 
 Usage (from the repo root):
   python3 tools/dev/publish/prep_release.py            # build release/ace
@@ -56,6 +60,12 @@ DEFAULT_PROJECT = {
     "AI": {"EnableMcpCommunication": True},
     "Metadata": {"ParentPackage": "facepunch.sandbox"},
 }
+
+# Loose resources the Workshop Publisher does not auto-include. Without this rule
+# the compiled upload omits the UI stylesheets and the ACE Menu / HUD render
+# unstyled on a clean install.
+SCSS_RESOURCES = ("ace/ui/ace_ui.scss", "ace/ui/ace_hud.scss")
+RESOURCE_RULES = "ace/ui/*.scss"
 
 MODEL_REF_RE = re.compile(r"[A-Za-z0-9_./-]*models/[A-Za-z0-9_./-]+\.(?:mdl|vmdl)")
 VMDL_VMAT_RE = re.compile(r'"([A-Za-z0-9_./-]+\.vmat)"')
@@ -286,6 +296,18 @@ def verify_release() -> list[str]:
         for bad in ("AceCombatSelfTest", "AceContraptionSelfTest", "AceCombatProbe"):
             if bad in txt:
                 problems.append(f"test component {bad} still in release scene")
+    for rel in SCSS_RESOURCES:
+        if rel not in assets:
+            problems.append(f"missing loose resource: {rel}")
+    proj = DEST / "ace.sbproj"
+    if proj.is_file():
+        try:
+            cfg = json.loads(proj.read_text(encoding="utf-8"))
+            res = cfg.get("Resources") or ""
+            if RESOURCE_RULES not in [ln.strip() for ln in res.splitlines()]:
+                problems.append(f"release project Resources missing rule: {RESOURCE_RULES}")
+        except Exception as exc:
+            problems.append(f"cannot read release project config: {exc}")
     return problems
 
 
@@ -342,10 +364,16 @@ def build_release(stats) -> None:
         cfg["Metadata"].update({k: v for k, v in old_meta.items() if k not in ("StartupScene", "ParentPackage")})
     cfg["Metadata"]["ParentPackage"] = "facepunch.sandbox"
     cfg["Metadata"]["StartupScene"] = "scenes/testing_scene.scene"
-    # The clean release ships every file in the tree; no rules needed.
+    # The clean release ships the whole tree; the only explicit rules are the loose
+    # SCSS files the publisher would otherwise drop. Keep any extra rules added in
+    # the release project across rebuilds.
+    old_rules = old_cfg.get("Resources") if isinstance(old_cfg, dict) else None
+    rules = [ln.strip() for ln in old_rules.splitlines() if ln.strip()] if isinstance(old_rules, str) else []
+    if RESOURCE_RULES not in rules:
+        rules.insert(0, RESOURCE_RULES)
+    cfg["Resources"] = "\n".join(rules)
     cfg["Type"] = "addon"
     cfg["IncludeSourceFiles"] = False
-    cfg["Resources"] = None
     cfg["PublishUsedAssetsOnly"] = False
     cfg["PackageReferences"] = []
     cfg["EditorReferences"] = None
@@ -366,6 +394,7 @@ def build_release(stats) -> None:
         f"Excluded: {stats['assets_total'] - len(included)} assets "
         f"({(stats['assets_bytes'] - stats['included_bytes']) / 1e6:.1f} MB), all probes/tests and the test scene contents",
         "Scene: clean scenes/testing_scene.scene (Map object only, no probes)",
+        f"Resources rule: {RESOURCE_RULES} (ACE Menu and HUD stylesheets)",
         "",
         "Regenerate with: python3 tools/dev/publish/prep_release.py",
         "Do not publish packages/ace directly; publish from release/ace.",

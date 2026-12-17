@@ -7,8 +7,8 @@ Prep for the first Workshop upload (Early Alpha). Everything here is ready; the 
 | File | Purpose |
 |---|---|
 | `workshop-page.md` | Title, short description, full description, change log, visibility and screenshot suggestions. Paste from here. |
-| `ace_workshop_preview_1600x900.png` | Preferred preview image (16:9), ACE icon with red UNOFFICIAL and amber EARLY ALPHA pills. |
-| `ace_workshop_preview_512.png` | Square fallback for the same art, if the dialog wants a square icon. |
+| `ace_workshop_preview_512.png` | The preview image used in the Workshop Publisher dialog (its preview slot is square), ACE icon with red UNOFFICIAL and amber EARLY ALPHA pills. |
+| `ace_workshop_preview_1600x900.png` | Wide 16:9 version of the same art, for a page banner or sharing where a wide image is wanted. |
 | `ace_icon_original.jpg` | The unmodified ACE Workshop icon used as the source art (from the ACE Canary Workshop item, `3333669763`). |
 | `make_previews.py` | Regenerates both preview images from the original icon. |
 
@@ -27,45 +27,56 @@ That writes `release/ace/` (gitignored) with only what the addon needs at runtim
 - `Assets/models/**` - 198 `.vmdl` + 202 `.fbx` (+ `.meta`) referenced by runtime code and data tables.
 - `Assets/materials/**` - 96 `.vmat` + 138 `.png` (+ `.meta`) those models use.
 
-Totals: 1,522 asset files, 199.0 MB, plus a clean `Assets/scenes/testing_scene.scene` (only the Map object, no probes). Excluded: 2,052 assets (281.4 MB of unreferenced models/materials), all of `Assets/tests/`, and the probe objects from the dev scene. The script re-verifies the closure after building: every model reference resolves, every FBX / VMAT / texture dependency is present, the release scene has no test components, and no test or `_c` cache ends up in the release.
+Totals: 1,522 asset files, 199.0 MB, plus a clean `Assets/scenes/testing_scene.scene` (only the Map object, no probes). Excluded: 2,052 assets (281.4 MB of unreferenced models/materials), all of `Assets/tests/`, and the probe objects from the dev scene. The script re-verifies the closure after building: every model reference resolves, every FBX / VMAT / texture dependency is present, the release scene has no test components, the two UI stylesheets are present, and no test or `_c` cache ends up in the release.
 
 `release/RELEASE-MANIFEST.txt` records the totals. `release/publish-rules.txt` is generated for reference only; the release flow does not use it. It exists because the publisher was tested on the dev project first, and that test showed why the dev project cannot be published as-is: the Workshop Publisher always includes every `.csx` script (tests included) and the configured startup scene, and it ignores exclusion rules. The release project avoids all of that by not containing those files.
 
-The release project is an addon targeting Sandbox (`facepunch.sandbox`) with the clean `scenes/testing_scene.scene` as its startup scene (template parity), no tests, and `PublishUsedAssetsOnly: false` so every file in `release/ace/` is uploaded as-is.
+The release project is an addon targeting Sandbox (`facepunch.sandbox`) with the clean `scenes/testing_scene.scene` as its startup scene (template parity), no tests, and `PublishUsedAssetsOnly: false` so every asset in `release/ace/` is considered. Its `Resources` is `ace/ui/*.scss`.
+
+**Why the SCSS rule matters:** the Workshop Publisher stages compiled assets (`*.vmdl_c`, `*.vmat_c`, `*.vtex_c`, `*.vsnd_c`, `*.sound_c`, `*.scene_c`, model thumbnails, scripts) and compiled game content, but it does not auto-include loose `.scss` files. Without the `Resources: "ace/ui/*.scss"` rule the two UI stylesheets are missing from the staged list, and the ACE Menu and HUD would load their stylesheet paths but get nothing, which is the "one letter per line" unstyled UI on a clean install. With the rule, both `ace/ui/ace_ui.scss` and `ace/ui/ace_hud.scss` ship.
+
+**Expected size in the Files tab:** the publisher uploads compiled outputs, not the 199 MB source tree. Expect **751 files and about 49.3 MB** (750 staged files plus the generated `metadata.json`): 77 `.csx`, 2 `.scss`, 198 `.vmdl_c` plus 198 model thumbnails, 96 `.vmat_c` plus 130 `.vtex_c`, 24 `.sound_c` plus 24 `.vsnd_c`, and 1 `.scene_c`. The `ace` folder should read about 872 KB. The dev project, for comparison, stages about 1,200+ files and 100+ MB and includes the tests.
 
 ## First upload: step by step
 
-1. **Stop Play** in the dev editor (if it is running). You can close the dev editor; the release project is a separate local project.
-2. **Open `release/ace/ace.sbproj`** in the S&box editor (add / open it as a local project, the same way `packages/ace/ace.sbproj` is opened). The first open compiles the 199 MB asset set; wait for it to settle. The release project's startup scene is the clean scene (Map only, no probes), so it is safe to press Play for a quick local check that the addon runs there; it is not required for the upload.
+1. **Stop Play** in the dev editor and close it. The release project is a separate local project.
+2. **Open `release/ace/ace.sbproj`** in the S&box editor (add / open it as a local project, the same way `packages/ace/ace.sbproj` is opened). The first open compiles the asset set; wait for it to settle. The release project's startup scene is the clean scene (Map only, no probes), so it is safe to press Play for a quick local check that the addon runs there; it is not required for the upload.
 3. In the editor title bar, open the **project menu -> Publish..**. The **Workshop Publisher** opens.
-4. Fill it in:
+4. Fill in **Details**:
    - **Workshop item:** Create new item.
-   - **Preview image:** `docs/workshop/ace_workshop_preview_1600x900.png` (use `ace_workshop_preview_512.png` if the dialog insists on a square).
-   - **Title:** `ACE (Armored Combat Extended) - Unofficial S&box Port [Early Alpha]` (see `workshop-page.md`).
-   - **Visibility:** `Unlisted` for this first upload. New items start Unlisted anyway.
+   - **Preview image:** `docs/workshop/ace_workshop_preview_512.png` (the dialog preview slot is square; the 1600x900 version is for a wide banner if you want one later).
+   - **Title:** `ACE (Armored Combat Extended) - Unofficial S&box Port [Early Alpha]` (see `workshop-page.md`). The dialog defaults to the shorter project title `ACE - Unofficial S&box Port (Early Alpha)`; the fuller title helps people searching for "Armored Combat Extended".
+   - **Visibility:** `Unlisted` is recommended for the first upload; `Friends only` also works for the friend test. Switch to `Public` once the test passes.
    - **Addon types:** pick Tools / Weapons / Building if Sandbox offers the list; otherwise leave empty.
    - **Change log:** the v0.1.0 block from `workshop-page.md`.
-5. Press **Create item** and wait for the upload. The wizard should show roughly 1,500 asset files and about 200 MB (source assets; compiled outputs are added on top). If it shows thousands of files or 500+ MB, stop: you are publishing from `packages/ace` instead of `release/ace`.
-6. Open the new item page. Paste the long **Description** from `workshop-page.md`, add 4 or 5 screenshots if the page lets you, and check the item shows as an **Addon** with the `target_ident:facepunch.sandbox` tag.
-7. **Friend / clean-install test:** your friend subscribes to the item, then you both launch S&box Sandbox with ACE loaded and host / join each other. Check the ACE Menu is styled (not one letter per line), models spawn, and the Spawn menu lists ACE Menu / ACE Armor Properties.
-8. When the test looks good, set the item to **Public** on its Workshop page. Send me the Workshop URL so I can add it to the README and CREDITS.
+5. Open **Files** and check before creating:
+   - Header: **751 files / about 49.3 MB**.
+   - The `ace` row is about **872 KB**; expand `ace/ui` and confirm `ace_ui.scss` and `ace_hud.scss` are listed.
+   - If it shows **749 files / 49.26 MB** and `ace` is 849.55 KB, the SCSS rule is not active in the dialog yet. Check **Project Settings -> Publishing -> Resource rules** contains `ace/ui/*.scss`, then click **Refresh** in the Files tab (or close and reopen the Publisher). The header should move to 751 files.
+   - If it shows **1,200+ files / 100+ MB**, stop: you are publishing from `packages/ace` instead of `release/ace`.
+6. Press **Create item** and wait for the upload.
+7. Open the new item page. Paste the long **Description** from `workshop-page.md`, add 4 or 5 screenshots if the page lets you, and check the item shows as an **Addon** with the `target_ident:facepunch.sandbox` tag.
+8. **Friend / clean-install test:** your friend subscribes to the item, then you both launch S&box Sandbox with ACE loaded and host / join each other. Check the ACE Menu is **styled** (not one letter per line), models spawn, and the Spawn menu lists ACE Menu / ACE Armor Properties.
+9. When the test looks good, set the item to **Public** on its Workshop page. Send me the Workshop URL so I can add it to the README and CREDITS.
 
-If the publisher asks for an organisation / ident: the release project starts as `Org: local`, `Ident: ace`. Pick your s&box account or org if it asks (create one at sbox.game if you have none; an ident cannot be changed later). The publisher may handle this itself on the new Workshop flow.
+If the publisher asks for an organisation / ident: the release project has `Org: local` and `Ident: ArmoredCombatExtended` (the editor set the ident when the project was opened). Pick your s&box account or org if it asks; an ident cannot be changed later.
 
 ## Later updates
 
 1. Make changes in `packages/ace` (dev project) and test as usual.
-2. Run `python3 tools/dev/publish/prep_release.py` again. It rebuilds `release/ace/` and preserves the release project's `ace.sbproj` fields, including the Workshop id / org / ident once the publisher has written them.
-3. Open (or reopen) `release/ace/ace.sbproj`, **Publish.. -> pick the existing Workshop item -> Upload update**, with a new change log line.
+2. Close the release project editor first: `prep_release.py` deletes and rebuilds `release/ace/` (including its `.sbox` compile cache), so the next open recompiles. Then run `python3 tools/dev/publish/prep_release.py`. It preserves the release project's `ace.sbproj` fields (Title, Org, OrgTitle, Ident, Workshop id, metadata) and keeps extra `Resources` rules, adding the SCSS rule back if it is missing.
+3. Open `release/ace/ace.sbproj`, **Publish.. -> pick the existing Workshop item -> Upload update**, with a new change log line.
 4. If a new gun or missile points at a model that is not on disk, the script lists it as an unresolved model reference; fix the model or the data before uploading.
-5. If you add a runtime asset loaded from code with a path that is not a model/table reference (for example a new prefab or a file read directly by code), add it to `prep_release.py` so it stays in the closure.
+5. If you add a loose runtime resource that is not a model/material/sound/scene (for example new SCSS, fonts or prefabs), add a matching rule to **Project Settings -> Publishing -> Resource rules** (or to the release `ace.sbproj` `Resources` string). Rebuilds keep rules they find in the release project, but `prep_release.py` only guarantees the SCSS rule by default.
 
 ## Verified so far
 
 - Closure check passes: 198 model refs resolve, 202 FBX, 96 VMAT and 138 PNG dependencies present; no unresolved model refs; no tests, caches or probes in `release/ace/`.
-- `release/ace/ace.sbproj` is an addon targeting `facepunch.sandbox`, `PublishUsedAssetsOnly: false`, startup scene `scenes/testing_scene.scene` (clean Map-only scene).
-- Dev-project publisher preview was run while a Play session was active: the publisher included all 113 `.csx` scripts (77 runtime + 36 tests), the dev scene and its models, and ignored exclusion rules. That is why the release project route is required.
-- Not yet verified: opening `release/ace/ace.sbproj` in the editor and the publisher's own file preview / upload for the release project. A second editor was not opened while the dev editor was in Play (about 11 GB of 15 GB RAM in use); the first live check is the Publish wizard's file count and size before pressing Create item.
+- `release/ace/ace.sbproj`: addon targeting `facepunch.sandbox`, `PublishUsedAssetsOnly: false`, startup scene `scenes/testing_scene.scene` (clean Map-only scene), `Resources: "ace/ui/*.scss"`, `Ident: ArmoredCombatExtended`.
+- Release-project publishing preview (run through the editor at 19:42): **750 files, 49.29 MiB, 0 warnings, 0 errors**, including both SCSS files, 77 scripts, 198 models, 96 materials, 48 sound entries and the scene. The Publisher Files tab adds the generated `metadata.json` on top.
+- Publisher Files tab before the SCSS rule was set: 749 files / 49.26 MB, which matches the 748 staged files plus `metadata.json`. The missing 2 SCSS files were the one real gap; the rule is now set and the preview includes them. Press **Refresh** in the open dialog (or reopen it) to see 751 files.
+- Dev-project publisher preview was run earlier: it included all 113 `.csx` scripts (77 runtime + 36 tests), the dev scene and its models. That is why the release project route is required.
+- Not yet verified: the actual upload, the item page, and the friend clean-install test. The Files tab count and the styled UI on the friend's machine are the checks to watch.
 
 ## Credits for the preview art
 
