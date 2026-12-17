@@ -1,9 +1,9 @@
 # sbox-ace
 
-**ACE — Armored Combat Extended, ported to S&box.**
+**ACE (Armored Combat Extended), ported to S&box.**
 
-An unofficial port of [ACE (Armored Combat Extended)](https://github.com/ACE-Project-Team/ArmoredCombatExtended) —
-the Garry's Mod armor, ballistics and ordnance framework — to **official S&box Sandbox**.
+An unofficial port of [ACE (Armored Combat Extended)](https://github.com/ACE-Project-Team/ArmoredCombatExtended),
+the Garry's Mod armor, ballistics and ordnance framework, to **official S&box Sandbox**.
 ACE's combat core is being rebuilt as an S&box addon written in `.csx` script assets:
 armor and penetration math, guns, ammunition and crates, missiles and racks, sensors,
 wiring, and the ACE Menu / HUD.
@@ -12,42 +12,42 @@ wiring, and the ACE Menu / HUD.
 
 > **Credit where it's due.** This is a fan port. Every model, texture, sound and the
 > gameplay design in this repository comes from **ACE (Armored Combat Extended)** and its
-> contributors — see [Credits](#credits). We only bring the ideas and assets to S&box.
+> contributors. See [Credits](#credits). We only bring the ideas and assets to S&box.
 
 ---
 
 ## Status (17 December 2026)
 
-Live-tested on S&box Sandbox builds `26.12.15b`–`26.12.17` (the editor updated to
+Live-tested on S&box Sandbox builds `26.12.15b` to `26.12.17` (the editor updated to
 `26.12.17` on 2026-12-17). Still a work in progress; not yet published to the Workshop or
 asset.party.
 
 ### Working today
 
-- **Armor & ballistics** — ACE's penetration / ricochet / spall / HE math ported to C#
+- **Armor & ballistics:** ACE's penetration / ricochet / spall / HE math ported to C#
   (65,988 golden checks); 13 of 23 round types (AP, APHE, HE, HEAT, HEAT-FS, APFSDS, APDS,
   HESH, HP, …); passive RHA armor on plain props; world/map penetration; player direct-hit
   damage.
-- **Guns** — 86 guns across 16 classes from ACE's data; ACE Menu spawn with packaged models;
+- **Guns:** 86 guns across 16 classes from ACE's data; ACE Menu spawn with packaged models;
   gravity + ACE quadratic drag flight built in; **visible shell travel** (impact/explosion
   resolves when the shell arrives; the fired shot arc line stays); **tracer / traceless**
   rounds; reload/ROF/heat; howitzer shoot → close animation; 84 mm AT4 → `rw61` fallback.
-- **Ammo crates** — procedural X:Y:Z **Crate Config** with ACE capacity formula, per-round
+- **Ammo crates:** procedural X:Y:Z **Crate Config** with ACE capacity formula, per-round
   allowed lists, 1:1 per-round loadout sliders (propellant / projectile / filler), tracer
   toggle, missile guidance/fuse; crates too small for the round now spawn with **zero
   rounds** (ACE behaviour); linking/unlinking with loadout adoption.
-- **Missiles & racks** — 27 specs, empty racks with capacity, crate-fed loading/launching,
+- **Missiles & racks:** 27 specs, empty racks with capacity, crate-fed loading/launching,
   Dumb + IR guidance, Contact/Timed/Radio/Optical fuses, rack wiring.
-- **Ordnance & damage** — `AceExplosive` (timed cook-off), internal critical damage, burning
+- **Ordnance & damage:** `AceExplosive` (timed cook-off), internal critical damage, burning
   DoT, kill debris and ceramic shatter.
-- **Sensors & EW** — search radar, tracking radar, IRST, sonar, ECM, RWR.
-- **Wiring & persistence** — Wirebox (BETA) adapters: gun `Fire`/`Reload`/`Unload` + 10
+- **Sensors & EW:** search radar, tracking radar, IRST, sonar, ECM, RWR.
+- **Wiring & persistence:** Wirebox (BETA) adapters: gun `Fire`/`Reload`/`Unload` + 10
   outputs, crate, rack, explosive; Pips signals; AD3 dupe/paste; two-client state and wired
   sync live PASS (on the earlier gun ammo/charge surfaces).
-- **UI** — **ACE Menu** (stock S&box-styled tree: Guns, Missiles, Ammo / Crate Config; dark +
+- **UI:** **ACE Menu** (stock S&box-styled tree: Guns, Missiles, Ammo / Crate Config; dark +
   light themes; slow 0.4× scroll), **ACE Armor Properties**, and the HUD (ammo/round/heat/
   reload, direct-feed vs magazine layouts, link outlines + toolgun beam, hover armor card).
-- **Core** — ACE world/entity/tags/contraption graph, spawner, points, server config; ACE
+- **Core:** ACE world/entity/tags/contraption graph, spawner, points, server config; ACE
   Menu applies ROF/reload/heat feel and links crates to guns/racks.
 
 More screenshots: [Crate Config](docs/reports/screenshots/ui_armory_crate_config.png) ·
@@ -62,7 +62,7 @@ More screenshots: [Crate Config](docs/reports/screenshots/ui_armory_crate_config
 | Gun data golden suite | 5,168 checks / 0 failures (86 guns, 16 classes) |
 | Points golden suite | 200 checks / 0 failures |
 | Lua fixture verification / asset-pipeline self-test | PASS |
-| Live probes (`AceCombatProbe`, `AceContraptionSelfTest`, `AceProjectileTravelProbe`, `AceLinkingProbe`, `AceWireGunProbe`, `AceWireCrateProbe`, `AceVisualsProbe`, `AceAmmoProbe`, …) | PASS — see `docs/reports/` |
+| Live probes (`AceCombatProbe`, `AceContraptionSelfTest`, `AceProjectileTravelProbe`, `AceLinkingProbe`, `AceWireGunProbe`, `AceWireCrateProbe`, `AceVisualsProbe`, `AceAmmoProbe`, …) | PASS (see `docs/reports/`) |
 | Two-client wired sync (`it_wire_ace_probe`) | host PASS + client PASS |
 
 Evidence lives in [docs/reports/](docs/reports/) and
@@ -88,28 +88,28 @@ Evidence lives in [docs/reports/](docs/reports/) and
 - **Multiplayer:** S&box mirrors scripts to clients joining an editor session, but not the
   addon's assets. Without the project installed, a friend sees the ACE menu code with
   **no styles** (one character per line) and missing models. See [Multiplayer](#multiplayer).
-- No Workshop / asset.party release yet.
+- No Workshop / asset.party release yet. An Early Alpha release project and page copy are prepared in [docs/workshop/](docs/workshop/).
 
 ## Roadmap
 
-### V1 — combat parity
+### V1: combat parity
 
-1. **Assets** — finish packaging: missing external materials, collision/hitboxes/LOD,
+1. **Assets**: finish packaging: missing external materials, collision/hitboxes/LOD,
    remaining sounds/particles and animation playback.
-2. **Packaging & release** — build and publish the addon to asset.party / Workshop so
+2. **Packaging & release**: build and publish the addon to asset.party / Workshop so
    friends can join by subscribing instead of cloning the project.
-3. **Round families** — remaining 10 round types; HEAT ground-penetration case; HE
+3. **Round families**: remaining 10 round types; HEAT ground-penetration case; HE
    blast/spall affecting players and NPCs/vehicles.
-4. **ACE Menu & HUD** — remaining tree sections, 3D spinning model preview, radar/RWR/crew
+4. **ACE Menu & HUD**: remaining tree sections, 3D spinning model preview, radar/RWR/crew
    HUD panels.
-5. **Ammo crates** — one-round round-robin loading, refill area, legacy row cleanup.
-6. **Missiles & ordnance** — remaining guidance/fuse types, rack mountpoints and
+5. **Ammo crates**: one-round round-robin loading, refill area, legacy row cleanup.
+6. **Missiles & ordnance**: remaining guidance/fuse types, rack mountpoints and
    multi-launch, flare/countermeasures; remaining explosives, mines, smoke/flares/bombs.
-7. **Sensors & EW** — missing heat/wind/g-force/optical-computer entities and radar models;
+7. **Sensors & EW**: missing heat/wind/g-force/optical-computer entities and radar models;
    radar/RWR HUD.
-8. **Config & permissions** — remaining `AceServerConfig` modifiers, spalling/push/legality,
+8. **Config & permissions**: remaining `AceServerConfig` modifiers, spalling/push/legality,
    inspect/change surface.
-9. **Regression & two-client sweep** — full probe/integration pass, two-client checks for
+9. **Regression & two-client sweep**: full probe/integration pass, two-client checks for
    HUD, tracer visuals, crate `Active` and the new wire ports.
 
 ### Later
@@ -122,15 +122,15 @@ Evidence lives in [docs/reports/](docs/reports/) and
 
 ### Out of scope for now
 
-- E2 / Starfall — use native Pips + Wirebox (Wiremod's S&box addon handles E2).
-- Rebuilding building tools — adopt the Workshop addons **Building Tools** (`3856952480`)
+- E2 / Starfall: use native Pips + Wirebox (Wiremod's S&box addon handles E2).
+- Rebuilding building tools: adopt the Workshop addons **Building Tools** (`3856952480`)
   and **Datum** (`3856840668`), as decided in [docs/decisions.md](docs/decisions.md).
 
 ## Install & play
 
 ### Requirements
 
-- **S&box** (official Sandbox, app `590830`; tested on Linux with builds `26.12.15b`–
+- **S&box** (official Sandbox, app `590830`; tested on Linux with builds `26.12.15b` to
   `26.12.17`). The addon is engine-side `.csx` scripts; `Code/` is not used.
 - Optional / recommended Workshop addons used in testing: **Wirebox (BETA)**
   `3845705274`, **Advanced Duplicator 3** `3848112733`, **Building Tools** `3856952480`,
@@ -147,21 +147,21 @@ git clone https://github.com/ARTHURMURILO/sbox-ace.git
 1. Open `packages/ace/ace.sbproj` in the S&box editor (add / open local project).
 2. Let it compile the converted models/materials on first open. The repo ships roughly
    500 MB of Source-converted assets; `.sbox/` is local cache and is git-ignored.
-3. Press **Play** — the project's startup scene is `testing_scene`.
+3. Press **Play**; the project's startup scene is `testing_scene`.
 4. In game, open the spawn menu (`Q`) → **Tools** → Building → **ACE Menu**.
 
 ### Quick controls
 
-- **ACE Menu** — pick a gun in the tree and **LMB** to spawn it; pick a missile to spawn
+- **ACE Menu**: pick a gun in the tree and **LMB** to spawn it; pick a missile to spawn
   its rack; pick **Ammo → a round** to open **Crate Config** (dimensions, allowed weapon,
   loadout sliders, tracer toggle, missile guidance/fuse) and **LMB** to spawn the crate.
-- **Link** — with ACE Menu, **RMB** a crate or gun/rack to select it, then **RMB** the
+- **Link**: with ACE Menu, **RMB** a crate or gun/rack to select it, then **RMB** the
   other side to link; hold **E** while clicking the second entity to unlink; **R** clears
   the selection.
-- **Fire** — guns and racks are driven by **Wirebox** (e.g. wire a Button to the gun's
+- **Fire**: guns and racks are driven by **Wirebox** (e.g. wire a Button to the gun's
   `Fire` input; `Reload` tops up from the linked crate) or Pips signals. Shells fly visibly
   and resolve on arrival; the shot arc line still shows.
-- **Armor** — **ACE Armor Properties** tool: **LMB** applies material/thickness/ductility
+- **Armor**: **ACE Armor Properties** tool: **LMB** applies material/thickness/ductility
   to the aimed prop, **RMB** reads its settings, **R** cycles material.
 
 ### Multiplayer
@@ -237,10 +237,10 @@ or scene changes.
 
 ## Credits
 
-### ACE — Armored Combat Extended
+### ACE (Armored Combat Extended)
 
 All models, textures, sounds and gameplay ideas/designs are from **ACE (Armored Combat
-Extended)** for Garry's Mod — originally by Mr Marty and now maintained by the
+Extended)** for Garry's Mod, originally by Mr Marty and now maintained by the
 [ACE Project Team](https://github.com/ACE-Project-Team/ArmoredCombatExtended)
 ([acegmod.com](https://acegmod.com),
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3282568819)).
@@ -262,6 +262,6 @@ own Sandbox tools. ACE adapters integrate with them; their code is not redistrib
 
 ### License
 
-- **Port code:** MIT — see [LICENSE](LICENSE).
-- **Upstream ACE assets and design:** MIT © 2022 Mr Marty — full notices and asset
+- **Port code:** MIT. See [LICENSE](LICENSE).
+- **Upstream ACE assets and design:** MIT © 2022 Mr Marty. Full notices and asset
   provenance notes are in [CREDITS.md](CREDITS.md).

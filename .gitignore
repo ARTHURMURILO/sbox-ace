@@ -30,6 +30,9 @@ tmp/
 *.log
 *.tmp
 
+# Generated Workshop release project (tools/dev/publish/prep_release.py)
+release/
+
 # Python caches
 __pycache__/
 *.pyc

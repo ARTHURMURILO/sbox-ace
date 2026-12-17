@@ -1,10 +1,10 @@
 # Credits & third-party notices
 
-`sbox-ace` is an unofficial port of **ACE — Armored Combat Extended** to S&box
+`sbox-ace` is an unofficial port of **ACE (Armored Combat Extended)** to S&box
 Sandbox. All models, textures, sounds and gameplay ideas/designs originate from
 ACE; only the S&box implementation is new.
 
-## ACE — Armored Combat Extended
+## ACE (Armored Combat Extended)
 
 - **Upstream:** [ACE-Project-Team/ArmoredCombatExtended](https://github.com/ACE-Project-Team/ArmoredCombatExtended)
   (Garry's Mod addon; originally by Mr Marty, maintained by the ACE Project Team).
@@ -44,8 +44,7 @@ SOFTWARE.
 ### Asset provenance and third-party content
 
 The converted models, materials and sounds under `packages/ace/Assets/` come
-from the ACE checkout above. Per-file provenance — first author, date and
-commit in ACE's git history — is recorded in:
+from the ACE checkout above. Per-file provenance (first author, date and commit in ACE's git history) is recorded in:
 
 - `assets-src/manifests/model-provenance.csv` (510 models; ACE contributors
   include Mr Marty, RDC, KemGus, RedDeadlyCreeper, Agentgollem and others)
@@ -58,26 +57,33 @@ Some ACE models reference external Half-Life 2, Counter-Strike: Source or
 Garry's Mod materials that are **not** part of the ACE repository and are not
 MIT-licensed. Where those references are missing, the converter substitutes
 original fallback sheets or placeholder materials rather than copying Valve
-textures (for example the launcher/autocannon sheets — see
+textures (for example the launcher/autocannon sheets; see
 `docs/reports/asset-fidelity.md`). Per-file authors are in the manifests
 above; review `docs/reports/assets.md` before redistributing the converted
 asset set. The active decision for this project is recorded in
 `docs/decisions.md` (decision #8).
+
+### Workshop preview art
+
+The Workshop preview images in `docs/workshop/` reuse the ACE Workshop icon by
+the ACE Project Team (from the ACE Canary Workshop item, `3333669763`; ACE is
+MIT), with "UNOFFICIAL S&BOX PORT" and "EARLY ALPHA - WIP" labels added. The
+unmodified icon is kept at `docs/workshop/ace_icon_original.jpg`.
 
 ## Ecosystem addons (not bundled)
 
 The addon integrates with these external Workshop items; their code is not
 redistributed in this repository:
 
-- **Wirebox (BETA)** — `3845705274`, by Marc (Marczukii). Apache-2.0. ACE
+- **Wirebox (BETA):** `3845705274`, by Marc (Marczukii). Apache-2.0. ACE
   exposes signal adapters (`packages/ace/Assets/ace/compat/wirebox/`) on top
   of its `WireComponent`/`WireNode` API.
-- **Advanced Duplicator 3** — `3848112733`. Used for dupe/paste persistence
+- **Advanced Duplicator 3:** `3848112733`. Used for dupe/paste persistence
   (`[Property]` round-trips, linked entities, wires).
-- **Building Tools** — `3856952480` (by kekobka) and **Datum** —
-  `3856840668` (by Dark Prxphet). Adopted toolchain standards; not rebuilt
+- **Building Tools:** `3856952480` (by kekobka).
+- **Datum:** `3856840668` (by Dark Prxphet). Adopted toolchain standards; not rebuilt
   here.
-- **S&box Sandbox** (`facepunch.sandbox`) — the parent package and built-in
+- **S&box Sandbox** (`facepunch.sandbox`): the parent package and built-in
   tools (Toolgun, Spawnmenu, physics, etc.).
 
 ## S&box / Facepunch / Valve
@@ -89,5 +95,4 @@ Studios, the ACE Project Team or Valve.
 
 ## License of this port
 
-The S&box port code in this repository is released under the MIT License —
-see [LICENSE](LICENSE).
+The S&box port code in this repository is released under the MIT License; see [LICENSE](LICENSE).

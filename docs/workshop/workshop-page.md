@@ -1,0 +1,108 @@
+# ACE Workshop page copy
+
+Copy for the Steam Workshop item. The Workshop Publisher dialog takes the title, preview image, visibility, addon types and change log; the long description can be pasted into the description field (or onto the item page after it is created). Everything below is plain text, with no markdown or BBCode, so it reads the same in the dialog and on the Workshop page.
+
+## Title
+
+ACE (Armored Combat Extended) - Unofficial S&box Port [Early Alpha]
+
+## Short description (one line)
+
+Early Alpha, unofficial fan port of ACE to S&box: armor, ballistics, guns, ammo crates, missile racks and the ACE Menu. Combat core only, not full ACE yet.
+
+## Preview image
+
+- Preferred: `docs/workshop/ace_workshop_preview_1600x900.png` (16:9, like other s&box addon pages).
+- If the dialog asks for a square icon: `docs/workshop/ace_workshop_preview_512.png`.
+
+Both use the ACE Workshop icon with the red UNOFFICIAL pill and the amber EARLY ALPHA - WIP pill added. Source art credit is in `CREDITS.md`.
+
+## First upload settings
+
+- **Visibility:** Unlisted (new items start Unlisted; use this for the friend / clean-install test first).
+- **Addon types:** pick whatever Sandbox offers that fits (Tools, Weapons, Building), or leave empty if the list is not shown.
+- **Change log:** the v0.1.0 text below.
+
+## Change log (first upload)
+
+```
+v0.1.0 - Early Alpha
+- First public test build of the ACE combat core port for S&box.
+- Armor and ballistics, 86 guns with visible shell travel and tracer / traceless rounds.
+- Crate Config ammo crates, missile racks, ACE Menu, ACE Armor Properties and HUD.
+- Wirebox (BETA) and AD3 support, explosives, debris.
+- Known limits: no vehicles or infantry weapons; 10 round types and most missile guidance types missing; some UI sections and server config missing.
+```
+
+## Description (paste as-is)
+
+```
+EARLY ALPHA / WIP - UNOFFICIAL FAN PORT
+
+This is an unofficial, fan-made port of ACE (Armored Combat Extended) for Garry's Mod to S&box Sandbox. It is NOT the full ACE experience yet: only the combat core is in so far. No vehicles, no infantry weapons.
+
+All models, textures, sounds and gameplay ideas come from ACE by Mr Marty and the ACE Project Team (MIT license). This project only brings them to S&box. It is not affiliated with or endorsed by the ACE Project Team or Facepunch Studios.
+
+WHAT WORKS RIGHT NOW
+- Armor and ballistics: ACE penetration, ricochet, spall and HE math; 13 of 23 round types (AP, APHE, HE, HEAT, HESH, APFSDS, HVAP, HP and more); RHA armor on plain props; world penetration; player hits.
+- Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds, reload / ROF / heat, howitzer shoot and close animation.
+- Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE.
+- Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
+- ACE Menu and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
+- Wirebox (BETA) inputs and outputs, Pips signals, AD3 dupe support.
+- Explosives with timed cook-off, internal damage and debris.
+
+NOT HERE YET
+- No vehicles or mobility: no engines, gearboxes, fuel, wheels, tracks or crew seats.
+- No infantry weapons (ACE's 41 SWEPs).
+- 10 round types, most missile guidance types and some fuses are missing.
+- Missing ACE Menu sections (Explosives, Mobility, Sensors, Tools, Crew, Extras, Options), the 3D model preview and radar / RWR HUD.
+- Server config, permissions and legality are partial.
+- Some effects, sounds and animations are placeholders.
+- No E2 / Starfall support (use native Pips + Wirebox).
+
+HOW TO USE
+1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game; friends who subscribed get it too).
+2. Open the spawn menu (Q), go to Tools, and pick ACE Menu.
+3. Pick a gun to spawn it, a missile to spawn its rack, or Ammo > a round to open Crate Config. LMB places it.
+4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Hold E while clicking the second entity to unlink. R clears the selection.
+5. Guns and racks need a signal to fire. With Wirebox (BETA), wire a Button to the gun's Fire input; Reload refills from the linked crate.
+6. ACE Armor Properties: LMB applies armor material, thickness and ductility to the aimed prop, RMB reads its settings, R cycles material.
+
+KNOWN LIMITS
+- Shots resolve at first impact: multi-plate penetration, APHE fuse travel and HEAT slug flight happen when the shell arrives, not as separate animations.
+- Client shell visuals are predicted from synced data. Two-client HUD and tracer sync are not verified yet.
+- A few missile rack models fall back to a cube.
+- Expect bugs, missing content and rough edges. This is an early build.
+
+SUGGESTED ADDONS
+- Wirebox (BETA): https://steamcommunity.com/sharedfiles/filedetails/?id=3845705274
+- Advanced Duplicator 3: https://steamcommunity.com/sharedfiles/filedetails/?id=3848112733
+- Building Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3856952480
+- Datum - Precision Alignment Tool: https://steamcommunity.com/sharedfiles/filedetails/?id=3856840668
+
+CREDITS
+- ACE - Armored Combat Extended (Garry's Mod), by Mr Marty and the ACE Project Team. All models, textures, sounds and gameplay ideas come from ACE. MIT license.
+  https://github.com/ACE-Project-Team/ArmoredCombatExtended
+  https://acegmod.com
+  https://steamcommunity.com/sharedfiles/filedetails/?id=3282568819
+- Workshop art: ACE Workshop icon, with UNOFFICIAL and EARLY ALPHA labels added.
+- Wirebox (BETA) by Marc, Advanced Duplicator 3, Building Tools by kekobka, Datum by Dark Prxphet.
+- S&box Sandbox by Facepunch.
+
+SOURCE, ROADMAP AND FULL STATUS
+https://github.com/ARTHURMURILO/sbox-ace
+The README has the full feature state and roadmap; docs/reports has the test evidence.
+```
+
+## Optional screenshots for the item page
+
+Upload four or five of these after the item exists (they are already in the repo):
+
+1. `docs/reports/screenshots/ui_hud_large_ammo.png` - ACE Menu, linked crate and HUD.
+2. `docs/reports/screenshots/ui_84mmAT4_rw61_fallback.png` - 84mm launcher and Wirebox panel.
+3. `docs/reports/screenshots/howitzer_rest_live.png` - howitzers and ammo crates in world.
+4. `docs/reports/screenshots/ui_hud_armor_tool.png` - ACE Armor Properties tool and HUD.
+5. `docs/reports/screenshots/ui_crate_tracer_toggle_on.png` - Crate Config tracer toggle.
+
+Note: a few screenshots show the player name "Arthur" in the stock OWNER panel (same as the repo owner).
