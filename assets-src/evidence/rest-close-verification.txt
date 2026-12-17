@@ -1,0 +1,29 @@
+Rest-pose 'close' verification (glTF skin math vs Source clips)
+Run: 2026-12-17, script /tmp/verify_rest_close.py (uses tools/asset-pipeline gltf_export.write_gltf + s1anim/s1model)
+For each model: rest pose = last frame of load; mesh/skeleton rebased; all clips sampled at 11 frames.
+
+== models/howitzer/howitzer_75mm.mdl rest_mode=close
+  rest vs Source(rest target): 0.000   vs idle-0: 21.821   vs bind: 90.187
+  clip idle: max err=0.00  (min 0.00, frames sampled 11)
+  clip shoot: max err=0.00  (min 0.00, frames sampled 11)
+  clip load: max err=0.00  (min 0.00, frames sampled 11)
+== models/howitzer/howitzer_105mm.mdl rest_mode=close
+  rest vs Source(rest target): 0.000   vs idle-0: 30.782   vs bind: 127.201
+  clip idle: max err=0.00  (min 0.00, frames sampled 11)
+  clip shoot: max err=0.00  (min 0.00, frames sampled 11)
+  clip load: max err=0.00  (min 0.00, frames sampled 11)
+== models/howitzer/howitzer_155mm.mdl rest_mode=close
+  rest vs Source(rest target): 0.000   vs idle-0: 45.470   vs bind: 187.889
+  clip idle: max err=0.00  (min 0.00, frames sampled 11)
+  clip shoot: max err=0.00  (min 0.00, frames sampled 11)
+  clip load: max err=0.00  (min 0.00, frames sampled 11)
+== models/howitzer/howitzer_290mm.mdl rest_mode=close
+  rest vs Source(rest target): 0.000   vs idle-0: 85.030   vs bind: 351.346
+  clip idle: max err=0.00  (min 0.00, frames sampled 11)
+  clip shoot: max err=0.00  (min 0.00, frames sampled 11)
+  clip load: max err=0.00  (min 0.00, frames sampled 11)
+== models/howitzer/howitzer_406mm.mdl rest_mode=close
+  rest vs Source(rest target): 0.000   vs idle-0: 0.832   vs bind: 0.832
+  clip idle: max err=0.00  (min 0.00, frames sampled 2)
+  clip shoot: max err=0.00  (min 0.00, frames sampled 11)
+  clip load: max err=0.00  (min 0.00, frames sampled 11)

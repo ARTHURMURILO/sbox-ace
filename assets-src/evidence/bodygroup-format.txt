@@ -1,0 +1,213 @@
+# Bodygroup export format evidence (task-53 follow-up ACE-only, 2026-12-16)
+# Compact HMG: models/machinegun/machinegun_30mm_compact.mdl — Source bodygroups + longbarrel rule + VMDL/FBX structure
+
+## Source bodyparts (s1model.Mdl; Source order = bodygroup index)
+index 0 Body (1 model)
+index 1 Gun_Model (3 models)
+index 2 muzzlebrake (5 models; model 4 = long barrel)
+index 3 ammobox (2 models)
+
+## ACE HMG class rule (ArmoredCombatExtended/lua/acf/shared/guns/heavymachinegun.lua)
+longbarrel = { index = 2, submodel = 4, newpos = 'muzzle2' }
+Used by acf_gun/init.lua:325-333,598-607 and ace_muzzleflash/init.lua:39-42: if GetBodygroup(index)==submodel then use attachment newpos ('muzzle2'), else 'muzzle'.
+Source attachments: muzzle parent=barrel local=(-6.75,0,0.027) rest=(41.76,-0.027,0); muzzle2 parent=barrel local=(45.9,0,0.2025) rest=(94.41,-0.2025,0)
+
+## VMDL RenderMeshList + BodyGroupList (from /tmp/asset-gun-batch-bg/models/machinegun/machinegun_30mm_compact.vmdl)
+140: 				_class = "RenderMeshList"
+141: 				children = 
+142: 				[
+143: 					{
+144: 						_class = "RenderMeshFile"
+145: 						name = "bp1_m0"
+146: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+147: 						import_translation = [ 0.0, 0.0, 0.0 ]
+148: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+149: 						import_scale = 1.0
+150: 						align_origin_x_type = "None"
+151: 						align_origin_y_type = "None"
+152: 						align_origin_z_type = "None"
+153: 						parent_bone = ""
+154: 						import_filter = 
+155: 						{
+156: 							exclude_by_default = true
+157: 							exception_list = 
+158: 							[
+159: 								"bp1_m0",
+160: 							]
+161: 						}
+162: 					},
+163: 					{
+164: 						_class = "RenderMeshFile"
+165: 						name = "bp1_m1"
+166: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+167: 						import_translation = [ 0.0, 0.0, 0.0 ]
+168: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+169: 						import_scale = 1.0
+170: 						align_origin_x_type = "None"
+171: 						align_origin_y_type = "None"
+172: 						align_origin_z_type = "None"
+173: 						parent_bone = ""
+174: 						import_filter = 
+175: 						{
+176: 							exclude_by_default = true
+177: 							exception_list = 
+178: 							[
+179: 								"bp1_m1",
+180: 							]
+181: 						}
+182: 					},
+183: 					{
+184: 						_class = "RenderMeshFile"
+185: 						name = "bp1_m2"
+186: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+187: 						import_translation = [ 0.0, 0.0, 0.0 ]
+188: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+189: 						import_scale = 1.0
+190: 						align_origin_x_type = "None"
+191: 						align_origin_y_type = "None"
+192: 						align_origin_z_type = "None"
+193: 						parent_bone = ""
+194: 						import_filter = 
+195: 						{
+196: 							exclude_by_default = true
+197: 							exception_list = 
+198: 							[
+199: 								"bp1_m2",
+200: 							]
+201: 						}
+202: 					},
+203: 					{
+204: 						_class = "RenderMeshFile"
+205: 						name = "bp2_m1"
+206: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+207: 						import_translation = [ 0.0, 0.0, 0.0 ]
+208: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+209: 						import_scale = 1.0
+210: 						align_origin_x_type = "None"
+211: 						align_origin_y_type = "None"
+212: 						align_origin_z_type = "None"
+213: 						parent_bone = ""
+214: 						import_filter = 
+215: 						{
+216: 							exclude_by_default = true
+217: 							exception_list = 
+218: 							[
+219: 								"bp2_m1",
+220: 							]
+221: 						}
+222: 					},
+223: 					{
+224: 						_class = "RenderMeshFile"
+225: 						name = "bp2_m2"
+226: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+227: 						import_translation = [ 0.0, 0.0, 0.0 ]
+228: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+229: 						import_scale = 1.0
+230: 						align_origin_x_type = "None"
+231: 						align_origin_y_type = "None"
+232: 						align_origin_z_type = "None"
+233: 						parent_bone = ""
+234: 						import_filter = 
+235: 						{
+236: 							exclude_by_default = true
+237: 							exception_list = 
+238: 							[
+239: 								"bp2_m2",
+240: 							]
+241: 						}
+242: 					},
+243: 					{
+244: 						_class = "RenderMeshFile"
+245: 						name = "bp2_m3"
+246: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+247: 						import_translation = [ 0.0, 0.0, 0.0 ]
+248: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+249: 						import_scale = 1.0
+250: 						align_origin_x_type = "None"
+251: 						align_origin_y_type = "None"
+252: 						align_origin_z_type = "None"
+253: 						parent_bone = ""
+254: 						import_filter = 
+255: 						{
+256: 							exclude_by_default = true
+257: 							exception_list = 
+258: 							[
+259: 								"bp2_m3",
+260: 							]
+261: 						}
+262: 					},
+263: 					{
+264: 						_class = "RenderMeshFile"
+265: 						name = "bp2_m4"
+266: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+267: 						import_translation = [ 0.0, 0.0, 0.0 ]
+268: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+269: 						import_scale = 1.0
+270: 						align_origin_x_type = "None"
+271: 						align_origin_y_type = "None"
+272: 						align_origin_z_type = "None"
+273: 						parent_bone = ""
+274: 						import_filter = 
+275: 						{
+276: 							exclude_by_default = true
+277: 							exception_list = 
+278: 							[
+279: 								"bp2_m4",
+280: 							]
+281: 						}
+282: 					},
+283: 					{
+284: 						_class = "RenderMeshFile"
+285: 						name = "bp3_m1"
+286: 						filename = "models/machinegun/machinegun_30mm_compact_bg_m0.fbx"
+287: 						import_translation = [ 0.0, 0.0, 0.0 ]
+288: 						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+289: 						import_scale = 1.0
+290: 						align_origin_x_type = "None"
+291: 						align_origin_y_type = "None"
+292: 						align_origin_z_type = "None"
+293: 						parent_bone = ""
+294: 						import_filter = 
+295: 						{
+296: 							exclude_by_default = true
+297: 							exception_list = 
+298: 							[
+299: 								"bp3_m1",
+300: 							]
+301: 						}
+302: 					},
+303: 				]
+304: 			},
+305: 			{
+306: 				_class = "BodyGroupList"
+307: 				children = 
+308: 				[
+309: 					{
+310: 						_class = "BodyGroup"
+311: 						name = "Body"
+312: 						children = 
+313: 						[
+314: 							{
+315: 								_class = "BodyGroupChoice"
+316: 								meshes = [ ]
+317: 							},
+318: 						]
+319: 						hidden_in_tools = false
+
+## FBX roundtrip (assimp export -> glTF) for machinegun_30mm_compact_bg_m0.fbx
+nodes 20 gltf_meshes 8 skin_joints 11 animations [('idle', 3), ('shoot', 3)]
+mesh node names: ['bp1_m0', 'bp1_m1', 'bp1_m2', 'bp2_m1', 'bp2_m2', 'bp2_m3', 'bp2_m4', 'bp3_m1']
+other node names: ['RootNode', 'static_prop', 'barrel', 'Cylinder013', 'cannon', 'bone_151-20', 'cannon2', 'cannon3', 'cannon1', 'barrel_long', 'shells', 'ammobox01']
+mesh names: ['bp1_m0', 'bp1_m1', 'bp1_m2', 'bp2_m1', 'bp2_m2', 'bp2_m3', 'bp2_m4', 'bp3_m1']
+
+## VMDL structure summary (extracted from the full file)
+RenderMeshList: 8 RenderMeshFile entries, all filename = models/machinegun/machinegun_30mm_compact_bg_m0.fbx:
+  bp1_m0, bp1_m1, bp1_m2, bp2_m1, bp2_m2, bp2_m3, bp2_m4, bp3_m1
+  each has import_filter { exclude_by_default = true, exception_list = [ "<its name>" ] }
+BodyGroupList children:
+  Body         choices: 0 -> meshes []                              (Source Body model 0 has 0 triangles)
+  Gun_Model     choices: 0 -> [bp1_m0], 1 -> [bp1_m1], 2 -> [bp1_m2]
+  muzzlebrake   choices: 0 -> [], 1 -> [bp2_m1], 2 -> [bp2_m2], 3 -> [bp2_m3], 4 -> [bp2_m4]
+  ammobox       choices: 0 -> [], 1 -> [bp3_m1]
+AttachmentList: muzzle (parent_bone=barrel), muzzle2 (parent_bone=barrel)
+AnimationList: idle, shoot -> same FBX (takes 0,1)

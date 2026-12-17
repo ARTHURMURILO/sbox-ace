@@ -1,0 +1,17 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': 'NoSuchMarkerXyz', 'wait': None, 'timeout': 1.0, 'grep': None, 'all': False, 'log': '/tmp/qa_timeout.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=125935
+# probe-run: play started; collecting console...
+12:51:45 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+12:51:45 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.004s)
+12:51:45 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+12:51:45 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+12:51:45 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+12:51:45 [Generic] Info: Gave back 377 MiB of the managed heap after a scene's load (1748 MiB committed, 129 ms)
+# probe-run: TIMEOUT: no line matched /NoSuchMarkerXyz/ in 1s
+12:51:45 [Generic] Info: 👋 Player has joined the game
+12:51:45 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+12:51:45 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+12:51:45 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+# probe-run: play stopped
+# probe-run: timing: total 2.2s, editor-ready 0.1s, play-start 0.3s, setup 0.0s, wait 1.3s, ui 0.1s, stop+cleanup 0.3s
+# probe-run: RESULT TIMEOUT (exit 3)

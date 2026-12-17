@@ -1,0 +1,45 @@
+# Manual live reload evidence — 2026-12-16 (ACE Menu tool, 100mmAL + 100mmC)
+# Curated verbatim excerpts from engine log sbox-dev-2026-12-16.230.log, captured
+# before the engine rotated old logs. Warm editor, host play mode, ACE Menu tool.
+#
+# BEFORE FIX (18:29): linking an empty 100mmAL paid the 35s magazine swap on the
+# very first load:
+#   18:29:10.6297 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (100mmAL/HE) to gun '100mmAL'.
+#   18:29:10.6688 [Generic] Info: [ACE] AceGun '100mmAL': reload started (37.2s) ammo=0/12 round=HE.
+#   18:29:47.7654 [Generic] Info: [ACE] AceGun '100mmAL': reloaded 12 rounds from linked crate (12/12 ready, HE).
+#
+# AFTER FIX: first load from empty is base reload only; +35s swap only after the
+# drum has been fired (auto on the 12th shot, or manual reload after a shot).
+
+# 18:43:00 ACE Menu tool spawns 100mmAL (empty) with real ACE feel:
+# 18:43:00.3385 [Generic] Info: [ACE] AceCombatTool: spawned 'ACE Gun 100mmAL' category=gun id=100mmAL owner=caller visual=[SkinnedModelRenderer asset='models/tankgun/tankgun_al_100mm.vmdl' bones=5 anims=3 bounds=(34.2125,-0,2.266)x(224.825,48.9928,19.9795)]
+# 18:43:00 [Generic] Info: [ACE] AceCombatTool: gun '100mmAL' feel rps=0.456 interval=2.195s reload=2.2s+mag=35s(empty) heat=on threshold=200C longbarrel=False
+
+# 18:43:12 link from empty -> 2.2s base reload, NOT 37.2s; 12/12 after 2.2s:
+# 18:43:12.6459 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (100mmAL/HE) to gun '100mmAL'.
+# 18:43:12.6464 [Generic] Info: [ACE] AceGun '100mmAL': reload started (2.2s) ammo=0/12 round=HE.
+# 18:43:14.8382 [Generic] Info: [ACE] AceGun '100mmAL': reloaded 12 rounds from linked crate (12/12 ready, HE).
+#   live state after 2.45s: reloadSeconds=2.195 magReload=35 reloading=False ammo=12/12 crate=156/168 magSpent=False
+
+# 18:44:39 fired all 12 rounds -> auto magazine swap (base 2.2s + mag 35s = 37.2s):
+# 18:44:39.3422 [Generic] Info: [ACE] AceGun '100mmAL': reload started (37.2s, incl. magazine swap 35s) ammo=0/12 round=HE.
+# 18:44:39.3422 [Generic] Info: [ACE] AceGun '100mmAL': magazine empty; auto-reload from linked crate started.
+# 18:45:16.5231 [Generic] Info: [ACE] AceGun '100mmAL': reloaded 12 rounds from linked crate (12/12 ready, HE).
+#   live state during reload: 0 / 156 rounds, badge RELOADING 37.2s, Mag reload 37.2 s; crate 144/168 after completion
+
+# 18:46 wire inputs on the linked 100mmAL (from _cooldown 0 / HeatEnabled=false test gun):
+# 18:46:06.5985 [Generic] Info: [ACE] WireAceGun: unloaded=True error='' ammo=0
+# 18:46:06.6025 [Generic] Info: [ACE] AceGun '100mmAL': reload started (2.2s) ammo=0/12 round=HE.
+# 18:46:08.7798 [Generic] Info: [ACE] AceGun '100mmAL': reloaded 12 rounds from linked crate (12/12 ready, HE).
+# 18:46:09.1254 [Generic] Info: [ACE] WireAceGun: fired=True error='' ammo=11
+# 18:46:09.1281 [Generic] Info: [ACE] AceGun '100mmAL': reload started (37.2s, incl. magazine swap 35s) ammo=11/12 round=HE.
+#   (wire Unload stowed 12 -> crate 156/168; fresh reload 2.2s consumed 12 -> 144/168; partial reload took 1 at completion -> 143/168)
+# 18:46:30  WireAceAmmoCrate Active=0 -> SupplyActive=False; Active=1 -> SupplyActive=True
+# 18:46:42  separate short-duration pair (Reload 0.1s, MagReload 0.2s):
+#   link from empty 0.1s; Active=0 -> empty-gun fire and reload refused "linked ammo crate is inactive";
+#   Active=1 -> fresh reload 0.1s; firing 12 -> auto reload 0.3s incl. magazine swap 0.2s.
+
+# 18:50:14 84mmAT4 fallback model (upstream w_rocket_launcher.mdl absent from ACE):
+# 18:50:14 [Generic] Info: [ACE] AceCombatTool: spawn shifted to 86in from player so the live prop does not push them.
+# 18:50:14 [Generic] Info: [ACE] AceCombatTool: gun '84mmAT4' feel rps=0.397 interval=2.516s reload=2.52s heat=on threshold=200C longbarrel=False
+# 18:50:14 [Generic] Info: [ACE] AceCombatTool: spawned 'ACE Gun 84mmAT4' category=gun id=84mmAT4 owner=caller visual=[SkinnedModelRenderer asset='models/launcher/rw61.vmdl' bones=2 anims=1 bounds=(5.8982,0,0)x(65.2547,32.2172,23.0072)]

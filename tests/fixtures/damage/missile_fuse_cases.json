@@ -1,0 +1,281 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "armed": false,
+        "detonate": false
+      },
+      "id": "fuse/contact_unarmed_impact",
+      "inputs": {
+        "activation_s": 0,
+        "distance_in": 2000,
+        "impact": true,
+        "lifetime_s": 60,
+        "mode": "Contact",
+        "optical_hit": false,
+        "primer_s": 0.14999999999999999,
+        "radio_distance_in": -1,
+        "t": 0.10000000000000001,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": true
+      },
+      "id": "fuse/contact_armed_impact",
+      "inputs": {
+        "activation_s": 0,
+        "distance_in": 2000,
+        "impact": true,
+        "lifetime_s": 60,
+        "mode": "Contact",
+        "optical_hit": false,
+        "primer_s": 0.14999999999999999,
+        "radio_distance_in": -1,
+        "t": 0.20000000000000001,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": false
+      },
+      "id": "fuse/contact_armed_clean",
+      "inputs": {
+        "activation_s": 0,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 60,
+        "mode": "amplified",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 5,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": false
+      },
+      "id": "fuse/timed_before",
+      "inputs": {
+        "activation_s": 0,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 60,
+        "mode": "Timed",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 9.9499999999999993,
+        "timer_s": 10
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": true
+      },
+      "id": "fuse/timed_at",
+      "inputs": {
+        "activation_s": 0,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 60,
+        "mode": "Timed",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 10,
+        "timer_s": 10
+      }
+    },
+    {
+      "expected": {
+        "armed": false,
+        "detonate": false
+      },
+      "id": "fuse/timed_unarmed_early",
+      "inputs": {
+        "activation_s": 0,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 60,
+        "mode": "Timed",
+        "optical_hit": false,
+        "primer_s": 2,
+        "radio_distance_in": -1,
+        "t": 1.5,
+        "timer_s": 1
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": false
+      },
+      "id": "fuse/radio_far",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Radio",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": 5000,
+        "t": 3,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": true
+      },
+      "id": "fuse/radio_near",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Radio",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": 1500,
+        "t": 3,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": true
+      },
+      "id": "fuse/radio_at_limit",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Radio",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": 2000,
+        "t": 3,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": true
+      },
+      "id": "fuse/optical_hit",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Optical",
+        "optical_hit": true,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 3,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": false
+      },
+      "id": "fuse/optical_miss",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Optical",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 3,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": false,
+        "detonate": true
+      },
+      "id": "fuse/lifetime_expiry_unarmed",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Contact",
+        "optical_hit": false,
+        "primer_s": 100,
+        "radio_distance_in": -1,
+        "t": 20,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": false
+      },
+      "id": "fuse/lifetime_before",
+      "inputs": {
+        "activation_s": 0.90000000000000002,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 19,
+        "mode": "Contact",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 19.800000000000001,
+        "timer_s": 0
+      }
+    },
+    {
+      "expected": {
+        "armed": true,
+        "detonate": true
+      },
+      "id": "fuse/lifetime_after_boost",
+      "inputs": {
+        "activation_s": 1.8,
+        "distance_in": 2000,
+        "impact": false,
+        "lifetime_s": 60,
+        "mode": "Contact",
+        "optical_hit": false,
+        "primer_s": 0,
+        "radio_distance_in": -1,
+        "t": 61.899999999999999,
+        "timer_s": 0
+      }
+    }
+  ],
+  "meta": {
+    "ace_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "ace_worktree_dirty": false,
+    "description": "Fuse arming/detonation reference from ACE fuse classes (Contact IsArmed, Timed GetDetonate, Think lifetime scuttle).",
+    "generated_by": "sbox-ace/tools/data-gen/lua/generate_damage_fixtures.lua",
+    "gmod_shim": "sbox-ace/tools/lua-extract/lib/gmod.lua",
+    "lua_runtime": "LuaJIT 2.1.1767980792",
+    "provenance": "ACE is MIT (Copyright (c) 2022 Mr Marty); vendored code/assets must be audited separately.",
+    "rng": "math.random() is replaced by a scripted queue per case; every draw is recorded.",
+    "source": "ArmoredCombatExtended (ACE)"
+  }
+}

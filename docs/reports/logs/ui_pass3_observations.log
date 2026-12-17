@@ -1,0 +1,63 @@
+# Pass 3 live UI observations — 2026-12-16
+# Warm editor, host play mode, debugging via editor-ctl run_csharp / ui-dump / ui-shot.
+# Outputs below are curated from the live script/dump results captured during the pass.
+
+# --- Slow scroll (AceSlowScrollPanel) numeric check ---
+# Tree pane .tree-pane is AceSlowScrollPanel with WheelScale=0.4 and scroll range 0..112px
+# (20 rows; pane H=195). Calling OnMouseWheel after resetting ScrollOffset at WheelScale 0.4
+# vs 1.0 (same delta, no clamping):
+#   wheel  0.01: scale0.4 dy=0.613   scale1.0 dy=1.528   ratio=0.401
+#   wheel  0.05: scale0.4 dy=3.056   scale1.0 dy=7.639   ratio=0.400
+#   wheel  0.10: scale0.4 dy=6.111   scale1.0 dy=15.279  ratio=0.400
+#   wheel  0.20: scale0.4 dy=12.223  scale1.0 dy=30.557  ratio=0.400
+#   wheel  0.50: scale0.4 dy=30.557  scale1.0 dy=76.394  ratio=0.400
+# => the wheel step is scaled to exactly 0.4x; one full notch (raw ~153px) becomes ~61px,
+#    and raw wheel 0.5 moves 4 rows (~31px) instead of ~76px/clamped page.
+
+# --- Tree order (calibre ascending) ---
+# Guns folders as listed in the live tree dump:
+#   Machinegun, Anti-Tank Rifle, Rotary Autocannon, Autocannon, Heavy Machinegun,
+#   Smoke Launcher, Semiautomatic Cannon, Grenade Launcher, Cannon, Short-Barrel Cannon,
+#   Flare Launcher, Autoloader, Mortar, Smooth-Bore Cannon, Howitzer, Rocket Launcher
+# Missiles / Ammo folders follow.
+# Reload stat for 100mmAL (linked) is labelled "Mag reload 37.2 s" (per-round RPM 27.3);
+# 100mmC reload stat is "Reload 7.35 s".
+
+# --- Crate Config Category -> Caliber dropdowns + scroll preservation ---
+# Selected Crate Config [HE] (tool crate weapon 100mmC/HE before switch). Category list
+# (15 items, allowed for HE, calibre-ascending): Rotary Autocannon, Autocannon,
+# Heavy Machinegun, Smoke Launcher, Semiautomatic Cannon, Grenade Launcher, Cannon,
+# Short-Barrel Cannon, Autoloader, Mortar, Surface-to-Air, Unguided, Howitzer,
+# Rocket Launcher, Air-to-Air.
+# Caliber list for Cannon: 37, 50, 75, 85, 100, 120, 140, 170 mm.
+# detailOffset before category switch (with dropdown open): 100; scrollSize=205.
+# Category -> Autoloader:
+#   log: "AceArmory: crate category = 'AL' -> weapon '50mmBAL' (50 mm) round=HE"
+#   meta: "Round HE · 50mm Breech Autoloader"; Caliber label "50 mm · Breech Autoloader";
+#   caliber options now 12 pairs: 50/75/100/120/140 mm Breech/Drum Autoloader;
+#   detailOffset after rebuild = 100 (scroll preserved), scrollSize=114.
+# Caliber -> "100 mm · Drum Autoloader":
+#   log: "AceArmory: crate weapon = '100mmAL' (AL 100 mm) round=HE"
+#   meta: "Round HE · 100mm Drum Autoloader"; Caliber label "100 mm · Drum Autoloader";
+#   stats Capacity 100 rds, Muzzle velocity 613 m/s, Base cost 68.05 pts;
+#   loadout clamped to 28.0 cm propellant / 35.0 cm projectile / 324 cm³ HE filler;
+#   detailOffset after rebuild = 100.
+
+# --- HUD aim card states (ui-dump .hud-aim / ui-shot .hud-aim) ---
+# Hover: away visible=False; t=0.4 hoverAge=0.36 visible=False; t=2.3 hoverAge=2.26 visible=True.
+# 100mmAL linked (ready): "100mm Drum Autoloader", READY, "100mmAL · AL · linked",
+#   "12 / 156" + "rounds" + "HE" pill, RPM 27.3, Firepower 13 pts, Mag reload 37.2 s, Heat 20/200 °C.
+# 100mmAL linked (after 12 rounds, auto swap): "0 / 156" + "rounds" + "HE" pill,
+#   badge "RELOADING 37.2s", Mag reload 37.2 s.
+# 100mmC unlinked: "100mm Cannon", EMPTY, "100mmC · C · unlinked",
+#   "0" + "rounds" (no pill; pill element class "hidden", 0x0), RPM 8.2, Firepower 31.4 pts, Reload 7.35 s.
+# 100mmC linked (direct feed, crate HE 100 rds): "100mm Cannon", READY,
+#   "100mmC · C · linked", "100" + "rounds" + "HE" pill, RPM 8.2, Firepower 13 pts, Reload 7.35 s.
+#   Direct-feed number stays big-left, unit lower/right, round pill far right (not centred).
+
+# --- 84mmAT4 fallback model screenshot: docs/reports/screenshots/ui_84mmAT4_rw61_fallback.png ---
+# Live gun components: SkinnedModelRenderer (model valid=True, cube=False),
+#   BoxCollider, Rigidbody, AceGun, WireAceGun, WireNode, AceSpawnedEntity, Ownable, AceGunFx.
+# Wire overlay on the same screenshot lists: Fire, Reload, Unload inputs; Ready, AmmoCount,
+#   ShotsLeft, FireRate 23.8449, MuzzleWeight 16659.466, MuzzleVelocity 210.0454, Heat, OverHeat,
+#   GunId '84mmAT4', Entity.

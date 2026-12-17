@@ -1,0 +1,16 @@
+{
+  "title": "IT - ACE Combat State Sync",
+  "ident": "it_ace_sync",
+  "startup_scene": "it/ace_sync.scene",
+  "sources": [
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": ["ace/**"]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/ace_sync"
+    }
+  ]
+}

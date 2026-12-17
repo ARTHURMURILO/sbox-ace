@@ -1,0 +1,30 @@
+=== damage ===
+[projectile_flight] checks=299 failures=0
+[internal_damage] checks=25 failures=0
+[ammo_cookoff] checks=31 failures=0
+[cookoff_schedule] checks=108 failures=0
+
+TOTAL checks=65988 failures=0
+=== guns ===
+ACE gun data golden tests: 86 guns, 16 classes
+  checks=5168 failures=0
+ACE gun data golden tests: PASS
+=== points ===
+ACE points golden tests: 149 cases compared (19 skipped e.g. IsBetterCandidate)
+  checks=200 failures=0
+ACE points golden tests: PASS
+=== lua-extract ===
+ok   ace_legalcheck convar default recorded
+ok   ace_legal_ignore_solid convar default recorded
+
+ACE fixture verification: PASS
+=== asset-pipeline ===
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 4.90 inside hull 4.90
+ok  - models/ace_logo/ace_logo.mdl carries the static-prop flag
+ok  - all MDL files parse and have companions (0 bad)
+SELFTEST OK
+=== data-gen tests ===
+tools/data-gen/generate_ammo_crates.py
+tools/data-gen/generate_csx_data.py
+tools/data-gen/generate_missiles.py
+tools/data-gen/run_fixtures.sh

@@ -1,0 +1,151 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceFlightProbe'], 'until': '\\[AceFlightProbe\\] (PASS \\(|FAIL)', 'wait': 2.0, 'timeout': 600, 'grep': None, 'all': False, 'log': '/tmp/probe_flight_recheck.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=409656
+# probe-run: added ProbeRun_AceFlightProbe (AceFlightProbe) id=c7072aee-f74e-44e1-9e54-195539b88668
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 411402; play will load the modified scene
+# probe-run: play started; collecting console...
+15:07:13 [Generic] Warn: Borealis.Vulkan: Frame 287 took 3.6 s; at 2.0 s: frame thread outside the device for 2014 ms; Graphics reached 323 of 323 flushed (323 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 95 -> 95 MiB
+15:07:13 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:07:15 [Generic] Warn: Borealis.Vulkan: Frame 289 took 1.8 s; at 1.0 s: frame thread outside the device for 1023 ms; Graphics reached 348 of 348 flushed (348 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 154 -> 154 MiB
+15:07:15 [Generic] Warn: GameObject:Hud: Guid 0ee9aa09-f14a-45a7-ba72-cb7f5eb668b6 is already taken by GameObject:Hud - changing
+15:07:15 [Generic] Warn: Sandbox.ScreenPanel: Guid 42a0b84e-b84b-4e0f-9cae-4fa995ba60a2 is already taken by Sandbox.ScreenPanel - changing
+15:07:15 [Generic] Warn: Sandbox.HudLayer: Guid 14b7901f-78bd-4bdf-a260-847ffb944905 is already taken by Sandbox.HudLayer - changing
+15:07:15 [Generic] Warn: GameObject:Inventory: Guid b8908627-9bb6-45c0-a569-f7b2f4178cdd is already taken by GameObject:Inventory - changing
+15:07:15 [Generic] Warn: Sandbox.Inventory: Guid 914de9bf-f622-410e-9e7d-d4f931dbaf6c is already taken by Sandbox.Inventory - changing
+15:07:15 [Generic] Warn: GameObject:SpawnMenu: Guid 3a12d847-d64c-4b33-9e65-2d3e0e30b2cd is already taken by GameObject:SpawnMenu - changing
+15:07:15 [Generic] Warn: Sandbox.SpawnMenuHost: Guid a943a50a-1002-4369-94c6-466a91b25a1e is already taken by Sandbox.SpawnMenuHost - changing
+15:07:15 [Generic] Warn: GameObject:Scoreboard: Guid 5bda3404-e99b-4150-a69f-a50f3972ea7f is already taken by GameObject:Scoreboard - changing
+15:07:15 [Generic] Warn: Sandbox.UI.Scoreboard: Guid 32e5d35e-d6ea-492c-836f-f90910c7621a is already taken by Sandbox.UI.Scoreboard - changing
+15:07:15 [Generic] Warn: GameObject:Notices: Guid a96fed1d-73cb-4a49-8d89-917352eb64b8 is already taken by GameObject:Notices - changing
+15:07:15 [Generic] Warn: Sandbox.UI.Notices: Guid 733df95c-3c8c-470f-b405-fec409305782 is already taken by Sandbox.UI.Notices - changing
+15:07:15 [Generic] Warn: GameObject:CloudLoadRing: Guid ec4456d1-df73-4613-aa9a-9dff58bd05bf is already taken by GameObject:CloudLoadRing - changing
+15:07:15 [Generic] Warn: Sandbox.CloudLoadRing: Guid 94c1625b-7253-417c-9aeb-593e185ed089 is already taken by Sandbox.CloudLoadRing - changing
+15:07:15 [Generic] Warn: GameObject:Vitals: Guid 305ce650-6442-44cf-b1b5-aa441f73705b is already taken by GameObject:Vitals - changing
+15:07:15 [Generic] Warn: Sandbox.Vitals: Guid ec513cb5-7e44-4efc-b71a-f1353f4a8443 is already taken by Sandbox.Vitals - changing
+15:07:15 [Generic] Warn: GameObject:Drag Handler: Guid 897024e9-d858-446b-8f90-c35c8f5421b9 is already taken by GameObject:Drag Handler - changing
+15:07:15 [Generic] Warn: Sandbox.DragHandler: Guid 912c2e25-f998-4041-a59d-a48f20749936 is already taken by Sandbox.DragHandler - changing
+15:07:15 [Generic] Warn: GameObject:Ownables: Guid 78115e94-766a-4ae8-afc2-3b6de76dcf8f is already taken by GameObject:Ownables - changing
+15:07:15 [Generic] Warn: Sandbox.OwnerLabel: Guid db75cc70-434d-4579-979c-551366af1b76 is already taken by Sandbox.OwnerLabel - changing
+15:07:15 [Generic] Warn: GameObject:Kill Feed: Guid e3f5abac-7509-4728-851f-3a54863d8229 is already taken by GameObject:Kill Feed - changing
+15:07:15 [Generic] Warn: Sandbox.Feed: Guid 04d274d7-eb38-4009-b6e2-48960303da13 is already taken by Sandbox.Feed - changing
+15:07:15 [Generic] Warn: GameObject:Tool Info: Guid 22522db6-d19d-4b96-9cbb-22d76110f335 is already taken by GameObject:Tool Info - changing
+15:07:15 [Generic] Warn: Sandbox.ToolInfoPanel: Guid 1e8c196e-8b93-410c-8701-639ff286baa8 is already taken by Sandbox.ToolInfoPanel - changing
+15:07:15 [Generic] Warn: GameObject:Builder Radial Menu: Guid 678e19c0-2371-460b-9816-d6a6c0e31953 is already taken by GameObject:Builder Radial Menu - changing
+15:07:15 [Generic] Warn: Sandbox.BuilderRadialMenu: Guid a8abd52e-1de9-4c98-8858-0410aa6e46bf is already taken by Sandbox.BuilderRadialMenu - changing
+15:07:15 [Generic] Warn: GameObject:PressableHud: Guid 0794a1ac-7ea2-44c9-8eb5-57cbbb795a0c is already taken by GameObject:PressableHud - changing
+15:07:15 [Generic] Warn: Sandbox.PressableHud: Guid 3eda3db6-6667-4d2b-a26d-c070b30c2181 is already taken by Sandbox.PressableHud - changing
+15:07:15 [Generic] Warn: GameObject:Camera: Guid 62b02f30-4fda-4941-9dc6-54f262f5bbfb is already taken by GameObject:Camera - changing
+15:07:15 [Generic] Warn: Sandbox.CameraComponent: Guid 5610e518-1725-4e23-b288-657db1b2e3ae is already taken by Sandbox.CameraComponent - changing
+15:07:15 [Generic] Warn: Sandbox.Tonemapping: Guid 4b7c2e91-6a3f-4d58-9e12-7f0c8a1d3b65 is already taken by Sandbox.Tonemapping - changing
+15:07:15 [Generic] Warn: DefaultTonemapping: Guid c2e5a7d0-18b4-4f9e-a3c6-5d2b9e0f7a14 is already taken by DefaultTonemapping - changing
+15:07:15 [Generic] Warn: Sandbox.Bloom: Guid 9cf19b34-2b2b-4328-b1e4-cb0a69c18988 is already taken by Sandbox.Bloom - changing
+15:07:15 [Generic] Warn: Sandbox.Vignette: Guid 93d41975-e8b1-4f98-a867-82c456cc5eb6 is already taken by Sandbox.Vignette - changing
+15:07:15 [Generic] Warn: Sandbox.AmbientOcclusion: Guid 3d41823e-92f0-471a-b80b-c1ec3da0704c is already taken by Sandbox.AmbientOcclusion - changing
+15:07:15 [Generic] Warn: Sandbox.Highlight: Guid 10ef5b9d-4593-41fc-9be6-11997e71e7d8 is already taken by Sandbox.Highlight - changing
+15:07:15 [Generic] Warn: Sandbox.ScreenSpaceReflections: Guid bcb99eb5-8b38-4d97-b54c-547da06c3032 is already taken by Sandbox.ScreenSpaceReflections - changing
+15:07:15 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+15:07:19 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.013s)
+15:07:19 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:07:20 [Generic] Info: CleanupSystem: Captured baseline with 412 objects.
+15:07:20 [Generic] Info: CleanupSystem: Captured baseline with 412 objects.
+15:07:19 [Generic] Warn: Agent skill: couldn't run <sbox-install>/bin/managed/sbox-cli: An error occurred trying to start process '<sbox-install>/bin/managed/sbox-cli' with working directory '<sbox-install>'. No such file or directory
+15:07:22 [Generic] Warn: Borealis.Vulkan: Frame 290 took 7.1 s; at 4.0 s: frame thread outside the device for 3774 ms; Graphics reached 351 of 351 flushed (351 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 11 driver allocations and 0 frees, reserved 154 -> 243 MiB
+15:07:24 [Generic] Info: Gave back 1275 MiB of the managed heap after a scene's load (1590 MiB committed, 636 ms)
+15:07:25 [Generic] Info: Gave back 30 MiB of the managed heap after a scene's load (1572 MiB committed, 121 ms)
+15:07:25 [Generic] Info: game.load success facepunch.sandbox 29426ms [start=0, teardown=10, reset=596, fetch=4, install=0, assemblies=73, resources=6157, fonts=34, scene=22549]
+15:07:25 [Generic] Info: 👋 Player has joined the game
+15:07:25 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
+15:07:25 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
+15:07:26 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
+15:07:33 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=2, parts=11; unrelated scene rigs are ignored by the checks)
+15:07:33 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+15:07:33 [Generic] Warn: Borealis.Vulkan: Frame 303 took 8.4 s; at 8.0 s: frame thread outside the device for 7985 ms; Graphics reached 924 of 924 flushed (924 submitted), Compute reached 32 of 32 flushed (32 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1358 -> 1358 MiB
+15:07:33 [Generic] Info: [AceFlightProbe] begin (hitscan vs FlightMode drop/fuse)
+15:07:34 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+15:07:34 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+15:07:34 [Generic] Info: [AceFlightProbe] PASS setup gun + plates at 10000in
+15:07:35 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+15:07:35 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
+15:07:35 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:07:35 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+15:07:35 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+15:07:35 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+15:07:35 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
+15:07:35 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACEFlightPlate' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:07:35 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+15:07:35 [Generic] Info: [AceFlightProbe] hitscan AP hit z=4000 outcome=penetrated
+15:07:35 [Generic] Info: [AceFlightProbe] PASS hitscan AP baseline penetrated at plate center height
+15:07:35 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(0,0,4000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:35 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+15:07:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=18 velocity=85.4
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:07:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=74.1
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+15:07:36 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+15:07:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=82.4
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACEFlightPlate' mat=RHA angle=1.1 damage=81.631 overkill=89.855 loss=0.358 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+15:07:36 [Generic] Info: [AceFlightProbe] flight AP hit z=3906.1 predicted z=3906.1 hitscan z=4000 flightTime=1.31s
+15:07:36 [Generic] Info: [AceFlightProbe] PASS FlightMode AP drop matches pure model prediction
+15:07:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(0,0,4000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+15:07:36 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+15:07:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' fired APHE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=96
+15:07:36 [Generic] Info: [ACE] AceCombatEffects spall[APHE penetration]: traces=50 hits=0 velocity=92.7
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' APHE hit 'ACEFlightPlate' mat=RHA angle=0.7 damage=71.427 overkill=67.827 loss=0.424 kill=False ricochet=False continue=True health=952 armour=48.3mm
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC': APHE fuse detonated at 10777.44,0,3925.612.
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceCombatEffects [APHE fuse]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.8 sound=event='sounds/acf_other/explosions/ambient/medium/close/close2.sound' source='acf_other/explosions/ambient/medium/close/close2.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceCombatEffects HE[APHE fuse]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 iterations=1
+15:07:36 [Generic] Info: [AceFlightProbe] APHE fuse detonation x=10777.4 (pen plate front 9997.5, delay 0.05s)
+15:07:36 [Generic] Info: [AceFlightProbe] PASS FlightMode APHE fuse detonated by flight time behind plate
+15:07:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(0,0,4000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+15:07:36 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+15:07:36 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.8 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+15:07:36 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 iterations=1
+15:07:36 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+15:07:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=754.9 m/s projMass=18.523kg filler=3.3kg ammoLeft=95
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACEFlightPlateTall' mat=RHA angle=5 damage=4.677 overkill=0 loss=1 kill=False ricochet=False continue=False health=10010.2 armour=50mm
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 9997.5,0,4875.107 (filler=3.3kg).
+15:07:37 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.8 sound=event='sounds/acf_other/explosions/ambient/medium/close/close4.sound' source='acf_other/explosions/ambient/medium/close/close4.mp3' ok=True
+15:07:37 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=15.223kg blastPenMul=1 radius=467.1in damaged=1 iterations=1
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=754.9 m/s projMass=18.523kg filler=3.3kg ammoLeft=94
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACEFlightPlateTall' mat=RHA angle=4.6 damage=4.003 overkill=0 loss=1 kill=False ricochet=False continue=False health=10010.9 armour=50mm
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 9997.5,0,4838.552 (filler=3.3kg).
+15:07:37 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.8 sound=event='sounds/acf_other/explosions/ambient/medium/close/close2.sound' source='acf_other/explosions/ambient/medium/close/close2.mp3' ok=True
+15:07:37 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=15.223kg blastPenMul=1 radius=467.1in damaged=1 iterations=1
+15:07:37 [Generic] Info: [AceFlightProbe] lobbed HE hitscan z=4875.1 flight z=4838.6 predicted z=4838.6
+15:07:37 [Generic] Info: [AceFlightProbe] PASS lobbed HE FlightMode drop matches prediction and sits below hitscan line
+15:07:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(0,0,4000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(0,0,4000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+15:07:37 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+15:07:37 [Generic] Info: [ACE] AceDebris: spawned 12 chunks for killed 'ACECombat_PlateKill' (area=270900cm2 radius=100in).
+15:07:37 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill debris chunks=12 (plate wreck hidden, debris carries the visual).
+15:07:37 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
+15:07:37 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+15:07:37 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+15:07:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+15:07:37 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+15:07:37 [Generic] Info: [AceFlightProbe] PASS (flight drop matches pure model, APHE time fuse, lobbed HE, cleanup)
+15:07:37 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+15:07:38 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+15:07:39 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+# probe-run: marker matched (/\[AceFlightProbe\] (PASS \(|FAIL)/): 15:07:37 [Generic] Info: [AceFlightProbe] PASS (flight drop matches pure model, APHE time fuse, lobbed HE, cleanup); holding 2.0s
+15:07:39 [engine/ResourceSystem] Warn: Error loading resource file "materials/generic/rubber_a.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from hydraulics/tool_engine_spring_1m.vmdl
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceFlightProbe (Deleted 'ProbeRun_AceFlightProbe')
+15:07:40 [Generic] Warn: A OrientationGizmoSceneObject drew nothing in a view its drawing wasn't recorded for (Translucent overlay, view e4f0e68b capture 01b5ffaf): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these.
+# probe-run: timing: total 80.8s, editor-ready 0.2s, relaunch+play-start 53.1s, setup 0.0s, wait 25.9s, ui 0.1s, stop+cleanup 1.5s
+# probe-run: RESULT OK (exit 0)

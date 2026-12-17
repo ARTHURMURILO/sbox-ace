@@ -1,0 +1,28 @@
+# Task-27 orientation diagnostic (scrub at normalized times 0/0.25/0.5/0.75/1.0)
+# project /tmp/asset-anim-probe, probe AnimationDiag2Probe, engine 26.12.15b, 2026-12-16 00:25 local
+# raw transcript: /tmp/asset-anim-diag2.log
+# baseline_full = FBX with import_rotation [-90,0,-90]; import0_full = same FBX with import_rotation 0;
+# prerot_full/prerot_varying = axis correction baked into FBX, import_rotation 0 (full / varying animation channels).
+
+00:25:06 [Generic] Info: [AnimDiag2] begin; variants=baseline_full,import0_full,prerot_full,prerot_varying
+00:25:08 [Generic] Info: [AnimDiag2] REST variant=baseline_full rootPos=(0,0,0) rootFwd=(1,-0,-0) rootLeft=(0,0,1) barrelPos=(35.933,-0,-0) revFwd=(1,-0,-0) revLeft=(0,0,1)
+00:25:08 [Generic] Info: [AnimDiag2] START variant=baseline_full Sequence.Name='shoot' Duration=0.542
+00:25:08 [Generic] Info: [AnimDiag2] REST variant=import0_full rootPos=(0,0,0) rootFwd=(-0,1,0) rootLeft=(1,0,0) barrelPos=(-0,35.933,-0) revFwd=(-0,1,0) revLeft=(1,0,0)
+00:25:08 [Generic] Info: [AnimDiag2] START variant=import0_full Sequence.Name='shoot' Duration=0.542
+00:25:08 [Generic] Info: [AnimDiag2] REST variant=prerot_full rootPos=(0,0,0) rootFwd=(1,0,0) rootLeft=(0,0,1) barrelPos=(35.933,-0,0) revFwd=(1,0,-0) revLeft=(0,0,1)
+00:25:08 [Generic] Info: [AnimDiag2] START variant=prerot_full Sequence.Name='shoot' Duration=0.542
+00:25:08 [Generic] Info: [AnimDiag2] REST variant=prerot_varying rootPos=(0,0,0) rootFwd=(1,0,0) rootLeft=(0,0,1) barrelPos=(35.933,-0,0) revFwd=(1,0,-0) revLeft=(0,0,1)
+00:25:08 [Generic] Info: [AnimDiag2] START variant=prerot_varying Sequence.Name='shoot' Duration=0.542
+00:25:11 [Generic] Info: [AnimDiag2] tn=0.00 variant=baseline_full seqTn=0 seqTime=0 rootPos=(0,0,0) rootFwd=(0,1,0) rootLeft=(1,-0,0) rootAngDeg=90 barrelPos=(0,35.93,-0) barrelDelta=50.82 revFwd=(0,1,0) revLeft=(1,-0,0) revAngDeg=90
+00:25:11 [Generic] Info: [AnimDiag2] tn=0.00 variant=import0_full seqTn=0 seqTime=0 rootPos=(0,0,0) rootFwd=(0,1,0) rootLeft=(1,-0,0) rootAngDeg=0 barrelPos=(0,35.93,-0) barrelDelta=0 revFwd=(0,1,0) revLeft=(1,-0,0) revAngDeg=0
+00:25:11 [Generic] Info: [AnimDiag2] tn=0.00 variant=prerot_full seqTn=0 seqTime=0 rootPos=(0,0,0) rootFwd=(1,0,0) rootLeft=(0,0,1) rootAngDeg=0 barrelPos=(35.93,-0,0) barrelDelta=0 revFwd=(1,0,0) revLeft=(0,0,1) revAngDeg=0
+00:25:11 [Generic] Info: [AnimDiag2] tn=0.00 variant=prerot_varying seqTn=0 seqTime=0 rootPos=(0,0,0) rootFwd=(1,0,0) rootLeft=(0,0,1) rootAngDeg=0 barrelPos=(35.93,-0,0) barrelDelta=0 revFwd=(1,0,0) revLeft=(0,0,1) revAngDeg=0
+00:25:13 [Generic] Info: [AnimDiag2] tn=1.00 variant=baseline_full seqTn=1 seqTime=0.542 rootPos=(0,0,0) rootFwd=(0,1,0) rootLeft=(1,-0,0) rootAngDeg=90 barrelPos=(0,27.91,-0) barrelDelta=45.5 revFwd=(0,1,-0) revLeft=(-0,-0,-1) revAngDeg=180
+00:25:13 [Generic] Info: [AnimDiag2] tn=1.00 variant=import0_full seqTn=1 seqTime=0.542 rootPos=(0,0,0) rootFwd=(0,1,0) rootLeft=(1,-0,0) rootAngDeg=0 barrelPos=(0,27.91,-0) barrelDelta=8.02 revFwd=(0,1,-0) revLeft=(-0,-0,-1) revAngDeg=90
+00:25:13 [Generic] Info: [AnimDiag2] tn=1.00 variant=prerot_full seqTn=1 seqTime=0.542 rootPos=(0,0,0) rootFwd=(1,0,0) rootLeft=(0,0,1) rootAngDeg=0 barrelPos=(27.91,-0,0) barrelDelta=8.02 revFwd=(1,0,0) revLeft=(0,-1,0) revAngDeg=90
+00:25:13 [Generic] Info: [AnimDiag2] tn=1.00 variant=prerot_varying seqTn=1 seqTime=0.542 rootPos=(0,0,0) rootFwd=(1,0,0) rootLeft=(0,0,1) rootAngDeg=0 barrelPos=(27.91,-0,0) barrelDelta=8.02 revFwd=(1,0,0) revLeft=(0,-1,0) revAngDeg=90
+00:25:13 [Generic] Info: [AnimDiag2] SUMMARY variant=baseline_full duration=0.542 rootMaxPosDelta=0 rootMaxAngleDeg=90 barrelMaxDelta=50.817 revolverMaxAngleDeg=180
+00:25:13 [Generic] Info: [AnimDiag2] SUMMARY variant=import0_full duration=0.542 rootMaxPosDelta=0 rootMaxAngleDeg=0.02 barrelMaxDelta=8.02 revolverMaxAngleDeg=90
+00:25:13 [Generic] Info: [AnimDiag2] SUMMARY variant=prerot_full duration=0.542 rootMaxPosDelta=0 rootMaxAngleDeg=0.03 barrelMaxDelta=8.02 revolverMaxAngleDeg=90
+00:25:13 [Generic] Info: [AnimDiag2] SUMMARY variant=prerot_varying duration=0.542 rootMaxPosDelta=0 rootMaxAngleDeg=0.03 barrelMaxDelta=8.02 revolverMaxAngleDeg=90
+00:25:13 [Generic] Info: [AnimDiag2] DONE

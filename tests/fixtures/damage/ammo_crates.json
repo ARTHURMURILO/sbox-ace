@@ -1,0 +1,441 @@
+{
+  "meta": {
+    "source": "ArmoredCombatExtended (ACE) ammocrates",
+    "ace_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "generated_by": "sbox-ace/tools/data-gen/generate_ammo_crates.py",
+    "provenance": "ACE is MIT (Copyright (c) 2022 Mr Marty); derived data from the reference repo.",
+    "description": "Ammo crate definitions (dimensions in Source inches) from ammocrates.lua DefineAmmoCrate entries plus legacy modular crates from acfcratelist.lua."
+  },
+  "crates": [
+    {
+      "id": "Ammo1x1x2",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_1x1x2.mdl",
+      "weight_kg": 10.0,
+      "length_in": 14.416653,
+      "width_in": 22.871534,
+      "height_in": 12.22547,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo1x1x4",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_1x1x4.mdl",
+      "weight_kg": 20.0,
+      "length_in": 14.416653,
+      "width_in": 45.500008,
+      "height_in": 12.22547,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo1x1x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_1x1x6.mdl",
+      "weight_kg": 30.0,
+      "length_in": 14.416653,
+      "width_in": 66.94278,
+      "height_in": 12.17597,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo1x1x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_1x1x8.mdl",
+      "weight_kg": 40.0,
+      "length_in": 14.416653,
+      "width_in": 89.584518,
+      "height_in": 12.141979,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x2x1",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x2x1.mdl",
+      "weight_kg": 20.0,
+      "length_in": 22.960443,
+      "width_in": 8.5,
+      "height_in": 20.889492,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x2x2",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x2x2.mdl",
+      "weight_kg": 40.0,
+      "length_in": 20.5,
+      "width_in": 24.781265,
+      "height_in": 21.528004,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x2x4",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x2x4.mdl",
+      "weight_kg": 80.0,
+      "length_in": 23.381264,
+      "width_in": 45.5,
+      "height_in": 20.861338,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x2x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_2x2x6.mdl",
+      "weight_kg": 120.0,
+      "length_in": 25.90649,
+      "width_in": 68.293823,
+      "height_in": 22.772511,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x2x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_2x2x8.mdl",
+      "weight_kg": 160.0,
+      "length_in": 25.90649,
+      "width_in": 91.321205,
+      "height_in": 22.898911,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x3x1",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x3x1.mdl",
+      "weight_kg": 30.0,
+      "length_in": 34.88353,
+      "width_in": 8.5,
+      "height_in": 20.889492,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x3x2",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x3x2.mdl",
+      "weight_kg": 60.0,
+      "length_in": 34.88353,
+      "width_in": 20.5,
+      "height_in": 20.889492,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x3x4",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x3x4.mdl",
+      "weight_kg": 120.0,
+      "length_in": 35.227417,
+      "width_in": 46.708878,
+      "height_in": 20.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x3x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x3x6.mdl",
+      "weight_kg": 180.0,
+      "length_in": 35.227402,
+      "width_in": 69.4786,
+      "height_in": 20.535498,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x3x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x3x8.mdl",
+      "weight_kg": 240.0,
+      "length_in": 35.227402,
+      "width_in": 91.384796,
+      "height_in": 20.535498,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x4x1",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x4x1.mdl",
+      "weight_kg": 40.0,
+      "length_in": 47.994637,
+      "width_in": 8.5,
+      "height_in": 20.889492,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x4x2",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x4x2.mdl",
+      "weight_kg": 80.0,
+      "length_in": 45.5,
+      "width_in": 23.381268,
+      "height_in": 20.861338,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x4x4",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x4x4.mdl",
+      "weight_kg": 160.0,
+      "length_in": 48.338524,
+      "width_in": 46.708878,
+      "height_in": 20.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x4x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x4x6.mdl",
+      "weight_kg": 240.0,
+      "length_in": 48.338524,
+      "width_in": 69.375534,
+      "height_in": 20.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo2x4x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_2x4x8.mdl",
+      "weight_kg": 320.0,
+      "length_in": 48.338524,
+      "width_in": 91.375534,
+      "height_in": 20.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo3x4x1",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_3x4x1.mdl",
+      "weight_kg": 60.0,
+      "length_in": 47.994637,
+      "width_in": 8.5,
+      "height_in": 33.000607,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo3x4x2",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_3x4x2.mdl",
+      "weight_kg": 120.0,
+      "length_in": 45.5,
+      "width_in": 23.381268,
+      "height_in": 33.013718,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo3x4x4",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_3x4x4.mdl",
+      "weight_kg": 240.0,
+      "length_in": 48.338524,
+      "width_in": 46.708878,
+      "height_in": 32.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo3x4x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_3x4x6.mdl",
+      "weight_kg": 360.0,
+      "length_in": 48.338524,
+      "width_in": 69.375534,
+      "height_in": 32.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo3x4x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_3x4x8.mdl",
+      "weight_kg": 480.0,
+      "length_in": 50.202568,
+      "width_in": 91.375534,
+      "height_in": 32.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x4x1",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_4x4x1.mdl",
+      "weight_kg": 80.0,
+      "length_in": 48.334381,
+      "width_in": 46.244804,
+      "height_in": 11.950006,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x4x2",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_4x4x2.mdl",
+      "weight_kg": 160.0,
+      "length_in": 46.29818,
+      "width_in": 23.381268,
+      "height_in": 45.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x4x4",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_4x4x4.mdl",
+      "weight_kg": 320.0,
+      "length_in": 50.202568,
+      "width_in": 46.708878,
+      "height_in": 45.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x4x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_4x4x6.mdl",
+      "weight_kg": 480.0,
+      "length_in": 50.202568,
+      "width_in": 69.486656,
+      "height_in": 45.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x4x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammocrate_4x4x8.mdl",
+      "weight_kg": 640.0,
+      "length_in": 50.202568,
+      "width_in": 91.361649,
+      "height_in": 45.5,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x6x6",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_4x6x6.mdl",
+      "weight_kg": 720.0,
+      "length_in": 73.274414,
+      "width_in": 69.360962,
+      "height_in": 45.440872,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x6x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_4x6x8.mdl",
+      "weight_kg": 800.0,
+      "length_in": 73.274414,
+      "width_in": 91.361649,
+      "height_in": 45.424,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Ammo4x8x8",
+      "name": "Modular Ammo Crate",
+      "model": "models/ammocrates/ammo_4x8x8.mdl",
+      "weight_kg": 960.0,
+      "length_in": 95.190125,
+      "width_in": 91.361649,
+      "height_in": 45.627903,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "AmmoLarge",
+      "name": "Large Ammo Crate",
+      "model": "models/ammocrate_large.mdl",
+      "weight_kg": 1000.0,
+      "length_in": 53.150623,
+      "width_in": 55.965065,
+      "height_in": 52.612392,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "AmmoMedCube",
+      "name": "Medium cubic ammo crate",
+      "model": "models/ammocrate_medium_small.mdl",
+      "weight_kg": 80.0,
+      "length_in": 26.913317,
+      "width_in": 28.773201,
+      "height_in": 26.70826,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "AmmoMedium",
+      "name": "Medium Ammo Crate",
+      "model": "models/ammocrate_medium.mdl",
+      "weight_kg": 150.0,
+      "length_in": 52.339195,
+      "width_in": 28.773201,
+      "height_in": 26.70826,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "AmmoSmall",
+      "name": "Small Ammo Crate",
+      "model": "models/ammocrate_small.mdl",
+      "weight_kg": 10.0,
+      "length_in": 22.955019,
+      "width_in": 8.370775,
+      "height_in": 14.52159,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "AmmoSuperLarge",
+      "name": "Super Large Ammo Crate",
+      "model": "models/ammocrate_superlarge.mdl",
+      "weight_kg": 5000.0,
+      "length_in": 103.710205,
+      "width_in": 103.988159,
+      "height_in": 104.474785,
+      "source": "lua/acf/shared/ammocrates/acfcratelist.lua"
+    },
+    {
+      "id": "Shell100mm",
+      "name": "Modular Ammo Crate",
+      "model": "models/munitions/round_100mm.mdl",
+      "weight_kg": 10.0,
+      "length_in": 4.0,
+      "width_in": 4.0,
+      "height_in": 36.7,
+      "source": "lua/acf/shared/ammocrates/ammocrates.lua"
+    },
+    {
+      "id": "Shell120mm",
+      "name": "Modular Ammo Crate",
+      "model": "models/munitions/round_120mm.mdl",
+      "weight_kg": 15.0,
+      "length_in": 4.73,
+      "width_in": 4.73,
+      "height_in": 44.0,
+      "source": "lua/acf/shared/ammocrates/ammocrates.lua"
+    },
+    {
+      "id": "Shell120mmAP",
+      "name": "Modular Ammo Crate",
+      "model": "models/munitions/round_120mm_ap.mdl",
+      "weight_kg": 15.0,
+      "length_in": 4.73,
+      "width_in": 4.73,
+      "height_in": 44.0,
+      "source": "lua/acf/shared/ammocrates/ammocrates.lua"
+    },
+    {
+      "id": "Shell140mm",
+      "name": "Modular Ammo Crate",
+      "model": "models/munitions/round_130mm.mdl",
+      "weight_kg": 35.0,
+      "length_in": 5.52,
+      "width_in": 5.52,
+      "height_in": 50.0,
+      "source": "lua/acf/shared/ammocrates/ammocrates.lua"
+    },
+    {
+      "id": "Shell170mm",
+      "name": "Modular Ammo Crate",
+      "model": "models/munitions/round_200mm.mdl",
+      "weight_kg": 65.0,
+      "length_in": 6.7,
+      "width_in": 6.7,
+      "height_in": 60.7,
+      "source": "lua/acf/shared/ammocrates/ammocrates.lua"
+    },
+    {
+      "id": "Shell75mm",
+      "name": "Modular Ammo Crate",
+      "model": "models/munitions/round_75mm.mdl",
+      "weight_kg": 5.0,
+      "length_in": 3.0,
+      "width_in": 3.0,
+      "height_in": 31.0,
+      "source": "lua/acf/shared/ammocrates/ammocrates.lua"
+    }
+  ]
+}

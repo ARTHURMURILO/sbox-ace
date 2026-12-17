@@ -1,0 +1,359 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceLinkingProbe'], 'until': 'AceLinkingProbe\\] PASS \\(data compatibility', 'wait': None, 'timeout': 120.0, 'grep': None, 'all': False, 'log': '/tmp/probe_linking_pass3_ok2.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=305849
+# probe-run: added ProbeRun_AceLinkingProbe (AceLinkingProbe) id=841698a7-e3da-4cc8-90c2-8212481a9f47
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 306891; play will load the modified scene
+# probe-run: play started; collecting console...
+19:27:17 [Generic] Warn: Borealis.Vulkan: Frame 282 took 2.8 s; at 2.0 s: frame thread outside the device for 2035 ms; Graphics reached 317 of 317 flushed (317 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 95 -> 95 MiB
+19:27:18 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+19:27:18 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
+19:27:18 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
+19:27:18 [engine/ResourceSystem] Warn: Error loading resource file "materials/generic/rubber_a.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from hydraulics/tool_engine_spring_1m.vmdl
+19:27:19 [Generic] Warn: GameObject:Hud: Guid 0ee9aa09-f14a-45a7-ba72-cb7f5eb668b6 is already taken by GameObject:Hud - changing
+19:27:19 [Generic] Warn: Sandbox.ScreenPanel: Guid 42a0b84e-b84b-4e0f-9cae-4fa995ba60a2 is already taken by Sandbox.ScreenPanel - changing
+19:27:19 [Generic] Warn: Sandbox.HudLayer: Guid 14b7901f-78bd-4bdf-a260-847ffb944905 is already taken by Sandbox.HudLayer - changing
+19:27:19 [Generic] Warn: GameObject:Inventory: Guid b8908627-9bb6-45c0-a569-f7b2f4178cdd is already taken by GameObject:Inventory - changing
+19:27:19 [Generic] Warn: Sandbox.Inventory: Guid 914de9bf-f622-410e-9e7d-d4f931dbaf6c is already taken by Sandbox.Inventory - changing
+19:27:19 [Generic] Warn: GameObject:SpawnMenu: Guid 3a12d847-d64c-4b33-9e65-2d3e0e30b2cd is already taken by GameObject:SpawnMenu - changing
+19:27:19 [Generic] Warn: Sandbox.SpawnMenuHost: Guid a943a50a-1002-4369-94c6-466a91b25a1e is already taken by Sandbox.SpawnMenuHost - changing
+19:27:19 [Generic] Warn: GameObject:Scoreboard: Guid 5bda3404-e99b-4150-a69f-a50f3972ea7f is already taken by GameObject:Scoreboard - changing
+19:27:19 [Generic] Warn: Sandbox.UI.Scoreboard: Guid 32e5d35e-d6ea-492c-836f-f90910c7621a is already taken by Sandbox.UI.Scoreboard - changing
+19:27:19 [Generic] Warn: GameObject:Notices: Guid a96fed1d-73cb-4a49-8d89-917352eb64b8 is already taken by GameObject:Notices - changing
+19:27:19 [Generic] Warn: Sandbox.UI.Notices: Guid 733df95c-3c8c-470f-b405-fec409305782 is already taken by Sandbox.UI.Notices - changing
+19:27:19 [Generic] Warn: GameObject:CloudLoadRing: Guid ec4456d1-df73-4613-aa9a-9dff58bd05bf is already taken by GameObject:CloudLoadRing - changing
+19:27:19 [Generic] Warn: Sandbox.CloudLoadRing: Guid 94c1625b-7253-417c-9aeb-593e185ed089 is already taken by Sandbox.CloudLoadRing - changing
+19:27:19 [Generic] Warn: GameObject:Vitals: Guid 305ce650-6442-44cf-b1b5-aa441f73705b is already taken by GameObject:Vitals - changing
+19:27:19 [Generic] Warn: Sandbox.Vitals: Guid ec513cb5-7e44-4efc-b71a-f1353f4a8443 is already taken by Sandbox.Vitals - changing
+19:27:19 [Generic] Warn: GameObject:Drag Handler: Guid 897024e9-d858-446b-8f90-c35c8f5421b9 is already taken by GameObject:Drag Handler - changing
+19:27:19 [Generic] Warn: Sandbox.DragHandler: Guid 912c2e25-f998-4041-a59d-a48f20749936 is already taken by Sandbox.DragHandler - changing
+19:27:19 [Generic] Warn: GameObject:Ownables: Guid 78115e94-766a-4ae8-afc2-3b6de76dcf8f is already taken by GameObject:Ownables - changing
+19:27:19 [Generic] Warn: Sandbox.OwnerLabel: Guid db75cc70-434d-4579-979c-551366af1b76 is already taken by Sandbox.OwnerLabel - changing
+19:27:19 [Generic] Warn: GameObject:Kill Feed: Guid e3f5abac-7509-4728-851f-3a54863d8229 is already taken by GameObject:Kill Feed - changing
+19:27:19 [Generic] Warn: Sandbox.Feed: Guid 04d274d7-eb38-4009-b6e2-48960303da13 is already taken by Sandbox.Feed - changing
+19:27:19 [Generic] Warn: GameObject:Tool Info: Guid 22522db6-d19d-4b96-9cbb-22d76110f335 is already taken by GameObject:Tool Info - changing
+19:27:19 [Generic] Warn: Sandbox.ToolInfoPanel: Guid 1e8c196e-8b93-410c-8701-639ff286baa8 is already taken by Sandbox.ToolInfoPanel - changing
+19:27:19 [Generic] Warn: GameObject:Builder Radial Menu: Guid 678e19c0-2371-460b-9816-d6a6c0e31953 is already taken by GameObject:Builder Radial Menu - changing
+19:27:19 [Generic] Warn: Sandbox.BuilderRadialMenu: Guid a8abd52e-1de9-4c98-8858-0410aa6e46bf is already taken by Sandbox.BuilderRadialMenu - changing
+19:27:19 [Generic] Warn: GameObject:PressableHud: Guid 0794a1ac-7ea2-44c9-8eb5-57cbbb795a0c is already taken by GameObject:PressableHud - changing
+19:27:19 [Generic] Warn: Sandbox.PressableHud: Guid 3eda3db6-6667-4d2b-a26d-c070b30c2181 is already taken by Sandbox.PressableHud - changing
+19:27:19 [Generic] Warn: GameObject:Camera: Guid 62b02f30-4fda-4941-9dc6-54f262f5bbfb is already taken by GameObject:Camera - changing
+19:27:19 [Generic] Warn: Sandbox.CameraComponent: Guid 5610e518-1725-4e23-b288-657db1b2e3ae is already taken by Sandbox.CameraComponent - changing
+19:27:19 [Generic] Warn: Sandbox.Tonemapping: Guid 4b7c2e91-6a3f-4d58-9e12-7f0c8a1d3b65 is already taken by Sandbox.Tonemapping - changing
+19:27:19 [Generic] Warn: DefaultTonemapping: Guid c2e5a7d0-18b4-4f9e-a3c6-5d2b9e0f7a14 is already taken by DefaultTonemapping - changing
+19:27:19 [Generic] Warn: Sandbox.Bloom: Guid 9cf19b34-2b2b-4328-b1e4-cb0a69c18988 is already taken by Sandbox.Bloom - changing
+19:27:19 [Generic] Warn: Sandbox.Vignette: Guid 93d41975-e8b1-4f98-a867-82c456cc5eb6 is already taken by Sandbox.Vignette - changing
+19:27:19 [Generic] Warn: Sandbox.AmbientOcclusion: Guid 3d41823e-92f0-471a-b80b-c1ec3da0704c is already taken by Sandbox.AmbientOcclusion - changing
+19:27:19 [Generic] Warn: Sandbox.Highlight: Guid 10ef5b9d-4593-41fc-9be6-11997e71e7d8 is already taken by Sandbox.Highlight - changing
+19:27:19 [Generic] Warn: Sandbox.ScreenSpaceReflections: Guid bcb99eb5-8b38-4d97-b54c-547da06c3032 is already taken by Sandbox.ScreenSpaceReflections - changing
+19:27:19 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+19:27:21 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.007s)
+19:27:21 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+19:27:22 [Generic] Info: CleanupSystem: Captured baseline with 431 objects.
+19:27:22 [Generic] Info: CleanupSystem: Captured baseline with 431 objects.
+19:27:22 [Generic] Warn: Agent skill: couldn't run <sbox-install>/bin/managed/sbox-cli: An error occurred trying to start process '<sbox-install>/bin/managed/sbox-cli' with working directory '<sbox-install>'. No such file or directory
+19:27:23 [Generic] Warn: Borealis.Vulkan: Frame 285 took 4.3 s; at 4.0 s: frame thread outside the device for 1 ms; Graphics reached 369 of 369 flushed (369 submitted), Compute reached 1 of 1 flushed (1 submitted); since the frame began 51 driver allocations and 0 frees, reserved 154 -> 701 MiB; image 0 acquired 399 ms ago, given back, not submitted for yet
+19:27:24 [Generic] Info: Gave back 1159 MiB of the managed heap after a scene's load (1527 MiB committed, 236 ms)
+19:27:24 [Generic] Info: Gave back 48 MiB of the managed heap after a scene's load (1479 MiB committed, 102 ms)
+19:27:24 [Generic] Info: game.load success facepunch.sandbox 22064ms [start=0, teardown=9, reset=634, fetch=3, install=0, assemblies=70, resources=5039, fonts=116, scene=16189]
+19:27:24 [Generic] Info: 👋 Player has joined the game
+19:27:24 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
+19:27:29 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=17; unrelated scene rigs are ignored by the checks)
+19:27:29 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+19:27:29 [Generic] Warn: Borealis.Vulkan: Frame 297 took 4.7 s; at 4.0 s: frame thread outside the device for 3985 ms; Graphics reached 1018 of 1018 flushed (1018 submitted), Compute reached 45 of 45 flushed (45 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1443 -> 1443 MiB
+19:27:29 [Generic] Info: [AceLinkingProbe] begin (gun link/fire/unlink, rack spawn/link/launch, refusals, legacy path)
+19:27:29 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+19:27:29 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS missile specs present (SPG-9 ASR, SRAAM AAM, FIM-92 SAM, 5V55 SAM)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR allows HE
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR allows HEAT
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR allows HESH
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR refuses HEATFS (AmmoBlacklist UAR)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR refuses APFSDS (AmmoBlacklist UAR)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR refuses THEATFS (AmmoBlacklist UAR)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: Refill is not a missile round
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: AAM allows HE
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: AAM refuses HEAT (AmmoBlacklist AAM)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: AAM refuses HESH (AmmoBlacklist AAM)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: FIM-92 SAM refuses HEAT
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: IsWeaponRoundAllowed(SPG-9 ASR, HEAT) true
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: IsWeaponRoundAllowed(SPG-9 ASR, HEATFS) false
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: IsWeaponRoundAllowed(SRAAM AAM, HEAT) false
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: IsWeaponRoundAllowed(100mmC, HE) true
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: IsWeaponRoundAllowed(100mmC, HEATFS) false
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: IsWeaponRoundAllowed(100mmC, FL) false (runtime rejects FL)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: AllowedRoundsForWeapon(SPG-9 ASR) has HEAT, not HEATFS
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: AllowedRoundsForWeapon(SRAAM AAM) has HE, not HEAT
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: 1x FIM-92 rack MagSize=1 (FIM-92 default spawns capacity 1)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: 2x FIM-92 rack MagSize=2 (used by Mistral's default rack)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: 2x SRAAM rack MagSize=2 (SRAAM default spawns capacity 2)
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: 1x SPG9 rack MagSize=1
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SPG-9 ASR preferred rack is 1x SPG9
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: SRAAM AAM preferred rack is 2x SRAAM
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: FIM-92 SAM preferred rack is 1x FIM-92
+19:27:29 [Generic] Info: [AceLinkingProbe] PASS data: 5V55 SAM preferred rack is 1xRK
+19:27:29 [Generic] Info: [AceLinkingProbe] note: FIM-92's default rack is the single 1x FIM-92 (capacity 1); 2x FIM-92 and 2x SRAAM are the capacity-2 racks.
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+19:27:30 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+19:27:30 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun spawned via SpawnGunProp (100mmC, MaxAmmo 3) via spawner
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun starts empty with spawn round AP
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS scalable crate reports IsScalable
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS scalable crate LoadoutConfigured=true
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS scalable crate configured 100mmC/HE (got 100mmC/HE)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS scalable crate spawns full at capacity=450
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS scalable crate stores loadout 40/70/500
+19:27:30 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (100mmC/HE) to gun '100mmC'.
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': reloaded 3 rounds from linked crate (3/3 ready, HE).
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS AceAmmoLink.Link(gun, scalable crate) accepted: ''
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun.LinkedStore points at the crate after link
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun adopted crate round HE on link (got HE)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun auto-reloaded to MaxAmmo=3 on link (got 3)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS crate depleted by link reload (450 -> 447, expected -3)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun adopted crate loadout 40/70/500 on link (got 40/70/500)
+19:27:30 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+19:27:30 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=24 velocity=85.4
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+19:27:30 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=74.1
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+19:27:30 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=451.6 m/s projMass=29.76kg filler=0.825kg ammoLeft=2
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=451.6 m/s projMass=29.76kg filler=0.825kg ammoLeft=1
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=451.6 m/s projMass=29.76kg filler=0.825kg ammoLeft=0
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun fired its 3 ready rounds
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun ammo 0 after ready rounds (got 0)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS crate untouched while firing ready rounds (447 -> 447)
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': auto-loaded 3 rounds from linked crate (444 left in store).
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=451.6 m/s projMass=29.76kg filler=0.825kg ammoLeft=2
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS empty linked gun auto-loaded from crate and fired: ''
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS after auto-load+shot gun ammo is 2 (got 2)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS auto-load drew 3 rounds from crate (447 -> 444)
+19:27:30 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+19:27:30 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun link refuses wrong-weapon crate (20mmAC AP): got 'wrong ammo type: crate is configured for '20mmAC', gun is '100mmC''
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun link refuses disallowed round HEATFS: got 'wrong ammo type: round 'HEATFS' is not allowed for '100mmC''
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS spawned Refill crate reports RoundType=Refill
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun link refuses Refill crate: got 'Refill crates cannot be linked to weapons'
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS link refuses two ammo crates: got 'link needs one weapon (gun/rack) and one ammo crate'
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun link with null caller denied: got 'access denied for ammo crate'
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun unlink with null caller denied: got 'access denied for ammo crate'
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS pre-mutation link refusals kept existing gun.LinkedStore
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS pre-mutation link refusals kept gun.RoundType=HE
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS pre-mutation link refusals did not draw from crate
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun link refuses out-of-range crate: got 'linked ammo crate too far (700in > 512in)'
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS failed out-of-range link rolls back to previous gun link (LinkedStore is other)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS failed out-of-range link keeps gun.RoundType=HE (got HE)
+19:27:30 [Generic] Info: [ACE] AceAmmoLink: unlinked gun '100mmC' from crate ''.
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS AceAmmoLink.Unlink(gun, crate) accepted: ''
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS gun.LinkedStore cleared on unlink
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=451.6 m/s projMass=29.76kg filler=0.825kg ammoLeft=1
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=451.6 m/s projMass=29.76kg filler=0.825kg ammoLeft=0
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS unlinked gun spends its 2 ready rounds (got 0)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS unlinked empty gun denies fire with 'no ammo' (got 'no ammo')
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS unlinked fire did not touch the crate
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': reloaded to 3 rounds (HE).
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS unlinked reload refills to MaxAmmo compat (3/3, err='')
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS unlinked reload did not touch the crate
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS unlink on already-unlinked gun refused: got 'that gun is not linked to this crate'
+19:27:30 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+19:27:30 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+19:27:30 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.8 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+19:27:30 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 iterations=1
+19:27:30 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_SPG9: spawned empty (LoadedCount=0, got 0)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_SPG9: no warhead/round set at spawn (got '')
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_SPG9: RackId resolves to a rack def ('1x SPG9')
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_SPG9: Capacity equals rack-def MagSize (1, got 1)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_SPG9: spawned preferred rack '1x SPG9' (got '1x SPG9')
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS SPG-9 scalable crate capacity >= 2 (400)
+19:27:30 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (SPG-9 ASR/HE) to rack 'SPG-9 ASR'.
+19:27:30 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': loaded 1 missile(s) from linked crate (1/1, round=HE).
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS AceAmmoLink.Link(rack, SPG-9 crate) accepted: ''
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS rack.LinkedStore points at the crate after link
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS rack loaded up to capacity=1 (got 1)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS crate depleted by rack load (400 -> 399, expected -1)
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS rack adopted crate round HE (got 'HE')
+19:27:30 [Generic] Info: [AceLinkingProbe] PASS rack adopted crate loadout 12/70/1500 (got 12/70/1500)
+19:27:30 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+19:27:31 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+19:27:31 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+19:27:31 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+19:27:31 [Generic] Info: [ACE] AceDebris: spawned 12 chunks for killed 'ACECombat_PlateKill' (area=270900cm2 radius=100in).
+19:27:31 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill debris chunks=12 (plate wreck hidden, debris carries the visual).
+19:27:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
+19:27:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+19:27:31 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+19:27:31 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+19:27:31 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:31 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact (0 left on rack).
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS SPG-9 rack launch from linked LoadoutConfigured crate: ''
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS launched missile id SPG-9 ASR (got SPG-9 ASR)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS missile warhead adopted HE (got HE)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS missile adopted crate loadout 12/70/1500 (got 12/70/1500)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS missile fuse Contact from crate (got Contact)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS Dumb guidance: no AceGuidance attached
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS launched missile reports IsLaunched
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS rack LoadedCount decremented by 1 on successful launch (1 -> 0, launched=True)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS empty rack + empty crate launch denied
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS denied launch returns a null missile
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS empty rack + empty crate error mentions 'rack empty' (got 'rack empty: linked ammo crate is empty')
+19:27:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
+19:27:31 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_refusals: spawned empty (LoadedCount=0, got 0)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_refusals: no warhead/round set at spawn (got '')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_refusals: RackId resolves to a rack def ('1x SPG9')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_refusals: Capacity equals rack-def MagSize (1, got 1)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_refusals: spawned preferred rack '1x SPG9' (got '1x SPG9')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS rack link refuses wrong-weapon crate (100mmC AP): got 'wrong ammo type: crate is configured for '100mmC', rack carries 'SPG-9 ASR''
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS failed wrong-weapon rack link left rack unlinked/empty
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS SPG-9 rack link refuses HEATFS crate: got 'wrong ammo type: round 'HEATFS' is not allowed for missile 'SPG-9 ASR''
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS failed HEATFS rack link left rack unlinked/empty
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS failed HEATFS rack link did not draw from crate
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS SPG-9 launch refuses HEATFS-linked rack via ValidateLink
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS HEATFS launch denial returns null missile
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS HEATFS launch denial explains round mismatch (got 'wrong ammo type: 'HEATFS' cannot be used with missile 'SPG-9 ASR'')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS HEATFS launch denial did not consume LoadedCount
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS LoadFromLinkedStore refuses HEATFS-linked crate
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS LoadFromLinkedStore HEATFS error explains round mismatch (got 'wrong ammo type: 'HEATFS' cannot be used with missile 'SPG-9 ASR'')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS refused LoadFromLinkedStore drew nothing from crate
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS rack link refuses Refill crate: got 'Refill crates cannot be linked to weapons'
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS failed Refill rack link left rack unlinked/empty
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_5v55: spawned empty (LoadedCount=0, got 0)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_5v55: no warhead/round set at spawn (got '')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_5v55: RackId resolves to a rack def ('1xRK')
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_5v55: Capacity equals rack-def MagSize (1, got 1)
+19:27:31 [Generic] Info: [AceLinkingProbe] 5V55 spawned rack RackId='1xRK' Capacity=1 WarheadRoundType=''
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 scalable crate capacity >= 1 (8)
+19:27:31 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (5V55 SAM/HE) to rack '5V55 SAM'.
+19:27:31 [Generic] Info: [ACE] AceMissileRack '5V55 SAM': loaded 1 missile(s) from linked crate (1/1, round=HE).
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS AceAmmoLink.Link(rack, 5V55 crate) accepted: ''
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 rack loaded to capacity=1 (got 1)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 crate depleted by rack load (8 -> 7)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 rack adopted crate round HE (got 'HE')
+19:27:31 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+19:27:31 [Generic] Info: [ACE] AceMissile '5V55 SAM': visual ModelRenderer asset='models/missiles/5V55.vmdl' bones=0 anims=0 bounds=(0.1363,-0.4841,-0.0784)x(30.7239,275.5699,30.7333)
+19:27:31 [Generic] Info: [ACE] AceMissile '5V55 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:31 [Generic] Info: [ACE] AceMissileRack '5V55 SAM': launched round=HE fuse=Contact (0 left on rack).
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 rack launch (Dumb/Contact) from linked LoadoutConfigured crate: ''
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 missile id correct (got 5V55 SAM)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 warhead adopted HE (got HE)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 missile adopted crate loadout 12/70/1500 (got 12/70/1500)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 missile fuse Contact from crate (got Contact)
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 Dumb guidance: no AceGuidance attached
+19:27:31 [Generic] Info: [AceLinkingProbe] PASS 5V55 rack LoadedCount decremented by 1 on successful launch (1 -> 0, launched=True)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_fim92: spawned empty (LoadedCount=0, got 0)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_fim92: no warhead/round set at spawn (got '')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_fim92: RackId resolves to a rack def ('1x FIM-92')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_fim92: Capacity equals rack-def MagSize (1, got 1)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_fim92: spawned preferred rack '1x FIM-92' (got '1x FIM-92')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 scalable crate capacity >= 2 (2646)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 crate carries guidance Infrared / fuse Contact
+19:27:32 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (FIM-92 SAM/HE) to rack 'FIM-92 SAM'.
+19:27:32 [Generic] Info: [ACE] AceMissileRack 'FIM-92 SAM': loaded 1 missile(s) from linked crate (1/1, round=HE).
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS AceAmmoLink.Link(rack, FIM-92 crate) accepted: ''
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 rack loaded to capacity=1 (got 1)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 crate depleted by rack load (2646 -> 2645)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 rack adopted crate round HE (got 'HE')
+19:27:32 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+19:27:32 [engine/ResourceSystem] Warn: Error loading resource file "materials/ace_missing/models_missiles_eyeglass.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from models/missiles/fim_92.vmdl
+19:27:32 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM': visual ModelRenderer asset='models/missiles/fim_92.vmdl' bones=0 anims=0 bounds=(0,-0.7358,0)x(8.9272,59.0469,8.9272)
+19:27:32 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:32 [Generic] Info: [ACE] AceMissileRack 'FIM-92 SAM': launched round=HE fuse=Contact (0 left on rack).
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 rack launch (Infrared/Contact) from linked LoadoutConfigured crate: ''
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 missile id correct (got FIM-92 SAM)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 warhead adopted HE (got HE)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 missile adopted crate loadout 12/70/1500 (got 12/70/1500)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 missile fuse Contact from crate (got Contact)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS Infrared guidance: AceGuidance attached to FIM-92 missile
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS guidance SeekerType is Infrared (got 'Infrared')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 missile reports IsLaunched
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 rack LoadedCount decremented to 0 after launch (got 0)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 rack empty before fallback auto-draw (LoadedCount=0)
+19:27:32 [Generic] Info: [ACE] AceMissileRack 'FIM-92 SAM': loaded 1 missile(s) from linked crate (1/1, round=HE).
+19:27:32 [Generic] Warn: [ACE] AceMissileRack 'FIM-92 SAM': guidance 'Antimissile' is not ported; launching unguided.
+19:27:32 [Generic] Warn: [ACE] AceMissileRack 'FIM-92 SAM': fuse 'Overshoot' is not ported; using Contact.
+19:27:32 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM': visual ModelRenderer asset='models/missiles/fim_92.vmdl' bones=0 anims=0 bounds=(0,-0.7358,0)x(8.9272,59.0469,8.9272)
+19:27:32 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:32 [Generic] Info: [ACE] AceMissileRack 'FIM-92 SAM': launched round=HE fuse=Contact (0 left on rack).
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 empty rack auto-draws from linked LoadoutConfigured crate and launches: ''
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 auto-draw consumed 1 missile (2645 -> 2644)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 fallback warhead HE (got HE)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS unsupported guidance 'Antimissile' falls back to unguided (no AceGuidance)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS unsupported fuse 'Overshoot' falls back to Contact (got Contact)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 rack LoadedCount 0 after fallback launch (got 0)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 empty rack + empty crate launch denied
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 denied launch returns null missile
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS FIM-92 empty rack + empty crate error mentions 'rack empty' (got 'rack empty: linked ammo crate is empty')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_sraam: spawned empty (LoadedCount=0, got 0)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_sraam: no warhead/round set at spawn (got '')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_sraam: RackId resolves to a rack def ('2x SRAAM')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_sraam: Capacity equals rack-def MagSize (2, got 2)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS ace_linking_probe_rack_sraam: spawned preferred rack '2x SRAAM' (got '2x SRAAM')
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS SRAAM default rack (2x SRAAM) spawns Capacity=2 (got 2)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS AAM rack link refuses HEAT crate: got 'wrong ammo type: round 'HEAT' is not allowed for missile 'SRAAM AAM''
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS failed AAM HEAT link left rack unlinked/empty
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS SRAAM scalable crate capacity >= 2 (162)
+19:27:32 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (SRAAM AAM/HE) to rack 'SRAAM AAM'.
+19:27:32 [Generic] Info: [ACE] AceMissileRack 'SRAAM AAM': loaded 2 missile(s) from linked crate (2/2, round=HE).
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS AceAmmoLink.Link(rack, SRAAM crate) accepted: ''
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS SRAAM rack loaded to capacity 2 (got 2)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS SRAAM crate depleted by 2 on load (162 -> 160)
+19:27:32 [Generic] Info: [AceLinkingProbe] PASS SRAAM rack adopted crate round HE (got 'HE')
+19:27:33 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+19:27:33 [Generic] Info: [ACE] AceMissile 'SRAAM AAM': visual SkinnedModelRenderer asset='models/missiles/arend/sraam_unfolded.vmdl' bones=2 anims=1 bounds=(0,-0.0127,-0.0038)x(109.04,8.9892,10.0545)
+19:27:33 [Generic] Info: [ACE] AceMissile 'SRAAM AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=3s).
+19:27:33 [Generic] Info: [ACE] AceMissileRack 'SRAAM AAM': launched round=HE fuse=Contact (1 left on rack).
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM first launch works: ''
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM first missile id correct (got SRAAM AAM)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM first missile warhead HE (got HE)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM first missile fuse Contact (got Contact)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM Dumb guidance: no AceGuidance on first missile
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM first missile adopted crate loadout 12/70/1500 (got 12/70/1500)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM LoadedCount 1 after first launch (got 1)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM second loaded missile came from link draw, crate unchanged by first launch
+19:27:33 [Generic] Info: [ACE] AceMissile 'SRAAM AAM': visual SkinnedModelRenderer asset='models/missiles/arend/sraam_unfolded.vmdl' bones=2 anims=1 bounds=(0,-0.0127,-0.0038)x(109.04,8.9892,10.0545)
+19:27:33 [Generic] Info: [ACE] AceMissile 'SRAAM AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=3s).
+19:27:33 [Generic] Info: [ACE] AceMissileRack 'SRAAM AAM': launched round=HE fuse=Contact (0 left on rack).
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM second launch works on capacity-2 rack: ''
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM second missile id correct (got SRAAM AAM)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM second missile warhead HE (got HE)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM second missile fuse Contact (got Contact)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM Dumb guidance: no AceGuidance on second missile
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM LoadedCount 0 after second launch (got 0)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM capacity-2 rack launched two missiles
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM crate ammo unchanged across both launches
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM third launch with empty crate denied
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM third denied launch returns null missile
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS SRAAM empty-crate launch error mentions 'rack empty' (got 'rack empty: linked ammo crate is empty')
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: SPG-9 ASR spec present
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: crate.Configure(SPG-9 ASR, HE) succeeded (capacity=162)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: crate stays LoadoutConfigured=false (pre-change probe pattern)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: legacy crate has ammo (162)
+19:27:33 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+19:27:33 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:33 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact (0 left on rack).
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: TryLaunch works with manual LoadedCount=1 and non-LoadoutConfigured crate: ''
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: missile warhead HE (got HE)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: rack's own loadout 10/60/2000 used, not crate fields (got 10/60/2000)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: fuse Contact (got Contact)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: AttachGuidance=false yields no AceGuidance
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: LoadedCount decremented to 0 (got 0)
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: empty rack does not auto-draw from a non-LoadoutConfigured crate
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: denied launch returns null missile
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: empty-rack error mentions 'rack empty' (got 'rack empty')
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS legacy path: denied launch did not draw from crate
+19:27:33 [Generic] Info: [AceLinkingProbe] PASS (data compatibility, gun link/reload/fire/unlink, rack spawn/capacity/link/refusals, LoadoutConfigured launch warhead/guidance/fuse, 5V55+FIM-92 IR, capacity-2 SRAAM double launch, legacy rack path, cleanup)
+# probe-run: marker matched (/AceLinkingProbe\] PASS \(data compatibility/): 19:27:33 [Generic] Info: [AceLinkingProbe] PASS (data compatibility, gun link/reload/fire/unlink, rack spawn/capacity/link/refusals, LoadoutConfigured launch warhead/guidance/fuse, 5V55+FIM-92 IR, capacity-2 SRAAM double launch, legacy rack; holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceLinkingProbe (Deleted 'ProbeRun_AceLinkingProbe')
+19:27:35 [Generic] Warn: A OrientationGizmoSceneObject drew nothing in a view its drawing wasn't recorded for (Translucent overlay, view 74630666 capture 0249d087): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these.
+# probe-run: timing: total 58.5s, editor-ready 0.1s, relaunch+play-start 40.6s, setup 0.0s, wait 16.8s, ui 0.1s, stop+cleanup 0.9s
+# probe-run: RESULT OK (exit 0)

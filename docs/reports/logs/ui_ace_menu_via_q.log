@@ -1,0 +1,36 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': None, 'wait': None, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ui_ace_menu_via_q.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': 'ace_armor', 'menu_hold': False, 'exec': None, 'press': ['spawnmenu@hold'], 'ui_shot': 'docs/reports/screenshots/ui_ace_menu_via_q.png', 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=125935
+# probe-run: play started; collecting console...
+# probe-run: equip ace_armor rc=0 result=equipped ace_armor
+# probe-run: press spawnmenu@hold rc=0 result=pressed spawnmenu (key Q, left held down)
+# probe-run: UI ready in 0.17s (menu=True, targets=['toolstab'])
+12:50:35 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+12:50:35 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.004s)
+12:50:35 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+12:50:35 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+12:50:35 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+12:50:35 [Generic] Info: Gave back 281 MiB of the managed heap after a scene's load (2069 MiB committed, 109 ms)
+12:50:35 [Generic] Info: 👋 Player has joined the game
+12:50:35 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+12:50:35 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+12:50:35 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+12:50:35 [Generic] Info: [ProbeRun] equip tool ace_armor
+12:50:36 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+12:50:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+12:50:36 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+# probe-run: UI screenshot saved -> sbox-ace/docs/reports/screenshots/ui_ace_menu_via_q.png
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+12:50:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=26 velocity=85.4
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+12:50:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=74.1
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+12:50:36 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+# probe-run: release spawnmenu rc=0 result=released spawnmenu (key Q)
+# probe-run: play stopped
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+12:50:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+12:50:36 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+# probe-run: timing: total 2.9s, editor-ready 0.1s, play-start 0.4s, setup 1.4s, wait 0.0s, ui 0.6s, stop+cleanup 0.4s
+# probe-run: RESULT OK (exit 0)

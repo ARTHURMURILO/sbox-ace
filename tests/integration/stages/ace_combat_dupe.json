@@ -1,0 +1,21 @@
+{
+  "title": "IT - ACE Combat + AD3 Dupe",
+  "ident": "it_ace_combat_dupe",
+  "startup_scene": "it/ace_combat_dupe.scene",
+  "sources": [
+    {
+      "kind": "workshop",
+      "id": "3848112733",
+      "include": ["advdupe3"]
+    },
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": ["ace/**"]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/ace_combat_dupe"
+    }
+  ]
+}

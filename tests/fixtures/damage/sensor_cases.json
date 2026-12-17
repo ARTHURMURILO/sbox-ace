@@ -1,0 +1,540 @@
+{
+  "irst_cases": [
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 0,
+            "detected": true,
+            "eff_heat": 384.43992887985775,
+            "index": 0,
+            "sweet": true
+          }
+        ]
+      },
+      "id": "irst/onaxis_hot",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 420,
+            "los_clear": true,
+            "pos_in": [
+              8000,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 9.9999999999999751,
+            "detected": true,
+            "eff_heat": 384.43992887985775,
+            "index": 0,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/outer_region",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 420,
+            "los_clear": true,
+            "pos_in": [
+              7878.4620240976637,
+              1389.1854213354427,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 0,
+            "detected": false,
+            "eff_heat": 22.883329099991535,
+            "index": 0,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/cold_below_threshold",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 25,
+            "los_clear": true,
+            "pos_in": [
+              8000,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 19.999999999999993,
+            "detected": false,
+            "eff_heat": 384.43992887985775,
+            "index": 0,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/beyond_cone",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 420,
+            "los_clear": true,
+            "pos_in": [
+              7517.5409662872671,
+              2736.1611466053496,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 14,
+            "detected": false,
+            "eff_heat": 36.613326559986454,
+            "index": 0,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/beyond_outer",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 40,
+            "los_clear": true,
+            "pos_in": [
+              7762.3658102079717,
+              1935.3751647973418,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 0,
+            "detected": false,
+            "eff_heat": 384.43992887985775,
+            "index": 0,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/los_blocked",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 420,
+            "los_clear": false,
+            "pos_in": [
+              8000,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 0,
+            "detected": false,
+            "eff_heat": 19.94919989839978,
+            "index": 0,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/far_falloff",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 420,
+            "los_clear": true,
+            "pos_in": [
+              90000,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "angle_deg": 0,
+            "detected": true,
+            "eff_heat": 384.43992887985775,
+            "index": 0,
+            "sweet": true
+          },
+          {
+            "angle_deg": 11.999999999999988,
+            "detected": true,
+            "eff_heat": 157.66658199983067,
+            "index": 1,
+            "sweet": false
+          }
+        ]
+      },
+      "id": "irst/two_targets",
+      "inputs": {
+        "candidates": [
+          {
+            "heat": 420,
+            "los_clear": true,
+            "pos_in": [
+              8000,
+              0,
+              0
+            ]
+          },
+          {
+            "heat": 200,
+            "los_clear": true,
+            "pos_in": [
+              19562.952014676113,
+              -4158.2338163551867,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "base_outer_cone": 3,
+          "cone": 15,
+          "heat_above": 10,
+          "heat_region_mul": 8,
+          "sweet_spot": 7
+        },
+        "sensor_fwd": [
+          1,
+          0,
+          0
+        ],
+        "sensor_pos_in": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "ace_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "ace_worktree_dirty": false,
+    "description": "IRST detection regions (ace_irst: cone+heat gates, 2400m falloff, sweet/outer regions) and sonar range/cone/passive formulas (ace_sonar MaximumDistance + SONARIsInCone + passive noise halving).",
+    "generated_by": "sbox-ace/tools/data-gen/lua/generate_damage_fixtures.lua",
+    "gmod_shim": "sbox-ace/tools/lua-extract/lib/gmod.lua",
+    "lua_runtime": "LuaJIT 2.1.1767980792",
+    "provenance": "ACE is MIT (Copyright (c) 2022 Mr Marty); vendored code/assets must be audited separately.",
+    "rng": "math.random() is replaced by a scripted queue per case; every draw is recorded.",
+    "source": "ArmoredCombatExtended (ACE)"
+  },
+  "sonar_cases": [
+    {
+      "expected": {
+        "max_range_in": 11811
+      },
+      "id": "sonar/range_large_omni",
+      "inputs": {
+        "beam_width_deg": 270,
+        "max_angle_deg": 270,
+        "power_scale": 1
+      }
+    },
+    {
+      "expected": {
+        "max_range_in": 23622
+      },
+      "id": "sonar/range_narrow_beam",
+      "inputs": {
+        "beam_width_deg": 27,
+        "max_angle_deg": 270,
+        "power_scale": 1
+      }
+    },
+    {
+      "expected": {
+        "max_range_in": 3371.2385185185194
+      },
+      "id": "sonar/range_small_omni",
+      "inputs": {
+        "beam_width_deg": 360,
+        "max_angle_deg": 360,
+        "power_scale": 0.34000000000000002
+      }
+    },
+    {
+      "expected": {
+        "max_range_in": 20559.888888888891
+      },
+      "id": "sonar/range_medium_directed",
+      "inputs": {
+        "beam_width_deg": 90,
+        "max_angle_deg": 360,
+        "power_scale": 0.75
+      }
+    },
+    {
+      "expected": {
+        "in_cone": true
+      },
+      "id": "sonar/cone_center",
+      "inputs": {
+        "beam_width_deg": 90,
+        "beam_yaw_deg": 45,
+        "target_yaw_deg": 45
+      }
+    },
+    {
+      "expected": {
+        "in_cone": true
+      },
+      "id": "sonar/cone_edge_in",
+      "inputs": {
+        "beam_width_deg": 90,
+        "beam_yaw_deg": 45,
+        "target_yaw_deg": 89
+      }
+    },
+    {
+      "expected": {
+        "in_cone": false
+      },
+      "id": "sonar/cone_edge_out",
+      "inputs": {
+        "beam_width_deg": 90,
+        "beam_yaw_deg": 45,
+        "target_yaw_deg": 91
+      }
+    },
+    {
+      "expected": {
+        "in_cone": true
+      },
+      "id": "sonar/cone_wrap",
+      "inputs": {
+        "beam_width_deg": 90,
+        "beam_yaw_deg": 179,
+        "target_yaw_deg": -179
+      }
+    },
+    {
+      "expected": {
+        "in_cone": true
+      },
+      "id": "sonar/cone_omni",
+      "inputs": {
+        "beam_width_deg": 360,
+        "beam_yaw_deg": -45,
+        "target_yaw_deg": 179
+      }
+    },
+    {
+      "expected": {
+        "audible": true,
+        "noise_now": 2.8284271247461903
+      },
+      "id": "sonar/passive_close",
+      "inputs": {
+        "dist_in": 3937,
+        "power_scale": 0.5,
+        "source_noise": 4
+      }
+    },
+    {
+      "expected": {
+        "audible": false,
+        "noise_now": 0.70710678118654757
+      },
+      "id": "sonar/passive_mid",
+      "inputs": {
+        "dist_in": 11811,
+        "power_scale": 0.5,
+        "source_noise": 2
+      }
+    },
+    {
+      "expected": {
+        "audible": false,
+        "noise_now": 0.062499999999999958
+      },
+      "id": "sonar/passive_far",
+      "inputs": {
+        "dist_in": 39370,
+        "power_scale": 0.5,
+        "source_noise": 2
+      }
+    },
+    {
+      "expected": {
+        "audible": false,
+        "noise_now": 0.14142135623730953
+      },
+      "id": "sonar/passive_quiet",
+      "inputs": {
+        "dist_in": 3937,
+        "power_scale": 1,
+        "source_noise": 0.20000000000000001
+      }
+    }
+  ]
+}

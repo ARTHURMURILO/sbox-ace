@@ -1,0 +1,139 @@
+# ACE → S&box parity status (2026-12-16)
+
+Snapshot of how much of GMod **ACE (Armored Combat Extended)** is ported to official
+S&box Sandbox and what remains. Evidence is the code under `packages/ace/Assets/ace/`,
+the per-feature reports in `docs/reports/`, and the live runs listed below. The GMod
+reference is the read-only `../ArmoredCombatExtended` checkout (465 Lua files, ~92k lines).
+
+## Where we are
+
+Offline suites are green after the 2026-12-16 changes:
+
+- damage golden suite **65,988 checks / 0 failures**
+- gun-data golden suite **5,168 checks / 0 failures** (86 guns, 16 classes)
+- points golden suite **200 checks / 0 failures** (149 cases, 19 skipped)
+- Lua fixture verification and asset-pipeline self-test **PASS**
+
+Newest live proofs (S&box `26.12.15b`):
+
+- **Pass 3 — UI/reload/wire feedback round** (2026-12-16 19:28):
+  `AceWireCrateProbe` PASS (crate `Active` gating, gun/crate wire outputs,
+  fresh-load vs magazine-swap reload, last-shot auto reload), `AceWireGunProbe`
+  PASS (Unload + new outputs, button fire, AD3 dupe/paste), `AceVisualsProbe`
+  PASS (84mmAT4 → packaged `rw61` launcher fallback; `ConeAngle2Deg`/
+  `HEAllocation` rack fix), `AceLinkingProbe` PASS (204 check lines) and
+  `AceAmmoProbe` PASS. Live UI: sorted tree + slow scroll (exact 0.400× wheel
+  scale), Category → Caliber selects preserving detail scroll, 1:1 per-round
+  clamped loadout sliders, 200 ms dwell/fade HUD, direct-feed vs magazine HUD,
+  unlinked pill hidden, 100mmAL reload fixed to 2.2 s fresh / 37.2 s empty-mag
+  swap, wire Fire/Reload/Unload + crate Active verified. Transcripts in
+  `docs/reports/logs/` (`ace_wire_crate_probe.log`, `ace_wire_gun_probe.log`,
+  `ace_visuals_probe.log`, `ace_linking_probe.log`, `ace_ammo_probe.log`,
+  `reload_manual_100mmAL.log`, `ui_pass3_observations.log`); screenshots
+  `ui_hud_100mm*.png`, `ui_84mmAT4_rw61_fallback.png`,
+  `ui_armory_pass3_*.png`; details in `docs/reports/playable-combat.md`
+  "Pass 3".
+- **ACE Menu redesign + ACE linking/missile-crate pass** (2026-12-16 17:03):
+  `AceLinkingProbe` **PASS** (204 check lines, `RESULT OK`, 0 script diagnostics;
+  `docs/reports/logs/ace_linking_probe.log`) covers procedural crate config +
+  `ACE.AmmoBlacklist` 1:1 allowed rounds, rack spawn/capacity/default-rack,
+  gun/rack link + rollback + unlink, loadout/guidance/fuse adoption on launch,
+  5V55/FIM-92/SRAAM capacities, and legacy rack compat. Live UI/tool captures:
+  `ui_armory_*`, `ui_hud_*`, `ui_armor_sheet.png` under
+  `docs/reports/screenshots/`; details and known gaps in
+  `docs/reports/playable-combat.md` "Pass 2". Offline suites remain green
+  (65,988 damage checks, 5,168 gun checks, 200 points checks).
+- **Wired two-client sync** (`it_wire_ace_probe`): `[WireSync] host PASS` and
+  `[WireSync] client PASS` at 2026-12-16 10:39 — client baselined ammo=12 before the host
+  fired, observed ammo 12→11 and charge 0→2→3 in order, host report matched exactly.
+  See `docs/reports/wire-spike.md` "Two-client live PASS".
+- **ACE Armor Properties tool** (`AceArmorToolProbe` PASS 10:49) and **ACE Menu tool**
+  (`AceCombatToolProbe` PASS 10:50) after the UI parity pass: armor
+  material/thickness/ductility live only on the armor tool; the spawn tool spawns
+  guns/ammo crates only. See `docs/reports/playable-combat.md` "UI parity pass 1".
+
+Still no public playable build, and no full 27-probe regression sweep after the later
+tasks (the shared `qa-sweep.md` matrix predates tasks 31–54).
+
+## Coverage by subsystem
+
+Status terms: **live** = implemented and shown working in an engine probe; **partial** =
+some ACE behaviour exists and is tested, major pieces missing; **assets** = pipeline proven
+offline/live on samples, most content not packaged; **missing** = not implemented;
+**deferred** = excluded by decision.
+
+| Subsystem | GMod ACE source | S&box state | Main remaining gap |
+|---|---|---|---|
+| Core: world/entities/tags/toolkit/contraption graph/spawner/points | `lua/cfw/extensions/ace_sv.lua`, `sv_contraption.lua`, `sh_ace_points_model.lua` | **live** (`AceEntity/World/Tags/ContraptionGraph/Spawner/Points`; `ace_combat_dupe` PASS) | points: 19 model cases skipped, engines/crew/charges price 0; no permission/legality modes |
+| Armor + ballistics math | 9 `shared/armor/*`, `sh_ace_functions.lua`, `sv_acfdamage.lua` | **live**, 65,988 golden checks; passive RHA armor on plain props; world/map penetration; player direct-hit squishy damage | 13 of 23 round types converted (missing CAP, CHE, CHEAT, CHF, FLR, GLATGM, GLATGM-HE, HEFS, Refill, SM); no NPC/Vehicle targets; HE blast/spall does not damage players; HEAT ground-pen test |
+| Gun data | `shared/guns/*` | **live** (86 guns, 16 classes golden) | 1 referenced model path missing even in ACE (`w_rocket_launcher.mdl`); 84mmAT4 now maps to packaged `rw61` fallback |
+| Gun runtime | `acf_gun/init.lua` (1,260 lines) | **partial live** (`AceGun`, `AceCombatEffects`, muzzle/flight probes; ACE Menu applies ROF/reload/heat feel and linked-crate ammo/loadout; first load base only vs `MagReload` swap after fired magazine, auto reload on last shot, `MagazineSpent` state; **direct-feed MG/cannon auto-loads next round from linked crate after each shot (no Reload wire needed when linked); tool-spawned gun/crate loadout lengths clamped to the weapon max**; unload; wire Fire/Reload/Unload; passive armor on plain props, world/map penetration, player direct-hit damage; **ACE Menu guns fly with gravity + ACE quadratic drag by default (FlightMode on in ApplyGunFeel: 8 ms steps, artillery 300k in / 52 s, others 80k in / 6.4 s; world penetration also in flight; howitzer shoot -> close sequencing and load-end rest pose)**; **ACE Menu shots now fly visibly with travel time (`AceProjectileVisual`; first-impact resolution deferred until the shell arrives; kept shot arc line; client visuals predicted from synced `LastShot*`; tracer/traceless Crate Config toggle with ACE tracer cavity length)**) | no loader stamina; animation playback/sounds/casings only partial; resolution is at first impact (multi-plate penetration/APHE fuse/HEAT slug flight apply on arrival, not separately animated); client visuals are predictive (no network object per shot); tracer colour does not follow crate colour; arcing needs the gun prop tilted; no traverse/crew; direct-feed `AceGun` ready rounds not 1:1 with upstream current-shot counter; no player blast/spall damage |
+| Player weapons (SWEPs) | 41 `lua/weapons/weapon_ace_*` | **missing 0/41** | all firearms, launchers, deployables, mine detector, torch, ammo menus |
+| Ammo crates | `acf_ammo` (1,091 lines), 43 crate defs | **partial live** (`AceAmmoCrate`, procedural Crate Config X:Y:Z + capacity formula, Category→Caliber + 1:1 per-round clamped loadout + Tracer enabled, `ACE.AmmoBlacklist` rounds, linking/unlinking, bulk transfer + loadout adoption; **crates too small for the round still spawn with Capacity/AmmoCount 0 (ACE behaviour) instead of being refused**; `WireAceAmmoCrate` Active/Munitions/Capacity/RoundType/WeaponId/Entity; scaled crate model visual) | one-round round-robin loading, refill area effect, legacy crate rows still used by probes, no bespoke rcube art; two-client Active sync unverified |
+| Missiles / racks / guidance | 13 missile files, 27 specs, 16 guidance/7 fuse types, `acf_rack` | **partial live** (27 specs, Dumb + IR seeker, contact/timed/radio/optical fuses, rack wire; rack spawned empty with capacity/default rack, crate-fed load/launch, allowed rounds, guidance/fuse from crate) | 14/16 guidance types, 3 fuse modes; rack has no mountpoints/multi-launch sequencing/dual-link; no flare/countermeasure entity; motor smoke placeholder |
+| Explosives / mines / ordnance | 10 entities (`ace_explosive*`, mines, SLAM, grenade, smoke, flare, 3 bombs) | **partial live** (`AceExplosive`, 5 specs, timed cook-off) | SLAM/claymore/jumping mines/smoke/flare/bombs/prebuilt/throwables; cook-off probability approximated |
+| Sensors / EW | 12 entities, 6 radar files, `sv_heat.lua` | **partial live** (search radar, tracking radar, IRST, sonar, ECM, RWR; Ew/Sensor probes) | no `vheat_source`, `wind_sensor`, `gforce_meter`, `acf_missileradar`, `acf_opticalcomputer`; no RCS/clutter/notching/LOS/jitter/water; no radar/RWR HUD |
+| Internal damage / cook-off / debris | `sv_acfdamage` + cook-off, `ace_debris` | **live** (internal crit, timed pops, burning DoT, debris chunks) | per-pop shell launches/effects are logs; debris splits a plate into chunks (ACE uses one body); ceramic shatter only tries a stock sound path |
+| UI / menus / HUD | ~3,250 client Lua lines (`cl_acemenu_gui.lua` 1,885, missile UI, ballistics, render) | **partial live** (stock-s&box ACE Menu tree sorted by calibre + slow 0.4× wheel + 200 ms dwell/fade HUD + Category→Caliber Crate Config + 1:1 clamped per-round loadout sliders + **Tracer checkbox (`Enable tracer` / `Tracer: X cm`) in Ammo loadout, amber too-small warning above the dimensions (spawns 0 rounds)**; HUD direct-feed/mag layouts, large-count font fit, active-tool strip gating, Wirebox tip HUD hidden outside non-ACE tools, link source/target outlines + toolgun beam; Mag reload stat, linked/unlinked pill; Armor Properties sheet + 50 ms armor/plain hover card; **ACE Menu / Armor Properties follow the interface theme (Dark default, `.sandbox-light` = stock Light)**; 3D model preview deferred) | Explosives/Mobility/Sensors/Tools/Crew/Extras/Options sections, 3D spinning model preview, missile/ballistics UI, settings pages, Special Purpose rounds group; two-client HUD sync unverified |
+| Tools | 5 stools (1,801 lines) | **partial** (ACE Menu with RMB select/link, E-unlink modifier, R-clear, missile-rack spawn + procedural crates and wire props; no tool fire/reload; ACE Armor Properties) | `acecopy`, `acesound`, `acechaircam`; jumping/crew UI; remaining link-stage polish |
+| Config / permissions / legality | `sv_acfpermission` 708, `sv_legality` 155, `sv_contraptionlegality` 911 | **partial/stub** (`AceServerConfig`, `AceConfigProbe`) | only gunfire/damage/limits/points wired; Health/Armor/Ammo modifiers, spalling, push, RestrictInfo, rapid/large/smoke sub-limits, legality checks not wired; no host inspect/change surface; no permission modes |
+| Signals / Wirebox | WireLib ports (gun 5 in/9 out; rack 6/8) | **partial live** (gun 3 in/10 out — Fire/Reload/Unload; Ready/AmmoCount/ShotsLeft/FireRate/MuzzleWeight/MuzzleVelocity/Heat/OverHeat/GunId/Entity; crate 1 in/5 out — Active; Munitions/Capacity/RoundType/WeaponId/Entity; rack 2/3, explosive 3/4; host, Pips, dupe, **two-client wired PASS on earlier gun ammo/charge**) | missing gun ports (`FuseTime`, `ROFLimit`, others), rack ports; two-client sync not yet rerun for new gun/crate ports; no radio/ECM port surface; E2/Starfall out of scope (decision #2) |
+| Assets / animation / sounds | 510 MDL, 364 VMT + 451 VTF, 2,436 sounds, 6 PCF | **packaging in progress in working tree** (gun/crate/missile VMDL+VMAT present; runtime resolves gun/rack/crate model paths through `AceVisuals`, cube fallback when missing; `w_rocket_launcher.mdl` → `rw61` fallback for 84mmAT4; `tankgun_100mm`, `tankgun_al_100mm`, `rw61`, `ammocrate_2x2x2`, `fim_92_1xrk` loaded live) | other referenced model paths missing; 0 missing material remap targets (23 documented placeholders remain); collision/hitboxes/LOD; 2,436 sounds / 6 PCF not converted; bodygroups/V2 materials and animation playback only partially live |
+| Mobility | 20 engines, 10 gearboxes, fuel tank, 3 crew seats, tracks/vehicles (+4k lines) | **deferred by decision** (#1/#12) | entire subsystem: engines, gearboxes, fuel, wheels/tracks, crew-seat driving, turret traverse |
+
+## How far to go
+
+**(a) Parity-enough V1 combat**
+
+1. **Deliver the assets that are already converted.** Package the 71-gun batch (71 VMDL,
+   71 merged FBX, 19 VMAT, 38 MB, validator clean) and wire `BuildGunVisual` to the gun
+   database's model path instead of the hard-coded autocannon; then package the 70
+   additional V1-referenced props (crates, missiles, rounds, macc). This is the single
+   biggest visible win per unit of work.
+2. **Combat feel and gun fidelity:** reload/ROF timers, heat/overheat, loader stamina,
+   shoot/load animation playback, muzzle flash/sound/casing effects, converted sounds and
+   particles, and finishing the remaining round families.
+3. **ACE Menu + HUD + settings UI:** finish the remaining tree sections (Explosives,
+   Mobility placeholders, Sensors, Tools, Crew, Extras, Options), the spinning 3D model
+   preview in the detail pane, remaining HUD panels (RWR/radar/crew) and config surface.
+4. **Server config/legality/permissions** and the remaining armor/ammo/spalling modifiers.
+5. **Targets beyond armor plates:** players/NPCs/props/vehicles and the ACE weapon set
+   (41 SWEPs) if V1 parity is meant to include infantry combat; that scope decision is
+   still open.
+6. **Full regression + playable/Workshop build:** run all probes/integration stages in one
+   sweep and produce a public build (the repo currently has no published build).
+
+**(b) Full 1:1 including mobility**
+
+All of (a), plus the entire mobility subtree (engines, gearboxes, fuel, wheels/tracks,
+crew seats, vehicle integration) and the remaining 14 missile guidance types, 3 fuse modes,
+10+ missing entities, permissions/legality, and all assets. Decision #12 gates mobility on
+"UI and other systems parity-enough" and calls for the measured wheel-model spike first.
+E2/Starfall stays out of scope (decision #2).
+
+## Suggested next work (ordered)
+
+| # | Work | Size | Depends on | Notes |
+|---|---|---|---|---|
+| 1 | Package + wire the 71-gun batch and remaining V1-referenced props | S/M | — | 71-gun batch already validated offline in scratch; check crate/missile model references |
+| 2 | Live-verify bodygroups/`muzzle2` + V2 materials, then wire runtime bodygroup switching and muzzle2 | M | 1 | Offline only today; manifest says `live_verification: PENDING` |
+| 3 | Effects/sounds/animation playback | M/L | 1 | 0 sounds / 0 particles converted; 2,436 GMod source sounds |
+| 4 | ACE Menu remaining sections + 3D preview + remaining tool sheets | M/L | 1 | Pass 2 landed stock-s&box tree, Crate Config, linking, HUD; Explosives/Mobility/Sensors/Options and model preview remain |
+| 5 | Config completion + host inspect/change + legality/permission modes | M | 4 | `AceServerConfig` fields exist but are not wired |
+| 6 | Combat depth: reload/ROF/heat, crate round-robin/refill, rack mountpoints, remaining rounds | M/L | 1-4 | Highest gameplay impact after assets |
+| 7 | Player weapons (41 SWEPs) + player/NPC/vehicle targets | L | 4-6 | Scope decision needed for V1 |
+| 8 | Full probe/integration regression sweep + playable build | M | 1-7 | Also refresh the stale `qa-sweep.md` matrix |
+| 9 | Mobility (engines, gearboxes, fuel, wheels/tracks, crew seats) | XL | 4, 8 | Deferred by decision #12; needs wheel-model spike |
+
+## Known stale docs / follow-ups
+
+- `assets-src/README.md` and `tools/asset-pipeline/README.md` cite live-evidence files
+  that do not exist (`bodygroup-probe-live.txt`, `v2-material-probe-live.txt`); treat
+  bodygroups and V2 materials as offline-only until live runs are captured.
+- `docs/reports/assets.md` and `asset-fidelity.md` still contain older baseline statements
+  (animations not exported, remaining 61-model batch) that the 71-gun batch and live
+  animations supersede.
+- The existing `docs/reports/qa-sweep.md` 10-suite matrix predates tasks 31–54.
+- The two-client wire-sync probe's charge sits in the gun's line of fire; the sync PASS
+  is valid, but a future variant that wants synced plate damage from the gun should move
+  the charge off the lane.

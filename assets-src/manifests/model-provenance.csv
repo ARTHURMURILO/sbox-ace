@@ -1,0 +1,511 @@
+model,bytes,first_commit,first_author,first_date,first_subject,acf3_status,acf3_files_compared,acf3_files_identical,converted_vmdl,converted_triangles,external_missing_materials,attachments
+models/ace_logo/ace_logo.mdl,1776,dc1b93ea3d60a5506bab28bf869cd00f1ef8b020,KemGus,2025-12-21,Add ACE logo,ace-only,4,0,models/ace_logo/ace_logo.vmdl,7766,models/ace_logo/main,0
+models/ammocrate_large.mdl,2256,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrate_large.vmdl,1054,models/ammo/valvewheel001_skin2,0
+models/ammocrate_medium.mdl,2256,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrate_medium.vmdl,618,models/ammo/valvewheel001_skin2,0
+models/ammocrate_medium_small.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrate_medium_small.vmdl,670,models/ammo/valvewheel001_skin2,0
+models/ammocrate_small.mdl,2256,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrate_small.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrate_superlarge.mdl,2280,a2874d283604dd733508c11c6acc9bab64c3eb9b,RedDeadlyCreeper,2020-12-27,,ace-only,4,0,models/ammocrate_superlarge.vmdl,1054,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_1x1x2.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_1x1x2.vmdl,452,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_1x1x4.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_1x1x4.vmdl,496,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_1x1x6.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_1x1x6.vmdl,496,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_1x1x8.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_1x1x8.vmdl,496,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_2x2x6.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_2x2x6.vmdl,668,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_2x2x8.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_2x2x8.vmdl,668,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_4x4x1.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_4x4x1.vmdl,668,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_4x6x6.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_4x6x6.vmdl,1158,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_4x6x8.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_4x6x8.vmdl,1158,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammo_4x8x8.mdl,2356,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammo_4x8x8.vmdl,1158,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x2x1.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x2x1.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x2x2.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x2x2.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x2x4.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x2x4.vmdl,498,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x3x1.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x3x1.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x3x2.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x3x2.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x3x4.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x3x4.vmdl,670,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x3x6.mdl,2284,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x3x6.vmdl,670,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x3x8.mdl,2284,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x3x8.vmdl,670,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x4x1.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x4x1.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x4x2.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x4x2.vmdl,498,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x4x4.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x4x4.vmdl,670,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x4x6.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x4x6.vmdl,790,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_2x4x8.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_2x4x8.vmdl,790,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_3x4x1.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_3x4x1.vmdl,454,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_3x4x2.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_3x4x2.vmdl,618,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_3x4x4.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_3x4x4.vmdl,670,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_3x4x6.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_3x4x6.vmdl,790,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_3x4x8.mdl,2144,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_3x4x8.vmdl,1044,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_4x4x2.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_4x4x2.vmdl,962,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_4x4x4.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_4x4x4.vmdl,814,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_4x4x6.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_4x4x6.vmdl,814,models/ammo/valvewheel001_skin2,0
+models/ammocrates/ammocrate_4x4x8.mdl,2260,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/ammocrates/ammocrate_4x4x8.vmdl,814,models/ammo/valvewheel001_skin2,0
+models/autocannon/autocannon_20mm.mdl,4784,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/autocannon_20mm.vmdl,1906,,0
+models/autocannon/autocannon_20mm_compact.mdl,2872,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/autocannon_20mm_compact.vmdl,738,Models/props_pipes/valvewheel001_skin2,0
+models/autocannon/autocannon_30mm.mdl,4784,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/autocannon_30mm.vmdl,1906,,0
+models/autocannon/autocannon_30mm_compact.mdl,2872,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/autocannon_30mm_compact.vmdl,738,Models/props_pipes/valvewheel001_skin2,0
+models/autocannon/autocannon_40mm.mdl,4784,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/autocannon_40mm.vmdl,1906,,0
+models/autocannon/autocannon_40mm_compact.mdl,2872,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/autocannon_40mm_compact.vmdl,738,Models/props_pipes/valvewheel001_skin2,0
+models/autocannon/autocannon_50mm.mdl,4784,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/autocannon/autocannon_50mm.vmdl,1906,,0
+models/autocannon/semiautocannon_25mm.mdl,11780,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/semiautocannon_25mm.vmdl,2366,,0
+models/autocannon/semiautocannon_37mm.mdl,11780,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/semiautocannon_37mm.vmdl,2366,,0
+models/autocannon/semiautocannon_45mm.mdl,11780,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/autocannon/semiautocannon_45mm.vmdl,2366,,0
+models/autocannon/semiautocannon_57mm.mdl,11800,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/semiautocannon_57mm.vmdl,2366,,0
+models/autocannon/semiautocannon_76mm.mdl,11800,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/autocannon/semiautocannon_76mm.vmdl,2366,,0
+models/bombs/an_m66.mdl,1844,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/an_m66.vmdl,1728,,0
+models/bombs/fab100.mdl,1844,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/fab100.vmdl,1948,,0
+models/bombs/fab250.mdl,1844,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/fab250.vmdl,2118,,0
+models/bombs/fab50.mdl,1840,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/fab50.vmdl,1476,,0
+models/bombs/fab500.mdl,1844,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/fab500.vmdl,2194,,0
+models/bombs/gbu/agm62.mdl,2060,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/gbu/agm62.vmdl,1878,models/bombs/gbu/eyeglass,0
+models/bombs/gbu/fab250m62_umpk.mdl,2436,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/bombs/gbu/fab250m62_umpk.vmdl,6164,,0
+models/bombs/gbu/fab250m62_umpk_folded.mdl,2436,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/bombs/gbu/fab250m62_umpk_folded.vmdl,5916,,0
+models/bombs/gbu/gbu10.mdl,2564,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/gbu/gbu10.vmdl,1454,,0
+models/bombs/gbu/gbu10_fold.mdl,2568,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,partly-acf3-different,4,0,models/bombs/gbu/gbu10_fold.vmdl,1454,,0
+models/bombs/gbu/gbu12.mdl,2564,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/gbu/gbu12.vmdl,1080,,0
+models/bombs/gbu/gbu12_fold.mdl,2568,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/gbu/gbu12_fold.vmdl,1080,,0
+models/bombs/gbu/gbu16.mdl,2564,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/gbu/gbu16.vmdl,1078,,0
+models/bombs/gbu/gbu16_fold.mdl,2568,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/bombs/gbu/gbu16_fold.vmdl,1078,,0
+models/bombs/gbu/gbu39.mdl,2072,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/bombs/gbu/gbu39.vmdl,5548,,0
+models/bombs/gbu/gbu39_folded.mdl,2080,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/bombs/gbu/gbu39_folded.vmdl,5548,,0
+models/bombs/glide250.mdl,1840,6e44d1d6897838186bcf39694d7155f9f2d79e6d,Matt,2024-05-02,Fix missing bomb model,ace-only,4,0,models/bombs/glide250.vmdl,664,,0
+models/chairs_playerstart/airboatpose.mdl,3256,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/airboatpose.vmdl,812,,0
+models/chairs_playerstart/jeeppose.mdl,3248,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/jeeppose.vmdl,808,,0
+models/chairs_playerstart/podpose.mdl,3252,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/podpose.vmdl,424,,0
+models/chairs_playerstart/pronepose.mdl,2820,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/pronepose.vmdl,802,,0
+models/chairs_playerstart/sitpose.mdl,3248,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/sitpose.vmdl,814,,0
+models/chairs_playerstart/sitposealt.mdl,3252,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/sitposealt.vmdl,708,,0
+models/chairs_playerstart/standingpose.mdl,2824,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,identical-to-acf3,4,4,models/chairs_playerstart/standingpose.vmdl,816,,0
+models/engines/1cylbig.mdl,3732,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/1cylbig.vmdl,4087,,0
+models/engines/1cylmed.mdl,3732,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/1cylmed.vmdl,4087,,0
+models/engines/1cylsml.mdl,3732,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/1cylsml.vmdl,4087,,0
+models/engines/B6Huge.mdl,2420,7c1831eed05152660a3057253deb7eb2d3ae1020,RDC,2024-12-08,Add Huge B6 model. Thanks Golem,ace-only,4,0,models/engines/B6Huge.vmdl,5508,,0
+models/engines/b4med.mdl,2388,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/b4med.vmdl,4606,,0
+models/engines/b4small.mdl,2388,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/b4small.vmdl,4606,,0
+models/engines/b6large.mdl,2388,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/b6large.vmdl,5508,,0
+models/engines/b6med.mdl,2388,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/b6med.vmdl,5508,,0
+models/engines/b6small.mdl,2388,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/b6small.vmdl,5508,,0
+models/engines/b6xlarge.mdl,2412,88caa9ceec59792ad738d1b14f4f721941e04dc8,RDC,2024-12-08,Added B6 XL model. Still need huge model.,ace-only,4,0,models/engines/b6xlarge.vmdl,5508,,0
+models/engines/emotor-standalone-big.mdl,4648,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotor-standalone-big.vmdl,1482,models/engines/no_material,0
+models/engines/emotor-standalone-mid.mdl,4648,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotor-standalone-mid.vmdl,1482,models/engines/no_material,0
+models/engines/emotor-standalone-sml.mdl,4648,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotor-standalone-sml.vmdl,1482,models/engines/no_material,0
+models/engines/emotor-standalone-tiny.mdl,4480,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotor-standalone-tiny.vmdl,11770,,0
+models/engines/emotorlarge.mdl,2504,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotorlarge.vmdl,4121,,0
+models/engines/emotorlarge2.mdl,2416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotorlarge2.vmdl,1270,,0
+models/engines/emotormed.mdl,2500,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotormed.vmdl,4121,,0
+models/engines/emotormed2.mdl,2412,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotormed2.vmdl,1270,,0
+models/engines/emotorsmall.mdl,2504,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotorsmall.vmdl,4121,,0
+models/engines/emotorsmall2.mdl,2416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/emotorsmall2.vmdl,1270,,0
+models/engines/flywheelclutchb.mdl,2556,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/flywheelclutchb.vmdl,1781,,0
+models/engines/flywheelclutchm.mdl,2556,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/flywheelclutchm.vmdl,1781,,0
+models/engines/flywheelclutchs.mdl,2556,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/flywheelclutchs.vmdl,1781,,0
+models/engines/flywheelclutcht.mdl,2556,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/flywheelclutcht.vmdl,1781,,0
+models/engines/gasturbine_l.mdl,2968,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/gasturbine_l.vmdl,7937,,0
+models/engines/gasturbine_m.mdl,2968,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/gasturbine_m.vmdl,7937,,0
+models/engines/gasturbine_s.mdl,2968,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/gasturbine_s.vmdl,7937,,0
+models/engines/inline2b.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline2b.vmdl,1906,,0
+models/engines/inline2m.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline2m.vmdl,1906,,0
+models/engines/inline2s.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline2s.vmdl,1906,,0
+models/engines/inline3b.mdl,3200,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline3b.vmdl,2558,,0
+models/engines/inline3m.mdl,3200,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline3m.vmdl,2558,,0
+models/engines/inline3s.mdl,3200,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline3s.vmdl,2558,,0
+models/engines/inline4l.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline4l.vmdl,3162,,0
+models/engines/inline4m.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline4m.vmdl,3162,,0
+models/engines/inline4s.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline4s.vmdl,3162,,0
+models/engines/inline5b.mdl,3200,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline5b.vmdl,3791,,0
+models/engines/inline5m.mdl,3200,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline5m.vmdl,3791,,0
+models/engines/inline5s.mdl,3200,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline5s.vmdl,3791,,0
+models/engines/inline6l.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline6l.vmdl,4410,,0
+models/engines/inline6m.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline6m.vmdl,4410,,0
+models/engines/inline6s.mdl,3136,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/inline6s.vmdl,4410,,0
+models/engines/linear_l.mdl,2672,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/linear_l.vmdl,1466,,0
+models/engines/linear_m.mdl,2672,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/linear_m.vmdl,1466,,0
+models/engines/linear_s.mdl,2672,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,partly-acf3-different,4,3,models/engines/linear_s.vmdl,1466,,0
+models/engines/radial7l.mdl,2036,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/radial7l.vmdl,11526,,0
+models/engines/radial7m.mdl,2036,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/radial7m.vmdl,11526,,0
+models/engines/radial7s.mdl,2036,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/radial7s.vmdl,11526,,0
+models/engines/t5large.mdl,2808,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/t5large.vmdl,3118,,0
+models/engines/t5med.mdl,2808,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/t5med.vmdl,3118,,0
+models/engines/t5small.mdl,2808,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/t5small.vmdl,3118,,0
+models/engines/transaxial_l.mdl,2652,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/transaxial_l.vmdl,1524,,0
+models/engines/transaxial_m.mdl,2652,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/engines/transaxial_m.vmdl,1524,,0
+models/engines/transaxial_s.mdl,2652,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,partly-acf3-different,4,3,models/engines/transaxial_s.vmdl,1524,,0
+models/engines/turbine_l.mdl,2768,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/turbine_l.vmdl,7438,,0
+models/engines/turbine_m.mdl,2768,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/turbine_m.vmdl,7438,,0
+models/engines/turbine_s.mdl,2768,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/turbine_s.vmdl,7438,,0
+models/engines/v-twinl2.mdl,3308,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v-twinl2.vmdl,4174,,0
+models/engines/v-twinm2.mdl,3308,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v-twinm2.vmdl,4174,,0
+models/engines/v-twins2.mdl,3308,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v-twins2.vmdl,4174,,0
+models/engines/v10big.mdl,7456,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v10big.vmdl,6118,,0
+models/engines/v10med.mdl,7456,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v10med.vmdl,6118,,0
+models/engines/v10sml.mdl,7456,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v10sml.vmdl,6118,,0
+models/engines/v12l.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v12l.vmdl,7018,,0
+models/engines/v12lbig.mdl,7504,a2874d283604dd733508c11c6acc9bab64c3eb9b,RedDeadlyCreeper,2020-12-27,,ace-only,4,0,models/engines/v12lbig.vmdl,7018,,0
+models/engines/v12m.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v12m.vmdl,7018,,0
+models/engines/v12s.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v12s.vmdl,7018,,0
+models/engines/v4l.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v4l.vmdl,3724,,0
+models/engines/v4m.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v4m.vmdl,3724,,0
+models/engines/v4s.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v4s.vmdl,3724,,0
+models/engines/v6large.mdl,7468,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v6large.vmdl,4632,,0
+models/engines/v6med.mdl,7464,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v6med.vmdl,4632,,0
+models/engines/v6small.mdl,7468,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v6small.vmdl,4632,,0
+models/engines/v8l.mdl,7468,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v8l.vmdl,5224,,0
+models/engines/v8m.mdl,7468,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v8m.vmdl,5224,,0
+models/engines/v8s.mdl,7468,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/v8s.vmdl,5224,,0
+models/engines/wankel_2_med.mdl,2428,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/wankel_2_med.vmdl,2661,,0
+models/engines/wankel_2_small.mdl,2428,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/wankel_2_small.vmdl,2661,,0
+models/engines/wankel_3_med.mdl,2428,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/wankel_3_med.vmdl,2956,,0
+models/engines/wankel_4_med.mdl,2428,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/engines/wankel_4_med.vmdl,3283,,0
+models/fueltank/fueltank_1x1x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x1x1.vmdl,514,,0
+models/fueltank/fueltank_1x1x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x1x2.vmdl,514,,0
+models/fueltank/fueltank_1x1x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x1x4.vmdl,514,,0
+models/fueltank/fueltank_1x2x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x2x1.vmdl,532,,0
+models/fueltank/fueltank_1x2x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x2x2.vmdl,532,,0
+models/fueltank/fueltank_1x2x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x2x4.vmdl,532,,0
+models/fueltank/fueltank_1x4x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x4x1.vmdl,532,,0
+models/fueltank/fueltank_1x4x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x4x2.vmdl,532,,0
+models/fueltank/fueltank_1x4x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x4x4.vmdl,532,,0
+models/fueltank/fueltank_1x6x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x6x1.vmdl,532,,0
+models/fueltank/fueltank_1x6x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x6x2.vmdl,532,,0
+models/fueltank/fueltank_1x6x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x6x4.vmdl,532,,0
+models/fueltank/fueltank_1x8x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x8x1.vmdl,532,,0
+models/fueltank/fueltank_1x8x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x8x2.vmdl,532,,0
+models/fueltank/fueltank_1x8x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_1x8x4.vmdl,532,,0
+models/fueltank/fueltank_2x2x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x2x1.vmdl,692,,0
+models/fueltank/fueltank_2x2x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x2x2.vmdl,692,,0
+models/fueltank/fueltank_2x2x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x2x4.vmdl,692,,0
+models/fueltank/fueltank_2x4x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x4x1.vmdl,696,,0
+models/fueltank/fueltank_2x4x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x4x2.vmdl,696,,0
+models/fueltank/fueltank_2x4x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x4x4.vmdl,696,,0
+models/fueltank/fueltank_2x6x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x6x1.vmdl,786,,0
+models/fueltank/fueltank_2x6x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x6x2.vmdl,786,,0
+models/fueltank/fueltank_2x6x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x6x4.vmdl,786,,0
+models/fueltank/fueltank_2x8x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x8x1.vmdl,786,,0
+models/fueltank/fueltank_2x8x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x8x2.vmdl,786,,0
+models/fueltank/fueltank_2x8x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_2x8x4.vmdl,786,,0
+models/fueltank/fueltank_4x4x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x4x1.vmdl,720,,0
+models/fueltank/fueltank_4x4x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x4x2.vmdl,720,,0
+models/fueltank/fueltank_4x4x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x4x4.vmdl,720,,0
+models/fueltank/fueltank_4x6x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x6x1.vmdl,724,,0
+models/fueltank/fueltank_4x6x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x6x2.vmdl,724,,0
+models/fueltank/fueltank_4x6x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x6x4.vmdl,724,,0
+models/fueltank/fueltank_4x8x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x8x1.vmdl,762,,0
+models/fueltank/fueltank_4x8x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x8x2.vmdl,762,,0
+models/fueltank/fueltank_4x8x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_4x8x4.vmdl,762,,0
+models/fueltank/fueltank_6x6x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_6x6x1.vmdl,720,,0
+models/fueltank/fueltank_6x6x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_6x6x2.vmdl,720,,0
+models/fueltank/fueltank_6x6x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_6x6x4.vmdl,720,,0
+models/fueltank/fueltank_6x8x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_6x8x1.vmdl,720,,0
+models/fueltank/fueltank_6x8x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_6x8x2.vmdl,720,,0
+models/fueltank/fueltank_6x8x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_6x8x4.vmdl,720,,0
+models/fueltank/fueltank_8x8x1.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_8x8x1.vmdl,720,,0
+models/fueltank/fueltank_8x8x2.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_8x8x2.vmdl,720,,0
+models/fueltank/fueltank_8x8x4.mdl,2024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/fueltank/fueltank_8x8x4.vmdl,720,,0
+models/ghosteh/lau10.mdl,2136,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/ghosteh/lau10.vmdl,828,,0
+models/ghosteh/zuni.mdl,1836,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/ghosteh/zuni.vmdl,334,,0
+models/ghosteh/zuni_folded.mdl,1852,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/ghosteh/zuni_folded.vmdl,334,,0
+models/golem/TorpedoLaunchers/1x1xTorpedoLauncher.mdl,2040,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/1x1xTorpedoLauncher.vmdl,5884,,0
+models/golem/TorpedoLaunchers/1x2xTorpedoLauncher.mdl,2256,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/1x2xTorpedoLauncher.vmdl,11804,,0
+models/golem/TorpedoLaunchers/1x3xTorpedoLauncher.mdl,2256,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/1x3xTorpedoLauncher.vmdl,17724,,0
+models/golem/TorpedoLaunchers/1x4xTorpedoLauncher.mdl,2256,,,,,ace-only,4,0,models/golem/TorpedoLaunchers/1x4xTorpedoLauncher.vmdl,23644,,0
+models/golem/TorpedoLaunchers/1x5xTorpedoLauncher.mdl,2256,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/1x5xTorpedoLauncher.vmdl,29564,,0
+models/golem/TorpedoLaunchers/1x6xTorpedoLauncher.mdl,2256,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/1x6xTorpedoLauncher.vmdl,35484,,0
+models/golem/TorpedoLaunchers/375x1xTorpedoLauncher.mdl,2044,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/375x1xTorpedoLauncher.vmdl,5884,,0
+models/golem/TorpedoLaunchers/375x2xTorpedoLauncher.mdl,2260,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/375x2xTorpedoLauncher.vmdl,11804,,0
+models/golem/TorpedoLaunchers/375x3xTorpedoLauncher.mdl,2260,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/375x3xTorpedoLauncher.vmdl,17724,,0
+models/golem/TorpedoLaunchers/375x4xTorpedoLauncher.mdl,2260,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/375x4xTorpedoLauncher.vmdl,23644,,0
+models/golem/TorpedoLaunchers/375x5xTorpedoLauncher.mdl,2260,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/375x5xTorpedoLauncher.vmdl,29564,,0
+models/golem/TorpedoLaunchers/375x6xTorpedoLauncher.mdl,2260,70a018e281aea9f0ce83e0d96164c36a5ba06581,RDC,2024-11-26,Added 1-6x Torpedo Racks,ace-only,4,0,models/golem/TorpedoLaunchers/375x6xTorpedoLauncher.vmdl,35484,,0
+models/golem/Zaslin_APS.mdl,2288,42c3cecc078558e0f7b5f92d985f18c186309093,Agentgollem,2026-07-28,added Zaslin APS model & textures,ace-only,4,0,models/golem/Zaslin_APS.vmdl,7902,,0
+models/howitzer/howitzer_105mm.mdl,9184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/howitzer/howitzer_105mm.vmdl,2164,,0
+models/howitzer/howitzer_122mm.mdl,9184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_122mm.vmdl,2164,,0
+models/howitzer/howitzer_155mm.mdl,9184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_155mm.vmdl,2164,,0
+models/howitzer/howitzer_203mm.mdl,9208,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_203mm.vmdl,2164,,0
+models/howitzer/howitzer_240mm.mdl,9208,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_240mm.vmdl,2164,,0
+models/howitzer/howitzer_290mm.mdl,9208,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_290mm.vmdl,2164,,0
+models/howitzer/howitzer_406mm.mdl,5072,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_406mm.vmdl,2214,,0
+models/howitzer/howitzer_75mm.mdl,9184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/howitzer/howitzer_75mm.vmdl,2164,,0
+models/kali/vehicles/bo/s-75 dvina.mdl,9004,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,ace-only,4,0,models/kali/vehicles/bo/s-75 dvina.vmdl,9054,,0
+models/kali/vehicles/bo/v-750 missile.mdl,2952,3c932c80eb54a6588f9509eed157b79d232d5604,RedDeadlyCreeper,2019-03-09,ACF Meesiles,ace-only,4,0,models/kali/vehicles/bo/v-750 missile.vmdl,5664,,0
+models/kali/weapons/kornet/9m133 kornet launcher.mdl,10260,46ac4d2a9f3f6dcd894cc7bee2111114cb6b2c63,RedDeadlyCreeper,2019-03-14,Kornet,identical-to-acf3,4,4,models/kali/weapons/kornet/9m133 kornet launcher.vmdl,7324,,0
+models/kali/weapons/kornet/parts/9m133 kornet launcher folded.mdl,6496,46ac4d2a9f3f6dcd894cc7bee2111114cb6b2c63,RedDeadlyCreeper,2019-03-14,Kornet,identical-to-acf3,4,4,models/kali/weapons/kornet/parts/9m133 kornet launcher folded.vmdl,4692,,0
+models/kali/weapons/kornet/parts/9m133 kornet missile.mdl,6572,46ac4d2a9f3f6dcd894cc7bee2111114cb6b2c63,RedDeadlyCreeper,2019-03-14,Kornet,partly-acf3-different,4,0,models/kali/weapons/kornet/parts/9m133 kornet missile.vmdl,598,,0
+models/kali/weapons/kornet/parts/9m133 kornet tube.mdl,3408,46ac4d2a9f3f6dcd894cc7bee2111114cb6b2c63,RedDeadlyCreeper,2019-03-14,Kornet,partly-acf3-different,4,0,models/kali/weapons/kornet/parts/9m133 kornet tube.vmdl,1338,,0
+models/launcher/20mmgl.mdl,3508,f6ba35f432a6ab673dc76b8dd13b2d5e74174b20,RDC,2018-09-05,Added At rifles,ace-only,4,0,models/launcher/20mmgl.vmdl,644,Models/props_wasteland/prisonkitchen01; Models/props_wasteland/valvewheel001_skin2,0
+models/launcher/20mmsl.mdl,3152,8a20f8e90cedc8aee94e806df07a56229e10bd97,RedDeadlyCreeper,2020-12-23,Bugfixes/New Models,ace-only,4,0,models/launcher/20mmsl.vmdl,1080,,0
+models/launcher/40mmgl.mdl,3488,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/launcher/40mmgl.vmdl,644,Models/props_wasteland/prisonkitchen01; Models/props_wasteland/valvewheel001_skin2,0
+models/launcher/40mmsl.mdl,3216,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/launcher/40mmsl.vmdl,1080,,0
+models/launcher/rw61.mdl,4152,9eff9a4165c1e5e751c3fee0cf45fffb27483e38,RedDeadlyCreeper,2020-06-21,,identical-to-acf3,3,3,models/launcher/rw61.vmdl,1128,,0
+models/mac/Javelin.mdl,1776,cf6e625c1c2ed947d6bd61a486a50ab177b26eff,Mr Marty,2021-02-22,Big Update rev 455,ace-only,4,0,models/mac/Javelin.vmdl,7616,,0
+models/mac/Javelin_straight.mdl,1784,cf6e625c1c2ed947d6bd61a486a50ab177b26eff,Mr Marty,2021-02-22,Big Update rev 455,ace-only,4,0,models/mac/Javelin_straight.vmdl,7616,,0
+models/macc/9M317ME_folded.mdl,2676,586e96ac95dd5a70f8fbbd0c478affb4a73efee3,RDC,2024-10-06,Added Naval BUK. Added SACLOS guidance. Fixed Semiactive guidance.,ace-only,4,0,models/macc/9M317ME_folded.vmdl,16422,,0
+models/macc/9M317ME_folded_small.mdl,2680,586e96ac95dd5a70f8fbbd0c478affb4a73efee3,RDC,2024-10-06,Added Naval BUK. Added SACLOS guidance. Fixed Semiactive guidance.,ace-only,4,0,models/macc/9M317ME_folded_small.vmdl,16422,,0
+models/macc/9M317ME_open.mdl,2868,586e96ac95dd5a70f8fbbd0c478affb4a73efee3,RDC,2024-10-06,Added Naval BUK. Added SACLOS guidance. Fixed Semiactive guidance.,ace-only,4,0,models/macc/9M317ME_open.vmdl,16432,macc/9M317ME_Screws,0
+models/macc/9M317ME_open_small.mdl,2876,586e96ac95dd5a70f8fbbd0c478affb4a73efee3,RDC,2024-10-06,Added Naval BUK. Added SACLOS guidance. Fixed Semiactive guidance.,ace-only,4,0,models/macc/9M317ME_open_small.vmdl,16432,macc/9M317ME_Screws,0
+models/macc/9M38M1.mdl,2844,a6237662c01bb60304e5b8b7dc33dcb547a50d43,RDC,2024-03-08,Final test commit,ace-only,4,0,models/macc/9M38M1.vmdl,53802,,0
+models/macc/Cylindrical_Sonar.mdl,2212,52e1374eb592f2a84a91877939244f272170aeb3,RDC,2024-10-27,Models and more sonar modes,ace-only,4,0,models/macc/Cylindrical_Sonar.vmdl,14960,,0
+models/macc/Kalibr.mdl,1876,ffe8e2b424cbfdcef1340e9fa2d94bcabc783587,RDC,2024-10-04,Added Kalibir missile. Improved TERCOM. Added scaled naval models.,ace-only,4,0,models/macc/Kalibr.vmdl,3667,,0
+models/macc/Kalibr_folded.mdl,1884,ffe8e2b424cbfdcef1340e9fa2d94bcabc783587,RDC,2024-10-04,Added Kalibir missile. Improved TERCOM. Added scaled naval models.,ace-only,4,0,models/macc/Kalibr_folded.vmdl,3667,,0
+models/macc/Kalibr_folded_small.mdl,1892,ffe8e2b424cbfdcef1340e9fa2d94bcabc783587,RDC,2024-10-04,Added Kalibir missile. Improved TERCOM. Added scaled naval models.,ace-only,4,0,models/macc/Kalibr_folded_small.vmdl,3667,,0
+models/macc/Kalibr_small.mdl,1884,ffe8e2b424cbfdcef1340e9fa2d94bcabc783587,RDC,2024-10-04,Added Kalibir missile. Improved TERCOM. Added scaled naval models.,ace-only,4,0,models/macc/Kalibr_small.vmdl,3667,,0
+models/macc/MGM-140.mdl,2260,a6237662c01bb60304e5b8b7dc33dcb547a50d43,RDC,2024-03-08,Final test commit,ace-only,4,0,models/macc/MGM-140.vmdl,21888,,0
+models/macc/MGM-140_closed.mdl,2268,a6237662c01bb60304e5b8b7dc33dcb547a50d43,RDC,2024-03-08,Final test commit,ace-only,4,0,models/macc/MGM-140_closed.vmdl,21888,,0
+models/macc/SQS53.mdl,2164,52e1374eb592f2a84a91877939244f272170aeb3,RDC,2024-10-27,Models and more sonar modes,ace-only,4,0,models/macc/SQS53.vmdl,9596,,0
+models/macc/Storm_Shadow_Closed.mdl,3404,a6237662c01bb60304e5b8b7dc33dcb547a50d43,RDC,2024-03-08,Final test commit,ace-only,4,0,models/macc/Storm_Shadow_Closed.vmdl,28367,,0
+models/macc/Storm_Shadow_Closed_Small.mdl,3412,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/Storm_Shadow_Closed_Small.vmdl,28367,,0
+models/macc/Storm_Shadow_Open.mdl,3404,a6237662c01bb60304e5b8b7dc33dcb547a50d43,RDC,2024-03-08,Final test commit,ace-only,4,0,models/macc/Storm_Shadow_Open.vmdl,27193,,0
+models/macc/Storm_Shadow_Open_Small.mdl,3408,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/Storm_Shadow_Open_Small.vmdl,27193,,0
+models/macc/Tomahawk.mdl,2260,2cfff99ab4ab36b1f8e3b20bd8ff25a935b77f92,RDC,2024-08-30,Added Tomahawk Cruise missile and temporarily made missiles cancel roll.,ace-only,4,0,models/macc/Tomahawk.vmdl,11624,,0
+models/macc/Tomahawk_Folded.mdl,2268,2cfff99ab4ab36b1f8e3b20bd8ff25a935b77f92,RDC,2024-08-30,Added Tomahawk Cruise missile and temporarily made missiles cancel roll.,ace-only,4,0,models/macc/Tomahawk_Folded.vmdl,11620,,0
+models/macc/Tomahawk_Folded_Small.mdl,2272,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/Tomahawk_Folded_Small.vmdl,11620,,0
+models/macc/Tomahawk_Small.mdl,2268,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/Tomahawk_Small.vmdl,11624,,0
+models/macc/Torpedo_G7A.mdl,1880,926d2bc23cb298af4795cfe331008471c3ccef01,RDC,2024-08-28,Initial Devtest torpedo,ace-only,4,0,models/macc/Torpedo_G7A.vmdl,2208,,0
+models/macc/Torpedo_G7A_Small.mdl,1888,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/Torpedo_G7A_Small.vmdl,2208,,0
+models/macc/Torpedo_MK13.mdl,1880,926d2bc23cb298af4795cfe331008471c3ccef01,RDC,2024-08-28,Initial Devtest torpedo,ace-only,4,0,models/macc/Torpedo_MK13.vmdl,1548,,0
+models/macc/Torpedo_MK13_Small.mdl,1892,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/Torpedo_MK13_Small.vmdl,1548,,0
+models/macc/VLS_4X.mdl,1964,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_4X.vmdl,4272,,0
+models/macc/VLS_4X_Small.mdl,1968,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_4X_Small.vmdl,4272,,0
+models/macc/VLS_Cover.mdl,1964,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_Cover.vmdl,28,,0
+models/macc/VLS_SingleBase.mdl,1972,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_SingleBase.vmdl,1068,,0
+models/macc/VLS_SingleBase_Small.mdl,1976,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_SingleBase_Small.vmdl,1068,,0
+models/macc/VLS_Single_Cover.mdl,1972,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_Single_Cover.vmdl,28,,0
+models/macc/VLS_Single_Cover_Small.mdl,1912,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_Single_Cover_Small.vmdl,28,,0
+models/macc/VLS_Single_Hatch.mdl,1784,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_Single_Hatch.vmdl,272,,0
+models/macc/VLS_Single_Hatch_Small.mdl,1792,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/macc/VLS_Single_Hatch_Small.vmdl,272,,0
+models/macc/ZaryaM.mdl,2164,54f54ac438ea6e4ba7bba3654076439f2ae22764,RDC,2024-11-10,Added large sonar model,ace-only,4,0,models/macc/ZaryaM.vmdl,15626,,0
+models/machinegun/machinegun_127mm.mdl,7032,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/machinegun/machinegun_127mm.vmdl,4542,,0
+models/machinegun/machinegun_145mm.mdl,7032,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/machinegun/machinegun_145mm.vmdl,4542,,0
+models/machinegun/machinegun_20mm.mdl,7096,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/machinegun/machinegun_20mm.vmdl,4542,,0
+models/machinegun/machinegun_20mm_compact.mdl,10232,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/machinegun/machinegun_20mm_compact.vmdl,3069,,0
+models/machinegun/machinegun_25mm.mdl,7096,,,,,ace-only,4,0,models/machinegun/machinegun_25mm.vmdl,4542,,0
+models/machinegun/machinegun_30mm_compact.mdl,10232,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/machinegun/machinegun_30mm_compact.vmdl,3069,,0
+models/machinegun/machinegun_40mm_compact.mdl,10232,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/machinegun/machinegun_40mm_compact.vmdl,3069,,0
+models/machinegun/machinegun_762mm.mdl,7032,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/machinegun/machinegun_762mm.vmdl,4542,,0
+models/mcace/Jevelinemissile.mdl,1908,cf6e625c1c2ed947d6bd61a486a50ab177b26eff,Mr Marty,2021-02-22,Big Update rev 455,ace-only,4,0,models/mcace/Jevelinemissile.vmdl,496,,0
+models/missiles/1xagm84.mdl,1988,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/missiles/1xagm84.vmdl,2993,,0
+models/missiles/375xagm84.mdl,1988,d7beddaebb51137cdc333d9aff6c0d89786ad3e0,RDC,2024-10-01,Added VLS,ace-only,4,0,models/missiles/375xagm84.vmdl,2993,,0
+models/missiles/5V55.mdl,1896,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/5V55.vmdl,764,,0
+models/missiles/5V55_small.mdl,1900,1899ea7d4d644fac425759c8969854386d31ef9d,RDC,2024-11-05,New HVM model Added scaled BlackShark and S-300 Slight tuning to S-300 handling Added another alarm sound Removed radar guidance from S-300 Added antiradiation guidance to KH-25,ace-only,4,0,models/missiles/5V55_small.vmdl,764,,0
+models/missiles/6pod_cover.mdl,2524,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/6pod_cover.vmdl,616,,0
+models/missiles/6pod_rk.mdl,5320,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/6pod_rk.vmdl,3040,,0
+models/missiles/70mmffar.mdl,1820,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/missiles/70mmffar.vmdl,544,,0
+models/missiles/9m113.mdl,2348,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/9m113.vmdl,2816,,0
+models/missiles/9m120.mdl,2476,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m120.vmdl,1032,,0
+models/missiles/9m120_rk1.mdl,1856,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m120_rk1.vmdl,2184,,0
+models/missiles/9m127.mdl,2348,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/9m127.vmdl,4208,,0
+models/missiles/9m28f.mdl,1788,265187c40240645271989517c59c58894d4583f3,RDC,2024-12-08,Swapped out SAKR-10 rocket with Golem's model,ace-only,4,0,models/missiles/9m28f.vmdl,640,,0
+models/missiles/9m31.mdl,2052,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m31.vmdl,528,models/missiles/eyeglass,0
+models/missiles/9m31_rk1.mdl,2408,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m31_rk1.vmdl,472,,0
+models/missiles/9m31_rk2.mdl,4372,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m31_rk2.vmdl,1984,,0
+models/missiles/9m31_rk4.mdl,5720,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m31_rk4.vmdl,2688,,0
+models/missiles/9m31f.mdl,1868,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/9m31f.vmdl,408,,0
+models/missiles/9m79.mdl,1868,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/9m79.vmdl,1900,,0
+models/missiles/BlackSharkWASS.mdl,1912,892d72960e1b42b4a416d0864d23634d5510799f,RDC,2024-08-24,Added torpedo model,ace-only,4,0,models/missiles/BlackSharkWASS.vmdl,3448,,0
+models/missiles/BlackSharkWASS_small.mdl,1920,1899ea7d4d644fac425759c8969854386d31ef9d,RDC,2024-11-05,New HVM model Added scaled BlackShark and S-300 Slight tuning to S-300 handling Added another alarm sound Removed radar guidance from S-300 Added antiradiation guidance to KH-25,ace-only,4,0,models/missiles/BlackSharkWASS_small.vmdl,3448,,0
+models/missiles/GMLRS.mdl,1900,a6237662c01bb60304e5b8b7dc33dcb547a50d43,RDC,2024-03-08,Final test commit,ace-only,4,0,models/missiles/GMLRS.vmdl,3750,,0
+models/missiles/GMLRS_M26.mdl,1904,5687c5020d268ce5f470b6310a6016673a8862d2,RDC,2024-03-13,"Removed some old models, Added minimum dist to top attack, M26 Model",ace-only,4,0,models/missiles/GMLRS_M26.vmdl,3702,,0
+models/missiles/KornetRack2.mdl,3220,dbbb4e21931007ffb7b49f0a5e10863aa86f4b19,Mr Marty,2023-10-08,Git 488: Huge update,ace-only,4,0,models/missiles/KornetRack2.vmdl,2916,,0
+models/missiles/KornetRack4.mdl,3216,dbbb4e21931007ffb7b49f0a5e10863aa86f4b19,Mr Marty,2023-10-08,Git 488: Huge update,ace-only,4,0,models/missiles/KornetRack4.vmdl,5393,,0
+models/missiles/agm_114.mdl,2988,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/agm_114.vmdl,2384,models/missiles/EYEGLASS,0
+models/missiles/agm_114_2xrk.mdl,2160,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/agm_114_2xrk.vmdl,2982,,0
+models/missiles/agm_114_4xrk.mdl,2356,53f067c7423fa6b226bd5de3585afdaeb3358479,RedDeadlyCreeper,2019-03-09,Reuploaded Missile Asset Files,identical-to-acf3,4,4,models/missiles/agm_114_4xrk.vmdl,5796,,0
+models/missiles/aim120.mdl,1824,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/missiles/aim120.vmdl,848,,0
+models/missiles/aim120c.mdl,1852,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,3,3,models/missiles/aim120c.vmdl,2032,,0
+models/missiles/aim54.mdl,1824,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/missiles/aim54.vmdl,672,,0
+models/missiles/aim9.mdl,2028,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/missiles/aim9.vmdl,700,models/missiles/eyeglass,0
+models/missiles/aim9m.mdl,2052,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,3,3,models/missiles/aim9m.vmdl,2040,models/missiles/eyeglass,0
+models/missiles/arend/9k121_folded.mdl,2628,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9k121_folded.vmdl,4716,,0
+models/missiles/arend/9k121_rack.mdl,2360,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9k121_rack.vmdl,14432,,0
+models/missiles/arend/9m113_folded.mdl,2412,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m113_folded.vmdl,3306,,0
+models/missiles/arend/9m113_launcher.mdl,2412,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m113_launcher.vmdl,7056,,0
+models/missiles/arend/9m311_folded.mdl,2412,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m311_folded.vmdl,1794,,0
+models/missiles/arend/9m311_tube.mdl,2408,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m311_tube.vmdl,956,,0
+models/missiles/arend/9m311_unfolded.mdl,2412,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m311_unfolded.vmdl,1734,,0
+models/missiles/arend/9m331_folded.mdl,2412,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m331_folded.vmdl,5501,,0
+models/missiles/arend/9m331_launcher_4_v2.mdl,1872,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m331_launcher_4_v2.vmdl,1128,,0
+models/missiles/arend/9m331_launcher_v4.mdl,1868,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m331_launcher_v4.vmdl,1160,,0
+models/missiles/arend/9m331_unfolded.mdl,2412,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/9m331_unfolded.vmdl,5517,,0
+models/missiles/arend/agm-88.mdl,2408,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/agm-88.vmdl,1532,,0
+models/missiles/arend/agm65d.mdl,2600,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/agm65d.vmdl,6431,,0
+models/missiles/arend/aim54c.mdl,2408,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/aim54c.vmdl,1580,,0
+models/missiles/arend/aim7f.mdl,2404,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/aim7f.vmdl,2847,,0
+models/missiles/arend/kh29.mdl,2048,50f5b701bcb9dc334b0f788d9769f56d35afe788,RDC,2024-03-01,"Finished tuning missiles, added chaff, adjusted guidance, datalink",ace-only,4,0,models/missiles/arend/kh29.vmdl,14569,,0
+models/missiles/arend/kh31.mdl,2404,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/kh31.vmdl,1920,,0
+models/missiles/arend/meteor.mdl,2404,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/meteor.vmdl,1292,,0
+models/missiles/arend/mica_em.mdl,2404,50f5b701bcb9dc334b0f788d9769f56d35afe788,RDC,2024-03-01,"Finished tuning missiles, added chaff, adjusted guidance, datalink",ace-only,4,0,models/missiles/arend/mica_em.vmdl,1744,,0
+models/missiles/arend/r27t.mdl,2596,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/r27t.vmdl,25516,,0
+models/missiles/arend/r33.mdl,2400,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/r33.vmdl,1788,,0
+models/missiles/arend/r550magic.mdl,2624,50f5b701bcb9dc334b0f788d9769f56d35afe788,RDC,2024-03-01,"Finished tuning missiles, added chaff, adjusted guidance, datalink",ace-only,4,0,models/missiles/arend/r550magic.vmdl,4465,,0
+models/missiles/arend/r60m.mdl,2612,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/r60m.vmdl,10784,,0
+models/missiles/arend/r73.mdl,2596,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/r73.vmdl,15938,,0
+models/missiles/arend/r77.mdl,2400,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/r77.vmdl,1786,,0
+models/missiles/arend/s-8ko.mdl,1860,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/s-8ko.vmdl,852,,0
+models/missiles/arend/s8kolauncher.mdl,3960,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/s8kolauncher.vmdl,3784,,0
+models/missiles/arend/spikelr_closed.mdl,2064,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/spikelr_closed.vmdl,2352,,0
+models/missiles/arend/sraam_folded.mdl,2808,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/sraam_folded.vmdl,2302,,0
+models/missiles/arend/sraam_rack.mdl,1956,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/sraam_rack.vmdl,7582,,0
+models/missiles/arend/sraam_unfolded.mdl,2608,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/sraam_unfolded.vmdl,776,,0
+models/missiles/arend/vt1.mdl,2408,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/vt1.vmdl,1702,,0
+models/missiles/arend/vt1_folded.mdl,2416,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/vt1_folded.vmdl,2126,,0
+models/missiles/arend/vt1_launcher.mdl,2416,77738020a2674a41ea0ce7e835ed92efe81df124,RDC,2024-02-29,Many new missiles and models,ace-only,4,0,models/missiles/arend/vt1_launcher.vmdl,692,,0
+models/missiles/as30.mdl,1876,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/as30.vmdl,7966,,0
+models/missiles/at2.mdl,1852,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/at2.vmdl,3100,,0
+models/missiles/at3.mdl,1924,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/at3.vmdl,1126,,0
+models/missiles/at3rk.mdl,1848,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/at3rk.vmdl,1564,,0
+models/missiles/at3rs.mdl,1848,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/at3rs.vmdl,689,,0
+models/missiles/bgm_71e.mdl,1864,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/bgm_71e.vmdl,1094,,0
+models/missiles/bgm_71e_2xrk.mdl,2164,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/bgm_71e_2xrk.vmdl,5212,,0
+models/missiles/bgm_71e_4xrk.mdl,2360,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/bgm_71e_4xrk.vmdl,10356,,0
+models/missiles/bgm_71e_round.mdl,1868,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/bgm_71e_round.vmdl,1332,,0
+models/missiles/blackjellypod.mdl,1856,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/blackjellypod.vmdl,1874,,0
+models/missiles/bomb_3xrk.mdl,2048,e04e2d7490283caebe68af3fee42b36e55c4b5d1,RedDeadlyCreeper,2019-03-09,File 3,identical-to-acf3,4,4,models/missiles/bomb_3xrk.vmdl,2358,,0
+models/missiles/ecm.mdl,1928,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/missiles/ecm.vmdl,512,models/missiles/powerbox001,0
+models/missiles/ffar_40mm.mdl,1852,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/ffar_40mm.vmdl,372,,0
+models/missiles/ffar_40mm_closed.mdl,1868,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/ffar_40mm_closed.vmdl,372,,0
+models/missiles/ffar_70mm.mdl,1852,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/ffar_70mm.vmdl,372,,0
+models/missiles/ffar_70mm_closed.mdl,1868,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/ffar_70mm_closed.vmdl,372,,0
+models/missiles/fim_92.mdl,2052,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/fim_92.vmdl,826,models/missiles/eyeglass,0
+models/missiles/fim_92_1xrk.mdl,1864,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/fim_92_1xrk.vmdl,2168,,0
+models/missiles/fim_92_2xrk.mdl,2540,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/fim_92_2xrk.vmdl,5072,,0
+models/missiles/fim_92_4xrk.mdl,2356,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/fim_92_4xrk.vmdl,1804,,0
+models/missiles/fim_92_folded.mdl,2060,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/fim_92_folded.vmdl,730,models/missiles/eyeglass,0
+models/missiles/folded_lmur.mdl,2084,086e7477458c30df237fd18896588c4d1c175b84,Agentgollem,2026-04-28,Added lmur missile,ace-only,4,0,models/missiles/folded_lmur.vmdl,10038,,0
+models/missiles/glatgm/9m112.mdl,1856,18a257a239b3551885c337510fdf897468900078,RedDeadlyCreeper,2019-03-09,More files,identical-to-acf3,4,4,models/missiles/glatgm/9m112.vmdl,1626,,0
+models/missiles/glatgm/9m112f.mdl,1856,18a257a239b3551885c337510fdf897468900078,RedDeadlyCreeper,2019-03-09,More files,identical-to-acf3,4,4,models/missiles/glatgm/9m112f.vmdl,1626,,0
+models/missiles/glatgm/9m117.mdl,1856,18a257a239b3551885c337510fdf897468900078,RedDeadlyCreeper,2019-03-09,More files,identical-to-acf3,4,4,models/missiles/glatgm/9m117.vmdl,1610,,0
+models/missiles/glatgm/9m117f.mdl,1856,18a257a239b3551885c337510fdf897468900078,RedDeadlyCreeper,2019-03-09,More files,identical-to-acf3,4,4,models/missiles/glatgm/9m117f.vmdl,1610,,0
+models/missiles/glatgm/mgm51.mdl,1856,18a257a239b3551885c337510fdf897468900078,RedDeadlyCreeper,2019-03-09,More files,identical-to-acf3,4,4,models/missiles/glatgm/mgm51.vmdl,910,,0
+models/missiles/hvar.mdl,2396,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,3,3,models/missiles/hvar.vmdl,606,,0
+models/missiles/hvar_folded.mdl,2404,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,3,3,models/missiles/hvar_folded.vmdl,606,,0
+models/missiles/hvm.mdl,2524,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/hvm.vmdl,29232,,0
+models/missiles/hvm_folded.mdl,1940,1899ea7d4d644fac425759c8969854386d31ef9d,RDC,2024-11-05,New HVM model Added scaled BlackShark and S-300 Slight tuning to S-300 handling Added another alarm sound Removed radar guidance from S-300 Added antiradiation guidance to KH-25,ace-only,4,0,models/missiles/hvm_folded.vmdl,5135,,0
+models/missiles/hvm_tube.mdl,1936,1899ea7d4d644fac425759c8969854386d31ef9d,RDC,2024-11-05,New HVM model Added scaled BlackShark and S-300 Slight tuning to S-300 handling Added another alarm sound Removed radar guidance from S-300 Added antiradiation guidance to KH-25,ace-only,4,0,models/missiles/hvm_tube.vmdl,2017,,0
+models/missiles/kh23.mdl,1856,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/kh23.vmdl,7267,,0
+models/missiles/kh25.mdl,2048,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/kh25.vmdl,7646,,0
+models/missiles/kh29.mdl,2048,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/kh29.vmdl,14569,,0
+models/missiles/launcher7_40mm.mdl,2544,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/launcher7_40mm.vmdl,1610,,0
+models/missiles/launcher7_70mm.mdl,2544,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/launcher7_70mm.vmdl,1610,,0
+models/missiles/lmur.mdl,1972,086e7477458c30df237fd18896588c4d1c175b84,Agentgollem,2026-04-28,Added lmur missile,ace-only,4,0,models/missiles/lmur.vmdl,10038,,0
+models/missiles/lmur_Rack1x.mdl,2004,1c4adc5aeafe145e178919b19d261cff21875fc0,Agentgollem,2026-07-15,added lmur rack 1x and rack 2x,ace-only,4,0,models/missiles/lmur_Rack1x.vmdl,6356,,0
+models/missiles/lmur_Rack2x.mdl,2200,1c4adc5aeafe145e178919b19d261cff21875fc0,Agentgollem,2026-07-15,added lmur rack 1x and rack 2x,ace-only,4,0,models/missiles/lmur_Rack2x.vmdl,12858,,0
+models/missiles/losat.mdl,1876,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/losat.vmdl,5432,,0
+models/missiles/mgm51.mdl,1848,76a610a327a22c227c51bfa01d679fcfc99e1e5f,RedDeadlyCreeper,2019-03-09,File 4,identical-to-acf3,4,4,models/missiles/mgm51.vmdl,910,,0
+models/missiles/micro.mdl,2256,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/missiles/micro.vmdl,1176,models/missiles/eyeglass; models/missiles/scanner_sheet,0
+models/missiles/mim146.mdl,2152,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/mim146.vmdl,1010,,0
+models/missiles/mim146_folded.mdl,2152,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/mim146_folded.vmdl,1010,,0
+models/missiles/minipod.mdl,2080,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/missiles/minipod.vmdl,128,models/missiles/borealis_vent001b; models/missiles/prisonkitchen01,0
+models/missiles/r550magic.mdl,2624,50f5b701bcb9dc334b0f788d9769f56d35afe788,RDC,2024-03-01,"Finished tuning missiles, added chaff, adjusted guidance, datalink",ace-only,4,0,models/missiles/r550magic.vmdl,4465,,0
+models/missiles/rack_double.mdl,2132,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/missiles/rack_double.vmdl,124,models/missiles/valvewheel001_skin2,0
+models/missiles/rack_quad.mdl,2120,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/missiles/rack_quad.vmdl,140,,0
+models/missiles/rack_single.mdl,1820,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/missiles/rack_single.vmdl,44,,0
+models/missiles/rk3uar.mdl,3536,32f1fc5a47a84d10568255d38e058eb984c45a8a,RedDeadlyCreeper,2019-03-09,File 5,identical-to-acf3,4,4,models/missiles/rk3uar.vmdl,1608,,0
+models/missiles/rkx1.mdl,1848,32f1fc5a47a84d10568255d38e058eb984c45a8a,RedDeadlyCreeper,2019-03-09,File 5,identical-to-acf3,4,4,models/missiles/rkx1.vmdl,454,,0
+models/missiles/rkx1_sml.mdl,1852,32f1fc5a47a84d10568255d38e058eb984c45a8a,RedDeadlyCreeper,2019-03-09,File 5,identical-to-acf3,4,4,models/missiles/rkx1_sml.vmdl,480,,0
+models/missiles/rs82.mdl,2396,32f1fc5a47a84d10568255d38e058eb984c45a8a,RedDeadlyCreeper,2019-03-09,File 5,identical-to-acf3,4,4,models/missiles/rs82.vmdl,944,,0
+models/missiles/rw61m.mdl,1848,32f1fc5a47a84d10568255d38e058eb984c45a8a,RedDeadlyCreeper,2019-03-09,File 5,identical-to-acf3,3,3,models/missiles/rw61m.vmdl,1102,,0
+models/missiles/s24.mdl,1844,32f1fc5a47a84d10568255d38e058eb984c45a8a,RedDeadlyCreeper,2019-03-09,File 5,identical-to-acf3,3,3,models/missiles/s24.vmdl,718,,0
+models/missiles/spikelr2.mdl,2144,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/spikelr2.vmdl,2352,,0
+models/missiles/ty90.mdl,2048,5dc79722da4bfa5e0d2198cda2ac231256066886,RDC,2024-10-28,Added a variety of missiles,ace-only,4,0,models/missiles/ty90.vmdl,4490,models/missiles/eyeglass,0
+models/missiles/unfolded_lmur.mdl,2084,086e7477458c30df237fd18896588c4d1c175b84,Agentgollem,2026-04-28,Added lmur missile,ace-only,4,0,models/missiles/unfolded_lmur.vmdl,10038,,0
+models/mortar/mortar_120mm.mdl,1904,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,partly-acf3-different,4,0,models/mortar/mortar_120mm.vmdl,822,,0
+models/mortar/mortar_150mm.mdl,1904,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/mortar/mortar_150mm.vmdl,822,,0
+models/mortar/mortar_200mm.mdl,1904,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/mortar/mortar_200mm.vmdl,822,,0
+models/mortar/mortar_280mm.mdl,1904,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/mortar/mortar_280mm.vmdl,822,,0
+models/mortar/mortar_300mm.mdl,1916,a2874d283604dd733508c11c6acc9bab64c3eb9b,RedDeadlyCreeper,2020-12-27,,ace-only,4,0,models/mortar/mortar_300mm.vmdl,822,,0
+models/mortar/mortar_50mm.mdl,1900,400b45387337a4de956b8ebf02aaa195c00b67c9,RDC,2018-09-04,"Model fixes, Desc fixes",ace-only,4,0,models/mortar/mortar_50mm.vmdl,822,,0
+models/mortar/mortar_60mm.mdl,1900,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/mortar/mortar_60mm.vmdl,822,,0
+models/mortar/mortar_80mm.mdl,1900,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/mortar/mortar_80mm.vmdl,822,,0
+models/munitions/dart_100mm.mdl,1732,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/dart_100mm.vmdl,144,Models/props_wasteland/prisonkitchen01,0
+models/munitions/round_100mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/round_100mm.vmdl,404,,0
+models/munitions/round_100mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/round_100mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_100mm_ap_shot.mdl,1956,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/round_100mm_ap_shot.vmdl,336,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/munitions/round_100mm_mortar_shot.mdl,2120,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/round_100mm_mortar_shot.vmdl,404,Models/ammo/prisonkitchen01,0
+models/munitions/round_100mm_shot.mdl,1984,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/round_100mm_shot.vmdl,236,,0
+models/munitions/round_100mm_shot_ap.mdl,2316,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/round_100mm_shot_ap.vmdl,336,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/munitions/round_105mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_105mm.vmdl,404,,0
+models/munitions/round_105mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_105mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_120mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_120mm.vmdl,404,,0
+models/munitions/round_120mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_120mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_120mm_mortar.mdl,2120,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_120mm_mortar.vmdl,776,Models/ammo/prisonkitchen01,0
+models/munitions/round_130mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_130mm.vmdl,404,,0
+models/munitions/round_140mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_140mm.vmdl,404,,0
+models/munitions/round_140mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_140mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_140mm_mortar.mdl,2120,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_140mm_mortar.vmdl,776,Models/ammo/prisonkitchen01,0
+models/munitions/round_155mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_155mm.vmdl,404,,0
+models/munitions/round_155mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_155mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_200mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_200mm.vmdl,404,,0
+models/munitions/round_200mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_200mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_200mm_mortar.mdl,2120,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_200mm_mortar.vmdl,776,Models/ammo/prisonkitchen01,0
+models/munitions/round_20mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_20mm.vmdl,404,,0
+models/munitions/round_20mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_20mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_30mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_30mm.vmdl,404,,0
+models/munitions/round_30mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_30mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_40mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_40mm.vmdl,404,,0
+models/munitions/round_40mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_40mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_50mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_50mm.vmdl,404,,0
+models/munitions/round_50mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_50mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_75mm.mdl,2184,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_75mm.vmdl,404,,0
+models/munitions/round_75mm_ap.mdl,2532,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_75mm_ap.vmdl,492,Models/ammo/prisonkitchen01; Models/ammo/valvewheel001_skin2,0
+models/munitions/round_80mm_mortar.mdl,2120,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/munitions/round_80mm_mortar.vmdl,776,Models/ammo/prisonkitchen01,0
+models/munitions/sabot_piece_100mm.mdl,1732,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/sabot_piece_100mm.vmdl,140,Models/props_pipes/valvewheel001_skin2,0
+models/munitions/shell_casing.mdl,1720,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/munitions/shell_casing.vmdl,228,,0
+models/piledriver/piledriver_100mm.mdl,3324,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/piledriver/piledriver_100mm.vmdl,1082,,0
+models/piledriver/piledriver_150mm.mdl,3324,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/piledriver/piledriver_150mm.vmdl,1082,,0
+models/piledriver/piledriver_75mm.mdl,3324,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/piledriver/piledriver_75mm.vmdl,1082,,0
+models/radar/radar_big.mdl,2052,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/radar/radar_big.vmdl,2476,,0
+models/radar/radar_mid.mdl,2052,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/radar/radar_mid.vmdl,2476,,0
+models/radar/radar_sml.mdl,1856,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/radar/radar_sml.vmdl,1164,,0
+models/radar/radar_sp_big.mdl,3352,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/radar/radar_sp_big.vmdl,1086,,0
+models/radar/radar_sp_mid.mdl,3352,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/radar/radar_sp_mid.vmdl,1086,,0
+models/radar/radar_sp_sml.mdl,3352,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/radar/radar_sp_sml.vmdl,1086,,0
+models/rotarycannon/kw/14_5mmrac.mdl,15912,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,3,0,models/rotarycannon/kw/14_5mmrac.vmdl,2805,,0
+models/rotarycannon/kw/20mmrac.mdl,15912,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,3,3,models/rotarycannon/kw/20mmrac.vmdl,2805,,0
+models/rotarycannon/kw/30mmrac.mdl,15912,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,3,0,models/rotarycannon/kw/30mmrac.vmdl,2805,,0
+models/spg9/spg9.mdl,1912,f73aeae856bc01332d7af941d87d876b4c69f372,RedDeadlyCreeper,2019-03-09,ACF Meesiles,identical-to-acf3,4,4,models/spg9/spg9.vmdl,1506,,0
+models/tankgun/atrifle_145mm.mdl,12348,6e4fbe04f1f6a5ebdf58af5fb40fd474eab92b37,RDC,2018-09-05,ATrifleand20mmGL,ace-only,4,0,models/tankgun/atrifle_145mm.vmdl,2366,,0
+models/tankgun/atrifle_20mm.mdl,12476,6e4fbe04f1f6a5ebdf58af5fb40fd474eab92b37,RDC,2018-09-05,ATrifleand20mmGL,ace-only,4,0,models/tankgun/atrifle_20mm.vmdl,2366,,0
+models/tankgun/atrifle_792mm.mdl,12056,6e4fbe04f1f6a5ebdf58af5fb40fd474eab92b37,RDC,2018-09-05,ATrifleand20mmGL,ace-only,4,0,models/tankgun/atrifle_792mm.vmdl,2366,,0
+models/tankgun/tankgun_100mm.mdl,8984,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,partly-acf3-different,4,0,models/tankgun/tankgun_100mm.vmdl,2582,,0
+models/tankgun/tankgun_120mm.mdl,8984,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_120mm.vmdl,2582,,0
+models/tankgun/tankgun_140mm.mdl,8984,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_140mm.vmdl,2582,,0
+models/tankgun/tankgun_170mm.mdl,8984,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_170mm.vmdl,2582,,0
+models/tankgun/tankgun_170mmsb.mdl,4444,8a20f8e90cedc8aee94e806df07a56229e10bd97,RedDeadlyCreeper,2020-12-23,Bugfixes/New Models,ace-only,4,0,models/tankgun/tankgun_170mmsb.vmdl,1624,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/tankgun/tankgun_37mm.mdl,8980,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_37mm.vmdl,2582,,0
+models/tankgun/tankgun_50mm.mdl,8980,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_50mm.vmdl,2582,,0
+models/tankgun/tankgun_75mm.mdl,8980,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_75mm.vmdl,2582,,0
+models/tankgun/tankgun_85mm.mdl,9056,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,ace-only,4,0,models/tankgun/tankgun_85mm.vmdl,2582,,0
+models/tankgun/tankgun_al_100mm.mdl,7144,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_al_100mm.vmdl,3504,,0
+models/tankgun/tankgun_al_120mm.mdl,7144,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_al_120mm.vmdl,3504,,0
+models/tankgun/tankgun_al_140mm.mdl,7144,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_al_140mm.vmdl,3504,,0
+models/tankgun/tankgun_al_170mm.mdl,5900,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,3,0,models/tankgun/tankgun_al_170mm.vmdl,3504,,0
+models/tankgun/tankgun_al_50mm.mdl,7144,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_al_50mm.vmdl,3504,,0
+models/tankgun/tankgun_al_75mm.mdl,7144,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_al_75mm.vmdl,3504,,0
+models/tankgun/tankgun_short_100mm.mdl,6236,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,partly-acf3-different,4,0,models/tankgun/tankgun_short_100mm.vmdl,2580,,0
+models/tankgun/tankgun_short_120mm.mdl,6236,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_short_120mm.vmdl,2580,,0
+models/tankgun/tankgun_short_140mm.mdl,6288,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_short_140mm.vmdl,2580,,0
+models/tankgun/tankgun_short_170mm.mdl,6288,8a20f8e90cedc8aee94e806df07a56229e10bd97,RedDeadlyCreeper,2020-12-23,Bugfixes/New Models,ace-only,4,0,models/tankgun/tankgun_short_170mm.vmdl,2580,,0
+models/tankgun/tankgun_short_37mm.mdl,6236,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_short_37mm.vmdl,2580,,0
+models/tankgun/tankgun_short_50mm.mdl,6236,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_short_50mm.vmdl,2580,,0
+models/tankgun/tankgun_short_75mm.mdl,6236,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun/tankgun_short_75mm.vmdl,2580,,0
+models/tankgun/tankgun_short_85mm.mdl,6284,1784cfa90abacce59e6ff5d5cdd835f444ac7821,Mr Marty,2022-07-10,Git 464,ace-only,4,0,models/tankgun/tankgun_short_85mm.vmdl,2580,,0
+models/tankgun_new/tankgun_100mm.mdl,13752,7e7c6a611a59fd77aaa1f2f87209556a19f52a14,Mr Marty,2021-09-04,Rev 458 enviroment update 1,identical-to-acf3,4,4,models/tankgun_new/tankgun_100mm.vmdl,2072,,0
+models/tankgun_new/tankgun_120mm.mdl,13752,7e7c6a611a59fd77aaa1f2f87209556a19f52a14,Mr Marty,2021-09-04,Rev 458 enviroment update 1,ace-only,4,0,models/tankgun_new/tankgun_120mm.vmdl,2072,,0
+models/tankgun_new/tankgun_140mm.mdl,13752,7e7c6a611a59fd77aaa1f2f87209556a19f52a14,Mr Marty,2021-09-04,Rev 458 enviroment update 1,ace-only,4,0,models/tankgun_new/tankgun_140mm.vmdl,2072,,0
+models/tankgun_new/tankgun_170mm.mdl,13752,7e7c6a611a59fd77aaa1f2f87209556a19f52a14,Mr Marty,2021-09-04,Rev 458 enviroment update 1,ace-only,4,0,models/tankgun_new/tankgun_170mm.vmdl,2072,,0
+models/tankgun_new/tankgun_50mm.mdl,13748,7e7c6a611a59fd77aaa1f2f87209556a19f52a14,Mr Marty,2021-09-04,Rev 458 enviroment update 1,ace-only,4,0,models/tankgun_new/tankgun_50mm.vmdl,2072,,0
+models/tankgun_new/tankgun_75mm.mdl,13752,7e7c6a611a59fd77aaa1f2f87209556a19f52a14,Mr Marty,2021-09-04,Rev 458 enviroment update 1,ace-only,4,0,models/tankgun_new/tankgun_75mm.vmdl,2072,,0
+models/tankgun_old/tankgun_100mm.mdl,4416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun_old/tankgun_100mm.vmdl,1624,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/tankgun_old/tankgun_120mm.mdl,4416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun_old/tankgun_120mm.vmdl,1624,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/tankgun_old/tankgun_140mm.mdl,4416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun_old/tankgun_140mm.vmdl,1624,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/tankgun_old/tankgun_50mm.mdl,4416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun_old/tankgun_50mm.vmdl,1624,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/tankgun_old/tankgun_75mm.mdl,4416,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/tankgun_old/tankgun_75mm.vmdl,1624,Models/props_pipes/prisonkitchen01; Models/props_pipes/valvewheel001_skin2,0
+models/vehicles/driver_pod.mdl,7372,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/vehicles/driver_pod.vmdl,216,models/props_combine/innerpod_sheet,0
+models/vehicles/pilot_seat.mdl,2824,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/vehicles/pilot_seat.vmdl,614,models/buggy/breenchair_sheet; models/buggy/buggy001; models/buggy/chair_kleiner03a; models/buggy/prisonkitchen01,0
+models/weapons/mortar/mortar_bipod.mdl,1800,e669eccd999683b97daaf6a5d5d8d98be9f31bda,RDC,2023-11-13,Added Portable Mortar,ace-only,4,0,models/weapons/mortar/mortar_bipod.vmdl,3378,models/weapon/bipod_mat,0
+models/weapons/mortar/mortarbottom.mdl,1804,e669eccd999683b97daaf6a5d5d8d98be9f31bda,RDC,2023-11-13,Added Portable Mortar,ace-only,4,0,models/weapons/mortar/mortarbottom.vmdl,596,models/weapon/bottom_mat,0
+models/weapons/mortar/mortartube.mdl,1996,e669eccd999683b97daaf6a5d5d8d98be9f31bda,RDC,2023-11-13,Added Portable Mortar,ace-only,4,0,models/weapons/mortar/mortartube.vmdl,3714,models/weapon/tube_mat; models/weapon/viewfiender_mat,0
+models/weapons/v_cuttingtorch.mdl,26916,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,3,0,models/weapons/v_cuttingtorch.vmdl,4408,models/Weapons/V_hand/combine_fenceglowb; models/Weapons/V_hand/eyeglass; models/Weapons/V_hand/prisonkitchen01; models/Weapons/V_hand/screen; models/Weapons/V_hand/toolgun2; models/Weapons/V_hand/toolgun3; models/Weapons/V_hand/v_hand_sheet; models/Weapons/V_hand/valvewheel001_skin2,0
+models/weapons/v_jen_ak47.mdl,33916,368c20062d2aa3c37d856909bce06fb4dc56c711,RedDeadlyCreeper,2019-08-01,Massive combat centered update,ace-only,3,0,models/weapons/v_jen_ak47.vmdl,6691,models/weapons/v_models/nc_aks/v_hands,0
+models/weapons/v_sniper.mdl,35080,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,3,0,models/weapons/v_sniper.vmdl,8032,models/Weapons/V_hand/v_hand_sheet,0
+models/weapons/v_xm25.mdl,43024,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,3,0,models/weapons/v_xm25.vmdl,6078,models/weapons/v_models/hands/prisonkitchen01; models/weapons/v_models/hands/v_hands; models/weapons/v_models/hands/valvewheel001_skin2,0
+models/weapons/w_cuttingtorch.mdl,4652,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,identical-to-acf3,4,4,models/weapons/w_cuttingtorch.vmdl,2836,models/Weapons/V_Grenade/combine_fenceglowb; models/Weapons/V_Grenade/eyeglass; models/Weapons/V_Grenade/prisonkitchen01; models/Weapons/V_Grenade/screen; models/Weapons/V_Grenade/toolgun2; models/Weapons/V_Grenade/toolgun3; models/Weapons/V_Grenade/valvewheel001_skin2,0
+models/weapons/w_jen_ak47.mdl,2648,368c20062d2aa3c37d856909bce06fb4dc56c711,RedDeadlyCreeper,2019-08-01,Massive combat centered update,ace-only,4,0,models/weapons/w_jen_ak47.vmdl,4913,,0
+models/weapons/w_sniper.mdl,3784,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/weapons/w_sniper.vmdl,3047,models/weapons/w_sniper/crossbow dirtmap,0
+models/weapons/w_xm25.mdl,3636,3e83fa63e745a0cbc06aca1646a14caa657b1248,RDC,2018-09-04,Create Base Version,ace-only,4,0,models/weapons/w_xm25.vmdl,4268,models/weapons/xm25/prisonkitchen01; models/weapons/xm25/valvewheel001_skin2,0

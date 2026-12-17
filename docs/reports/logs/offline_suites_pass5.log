@@ -1,0 +1,25 @@
+== 2026-12-17 15:12:09 ==
+$ tests/damage/run.sh
+
+TOTAL checks=65988 failures=0
+exit=0
+$ tools/golden-compare/guns/run.sh
+  checks=5168 failures=0
+ACE gun data golden tests: PASS
+exit=0
+$ tools/golden-compare/points/run.sh
+  checks=200 failures=0
+ACE points golden tests: PASS
+exit=0
+$ python3 tools/lua-extract/verify.py
+
+ACE fixture verification: PASS
+exit=0
+$ selftest
+ok  - all MDL files parse and have companions (0 bad)
+SELFTEST OK
+exit=0
+$ validate
+checked 510 vmdl, 1066 smd, 268 vmat
+errors=0 warnings=0
+exit=0

@@ -1,0 +1,89 @@
+# Pass 4 follow-up evidence (2026-12-16, editor PID 325511, host play testing_scene)
+
+## Stock tool removal on ACE entities
+- Stock `RemoverTool.CanDestroy` requires tag `removable` (or `debris`).
+- `AceSpawner.Spawn` now calls `AceTags.MarkRemovable(root)` before `NetworkSpawn`.
+- Live run_csharp probe (22:11:58):
+  `[PROBE] spawn success=True reason='' removable=True ace=True`
+
+## Link outlines (Breen VM)
+- `ObjectHighlight.Show/Hide` are extension methods; the VM reports
+  `Call 'Show'/'Hide' is unavailable on HighlightOutline`.
+- `AceCombatTool` now sets `HighlightOutline.Color/ObscuredColor/Width/Targets/Enabled`
+  directly.
+- Live probe (22:11:58): `[PROBE] outline ok targets=0 enabled=False`
+- No `HighlightOutline` exceptions after 22:10 (the 22:05 PlayerController spam stopped).
+
+## Notices
+- `Notices.SendNotice(...)` is called after a successful link/unlink.
+- Runtime type present (22:13:01): `[PROBE] noticesType=True name='Notices'`.
+- Link click itself not yet verified live.
+
+## HUD dwell
+- `AimHoverDelaySeconds` 0.4 -> 0.2 (user request). Not re-measured live yet.
+
+## ACE Menu scroll
+- Click-driven selection now calls `RebuildTree(false)` and restores the tree's previous
+  scroll offset after the rebuild; only the initial `Bind` reveals the selection.
+- Not yet verified live.
+
+## Gun materials
+- 86 VMDL / 113 remap targets fixed; 13 VMAT+PNG converted; 6 non-literal VMT texture
+  paths re-resolved.
+- Missing remap targets: 0 (was 7). Placeholder targets: 23 unique / 25 model uses
+  (documented in task-4 handoff).
+- `validate_output.py --assets packages/ace/Assets --manifest <empty>`:
+  `checked 510 vmdl, 1066 smd, 266 vmat; errors=0 warnings=0`.
+- `selftest.py --ace-root ../ArmoredCombatExtended`: `SELFTEST OK`.
+- Live asset-system check after registering/compiling sources:
+  - `models/autocannon/autocannon_20mm_compact.vmdl` depends on
+    `materials/models/autocannon/autocannon_sheet.vmat` and its generated textures.
+  - `models/machinegun/machinegun_30mm_compact.vmdl` depends on
+    `materials/models/mguns/texture_mk108.vmat`, `texture_mg151-20.vmat`,
+    `ammo and stuff.vmat`, ... and their generated textures.
+  - No `materials/ace_missing/*` dependencies remain for these models.
+- Offline suites: damage 65,988 checks / 0 failures; guns 5,168 / 0 PASS;
+  points 200 / 0 PASS; Lua fixture verification PASS.
+
+## Howitzer rest pose (task-3)
+- Root cause: 75-290 mm howitzers share a Source skeleton whose bind pose is not the
+  displayed idle pose (`static_prop` -90 deg Z at bind, identity in idle; tray/recoil
+  bodyparts placed by bones). The 406 mm is a different source model whose idle equals
+  bind. A second bug dropped constant animation channels that differed from bind.
+- Fix: `gltf_export.py` keeps constant channels differing from rest; `s1convert.py` adds
+  opt-in `--rest-pose idle` (bakes idle frame 0 as rest, rebases takes; default bind
+  unchanged). All 8 howitzer FBX regenerated, VMDLs unchanged.
+- Evidence: `assets-src/evidence/howitzer-rest-pose-fix.txt`, `/tmp/how_renders/`.
+- Independent validation: `validate_output.py` 510 vmdl / 1,066 smd / 266 vmat,
+  errors=0 warnings=0; `selftest.py` SELFTEST OK.
+- Round 2: shipped FBX rest now matches Source idle-0 exactly per bone group in Source
+  space (105/406 all groups error 0.0). Blender's FBX importer is not faithful for this
+  skeleton, so the earlier Blender per-group numbers were misleading; the 406 "X" was an
+  orthographic bbox-axis render artifact. New natural renders:
+  `assets-src/renders/howitzer/howitzer_<cal>_{hero,side,front,top}.png`.
+- Runtime bone probe after recompiling the VMDLs: 105 mm bones all on one axis
+  (x=0, y -36..+31), 406 mm barrel +388 / breech -114 on x. Existing spawned instances
+  may be stale; in-game visual confirmation on a fresh spawn is the remaining step.
+
+## UI follow-ups
+- Dropdown option lists (Category/Caliber/Guidance/Fuse) now use
+  `AceSlowScrollPanel` at 0.25x wheel instead of full-speed scrolling.
+- Crate Config: THEAT shows `Penetration (1st)` + a `Penetration (2nd)` row; HE shows a
+  marked contact-blast estimate (`Max penetration (est.)`, `~X mm`) because ACE's HE
+  display data has no MaxPen.
+- HUD: gun `Firepower` and crate `Base cost` cells now show `Max pen`.
+- Loadout optimiser: a small `Max pen` button (kinetic rounds only) runs a 32x32
+  propellant/projectile grid and applies the highest-MaxPen combination. Probe on
+  `50mmC` AP: prop=39.38 cm proj=23.63 cm pen=111 mm in 25 ms (C# context).
+- `editor-ctl check --since 7979 --ignore 'compat/wirebox|acewire'`: OK, 0 code errors,
+  0 script diagnostics. Not clicked live yet.
+
+## Console error counts
+- The 999+ counters were dominated by hotload VM exceptions from 20:33-20:40
+  (`GetType` on ToolModes, `TypeDescription.ClassName`, `HighlightOutline` extension
+  calls) and by very chatty per-shot ACE `Log.Info` lines.
+- After the 21:30 cold restart there were no error-level ACE lines. Remaining real asset
+  errors were the missing `mguns` materials above (fixed) plus map-owned missing
+  flatgrass lightmaps, a missing `Sandbox.Mapping.Scaler` map component, and a local
+  Vulkan-layer warning.
+- Overlay counters are cumulative for the editor session; a restart clears them.

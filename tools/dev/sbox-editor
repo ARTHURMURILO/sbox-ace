@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Launch the S&box editor with MCP on Linux/macOS.
+#
+#   tools/dev/sbox-editor <project.sbproj|project-dir>
+#   tools/dev/sbox-editor --foreground <project>
+#
+# The editor can run alongside the user's game (user-confirmed 2026-12-15). Do not
+# close the user's game. Agents normally use `tools/dev/probe-run` / `editor-ctl warm`
+# (which cap the pool at 2 editors, reuse matching editors and guard dirty scenes) rather
+# than running this script directly. Windows can use `sbox-cli --project` instead.
+set -euo pipefail
+
+find_engine() {
+	local candidate
+	for candidate in "${SBOX_ENGINE:-}" "${FACEPUNCH_ENGINE:-}" \
+		"$HOME/.local/share/Steam/steamapps/common/sbox" \
+		"$HOME/.steam/steam/steamapps/common/sbox"; do
+		if [ -n "$candidate" ] && [ -x "$candidate/sbox-dev" ]; then
+			printf '%s\n' "$candidate"
+			return 0
+		fi
+	done
+
+	# Last resort: look in the usual Steam library roots.
+	if command -v find >/dev/null 2>&1; then
+		candidate="$(find -L /mnt "$HOME/.local/share/Steam" -maxdepth 7 -type f -name sbox-dev 2>/dev/null | head -n 1 || true)"
+		if [ -n "$candidate" ]; then
+			dirname "$candidate"
+			return 0
+		fi
+	fi
+
+	return 1
+}
+
+FOREGROUND=0
+if [ "${1:-}" = "--foreground" ] || [ "${1:-}" = "-f" ]; then
+	FOREGROUND=1
+	shift
+fi
+
+if [ "$#" -gt 1 ]; then
+	echo "usage: sbox-editor [--foreground] [project.sbproj|project-dir]" >&2
+	exit 2
+fi
+
+# Locate the project: explicit argument, or the .sbproj in the current directory.
+if [ "$#" -eq 1 ]; then
+	PROJECT="$1"
+else
+	PROJECT="$(find . -maxdepth 1 -name '*.sbproj' -print -quit)"
+fi
+
+if [ -z "${PROJECT:-}" ]; then
+	echo "sbox-editor: no project argument and no .sbproj in the current directory" >&2
+	exit 2
+fi
+
+if [ -d "$PROJECT" ]; then
+	PROJECT="$(find "$PROJECT" -maxdepth 1 -name '*.sbproj' -print -quit)"
+fi
+
+if [ -z "${PROJECT:-}" ] || [ ! -f "$PROJECT" ]; then
+	echo "sbox-editor: project file not found: ${PROJECT:-<empty>}" >&2
+	exit 2
+fi
+
+PROJECT="$(realpath "$PROJECT")"
+if ! ENGINE="$(find_engine)"; then
+	echo "sbox-editor: S&box installation not found. Set SBOX_ENGINE to the folder containing sbox-dev." >&2
+	exit 1
+fi
+
+if [ "$FOREGROUND" -eq 1 ]; then
+	exec "$ENGINE/sbox-dev" -mcp -project "$PROJECT"
+fi
+
+LOG="/tmp/sbox-editor-$(basename "$PROJECT" .sbproj).log"
+nohup setsid "$ENGINE/sbox-dev" -mcp -project "$PROJECT" >"$LOG" 2>&1 &
+PID=$!
+echo "S&box editor launching: pid=$PID"
+echo "  project: $PROJECT"
+echo "  log:     $LOG"
+echo "Wait for startup, then run: tools/dev/sbox-cli --list"
+echo "This runs the editor with MCP. Prefer tools/dev/probe-run or editor-ctl warm; never close the user's own game."

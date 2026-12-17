@@ -1,0 +1,89 @@
+Launcher / compact-autocannon texture replacement (2026-12-17)
+=============================================================
+
+Symptom
+-------
+40mm GL showed six-chamber / vent artwork across the body and in the wrong
+places ("six cylider clipping and being off center on the texture"), including
+on the front drum face and the side knob cap.  20mm GL shared the materials.
+
+Source materials
+----------------
+The Source models reference two HL2 materials that are not part of ACE:
+
+- `models/props_pipes/valvewheel001_skin2`  (compact autocannons + both GLs)
+- `models/props_wasteland/prisonkitchen01` (both GLs)
+
+The previous port remapped them to unrelated ACE sheets (`autocannon_sheet`,
+`launcher7_40mm*`), which painted six-bore / vent art onto the wrong meshes.
+The authentic HL2 VTFs were extracted from the local GMod VPKs into
+`/tmp/hl2ref/` **for reference only**; no Valve texture is shipped in the
+repo.  Reference render on the GL:
+`assets-src/renders/launcher/40mmgl_hl2_reference_side.png` (note: the HL2
+valve wheel itself sits left of centre in its quadrant, so the authentic look
+is slightly off-centre too).
+
+Original replacement sheets
+---------------------------
+New reproducible generator `tools/asset-pipeline/make_original_sheets.py`
+(numpy + Pillow; run with the asset venv):
+
+- `packages/ace/Assets/materials/models/autocannon/compact_sheet.png` + `.vmat`
+- `packages/ace/Assets/materials/models/launcher/launcher_sheet.png` + `.vmat`
+
+VMDL remaps:
+
+| model | from | to |
+|---|---|---|
+| `autocannon_20/30/40mm_compact` | `valvewheel001_skin2.vmat` | `materials/models/autocannon/compact_sheet.vmat` |
+| `launcher/20mmgl`, `launcher/40mmgl` | `prisonkitchen01.vmat` | `materials/models/launcher/launcher_sheet.vmat` |
+| `launcher/20mmgl`, `launcher/40mmgl` | `valvewheel001_skin2.vmat` | `materials/models/autocannon/compact_sheet.vmat` |
+
+UV layout (from the Source VVD/UVs of `40mmgl`, 644 tris, 695 verts)
+---------------------------------------------------------------------
+Material `prisonkitchen01` → `launcher_sheet`:
+- `chambers` bone (72 verts) is the **cylindrical side** of the revolver drum:
+  u 0.221..0.424 wraps the circumference, v 0.099..0.653 runs along the axis
+  → `launcher_sheet` x 113..217, y 178..461.  It is a ribbed/smooth drum band
+  (in HL2 it is a dark panel with grooves and a vent block); rails also sample
+  x 114..255 so the band reads as segmented tubes on them.
+- body panels, rails and barrel sample the right half (u 0.634..0.997).
+
+Material `valvewheel001_skin2` → `compact_sheet`:
+- the 40mm GL front drum end cap (x=9.44, radius 2.52; also x=8.35), the two
+  side knob caps (radius 1.21), and the two square body end plates map the
+  whole **bottom-left quadrant** (image x 0..256, y 256..512; the renderer
+  flips v) onto the face/cap.  The quadrant's inscribed circle is the cap rim.
+- the compact autocannon barrel discs / drum ends also sample that quadrant;
+  long body panels sample the bottom-right / top-right regions.
+
+What went wrong in the first replacement sheet
+-----------------------------------------------
+The first `compact_sheet` drew the 6-bore plate at (165, 320) with radius 158
+(thought to match the chamber UV rect).  That is not a circle centred in the
+0..256 × 256..512 quadrant (centre (128, 384), inscribed radius 128), so on the
+GL face/knob the bores were clipped on two sides and shifted up/right:
+`assets-src/renders/launcher/40mmgl_before_centered_fix_hero.png` (user's
+"six cylider clipping and being off center").  The user had also seen the HL2
+reference crop and found it "not too terrible but the texture feels off
+center".
+
+Final sheet
+-----------
+Bottom-left quadrant now has the six-bore revolver plate **centred on
+(128, 384)**: raised rim at r 105..122, 12 rim bolts, 6 bores on r=66 (hole
+r=20, chamfer, raised lip), hub boss with 6 small bolts; edge shadow ring at
+r 122..128.  Bottom-right panels and top-right panels are unchanged from the
+version the user accepted on the heavy autocannon; top-left is a spare hatch.
+Offline renders: `40mmgl_centered_fix_hero.png`, `40mmgl_centered_fix_zoom.png`
+(6 bores centred on the front face and the knob cap),
+`20mmgl_centered_fix_hero.png`, `compact_autocannon_centered_fix_hero.png`.
+Sheet copy: `compact_sheet_2026-12-17.png`.
+
+Live status
+-----------
+`compact_sheet.png` updated in the repo at 13:24 and
+`materials/models/autocannon/compact_sheet.vmat` recompiled live
+(`Success: true`).  `launcher_sheet.png` is unchanged (md5 identical).
+Existing/props spawned earlier may keep the old texture — spawn a fresh 40mm
+GL / 20mm GL (and compact autocannon) to see it.

@@ -1,0 +1,116 @@
+# Pass 3 follow-up live checks — 2026-12-16
+# Editor PID 325511, warm ACE editor (S&box 26.12.15b), host play, clean testing_scene.
+# Captured from editor-ctl run_csharp probes, input presses (attack1/attack2) and console.
+# No scene save was performed; runtime test props were destroyed after checking.
+
+# --- Scene pollution incident (fixed before these checks) ---
+# Symptom: after an editor restart, 3 local players named Player existed:
+#   players=3 (two with PlayerData=null/owner=null; one health=-4.8, two health=100),
+#   3 x Hud, 3 x SpawnMenu, 3 x Camera, 3 x Inventory, 3 x Vitals -> health 0 /
+#   ghost ACE HUD / overlapping toolgun+physgun / dead spawn-menu clicks.
+# Cause: an earlier scene cleanup saved testing_scene.scene while play mode was
+#   running; the saved file had +11,682 lines of runtime objects: 2 x player.prefab
+#   (with their default weapons), 2 x Hud/SpawnMenu/Camera/PlayerInfo trees.
+# Fix: restored packages/ace/Assets/scenes/testing_scene.scene from HEAD (147 lines,
+#   roots: Map, AceContraptionSelfTest, ACECombatProbe). Verified clean play:
+#     players=1  go=Player health=100 data=ok active=physgun
+#     Hud=1 SpawnMenu=1 Inventory=1 Camera=1 Vitals=1
+# Also removed two case-colliding placeholder materials (Models_ammo_valvewheel001_skin2.vmat,
+#   models_missiles_EYEGLASS.vmat) that caused the editor's "2 assets failed" compile popup.
+# Rule: never save the scene while play mode is active.
+
+# --- HUD tool strip is active-tool only ---
+# Before the follow-up, Player.FindLocalToolMode<T>() returned the disabled ACE mode
+# component on a holstered toolgun, so the strip showed "ACE Menu" while holding the
+# physgun. AceHud now reads PlayerInventory.ActiveWeapon as Toolgun -> GetCurrentMode().
+# Probe (physgun active -> SetToolMode("ace_combat")):
+#   1) active=physgun (expect physgun) stripHidden=True sig='none'
+#   2) active=toolgun (expect toolgun) stripHidden=False sig='inventory_2|ACE Menu|Crate Config · AP · 7.62mmMG'
+
+# --- Hover dwell lowered 1 s -> 400 ms ---
+# Aiming at a runtime 30mmHMG test gun (WireAceGun/WireNode present) with the ACE tool:
+#   targetSetAt=0.011s firstVisibleAt=0.456s false~200ms=True false~350ms=True
+#   i=5 age=0.100 vis=False ; i=10 age=0.211 vis=False ; i=17 age=0.367 vis=False
+#   i=19 age=0.411 vis=False ; i=20 age=0.433 vis=False ; i=21 age=0.456 vis=True
+# Second run: targetSetAt=0.000s firstVisibleAt=0.445s false~200ms=True false~350ms=True.
+# (HUD panel polls at 0.05s, probe at 0.02s; first visible sample is 0.445-0.456s.)
+
+# --- Wirebox tip HUD suppressed unless a non-ACE tool is active ---
+# Wirebox's WireHud creates a "wire_hud" ScreenPanel and shows port tips for any wire
+# device in view. AceHud now sets its root panel Display=None whenever the active
+# weapon is not a Toolgun or the current mode is AceCombatTool/AceArmorTool; it stays
+# visible for Wirebox tools (and other non-ACE Toolgun modes). No Wirebox types are
+# referenced. Probe while ACE Menu active and aiming at an MG (wire_hud exists):
+#   wireHudCount=1 display=None (expect >0 and None while ACE tool active)
+# Manual control confirming the toggle path itself:
+#   wire_hud ScreenPanel ... display=Flex ; set None -> display=None
+#   after 300ms display=None rect=0,0,1138,632 isVisible=False
+# First attempt failed because Breen scripts cannot call GetType() on script ToolModes
+# or TypeDescription.ClassName; the final implementation uses type checks only.
+
+# --- Large ammo counts fit the HUD card ---
+# HUD probe aiming at a 7.62mmMG AP crate (123820 / 123823 rounds):
+#   aimVisible=True aimClass='hud-aim visible' aimRect=592,316,136,85
+#   value='123820 / 123823' classes='label aim-ammo-value condensed' rect=599,353,77,11
+#   unit='rounds' classes='label aim-ammo-unit' rect=680,356,20,8
+#   note='AP' classes='label aim-ammo-note hidden' rect=593,351,0,0
+# 15-character value gets .condensed (15px); value and unit stay on one line, unit is
+# 20x8 (no vertical wrap), pill remains hidden for crate cards. Screenshot:
+#   docs/reports/screenshots/ui_hud_large_ammo.png
+
+# --- 7.62mmMG loadout clamp + link highlight + direct-feed auto feed ---
+# Spawned through the ACE Menu tool with deliberately stale Crate Config lengths
+# (PropLength=52.8, ProjLength=40.2) for 7.62mmMG (MaxLength=13 cm):
+#   tool log: gun '7.62mmMG' feel rps=19.874 interval=0.05s reload=0.05s heat=on ...
+#   gun: prop=7.381 proj=5.619 sum=13 maxAmmo=1 ammo=0 fireInt=0.05 reload=0.05
+#   crate: prop=7.381 proj=5.619 sum=13 ammo=123823/123823
+#   (before clamp: prop=52.8 proj=40.2 -> converter collapsed to props 0.01/proj 1.143,
+#    muzzleVel=61 m/s, rps=85.026 (5101 rpm), FireInterval=0.012s)
+# Link feedback (real RMB presses):
+#   after selecting crate: source=ACE Ammo Crate 7.62mmMG AP label='crate 7.62mmMG/AP'
+#     srcOutline=enabled=True targets=1 tgtOutline=enabled=False targets=0
+#   aiming at gun: aimedGun=ACE Gun 7.62mmMG
+#     srcOutline=enabled=True targets=1 tgtOutline=enabled=True targets=1
+#   after linking: source=null srcOutline=enabled=False targets=0
+#     tgtOutline=enabled=False targets=0 gunLinked=True
+#   log: AceCombatTool: linked ammo crate/weapon
+#        AceGun '7.62mmMG': reloaded 1 rounds from linked crate (1/1 ready, AP).
+# Direct-feed fire test (TryFireFrom, no Reload input/call):
+#   before: linked=True ammo=1/1 crate=123822 reload=0.05s
+#   shot1 fired=True err='' ; after 420ms ammo=1 reloading=False crate=123821
+#   shot2 fired=True err='' ; after 420ms ammo=1 reloading=False crate=123820
+#   log: AceGun '7.62mmMG' fired AP: muzzleVel=747.4 m/s projMass=0.02kg filler=0kg ammoLeft=0
+#        AceGun '7.62mmMG': reload started (0.05s) ammo=0/1 round=AP.
+#        AceGun '7.62mmMG': chamber empty; auto-reload from linked crate started.
+#        AceGun '7.62mmMG': reloaded 1 rounds from linked crate (1/1 ready, AP).
+# Each shot's auto-reload consumed one crate round and refilled the ready chamber; both
+# shots fired with no Reload wire/input. Muzzle velocity/ROF now come from the valid
+# clamped 13 cm round instead of the collapsed minimum-length round.
+
+# --- Cleanup ---
+# Runtime test gun/crate destroyed; player view returned to horizontal; active weapon
+# left as ACE Menu toolgun; testing_scene.scene unchanged from restored HEAD.
+
+# --- Held-Fire continuous auto-fire (WireAceGun) ---
+# User report: automatic weapons fired only once for a constant Fire=1 and needed
+# repeated Fire edges. Upstream acf_gun sets Firing=true on Fire>0 and Think loops
+# shots while NextFire elapsed. WireAceGun now keeps _fireHeld from WireOnInput and
+# its WireOnTick calls TryHeldFire() before PushState(); TryHeldFire uses host/
+# ownership/config/CanFire gates and skips FireIntervalSeconds <= 0 so zero-interval
+# probe guns stay single-shot on the rising edge.
+# Cold-restarted play (WireAceGun script edit hotloaded while playing dropped tool
+# callbacks); tool-spawned 7.62mmMG AP + linked crate:
+start wire=True linked=True shot=0 gunAmmo=1 crate=123822 interval=0.05 reload=0.05 host=True
+hold+180ms shot=4 (+4) crate=123819 (-3) gunAmmo=0
+hold+650ms shot=12 (+8 more) crate=123811 (-8) gunAmmo=0
+released+120ms shot=12 (+0) crate=123810 gunAmmo=1
+released+570ms shot=12 (+0 late) crate=123810 gunAmmo=1
+heldTotal=12 consumed=11 shotsAfterRelease=0
+# (the +1 crate consumption between hold+650ms and released+120ms is the last shot's
+#  auto-reload completing; total 12 rounds removed for 12 shots, 1 left ready.)
+# Console during the 0.65s hold: 12x "AceGun '7.62mmMG' fired AP" + 12x
+# "chamber empty; auto-reload from linked crate started" + 12x "reloaded 1 rounds
+# from linked crate (1/1 ready, AP)", heat 79.8C -> 160.7C, no errors.
+# Zero-interval probe compatibility (gun.FireIntervalSeconds=0, hold Fire 360ms):
+zeroInterval hold+360ms: shots=1 totalBefore=12 totalDuring=13 totalAmmo 123811->123810 afterReleaseShot=0 restoredInterval=0.05
+# Runtime props cleaned up; scene clean; play left running.

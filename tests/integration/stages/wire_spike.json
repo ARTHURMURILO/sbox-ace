@@ -1,0 +1,36 @@
+{
+  "title": "IT - Wirebox BETA x ACE Spike",
+  "ident": "it_wire_spike",
+  "startup_scene": "it/wire_spike.scene",
+  "sources": [
+    {
+      "kind": "workshop",
+      "id": "3848112733",
+      "include": [
+        "advdupe3"
+      ]
+    },
+    {
+      "kind": "workshop",
+      "id": "3845705274",
+      "include": [
+        "scripts",
+        "materials",
+        "models",
+        "ui"
+      ]
+    },
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": [
+        "ace/**",
+        "tests/**"
+      ]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/wire_spike"
+    }
+  ]
+}

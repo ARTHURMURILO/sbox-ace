@@ -1,0 +1,442 @@
+{
+  "task": "T5-ASSET-3 (task-53)",
+  "follows": "T5-ASSET-2 (task-27), T5-ASSET-1 (task-25)",
+  "date": "2026-12-16",
+  "engine": "26.12.15b",
+  "result": "PASS",
+  "probe_project": "/tmp/asset-barrel-probe (updated in place with merged-FBX outputs; probe BarrelFidelityProbe)",
+  "evidence": {
+    "final_probe_excerpt": "assets-src/evidence/barrel-fidelity-probe-live.txt",
+    "final_probe_raw_scratch": "/tmp/asset-barrel-probe3.log",
+    "multimesh_isolation_excerpt": "assets-src/evidence/barrel-multimesh-isolation.txt",
+    "multimesh_isolation_raw_scratch": "/tmp/asset-multimesh-probe.log",
+    "premerge_combined_raw_scratch": "/tmp/asset-barrel-probe2.log"
+  },
+  "offline_conversion": {
+    "command": "s1convert.py --mesh-format fbx-skinned --attach-mode source (merged-FBX default) on autocannon_20mm, tankgun_100mm, howitzer_105mm, machinegun_762mm, tankgun_new_100mm",
+    "output_scratch": "/tmp/asset-barrel-merged",
+    "models": 5,
+    "converted": 5,
+    "failed": 0,
+    "triangles": 13266,
+    "source_materials": 11,
+    "validator": "0 errors, 0 warnings (with --fbx-materials)",
+    "fbx_per_model": 1,
+    "multi_bodypart_merge": {
+      "howitzer_105mm": 3,
+      "machinegun_762mm": 3,
+      "tankgun_new_100mm": 3
+    },
+    "vmdl_render_mesh_files": 1,
+    "merged_fbx_bounds": "matches combined Source bounds (size/center error 0)",
+    "top10_merged_regression": {
+      "models": 10,
+      "converted": 10,
+      "failed": 0,
+      "triangles": 23885,
+      "materials": 13,
+      "fbx_files_total": 10,
+      "elapsed_s": 3.4,
+      "validator": "0 errors, 0 warnings (--fbx-materials)",
+      "output_scratch": "/tmp/asset-top10-merged",
+      "note": "task-27 top-10 evidence was pre-merge; merged default compiles validator-clean"
+    }
+  },
+  "api_verdict": {
+    "Model.GetAttachment(string)": {
+      "returns": "Nullable<Transform>, the attachment's parent-bone-relative local transform (VMDL AttachmentList relative_origin); static (does not animate)",
+      "correction": "Task-25/task-27 described this as model-space; that was only an autocannon coincidence (static_prop root at origin, X-aligned offset). Task-53 proves it is bone-relative.",
+      "per_model": {
+        "autocannon_20mm": {
+          "returned_bone_relative": [
+            66.0,
+            0.0,
+            0.0
+          ],
+          "true_model_space_rest": [
+            66.0,
+            0.0,
+            0.0
+          ],
+          "rest_error": 0.0,
+          "note": "static_prop root at origin; local==model-space only by coincidence"
+        },
+        "tankgun_100mm": {
+          "returned_bone_relative": [
+            138.0,
+            0.0,
+            0.0
+          ],
+          "true_model_space_rest": [
+            173.25,
+            -0.016,
+            0.0
+          ],
+          "rest_error": 35.25,
+          "note": "muzzle@barrel"
+        },
+        "howitzer_105mm": {
+          "returned_bone_relative": [
+            64.992,
+            0.0,
+            -3.385
+          ],
+          "true_model_space_rest": [
+            0.0,
+            -101.082,
+            -1.084
+          ],
+          "rest_error": 120.195,
+          "note": "muzzle@barrel"
+        },
+        "machinegun_762mm": {
+          "returned_bone_relative": [
+            26.5,
+            0.0,
+            0.0
+          ],
+          "true_model_space_rest": [
+            26.527,
+            0.0,
+            -0.053
+          ],
+          "rest_error": 0.059,
+          "note": "muzzle@static_prop; root has small translation"
+        },
+        "tankgun_new_100mm": {
+          "returned_bone_relative": [
+            0.0,
+            -175.0,
+            0.0
+          ],
+          "true_model_space_bind_rest": [
+            -24.0,
+            -175.0,
+            0.0
+          ],
+          "bind_rest_error": 24.0,
+          "animated_frame0_expected": [
+            -0.003,
+            -198.997,
+            0.0
+          ],
+          "note": "muzzle@barrel; animated frame0 differs from bind under varying-channel export"
+        }
+      }
+    },
+    "SkinnedModelRenderer.GetAttachment(string,bool)": {
+      "script_bound": true,
+      "worldspace_true": "returns world-space Transform including renderer world transform and current animated bone pose; follows barrel recoil",
+      "worldspace_false": "returns local (renderer/model-space) animated Transform",
+      "evidence": "tankgun_100mm renderer at origin (500,0,4000): true world tn0=(673.25,-0.016,4000), local=(173.25,-0.016,0); scrub travel follows Source barrel recoil; false returns local animated positions"
+    },
+    "other": {
+      "ModelRenderer.GetAttachmentObject": "null in scripts (task-25/27); not used",
+      "Model.Attachments.All": "rejected by Breen script compiler (task-25/27); not used",
+      "Sequence": "UseAnimGraph=false; PlaybackRate; Sequence.Name/Looping/Blending/Duration/Time/TimeNormalized all work in scripts"
+    }
+  },
+  "barrel_parent_primary_tankgun_100mm": {
+    "renderer_origin": [
+      500.0,
+      0.0,
+      4000.0
+    ],
+    "parent_bone": "barrel",
+    "source_expected_max_muzzle_travel": 13.036,
+    "source_expected_muzzle_travel_frame": 11,
+    "shoot_clip": {
+      "frames": 62,
+      "fps": 120,
+      "engine_duration_s": 0.542
+    },
+    "scrub_trajectory": [
+      {
+        "tn": 0.0,
+        "seqTime": 0.0,
+        "ws_world": [
+          673.25,
+          -0.016,
+          4000.0
+        ],
+        "ws_local": [
+          173.25,
+          -0.016,
+          0.0
+        ],
+        "travel": 0.0
+      },
+      {
+        "tn": 0.05,
+        "seqTime": 0.027,
+        "ws_world": [
+          670.292,
+          -0.016,
+          4000.0
+        ],
+        "travel": 2.958
+      },
+      {
+        "tn": 0.1,
+        "seqTime": 0.054,
+        "ws_world": [
+          666.202,
+          -0.016,
+          4000.0
+        ],
+        "travel": 7.048
+      },
+      {
+        "tn": 0.15,
+        "seqTime": 0.081,
+        "ws_world": [
+          660.791,
+          -0.016,
+          4000.0
+        ],
+        "travel": 12.459
+      },
+      {
+        "tn": 0.2,
+        "seqTime": 0.108,
+        "ws_world": [
+          660.925,
+          -0.016,
+          4000.0
+        ],
+        "travel": 12.325
+      },
+      {
+        "tn": 0.25,
+        "seqTime": 0.135,
+        "ws_world": [
+          661.973,
+          -0.016,
+          4000.0
+        ],
+        "travel": 11.277
+      },
+      {
+        "tn": 0.5,
+        "seqTime": 0.271,
+        "ws_world": [
+          671.025,
+          -0.016,
+          4000.0
+        ],
+        "travel": 2.225
+      },
+      {
+        "tn": 0.75,
+        "seqTime": 0.406,
+        "ws_local": [
+          173.25,
+          -0.016,
+          0.0
+        ],
+        "travel": 0.0
+      },
+      {
+        "tn": 1.0,
+        "seqTime": 0.542,
+        "ws_local": [
+          173.25,
+          -0.016,
+          0.0
+        ],
+        "travel": 0.0
+      }
+    ],
+    "scrub_max_ws_travel": 12.459,
+    "realtime_max_ws_travel": 5.384,
+    "overall_max_ws_travel": 12.459,
+    "expected_vs_observed": "12.459 vs 13.036 (source peak frame 11 between scrub samples 0.10/0.15; tolerance 2.0) PASS",
+    "model_get_attachment_path": {
+      "returned_local": [
+        138.0,
+        0.0,
+        0.0
+      ],
+      "acegun_static_world": [
+        638.0,
+        0.0,
+        4000.0
+      ],
+      "max_static_movement": 0.0,
+      "rest_error_vs_true_muzzle": 35.25,
+      "note": "never follows recoil; wrong even at rest because local is bone-relative"
+    },
+    "probe_bone": {
+      "name": "barrel",
+      "travel_expected": 13.036,
+      "travel_observed": 12.459
+    }
+  },
+  "per_model_live": {
+    "autocannon_20mm": {
+      "parent": "static_prop",
+      "source_bones": 3,
+      "runtime_bones": 3,
+      "mesh_count": 1,
+      "shoot_duration_s": 0.542,
+      "ws_t0": [
+        66.0,
+        0.0,
+        4000.0
+      ],
+      "ws_travel": 0.0,
+      "probe_bone": "barrel",
+      "probe_travel": [
+        8.02,
+        8.02
+      ],
+      "static_path_t0_error": 0.0,
+      "expected_travel": 0.0
+    },
+    "tankgun_100mm": {
+      "parent": "barrel",
+      "source_bones": 3,
+      "runtime_bones": 1,
+      "runtime_bone_names": [
+        "barrel"
+      ],
+      "mesh_count": 1,
+      "shoot_duration_s": 0.542,
+      "ws_t0": [
+        673.25,
+        -0.016,
+        4000.0
+      ],
+      "ws_travel_scrub": 12.459,
+      "ws_travel_rt": 5.384,
+      "probe_bone": "barrel",
+      "probe_travel": [
+        12.459,
+        13.036
+      ],
+      "static_path_t0_error": 35.25,
+      "expected_travel": 13.036
+    },
+    "howitzer_105mm": {
+      "parent": "barrel",
+      "source_bones": 7,
+      "runtime_bones": 6,
+      "runtime_bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1"
+      ],
+      "mesh_count": 1,
+      "shoot_duration_s": 3.375,
+      "ws_t0": [
+        1000.003,
+        -101.082,
+        3998.916
+      ],
+      "ws_travel_scrub": 11.496,
+      "ws_travel_rt": 10.069,
+      "probe_bone": "barrel",
+      "probe_travel": [
+        11.496,
+        11.508
+      ],
+      "static_path_t0_error": 120.195,
+      "expected_travel": 11.508,
+      "rt_max_time_norm": 0.666
+    },
+    "machinegun_762mm": {
+      "parent": "static_prop",
+      "source_bones": 5,
+      "runtime_bones": 5,
+      "runtime_bone_names": [
+        "static_prop",
+        "cover",
+        "flap",
+        "belt",
+        "bolt"
+      ],
+      "mesh_count": 1,
+      "shoot_duration_s": 0.375,
+      "ws_t0": [
+        1526.527,
+        0.0,
+        3999.947
+      ],
+      "ws_travel": 0.0,
+      "probe_bone": "bolt",
+      "probe_travel": [
+        1.916,
+        1.996
+      ],
+      "static_path_t0_error": 0.059,
+      "expected_travel": 0.0
+    },
+    "tankgun_new_100mm": {
+      "parent": "barrel",
+      "source_bones": 5,
+      "runtime_bones": 1,
+      "runtime_bone_names": [
+        "barrel"
+      ],
+      "mesh_count": 1,
+      "shoot_duration_s": 0.542,
+      "ws_t0": [
+        1999.997,
+        -198.997,
+        4000.0
+      ],
+      "ws_travel_scrub": 9.9,
+      "ws_travel_rt": 8.193,
+      "probe_bone": "barrel",
+      "probe_travel": [
+        9.9,
+        10.028
+      ],
+      "static_path_t0_error": 23.997,
+      "expected_travel": 10.028
+    }
+  },
+  "multi_mesh": {
+    "before_merge": {
+      "render_mesh_files_per_model": 3,
+      "runtime_mesh_count": 3,
+      "animation_result": "all three multi-mesh models: Sequence.Duration=0, seqTime stayed 0, probe bone/muzzle travel 0, in combined probe and when loaded alone; single-mesh tankgun_100mm control in same isolation probe: duration 0.542, muzzle/barrel travel 11.277 at tn=.25; conclusions: multi-RenderMeshFile full-skeleton FBXs prevent legacy sequence playback (structural, not count/order/hitch).",
+      "isolation_evidence": "assets-src/evidence/barrel-multimesh-isolation.txt"
+    },
+    "fix": "Merge all default bodyparts into ONE skinned FBX/glTF (single RenderMeshFile, single skeleton, all geometry) for the fbx-skinned route; new default in s1convert (--no-merge-skinned-meshes restores old output). Merged FBX carries the animation takes. Single-part autocannon VMDL unchanged.",
+    "after_merge": {
+      "probe_result": "PASS, 0 failures",
+      "sequence_durations_s": {
+        "autocannon_20mm": 0.542,
+        "tankgun_100mm": 0.542,
+        "howitzer_105mm": 3.375,
+        "machinegun_762mm": 0.375,
+        "tankgun_new_100mm": 0.542
+      },
+      "runtime_mesh_count": 1,
+      "bounds": "exact combined Source bounds (sizeErr=0 centerErr=0 for all 5)",
+      "runtime_bones_are_ordered_subset_of_source": true,
+      "animation_motion": {
+        "howitzer_muzzle_max_travel": 11.496,
+        "tankgun_new_muzzle_max_travel": 9.9,
+        "machinegun_762mm_bolt_max_travel": 1.916
+      },
+      "merged_fbx_file_counts": "one FBX per model (howitzer/mg762/tankgun_new each combine 3 default bodyparts)"
+    }
+  },
+  "acegun_implication": {
+    "current_path": "AceGun.TryGetMuzzleAttachmentWorldPosition uses Model.GetAttachment('muzzle') + renderer.GameObject.WorldTransform.PointToWorld(attachment.Value.Position)",
+    "verdict": "incorrect for bone-parented/skinned attachments: Model.GetAttachment is bone-local and static; errors at rest 35.25u (tankgun_100mm), 120.195u (howitzer), 24u (tankgun_new), 0.059u (mg762), 0u (autocannon coincidence); does not follow recoil",
+    "recommended": "For a SkinnedModelRenderer renderer use skinned.GetAttachment('muzzle', true) and take its world Position directly; fall back to Model.GetAttachment+PointToWorld only for flat/no-skeleton model-space attachments (parent_bone=''); if skinned worldspace read is null, prefer existing MuzzleOffset fallback over bone-local data. AceMuzzleProbe/AceGun entities must use/add SkinnedModelRenderer to exercise it.",
+    "coordinate": "reported to Lead and Damage via messages; no ace/combat edits by Assets (write scope)."
+  },
+  "remaining_gaps": [
+    "runtime bone culling: ModelDoc drops some Source bones (tankgun_100mm 1/3, howitzer 6/7, tankgun_new 1/5, mg762 5/5, autocannon 3/3); kept attachments parents barrel/static_prop are present, but attachments on culled bones would break; consider BoneMarkupList to pin required bones",
+    "merged single FBX gives runtime MeshCount=1 for multi-mesh models (all geometry combined; bounds exact); visual per-mesh vertex animation/skin confirmation not performed, only numeric bone/muzzle/animation evidence",
+    "constant-channel animation fidelity: varying-channel export drops constant non-bind values (e.g., raw root rotations for howitzer/tankgun_new; tankgun_new barrel frame0 sits at y=-198.997 vs bind -175); Source absolute-pose fidelity worth a follow-up",
+    "HMG muzzle2/bodygroups, full top-10 re-export with merge default, multi-blend/delta/external ANI/loop clips, PHY/hitboxes/morphs/V2 materials unchanged from earlier reports"
+  ]
+}

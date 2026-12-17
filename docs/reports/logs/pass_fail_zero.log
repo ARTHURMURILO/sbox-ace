@@ -1,0 +1,17 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': 'fail=0', 'wait': 0.1, 'timeout': 600, 'grep': None, 'all': False, 'log': '/tmp/qa_pass_failzero.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/pass_failzero.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=132328
+# probe-run: play started; collecting console...
+# probe-run: exec /tmp/pass_failzero.cs -> logged pass fail=0
+13:01:31 [Generic] Info: [QA] PASS (synthetic fail=0 case)
+13:01:31 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+13:01:32 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.007s)
+13:01:32 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+13:01:32 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+13:01:32 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+# probe-run: marker matched (/fail=0/): 13:01:31 [Generic] Info: [QA] PASS (synthetic fail=0 case); holding 0.1s
+13:01:32 [Generic] Info: Gave back 292 MiB of the managed heap after a scene's load (1521 MiB committed, 95 ms)
+# probe-run: play stopped
+13:01:32 [Generic] Info: game.load success facepunch.sandbox 25079ms [start=0, teardown=8, reset=396, fetch=3, install=0, assemblies=89, resources=4822, fonts=17, scene=19740]
+13:01:32 [Generic] Info: 👋 Player has joined the game
+# probe-run: timing: total 3.0s, editor-ready 0.1s, play-start 0.4s, setup 0.6s, wait 0.8s, ui 0.1s, stop+cleanup 0.9s
+# probe-run: RESULT OK (exit 0)

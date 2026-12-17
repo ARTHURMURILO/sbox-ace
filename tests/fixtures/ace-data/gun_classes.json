@@ -1,0 +1,280 @@
+{
+  "gun_class_count": 16,
+  "gun_classes": {
+    "AC": {
+      "desc": "Autocannons have a rather high weight and bulk for the ammo they fire, but they can fire it extremely fast. Don't fire too long or your ACs will overheat.",
+      "id": "AC",
+      "muzzleflash": "AC",
+      "name": "Autocannon",
+      "noloader": true,
+      "rofmod": 0.34999999999999998,
+      "sound": "ace_weapons/multi_sound/30mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/autocannon.lua",
+      "spread": 0.14999999999999999,
+      "type": "Gun",
+      "year": 1930
+    },
+    "AL": {
+      "autosound": "acf_extra/tankfx/reload.wav",
+      "desc": "A cannon with attached autoloading mechanism.  While it allows for several quick shots, the mechanism adds considerable bulk, weight, and magazine reload time.",
+      "id": "AL",
+      "muzzleflash": "C",
+      "name": "Autoloader",
+      "noloader": true,
+      "rofmod": 0.64000000000000001,
+      "sound": "ace_weapons/multi_sound/100mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/autoloader.lua",
+      "spread": 0.12,
+      "type": "Gun",
+      "year": 1946
+    },
+    "ATR": {
+      "desc": "Anti Tank rifles fire stupidly fast small bullets to penetrate light armor. Built to fire HVAP out of these. Using placeholder models ATM. Extremely accurate.",
+      "id": "ATR",
+      "muzzleflash": "MG",
+      "name": "Anti-Tank Rifle",
+      "rofmod": 10,
+      "sound": "ace_weapons/multi_sound/7_62mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/atrifle.lua",
+      "spread": 0.01,
+      "type": "Gun",
+      "year": 1917
+    },
+    "C": {
+      "desc": "High velocity guns that can fire very powerful ammunition, but are rather slow to reload.",
+      "id": "C",
+      "maxrof": 19,
+      "muzzleflash": "C",
+      "name": "Cannon",
+      "rofmod": 1.5,
+      "sound": "ace_weapons/multi_sound/100mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/cannon.lua",
+      "spread": 0.10000000000000001,
+      "type": "Gun"
+    },
+    "FGL": {
+      "ammoBlacklist": [
+        "AP",
+        "APHE",
+        "FL",
+        "HE",
+        "HEAT",
+        "HP",
+        "SM"
+      ],
+      "desc": "Flare Launchers can fire flares much more rapidly than other launchers, but can't load any other ammo types.",
+      "id": "FGL",
+      "muzzleflash": "MO",
+      "name": "Flare Launcher",
+      "rofmod": 0.59999999999999998,
+      "sound": "acf_new/weapons/skyfire/close/close (1).wav",
+      "source_file": "lua/acf/shared/guns/flarelauncher.lua",
+      "spread": 3,
+      "type": "Gun",
+      "year": 1970
+    },
+    "GL": {
+      "desc": "Grenade Launchers can fire shells with relatively large payloads at a fast rate, but with very limited velocities and poor accuracy.",
+      "id": "GL",
+      "muzzleflash": "MO",
+      "name": "Grenade Launcher",
+      "nolights": true,
+      "noloader": true,
+      "rofmod": 1,
+      "sound": "ace_weapons/multi_sound/12_7mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/grenadelauncher.lua",
+      "spread": 0.40000000000000002,
+      "type": "Gun",
+      "year": 1970
+    },
+    "HMG": {
+      "desc": "Designed as autocannons for aircraft, HMGs are rapid firing, lightweight, and compact but sacrifice accuracy, magazine size, and reload times.  They excel at strafing and dogfighting.\nBecause of their long reload times and high rate of fire, it is best to aim BEFORE pushing the almighty fire switch.",
+      "id": "HMG",
+      "longbarrel": {
+        "index": 2,
+        "newpos": "muzzle2",
+        "submodel": 4
+      },
+      "muzzleflash": "MG",
+      "name": "Heavy Machinegun",
+      "noloader": true,
+      "rofmod": 0.16,
+      "sound": "ace_weapons/multi_sound/30mm_hmg_multi.mp3",
+      "source_file": "lua/acf/shared/guns/heavymachinegun.lua",
+      "spread": 0.17000000000000001,
+      "type": "Gun",
+      "year": 1935
+    },
+    "HW": {
+      "desc": "Howitzers are limited to rather mediocre muzzle velocities, but can fire extremely heavy projectiles with large useful payload capacities.",
+      "id": "HW",
+      "maxrof": 20,
+      "muzzleflash": "C",
+      "name": "Howitzer",
+      "rofmod": 1.5,
+      "sound": "ace_weapons/multi_sound/howitzer_multi.mp3",
+      "source_file": "lua/acf/shared/guns/howitzer.lua",
+      "spread": 0.14999999999999999,
+      "type": "Gun",
+      "year": 1900
+    },
+    "MG": {
+      "desc": "Machineguns are light guns that fire equally light bullets at a fast rate.",
+      "id": "MG",
+      "muzzleflash": "MG",
+      "name": "Machinegun",
+      "noloader": true,
+      "rofmod": 0.90000000000000002,
+      "sound": "ace_weapons/multi_sound/7_62mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/machinegun.lua",
+      "spread": 0.13,
+      "type": "Gun",
+      "year": 1910
+    },
+    "MO": {
+      "desc": "Mortars are able to fire shells with usefull payloads from a light weight gun, at the price of limited velocities.",
+      "id": "MO",
+      "maxrof": 35,
+      "muzzleflash": "MO",
+      "name": "Mortar",
+      "rofmod": 2,
+      "sound": "ace_weapons/multi_sound/40mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/mortar.lua",
+      "spread": 0.5,
+      "type": "Gun",
+      "year": 1915
+    },
+    "RAC": {
+      "color": [
+        135,
+        135,
+        135
+      ],
+      "desc": "Rotary Autocannons sacrifice weight, bulk and accuracy over classic Autocannons to get the highest rate of fire possible. Don't fire too long or your RAC will overheat.",
+      "id": "RAC",
+      "muzzleflash": "RAC",
+      "name": "Rotary Autocannon",
+      "noloader": true,
+      "rofmod": 0.070000000000000007,
+      "sound": "weapons/acf_gun/mg_fire2.wav",
+      "source_file": "lua/acf/shared/guns/rotaryautocannon.lua",
+      "spread": 0.20000000000000001,
+      "type": "Gun",
+      "year": 1962
+    },
+    "RL": {
+      "desc": "Shoulder-fired rockets and their ammunition.",
+      "id": "RL",
+      "muzzleflash": "MO",
+      "name": "Rocket Launcher",
+      "noloader": true,
+      "rofmod": 1,
+      "sound": "ace_weapons/multi_sound/at4_multi.mp3",
+      "source_file": "lua/acf/shared/guns/launcher_ammo.lua",
+      "spread": 0.20000000000000001,
+      "type": "Gun",
+      "year": 1942
+    },
+    "SA": {
+      "desc": "Semiautomatic cannons offer better payloads than autocannons and less weight at the cost of rate of fire.",
+      "id": "SA",
+      "muzzleflash": "AC",
+      "name": "Semiautomatic Cannon",
+      "noloader": true,
+      "rofmod": 0.5,
+      "sound": "ace_weapons/multi_sound/20mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/semiauto.lua",
+      "spread": 0.14999999999999999,
+      "type": "Gun",
+      "year": 1935
+    },
+    "SBC": {
+      "desc": "High velocity guns that Fire slower and are heavier due to more reinforced cannon barrels than their counterparts.",
+      "id": "SBC",
+      "maxrof": 20,
+      "muzzleflash": "C",
+      "name": "Smooth-Bore Cannon",
+      "rofmod": 1.7,
+      "sound": "ace_weapons/multi_sound/120mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/smoothcannon.lua",
+      "spread": 0.12,
+      "type": "Gun",
+      "year": 1960
+    },
+    "SC": {
+      "desc": "Short cannons trade muzzle velocity and accuracy for lighter weight and smaller size, with more penetration than howitzers and lighter than cannons.",
+      "id": "SC",
+      "maxrof": 25,
+      "muzzleflash": "MO",
+      "name": "Short-Barrel Cannon",
+      "rofmod": 1,
+      "sound": "ace_weapons/multi_sound/100mm_multi.mp3",
+      "source_file": "lua/acf/shared/guns/shortcannon.lua",
+      "spread": 0.20000000000000001,
+      "type": "Gun",
+      "year": 1915
+    },
+    "SL": {
+      "desc": "Smoke launcher to block an attacker's line of sight.",
+      "id": "SL",
+      "muzzleflash": "MO",
+      "name": "Smoke Launcher",
+      "nolights": true,
+      "rofmod": 50,
+      "sound": "ace_weapons/multi_sound/smoke_multi.mp3",
+      "source_file": "lua/acf/shared/guns/smokelauncher.lua",
+      "spread": 0.20000000000000001,
+      "type": "Gun",
+      "year": 1941
+    }
+  },
+  "meta": {
+    "ace_year": 2023,
+    "generator": "tools/lua-extract/run.lua",
+    "note": "Guns registered through ACE.DefineGun/ACE.DefineGunClass (the loader's ACE_Define* functions via the ACE metatable). Inherited ent/type fields are materialized from the Base table. Data filtered by ACE_DefineGun's year < ACE.Year rule, exactly as in game. ammo_types_by_class is derived by executing the loaded round definitions: every ACE.RoundTypes entry except Refill, minus classes listed in ACE.AmmoBlacklist[roundType], minus the class's own ammoBlacklist.",
+    "repo_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "schema": 1,
+    "server": true,
+    "source_files": [
+      "lua/acf/shared/guns/*.lua"
+    ]
+  },
+  "muzzle_flashes": {
+    "AC": {
+      "functions": [
+        "muzzlefunc"
+      ],
+      "id": "AC"
+    },
+    "C": {
+      "functions": [
+        "muzzlefunc"
+      ],
+      "id": "C"
+    },
+    "Default": {
+      "functions": [
+        "muzzlefunc"
+      ],
+      "id": "Default"
+    },
+    "MG": {
+      "functions": [
+        "muzzlefunc"
+      ],
+      "id": "MG"
+    },
+    "MO": {
+      "functions": [
+        "muzzlefunc"
+      ],
+      "id": "MO"
+    },
+    "RAC": {
+      "functions": [
+        "muzzlefunc"
+      ],
+      "id": "RAC"
+    }
+  }
+}

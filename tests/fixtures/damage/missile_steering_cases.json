@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "adjusted_rate_deg": 36,
+        "vel_mps": [
+          295.44232590366244,
+          52.094453300078982,
+          0
+        ]
+      },
+      "id": "steering/small_partial",
+      "inputs": {
+        "angle_of_attack_deg": 0,
+        "dt": 0.016666666666666666,
+        "target_dir": [
+          0.98480775301220802,
+          0.17364817766693033,
+          0
+        ],
+        "thruster_turn_rate": 0,
+        "turn_rate": 240,
+        "vel_mps": [
+          300,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "adjusted_rate_deg": 36,
+        "vel_mps": [
+          242.70509831248424,
+          176.33557568774194,
+          0
+        ]
+      },
+      "id": "steering/large_clamped",
+      "inputs": {
+        "angle_of_attack_deg": 0,
+        "dt": 0.016666666666666666,
+        "target_dir": [
+          0,
+          1,
+          0
+        ],
+        "thruster_turn_rate": 0,
+        "turn_rate": 240,
+        "vel_mps": [
+          300,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "adjusted_rate_deg": 36,
+        "vel_mps": [
+          300,
+          0,
+          0
+        ]
+      },
+      "id": "steering/zero_angle",
+      "inputs": {
+        "angle_of_attack_deg": 0,
+        "dt": 0.016666666666666666,
+        "target_dir": [
+          1,
+          0,
+          0
+        ],
+        "thruster_turn_rate": 0,
+        "turn_rate": 240,
+        "vel_mps": [
+          300,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "adjusted_rate_deg": 0.7386262640417306,
+        "vel_mps": [
+          249.46358244204578,
+          0,
+          43.219452046279301
+        ]
+      },
+      "id": "steering/pitch_up_slow",
+      "inputs": {
+        "angle_of_attack_deg": 9,
+        "dt": 0.016666666666666666,
+        "target_dir": [
+          1,
+          0,
+          0.29999999999999999
+        ],
+        "thruster_turn_rate": 0,
+        "turn_rate": 7,
+        "vel_mps": [
+          250,
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "expected": {
+        "adjusted_rate_deg": 5,
+        "vel_mps": [
+          49.80973490458728,
+          0,
+          4.3577871373829087
+        ]
+      },
+      "id": "steering/thruster_only",
+      "inputs": {
+        "angle_of_attack_deg": 0,
+        "dt": 0.050000000000000003,
+        "target_dir": [
+          0.86602540378443871,
+          0,
+          0.49999999999999994
+        ],
+        "thruster_turn_rate": 100,
+        "turn_rate": 0,
+        "vel_mps": [
+          50,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "expected": {
+        "adjusted_rate_deg": 7.2377344785321425,
+        "vel_mps": [
+          211.00504897089135,
+          74.005873474959614,
+          0
+        ]
+      },
+      "id": "steering/high_aoa",
+      "inputs": {
+        "angle_of_attack_deg": 45,
+        "dt": 0.016666666666666666,
+        "target_dir": [
+          1,
+          0,
+          0
+        ],
+        "thruster_turn_rate": 10,
+        "turn_rate": 120,
+        "vel_mps": [
+          200,
+          100,
+          0
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "ace_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "ace_worktree_dirty": false,
+    "description": "Steering reference: ACE adjustedrate formula + velocity rotation clamp (pure-model simplification of entity-angle steering + fin alignment).",
+    "generated_by": "sbox-ace/tools/data-gen/lua/generate_damage_fixtures.lua",
+    "gmod_shim": "sbox-ace/tools/lua-extract/lib/gmod.lua",
+    "lua_runtime": "LuaJIT 2.1.1767980792",
+    "provenance": "ACE is MIT (Copyright (c) 2022 Mr Marty); vendored code/assets must be audited separately.",
+    "rng": "math.random() is replaced by a scripted queue per case; every draw is recorded.",
+    "source": "ArmoredCombatExtended (ACE)"
+  }
+}

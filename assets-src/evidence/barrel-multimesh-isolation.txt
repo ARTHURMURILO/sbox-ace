@@ -1,0 +1,27 @@
+# Task-53 isolation diagnostic: each model loaded ALONE in one SkinnedModelRenderer, one at a time.
+# Raw transcript: /tmp/asset-multimesh-probe.log (scratch), engine 26.12.15b, 2026-12-16 05:34 local.
+# Pre-merge outputs: multi-mesh models had 3 RenderMeshFiles each carrying a full skeleton; tankgun_100mm control is single-mesh.
+
+05:34:31 [Generic] Info: [MultiProbe] begin; isolated one-renderer tests: howitzer_105mm, machinegun_762mm, tankgun_new_100mm, tankgun_100mm(control)
+05:34:34 [Generic] Info: [MultiProbe] START test=howitzer_105mm modelValid=True boneCount=6 meshCount=3
+05:34:36 [Generic] Info: [MultiProbe] howitzer_105mm INIT attempt=0 seqName='shoot' duration=0
+05:34:37 [Generic] Info: [MultiProbe] howitzer_105mm INIT attempt=1 seqName='shoot' duration=0
+05:34:38 [Generic] Info: [MultiProbe] howitzer_105mm INIT attempt=2 seqName='shoot' duration=0
+05:34:39 [Generic] Info: [MultiProbe] howitzer_105mm INIT attempt=3 seqName='shoot' duration=0
+05:34:39 [Generic] Warn: [MultiProbe] FAIL howitzer_105mm: duration stayed 0 even when alone
+05:34:40 [Generic] Info: [MultiProbe] START test=machinegun_762mm modelValid=True boneCount=5 meshCount=3
+05:34:42 [Generic] Info: [MultiProbe] machinegun_762mm INIT attempt=0 seqName='shoot' duration=0
+05:34:43 [Generic] Info: [MultiProbe] machinegun_762mm INIT attempt=1 seqName='shoot' duration=0
+05:34:44 [Generic] Info: [MultiProbe] machinegun_762mm INIT attempt=2 seqName='shoot' duration=0
+05:34:45 [Generic] Info: [MultiProbe] machinegun_762mm INIT attempt=3 seqName='shoot' duration=0
+05:34:45 [Generic] Warn: [MultiProbe] FAIL machinegun_762mm: duration stayed 0 even when alone
+05:34:45 [Generic] Info: [MultiProbe] START test=tankgun_new_100mm modelValid=True boneCount=2 meshCount=3
+05:34:47 [Generic] Info: [MultiProbe] tankgun_new_100mm INIT attempt=0 seqName='shoot' duration=0
+05:34:48 [Generic] Info: [MultiProbe] tankgun_new_100mm INIT attempt=1 seqName='shoot' duration=0
+05:34:49 [Generic] Info: [MultiProbe] tankgun_new_100mm INIT attempt=2 seqName='shoot' duration=0
+05:34:50 [Generic] Info: [MultiProbe] tankgun_new_100mm INIT attempt=3 seqName='shoot' duration=0
+05:34:50 [Generic] Warn: [MultiProbe] FAIL tankgun_new_100mm: duration stayed 0 even when alone
+05:34:50 [Generic] Info: [MultiProbe] START test=tankgun_100mm_control modelValid=True boneCount=1 meshCount=1
+05:34:52 [Generic] Info: [MultiProbe] tankgun_100mm_control INIT attempt=0 seqName='shoot' duration=0.542
+05:34:53 [Generic] Info: [MultiProbe] RESULT tankgun_100mm_control duration=0.542 bone=barrel boneTravel@0.25=11.277 boneTravel@1.0=0 muzzleTravel@0.25=11.277 muzzleTravel@1.0=0
+05:34:53 [Generic] Info: [MultiProbe] DONE

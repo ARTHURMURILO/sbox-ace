@@ -1,0 +1,277 @@
+=== tests/damage/run.sh
+ACE damage golden tests
+fixtures: sbox-ace/tests/damage/bin/Debug/net9.0/fixtures
+
+[constants] checks=102 failures=0
+[materials] checks=505 failures=0
+[ballistics] checks=551 failures=0
+[calc_damage] checks=17523 failures=0
+[round_impact] checks=32813 failures=0
+[round_convert] checks=11279 failures=0
+[round_reference] checks=156 failures=0
+[spall] checks=1398 failures=0
+[he_metrics] checks=148 failures=0
+[ammo_capacity] checks=17 failures=0
+[missile_flight] checks=665 failures=0
+[missile_fuse] checks=29 failures=0
+[guidance_seeker] checks=169 failures=0
+[guidance_steering] checks=25 failures=0
+[explosive_masses] checks=19 failures=0
+[ew_rwr] checks=46 failures=0
+[ew_jam] checks=6 failures=0
+[sensor_irst] checks=54 failures=0
+[sensor_sonar] checks=20 failures=0
+[projectile_flight] checks=299 failures=0
+[internal_damage] checks=25 failures=0
+[ammo_cookoff] checks=31 failures=0
+[cookoff_schedule] checks=108 failures=0
+
+TOTAL checks=65988 failures=0
+=== golden guns
+ACE gun data golden tests: 86 guns, 16 classes
+  checks=5168 failures=0
+ACE gun data golden tests: PASS
+=== golden points
+ACE points golden tests: 149 cases compared (19 skipped e.g. IsBetterCandidate)
+  checks=200 failures=0
+ACE points golden tests: PASS
+=== lua-extract verify
+ok   armor has exactly the nine ACE material ids
+ok   Alum has field id
+ok   Alum has field name
+ok   Alum has field sname
+ok   Alum has field desc
+ok   Alum has field year
+ok   Alum has field massMod
+ok   Alum has field curve
+ok   Alum has field effectiveness
+ok   Alum has field resiliance
+ok   Alum has field spallresist
+ok   Alum has field spallmult
+ok   Alum has field ArmorMul
+ok   Alum has field NormMult
+ok   Alum id matches registry key
+ok   Alum exposes ArmorResolution with SERVER=true
+ok   CHA has field id
+ok   CHA has field name
+ok   CHA has field sname
+ok   CHA has field desc
+ok   CHA has field year
+ok   CHA has field massMod
+ok   CHA has field curve
+ok   CHA has field effectiveness
+ok   CHA has field resiliance
+ok   CHA has field spallresist
+ok   CHA has field spallmult
+ok   CHA has field ArmorMul
+ok   CHA has field NormMult
+ok   CHA id matches registry key
+ok   CHA exposes ArmorResolution with SERVER=true
+ok   Cer has field id
+ok   Cer has field name
+ok   Cer has field sname
+ok   Cer has field desc
+ok   Cer has field year
+ok   Cer has field massMod
+ok   Cer has field curve
+ok   Cer has field effectiveness
+ok   Cer has field resiliance
+ok   Cer has field spallresist
+ok   Cer has field spallmult
+ok   Cer has field ArmorMul
+ok   Cer has field NormMult
+ok   Cer id matches registry key
+ok   Cer exposes ArmorResolution with SERVER=true
+ok   DU has field id
+ok   DU has field name
+ok   DU has field sname
+ok   DU has field desc
+ok   DU has field year
+ok   DU has field massMod
+ok   DU has field curve
+ok   DU has field effectiveness
+ok   DU has field resiliance
+ok   DU has field spallresist
+ok   DU has field spallmult
+ok   DU has field ArmorMul
+ok   DU has field NormMult
+ok   DU id matches registry key
+ok   DU exposes ArmorResolution with SERVER=true
+ok   ERA has field id
+ok   ERA has field name
+ok   ERA has field sname
+ok   ERA has field desc
+ok   ERA has field year
+ok   ERA has field massMod
+ok   ERA has field curve
+ok   ERA has field effectiveness
+ok   ERA has field resiliance
+ok   ERA has field spallresist
+ok   ERA has field spallmult
+ok   ERA has field ArmorMul
+ok   ERA has field NormMult
+ok   ERA id matches registry key
+ok   ERA exposes ArmorResolution with SERVER=true
+ok   RHA has field id
+ok   RHA has field name
+ok   RHA has field sname
+ok   RHA has field desc
+ok   RHA has field year
+ok   RHA has field massMod
+ok   RHA has field curve
+ok   RHA has field effectiveness
+ok   RHA has field resiliance
+ok   RHA has field spallresist
+ok   RHA has field spallmult
+ok   RHA has field ArmorMul
+ok   RHA has field NormMult
+ok   RHA id matches registry key
+ok   RHA exposes ArmorResolution with SERVER=true
+ok   Rub has field id
+ok   Rub has field name
+ok   Rub has field sname
+ok   Rub has field desc
+ok   Rub has field year
+ok   Rub has field massMod
+ok   Rub has field curve
+ok   Rub has field effectiveness
+ok   Rub has field resiliance
+ok   Rub has field spallresist
+ok   Rub has field spallmult
+ok   Rub has field ArmorMul
+ok   Rub has field NormMult
+ok   Rub id matches registry key
+ok   Rub exposes ArmorResolution with SERVER=true
+ok   Texto has field id
+ok   Texto has field name
+ok   Texto has field sname
+ok   Texto has field desc
+ok   Texto has field year
+ok   Texto has field massMod
+ok   Texto has field curve
+ok   Texto has field effectiveness
+ok   Texto has field resiliance
+ok   Texto has field spallresist
+ok   Texto has field spallmult
+ok   Texto has field ArmorMul
+ok   Texto has field NormMult
+ok   Texto id matches registry key
+ok   Texto exposes ArmorResolution with SERVER=true
+ok   Ti has field id
+ok   Ti has field name
+ok   Ti has field sname
+ok   Ti has field desc
+ok   Ti has field year
+ok   Ti has field massMod
+ok   Ti has field curve
+ok   Ti has field effectiveness
+ok   Ti has field resiliance
+ok   Ti has field spallresist
+ok   Ti has field spallmult
+ok   Ti has field ArmorMul
+ok   Ti has field NormMult
+ok   Ti id matches registry key
+ok   Ti exposes ArmorResolution with SERVER=true
+ok   globals has PBase
+ok   globals has PScale
+ok   globals has MVScale
+ok   globals has PDensity
+ok   globals has HEDensity
+ok   globals has HEPower
+ok   globals has HEFrag
+ok   globals has HEBlastPenetration
+ok   globals has KEtoRHA
+ok   globals has PenAreaMod
+ok   globals has KinFudgeFactor
+ok   globals has SpallDamageMult
+ok   globals has SpallMult
+ok   globals has KEtoSpall
+ok   globals has SlopeEffectFactor
+ok   globals has Threshold
+ok   globals has APDamageMult
+ok   globals has HEATDamageMult
+ok   globals has DragDiv
+ok   globals has VelScale
+ok   globals has ArmorMod
+ok   globals has PointsLimit
+ok   globals has MaxWeight
+ok   globals has Year
+ok   globals has Version
+ok   PDensity = 1.6
+ok   ACE.Year = 2023
+ok   gun_count matches gun table
+ok   gun extraction found >= 80 guns
+ok   100mmC gun exists
+ok   100mmC has field caliber
+ok   100mmC has field gunclass
+ok   100mmC has field round
+ok   100mmC has field ent
+ok   100mmC has field type
+ok   100mmC has field source_file
+ok   100mmC caliber = 10 cm
+ok   100mmC gunclass = C
+ok   100mmC inherited ent = acf_gun
+ok   100mmC round.maxlength = 93
+ok   100mmC round.propweight = 9.5
+ok   guns fixture has 23 round_types
+ok   round_types includes Refill (excluded from per-gun ammo lists)
+ok   class C ammo derivation: AP allowed, APFSDS rejected
+ok   Refill excluded from class C ammo types
+ok   class FGL ammo derivation applies its ammoBlacklist
+ok   gun classes extracted
+ok   class C exists and is a Gun class
+ok   round_count matches round table
+ok   AP round exists
+ok   AP Type field = AP
+ok   AP netid = 1
+ok   AP exposes convert
+ok   AP name resolved through ACE.Translation
+ok   AP records its source file
+ok   HE round exists
+ok   HE Type field = HE
+ok   HE netid = 2
+ok   HE exposes convert
+ok   HE name resolved through ACE.Translation
+ok   HE records its source file
+ok   points model calibrated constants
+ok   points model has >= 150 golden cases
+ok   points case ids are unique
+ok   loaded APHE costs more than empty APHE
+ok   unknown material returns nil
+ok   Gate(548.5) = 0.5
+ok   PointsLimit = 10000
+ok   MaxWeight = 200000
+ok   legality timing defaults
+ok   legality active by default
+ok   ace_legalcheck convar default recorded
+ok   ace_legal_ignore_solid convar default recorded
+
+ACE fixture verification: PASS
+=== asset pipeline selftest
+ok  - VMT shader parsed
+ok  - VMT base texture parsed
+ok  - VMT bump map parsed
+ok  - VMT tolerates ']' terminator
+ok  - VMT keeps literal backslashes
+ok  - models/munitions/shell_casing.mdl: 228 default triangles (expected 228)
+ok  - models/munitions/shell_casing.mdl: min bound -3.31 inside hull -3.62
+ok  - models/munitions/shell_casing.mdl: min bound -3.31 inside hull -3.62
+ok  - models/munitions/shell_casing.mdl: min bound -0.01 inside hull -0.26
+ok  - models/munitions/shell_casing.mdl: max bound 3.31 inside hull 3.62
+ok  - models/munitions/shell_casing.mdl: max bound 3.31 inside hull 3.62
+ok  - models/munitions/shell_casing.mdl: max bound 24.73 inside hull 25.24
+ok  - autocannon animation decode has no warnings
+ok  - autocannon sequences decode as idle,shoot,load
+ok  - autocannon clip frame counts are 1,61,61
+ok  - autocannon shoot barrel recoil decodes to 8.02 (8.020)
+ok  - models/autocannon/autocannon_20mm.mdl: 1906 default triangles (expected 1906)
+ok  - models/autocannon/autocannon_20mm.mdl: min bound -16.50 inside hull -16.50
+ok  - models/autocannon/autocannon_20mm.mdl: min bound -4.40 inside hull -4.55
+ok  - models/autocannon/autocannon_20mm.mdl: min bound -6.49 inside hull -6.75
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 66.20 inside hull 76.45
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 4.29 inside hull 4.55
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 4.90 inside hull 4.90
+ok  - models/ace_logo/ace_logo.mdl carries the static-prop flag
+ok  - all MDL files parse and have companions (0 bad)
+SELFTEST OK
+EXIT=0

@@ -1,0 +1,156 @@
+{
+ "generator": "tools/asset-pipeline/convert_sounds.py",
+ "ace_root": "../ArmoredCombatExtended",
+ "output_root": "packages/ace/Assets",
+ "count": 24,
+ "missing": [
+  "ace_weapons/sweps/multi_sound/amr_multi.mp3",
+  "ace_weapons/multi_sound/at4_multi.mp3"
+ ],
+ "entries": [
+  {
+   "source": "ace_weapons/multi_sound/100mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/100mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/100mm_multi.sound"
+  },
+  {
+   "source": "acf_extra/tankfx/reload.wav",
+   "kind": "gun",
+   "asset": "sounds/acf_extra/tankfx/reload.wav",
+   "sound": "sounds/acf_extra/tankfx/reload.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/howitzer_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/howitzer_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/howitzer_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/12_7mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/12_7mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/12_7mm_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/120mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/120mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/120mm_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/40mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/40mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/40mm_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/20mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/20mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/20mm_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/20mm_hmg_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/20mm_hmg_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/20mm_hmg_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/smoke_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/smoke_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/smoke_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/30mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/30mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/30mm_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/30mm_hmg_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/30mm_hmg_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/30mm_hmg_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/50mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/50mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/50mm_multi.sound"
+  },
+  {
+   "source": "acf_extra/tankfx/flare_launch.wav",
+   "kind": "gun",
+   "asset": "sounds/acf_extra/tankfx/flare_launch.wav",
+   "sound": "sounds/acf_extra/tankfx/flare_launch.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/75mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/75mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/75mm_multi.sound"
+  },
+  {
+   "source": "ace_weapons/multi_sound/7_62mm_multi.mp3",
+   "kind": "gun",
+   "asset": "sounds/ace_weapons/multi_sound/7_62mm_multi.mp3",
+   "sound": "sounds/ace_weapons/multi_sound/7_62mm_multi.sound"
+  },
+  {
+   "source": "acf_new/weapons/skyfire/close/close (1).wav",
+   "kind": "gun",
+   "asset": "sounds/acf_new/weapons/skyfire/close/close_1_.wav",
+   "sound": "sounds/acf_new/weapons/skyfire/close/close_1_.sound"
+  },
+  {
+   "source": "weapons/acf_gun/mg_fire2.wav",
+   "kind": "gun",
+   "asset": "sounds/weapons/acf_gun/mg_fire2.wav",
+   "sound": "sounds/weapons/acf_gun/mg_fire2.sound"
+  },
+  {
+   "source": "acf_other/explosions/ambient/medium/close/close1.mp3",
+   "kind": "explosion",
+   "asset": "sounds/acf_other/explosions/ambient/medium/close/close1.mp3",
+   "sound": "sounds/acf_other/explosions/ambient/medium/close/close1.sound"
+  },
+  {
+   "source": "acf_other/explosions/ambient/medium/close/close2.mp3",
+   "kind": "explosion",
+   "asset": "sounds/acf_other/explosions/ambient/medium/close/close2.mp3",
+   "sound": "sounds/acf_other/explosions/ambient/medium/close/close2.sound"
+  },
+  {
+   "source": "acf_other/explosions/ambient/medium/close/close3.mp3",
+   "kind": "explosion",
+   "asset": "sounds/acf_other/explosions/ambient/medium/close/close3.mp3",
+   "sound": "sounds/acf_other/explosions/ambient/medium/close/close3.sound"
+  },
+  {
+   "source": "acf_other/explosions/ambient/medium/close/close4.mp3",
+   "kind": "explosion",
+   "asset": "sounds/acf_other/explosions/ambient/medium/close/close4.mp3",
+   "sound": "sounds/acf_other/explosions/ambient/medium/close/close4.sound"
+  },
+  {
+   "source": "acf_other/impact/Metal/impact1.mp3",
+   "kind": "impact",
+   "asset": "sounds/acf_other/impact/Metal/impact1.mp3",
+   "sound": "sounds/acf_other/impact/Metal/impact1.sound"
+  },
+  {
+   "source": "acf_other/impact/Metal/impact2.mp3",
+   "kind": "impact",
+   "asset": "sounds/acf_other/impact/Metal/impact2.mp3",
+   "sound": "sounds/acf_other/impact/Metal/impact2.sound"
+  },
+  {
+   "source": "acf_other/impact/Metal/impact3.mp3",
+   "kind": "impact",
+   "asset": "sounds/acf_other/impact/Metal/impact3.mp3",
+   "sound": "sounds/acf_other/impact/Metal/impact3.sound"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+Howitzer rest pose + shoot/close animation fix (2026-12-17)
+==========================================================
+
+Symptoms (user, after the rest-pose round)
+------------------------------------------
+1. An unlinked howitzer looked like it was missing parts ("the howitzer only
+   gets its other parts when you link it to another crate"): the breech block /
+   hatch / recoil-slider assembly appeared only while the reload (`load`) take
+   played.
+2. After a reload finished the breech did not close; firing then snapped into
+   the opening animation. The closing animation never played.
+
+Root causes (decoded Source clips, `howitzer_75..290mm`: idle/shoot/load all
+101 frames @ 30 fps)
+---------------------------------------------------------------------------
+- `idle` frame 0 has `slider`, `htch` (hatch) and `glider` (breech block) at the
+  model origin (positions collapsed to 0,0,0; glider unrotated). Frame 1..100
+  slide them to the assembled, closed pose. `shoot` frame 0 has the same
+  collapsed pose (frames 1..20 recoil, 21..40 swing the breech open, 41..100
+  hold it open). `load` starts with the breech **open** (htch rotated ~180°,
+  glider raised, slider 8 units back) and closes it by ~frame 10-20; frames
+  20..100 hold the assembled, closed pose.
+- GMod's `acf_gun/cl_init.lua` does not stop at `idle` frame 0. Its first
+  `Think` (with `LastFire = 0`, `CloseTime = 1`) moves to the **last frame of
+  `load`** and freezes playback there; `Animate` plays `shoot` on fire and
+  Think switches to `load` near `CloseTime`, freezing on `load`'s last frame.
+  So the GMod rest/steady pose is the assembled, closed `load` end — not
+  `idle` frame 0.
+- The previous round baked rest = `idle` frame 0 (`--rest-pose idle`), which
+  is the collapsed pose -> fix 1. And `AceGunFx` started `load` on the reload
+  event, which fires in the same update as the shot (auto-reload on empty);
+  `PlayShotFx` then overrode it with `shoot`, so the closing take never played
+  and the gun stayed in `shoot`'s last (open) pose -> fix 2.
+
+Fix 1 — rest pose = load end (`--rest-pose close`)
+--------------------------------------------------
+- `gltf_export.write_gltf(..., rest_pose_clip, rest_pose_frame)`: rest may now
+  be baked from any frame of a clip (mesh + skeleton rest; takes rebased as
+  before).
+- `s1convert.py --rest-pose close`: rest = last frame of `load` (fallback: last
+  frame of `idle`); animations rebased so playback is unchanged.
+- Regenerated `howitzer_75/105/122/155/203/240/290mm_bp0_m0.fbx` with
+  `--rest-pose close` (406mm untouched: its idle == bind, already assembled;
+  its load end differs only 0.8 units). 7 howitzer VMDLs recompiled live
+  (the editor needed the FBX/VMDL re-registered for the changed files; compiled
+  `.vmdl_c` updated 14:23).
+- Verified with `/tmp/verify_rest_close.py` (glTF skin evaluation vs Source):
+  rest vs Source `load`-last = **0.000**; rest differs from the old `idle`-0
+  rest by 21.8-85.0 units (the moving breech parts) and from raw bind by
+  90-351 units; all sampled frames of idle/shoot/load = **0.00** error.
+
+Fix 2 — shoot -> close sequencing (`packages/ace/Assets/ace/core/visuals/AceGunFx.csx`)
+------------------------------------------------------------------------------------
+- Howitzer `shoot` starts at `TimeNormalized = 0.01` (skips the collapsed
+  frame 0; `GunClassId == "HW"`).
+- Every non-RAC shot with a `load` take now begins a tracked `shoot`; when the
+  shoot ends the close take is scheduled:
+  - reloading: wait until `ReloadRemainingSeconds <= closeWindow` (load
+    duration once known, else shoot duration), then play `load` with
+    `rate = closeWindow / remaining` so it finishes at reload end;
+  - not reloading (multi-ammo guns / no auto reload): play `load` once the
+    shoot ends (returns barrel/breech to rest).
+- `PlayReloadFx` defers instead of overriding the shot when fire and reload
+  land in the same update (`loadAnim=deferred(shot)`); a reload with no shot
+  still plays `load` immediately as before.
+- After the close take ends the renderer freezes on its last frame (closed).
+
+Live evidence (`AceModelBallisticsProbe`, 2026-12-17 15:04, `testing_scene`)
+---------------------------------------------------------------------------
+`docs/reports/logs/ace_model_ballistics_probe.log`:
+- t=0.54 s: `seq='shoot' tn=0.161 shotFelt=1 reloadFelt=1`
+- t=3.34 s (shoot end, reload remaining 2.65 s):
+  `AceGunFx ... close anim started loadAnim=True rate=1.27 reloading=True remaining=2.65s`;
+  probe: `seq='load' tn=0.003`
+- t=6.00 s: `seq='load' tn=1 reloading=False ammo=2 loadAnimOk=True` -> PASS
+  "howitzer shoot -> close sequencing: shoot, close near reload end, frozen on
+  closed frame".
+- Fresh unlinked 290mm howitzer rest pose screenshot:
+  `docs/reports/screenshots/howitzer_rest_live.png` (+ `_zoom`); user confirmed
+  the breech block/handle are now present on the unlinked gun.
+- `AceVisualsProbe` re-run PASS (`docs/reports/logs/ace_visuals_probe_recheck.log`):
+  20mmAC manual reload still plays `load`; shot/load/FX checks green.

@@ -1,0 +1,42 @@
+Rotary autocannon spin fix (2026-12-17)
+=======================================
+
+Symptom (user, live)
+--------------------
+Firing a rotary autocannon: barrels snapped sideways, the spin clip looped
+while firing, and a full spin-up played *after* firing stopped.  (The sideways
+snap was the general rest-pose/animation export issue fixed by the rest-pose
+batch; this file covers the playback logic.)
+
+Cause
+-----
+`AceGunFx.PlayShotFx` called `TryPlaySequence("shoot")` on every shot.  The RAC
+`shoot` take is a 106-frame @ 15 fps (7.07 s) spin-up-recoil clip; restarting
+it per shot produced a sawtooth (1 turn = frames 20..40) and, after the burst,
+the rest of the spin-up played with no shots.
+
+Fix (`packages/ace/Assets/ace/core/visuals/AceGunFx.csx`, RAC only —
+`data.GunClassId == "RAC"`)
+----------------------------------------------------------------------------------------
+- `PlayShotFx` calls `EnsureSpinShot` instead of `TryPlaySequence`: selects the
+  `shoot` sequence once without restarting, sets `skinned.PlaybackRate = 0`,
+  `skinned.Sequence.PlaybackRate = 0` and drives `Sequence.TimeNormalized`.
+- `UpdateSpin(Time.Delta)` runs every `OnUpdate`:
+  - on a shot: `_spinHold = 0.14 s`, `_spinArmed = true`;
+  - while `_spinHold > 0`: hold; target speed 3 rev/s (accelerate 12 rev/s²);
+  - `_spinPhase` advances through the one-turn segment frames 20..40 of 106
+    (`SpinStartNorm = 20/106`, `SpinEndNorm = 40/106`), wrapping seamlessly;
+  - when firing stops: decelerate at 8 rev/s², freeze when slow.
+- No `load` sequence exists on RACs, so reload/link cannot disturb it; other gun
+  classes keep the old `TryPlaySequence` behaviour.
+
+Diagnostics / status
+--------------------
+- `tools/dev/editor-ctl check --since 0 --ignore 'compat/wirebox|acewire'`:
+  `OK — Code errors: 0, script diagnostics: 0`.
+- Offline rest render: `assets-src/renders/rotarycannon/30mmrac_idle.png`
+  (barrels forward along +X, assembled).
+- **Not live-verified.**  The earlier live RAC firing log (12:32) predates this
+  edit (13:02).  Expected live result: holding fire spins up to 3 rev/s within
+  ~0.25 s and holds smoothly (no restart, no sideways barrels); releasing fire
+  coasts down in < 0.4 s and stops.  Spawn a fresh RAC and test.

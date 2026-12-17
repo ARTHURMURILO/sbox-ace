@@ -1,0 +1,998 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "aim_in": [
+          10000,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 236.49987299974603,
+        "locked": true,
+        "score": 945.99949199898413,
+        "target_index": 0,
+        "ttime_s": 0.84666836000338663
+      },
+      "id": "seeker/onaxis_hot",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          10000,
+          1693.3367200067732,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 236.49987299974603,
+        "locked": true,
+        "score": 945.99949199898413,
+        "target_index": 0,
+        "ttime_s": 0.84666836000338663
+      },
+      "id": "seeker/lead_crossing",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              2000,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          22700.025400050799,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 236.49987299974603,
+        "locked": true,
+        "score": 945.99949199898413,
+        "target_index": 0,
+        "ttime_s": 0.84666836000338674
+      },
+      "id": "seeker/receding_fallback",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              15000,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          0,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": false,
+        "heat": 0,
+        "locked": false,
+        "score": 0,
+        "target_index": -1,
+        "ttime_s": 0
+      },
+      "id": "seeker/cold_target",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 100,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          9848.0775301220801,
+          1736.4817766693034,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 236.49987299974603,
+        "locked": true,
+        "score": 906.58284649902646,
+        "target_index": 0,
+        "ttime_s": 0.85972958418909917
+      },
+      "id": "seeker/offaxis_searching",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              9848.0775301220801,
+              1736.4817766693034,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          0,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": false,
+        "heat": 0,
+        "locked": false,
+        "score": 0,
+        "target_index": -1,
+        "ttime_s": 0
+      },
+      "id": "seeker/offaxis_locked_narrow",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              9848.0775301220801,
+              1736.4817766693034,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": true,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          0,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": true,
+        "flare_index": -1,
+        "has_aim": false,
+        "heat": 236.49987299974603,
+        "locked": false,
+        "score": 926.29116924900529,
+        "target_index": 0,
+        "ttime_s": 0
+      },
+      "id": "seeker/retention_drop",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              1736.4817766693041,
+              9848.0775301220801,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": true,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": -75
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          5000,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": 0,
+        "has_aim": true,
+        "heat": 447.08322749978834,
+        "locked": true,
+        "score": 447.08322749978834,
+        "target_index": -1,
+        "ttime_s": 0
+      },
+      "id": "seeker/flare_wins",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 200,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [
+          {
+            "pos_in": [
+              5000,
+              0,
+              0
+            ],
+            "thermal": 500
+          }
+        ],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          0,
+          0,
+          0
+        ],
+        "decoy_rejected": true,
+        "dropped": false,
+        "flare_index": 0,
+        "has_aim": false,
+        "heat": 447.08322749978834,
+        "locked": false,
+        "score": 0,
+        "target_index": -1,
+        "ttime_s": 0
+      },
+      "id": "seeker/flare_irccm_reject",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 200,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": true,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [
+          {
+            "pos_in": [
+              5000,
+              0,
+              0
+            ],
+            "thermal": 500
+          }
+        ],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          0,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": false,
+        "heat": 0,
+        "locked": false,
+        "score": 0,
+        "target_index": -1,
+        "ttime_s": 0
+      },
+      "id": "seeker/min_dist_early",
+      "inputs": {
+        "activation_age_s": 0.20000000000000001,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              100,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          100,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 299.36499872999747,
+        "locked": true,
+        "score": 1197.4599949199899,
+        "target_index": 0,
+        "ttime_s": 0.0084666836000338672
+      },
+      "id": "seeker/min_dist_late",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              100,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          0,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": false,
+        "heat": 0,
+        "locked": false,
+        "score": 0,
+        "target_index": -1,
+        "ttime_s": 0
+      },
+      "id": "seeker/max_range_skip",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 1000,
+            "pos_in": [
+              25000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          10000,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 236.49987299974603,
+        "locked": true,
+        "score": 945.99949199898413,
+        "target_index": 0,
+        "ttime_s": 0
+      },
+      "id": "seeker/zero_speed_fallback",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 300,
+            "pos_in": [
+              10000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 0,
+        "missile_vel_in": [
+          0,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    },
+    {
+      "expected": {
+        "aim_in": [
+          8000,
+          0,
+          0
+        ],
+        "decoy_rejected": false,
+        "dropped": false,
+        "flare_index": -1,
+        "has_aim": true,
+        "heat": 207.66658199983067,
+        "locked": true,
+        "score": 830.66632799932268,
+        "target_index": 1,
+        "ttime_s": 0.67733468800270935
+      },
+      "id": "seeker/best_of_two",
+      "inputs": {
+        "activation_age_s": 1,
+        "candidates": [
+          {
+            "heat": 200,
+            "pos_in": [
+              9902.6806874157028,
+              1391.7310096006545,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "heat": 250,
+            "pos_in": [
+              8000,
+              0,
+              0
+            ],
+            "vel_in": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "config": {
+          "ambient": 20,
+          "has_irccm": false,
+          "heat_above": 100,
+          "max_dist": 20000,
+          "min_dist": 200,
+          "seek_cone": 6,
+          "seek_reduction": 1,
+          "seek_sensitivity": 1,
+          "view_cone": 70
+        },
+        "flares": [],
+        "has_target": false,
+        "missile_fwd": [
+          1,
+          0,
+          0
+        ],
+        "missile_pos_in": [
+          0,
+          0,
+          0
+        ],
+        "missile_speed_mps": 300,
+        "missile_vel_in": [
+          11811,
+          0,
+          0
+        ],
+        "offbore_pitch_deg": 0,
+        "offbore_yaw_deg": 0
+      }
+    }
+  ],
+  "meta": {
+    "ace_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "ace_worktree_dirty": false,
+    "description": "IR seeker evaluation reference (d_infrared.lua AcquireLock/GetGuidance math): heat distance falloff, cone gates, bore heat scoring, flare compare/IRCCM, view-cone retention, lead time-to-go.",
+    "generated_by": "sbox-ace/tools/data-gen/lua/generate_damage_fixtures.lua",
+    "gmod_shim": "sbox-ace/tools/lua-extract/lib/gmod.lua",
+    "lua_runtime": "LuaJIT 2.1.1767980792",
+    "provenance": "ACE is MIT (Copyright (c) 2022 Mr Marty); vendored code/assets must be audited separately.",
+    "rng": "math.random() is replaced by a scripted queue per case; every draw is recorded.",
+    "source": "ArmoredCombatExtended (ACE)"
+  }
+}

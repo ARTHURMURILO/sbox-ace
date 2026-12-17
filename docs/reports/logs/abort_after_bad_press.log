@@ -1,0 +1,5 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': None, 'wait': 1.0, 'timeout': 600, 'grep': None, 'all': False, 'log': '/tmp/qa_badpress.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': ['attack1@hold', 'NotARealAction'], 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=125935
+# probe-run: play started; collecting console...
+# probe-run: press attack1@hold rc=0 result=pressed attack1 (key mouse1, left held down)
+# probe-run: aborting run: press 'NotARealAction' failed: unknown-action:NotARealAction

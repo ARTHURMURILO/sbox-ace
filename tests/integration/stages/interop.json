@@ -1,0 +1,41 @@
+{
+  "title": "IT - Adopted Addons Interop",
+  "ident": "it_interop",
+  "startup_scene": "it/interop.scene",
+  "sources": [
+    {
+      "kind": "workshop",
+      "id": "3848112733",
+      "include": ["advdupe3"]
+    },
+    {
+      "kind": "workshop",
+      "id": "3845075734",
+      "include": ["scripts", "precision_tool", "localization"]
+    },
+    {
+      "kind": "workshop",
+      "id": "3845938460",
+      "include": ["tools"]
+    },
+    {
+      "kind": "workshop",
+      "id": "3845705274",
+      "include": ["scripts", "materials", "models", "ui"]
+    },
+    {
+      "kind": "workshop",
+      "id": "3855983319",
+      "include": ["tooltweaks"]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/interop"
+    },
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": ["ace/core/**", "tests/**"]
+    }
+  ]
+}

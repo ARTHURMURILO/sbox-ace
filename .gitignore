@@ -1,0 +1,41 @@
+# Editor-generated
+.vs/*
+.vscode/*
+*.csproj
+obj/
+bin/
+Properties/*
+code/Properties/*
+*launchSettings.json
+*.sln
+*.slnx
+
+# Standalone golden-test projects are hand-written, not editor-generated
+!tools/golden-compare/guns/AceGunGolden.csproj
+!tools/golden-compare/points/AcePointsGolden.csproj
+*idea
+
+# S&box local/generated data
+.sbox/
+*.generated.*
+*.*_c
+!*.shader_c
+*.los
+*.vpk
+dependency_lists/
+Exports/
+
+# Work/downloads
+tmp/
+*.log
+*.tmp
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Editor-generated scene backup/diff files
+*.scene_d
+
+# Harness evidence transcripts (tracked on purpose)
+!docs/reports/logs/*.log

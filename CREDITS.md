@@ -1,0 +1,93 @@
+# Credits & third-party notices
+
+`sbox-ace` is an unofficial port of **ACE — Armored Combat Extended** to S&box
+Sandbox. All models, textures, sounds and gameplay ideas/designs originate from
+ACE; only the S&box implementation is new.
+
+## ACE — Armored Combat Extended
+
+- **Upstream:** [ACE-Project-Team/ArmoredCombatExtended](https://github.com/ACE-Project-Team/ArmoredCombatExtended)
+  (Garry's Mod addon; originally by Mr Marty, maintained by the ACE Project Team).
+- **Website / docs:** [acegmod.com](https://acegmod.com) · [wiki](https://acegmod.com/wiki)
+- **Steam Workshop:** [Armored Combat Extended](https://steamcommunity.com/sharedfiles/filedetails/?id=3282568819)
+- **Pinned reference used for the port:** commit `58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae`.
+- ACE is the direct successor to **ACF-2**; [ACF-3](https://github.com/ACF-Team/ACF-3)
+  shares the same ACF lineage and was used for provenance comparison (commit
+  `63cd21e9057224bef8869b86c46cc84fd5216a78`).
+
+ACE is distributed under the MIT License:
+
+```
+MIT License
+
+Copyright (c) 2022 Mr Marty
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Asset provenance and third-party content
+
+The converted models, materials and sounds under `packages/ace/Assets/` come
+from the ACE checkout above. Per-file provenance — first author, date and
+commit in ACE's git history — is recorded in:
+
+- `assets-src/manifests/model-provenance.csv` (510 models; ACE contributors
+  include Mr Marty, RDC, KemGus, RedDeadlyCreeper, Agentgollem and others)
+- `assets-src/manifests/material-provenance.csv`
+- `assets-src/manifests/sound-provenance.csv`
+- `assets-src/manifests/asset-audit.json`
+- `docs/reports/assets.md` and `docs/reports/asset-fidelity.md` (audit and gaps)
+
+Some ACE models reference external Half-Life 2, Counter-Strike: Source or
+Garry's Mod materials that are **not** part of the ACE repository and are not
+MIT-licensed. Where those references are missing, the converter substitutes
+original fallback sheets or placeholder materials rather than copying Valve
+textures (for example the launcher/autocannon sheets — see
+`docs/reports/asset-fidelity.md`). Per-file authors are in the manifests
+above; review `docs/reports/assets.md` before redistributing the converted
+asset set. The active decision for this project is recorded in
+`docs/decisions.md` (decision #8).
+
+## Ecosystem addons (not bundled)
+
+The addon integrates with these external Workshop items; their code is not
+redistributed in this repository:
+
+- **Wirebox (BETA)** — `3845705274`, by Marc (Marczukii). Apache-2.0. ACE
+  exposes signal adapters (`packages/ace/Assets/ace/compat/wirebox/`) on top
+  of its `WireComponent`/`WireNode` API.
+- **Advanced Duplicator 3** — `3848112733`. Used for dupe/paste persistence
+  (`[Property]` round-trips, linked entities, wires).
+- **Building Tools** — `3856952480` (by kekobka) and **Datum** —
+  `3856840668` (by Dark Prxphet). Adopted toolchain standards; not rebuilt
+  here.
+- **S&box Sandbox** (`facepunch.sandbox`) — the parent package and built-in
+  tools (Toolgun, Spawnmenu, physics, etc.).
+
+## S&box / Facepunch / Valve
+
+S&box is a trademark of Facepunch Studios. Garry's Mod, Half-Life and
+Counter-Strike are trademarks of Valve Corporation. This project is an
+unofficial fan port and is not affiliated with or endorsed by Facepunch
+Studios, the ACE Project Team or Valve.
+
+## License of this port
+
+The S&box port code in this repository is released under the MIT License —
+see [LICENSE](LICENSE).

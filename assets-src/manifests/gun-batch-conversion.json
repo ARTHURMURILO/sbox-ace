@@ -1,0 +1,200 @@
+{
+  "task": "ACE-only asset follow-up to task-53 (T5-ASSET-3): full gun batch merged-FBX default, bodygroups+muzzle2, V2 materials",
+  "date": "2026-12-16",
+  "engine": "26.12.15b",
+  "scope": "71 present ACE gun models from assets-src/manifests/gun-model-fidelity.json (72 unique gun models; models/weapons/w_rocket_launcher.mdl absent); generated outputs in /tmp, evidence/manifests in assets-src",
+  "evidence_files": {
+    "batch_transcript": "assets-src/evidence/gun-batch-conversion.txt",
+    "bodygroup_live_excerpt": "assets-src/evidence/bodygroup-probe-live.txt",
+    "v2_live_excerpt": "assets-src/evidence/v2-material-probe-live.txt"
+  },
+  "reproduce_commands": {
+    "merged_default": "s1convert.py --ace-root ../ArmoredCombatExtended --out /tmp/asset-gun-batch --manifest /tmp/asset-gun-batch/manifest.json --mesh-format fbx-skinned --attach-mode source $(cat /tmp/gun-batch-models.txt)",
+    "bodygroups": "s1convert.py --ace-root ../ArmoredCombatExtended --out /tmp/asset-gun-batch-bg --manifest /tmp/asset-gun-batch-bg/manifest.json --mesh-format fbx-skinned --attach-mode source --bodygroups $(cat /tmp/gun-batch-models.txt)",
+    "v2_materials": "s1convert.py ... --materials-v2 <models>",
+    "validate": "validate_output.py --assets <out> --manifest <out>/manifest.json [--fbx-materials]"
+  },
+  "merged_default": {
+    "output_scratch": "/tmp/asset-gun-batch-v1-new",
+    "models_requested": 71,
+    "models_converted": 71,
+    "models_failed": 0,
+    "triangles": 161470,
+    "materials": 16,
+    "fbx_files": 71,
+    "mesh_files_per_model": 1,
+    "elapsed_seconds": 13.4,
+    "clips": 180,
+    "models_with_animations": 70,
+    "clip_names": {
+      "idle": 70,
+      "shoot": 62,
+      "load": 44,
+      "newmag": 4
+    },
+    "attachments": {
+      "total": 73,
+      "muzzle": 70,
+      "muzzle2": 3,
+      "muzzle2_models": [
+        "models/machinegun/machinegun_20mm_compact.mdl",
+        "models/machinegun/machinegun_30mm_compact.mdl",
+        "models/machinegun/machinegun_40mm_compact.mdl"
+      ]
+    },
+    "static_prop_fallback": [
+      "models/missiles/blackjellypod.mdl (flat FBX, 1 mesh, no animations/attachments; expected)"
+    ],
+    "validator_plain": "0 errors, 0 warnings",
+    "validator_fbx_materials": "0 errors, 0 warnings (71 vmdl, 251 smd, 19 vmat)",
+    "v1_regression": "VMDLs and materials byte-identical to pre-bodygroup/V2 batch /tmp/asset-gun-batch; only manifest gains materials_version=1",
+    "notes": "Merged default bodyparts -> one skinned FBX/RenderMeshFile per model (task-53 fix); manifest warnings are informational (25 merged-bodypart notes, 3 static-prop/attachment notes)."
+  },
+  "bodygroups": {
+    "output_scratch": "/tmp/asset-gun-batch-bg",
+    "size_mb": 124,
+    "models_requested": 71,
+    "models_converted": 71,
+    "models_failed": 0,
+    "triangles_across_all_choices": 719223,
+    "materials": 21,
+    "fbx_files": 71,
+    "elapsed_seconds": 15.53,
+    "bodygroups_total": 215,
+    "choice_slots": 765,
+    "exported_mesh_nodes": 656,
+    "models_with_multiple_choices": 53,
+    "max_bodyparts_choices_nodes": {
+      "model": "models/tankgun_new/tankgun_100mm.mdl",
+      "bodyparts": 10,
+      "choices": 30,
+      "mesh_nodes": 23
+    },
+    "format": "one skinned multi-mesh-node FBX per model; one RenderMeshFile per non-empty (bodypart,model) referencing that FBX with import_filter exception_list=[node]; VMDL BodyGroupList one BodyGroup per Source bodypart in Source order, BodyGroupChoice per Source model index (meshes=[RenderMeshFile] or empty)",
+    "compact_hmg_muzzle2": {
+      "models": [
+        "models/machinegun/machinegun_20mm_compact.mdl",
+        "models/machinegun/machinegun_30mm_compact.mdl",
+        "models/machinegun/machinegun_40mm_compact.mdl"
+      ],
+      "source_bodyparts": [
+        [
+          "Body",
+          1
+        ],
+        [
+          "Gun_Model",
+          3
+        ],
+        [
+          "muzzlebrake",
+          5
+        ],
+        [
+          "ammobox",
+          2
+        ]
+      ],
+      "longbarrel": {
+        "source": "ArmoredCombatExtended/lua/acf/shared/guns/heavymachinegun.lua",
+        "gunclass": "HMG",
+        "index": 2,
+        "submodel": 4,
+        "newpos": "muzzle2"
+      },
+      "attachments": {
+        "muzzle": {
+          "parent": "barrel",
+          "local": [
+            -6.75,
+            0.0,
+            0.027
+          ],
+          "rest_model": [
+            41.76,
+            -0.027,
+            0.0
+          ]
+        },
+        "muzzle2": {
+          "parent": "barrel",
+          "local": [
+            45.9,
+            0.0,
+            0.2025
+          ],
+          "rest_model": [
+            94.41,
+            -0.2025,
+            0.0
+          ]
+        }
+      },
+      "vmdl_bodygroups": [
+        "Body",
+        "Gun_Model",
+        "muzzlebrake",
+        "ammobox"
+      ],
+      "vmdl_choice_meshes": {
+        "muzzlebrake": [
+          "",
+          "bp2_m1",
+          "bp2_m2",
+          "bp2_m3",
+          "bp2_m4"
+        ]
+      }
+    },
+    "validator_plain": "0 errors, 0 warnings",
+    "validator_fbx_materials": "0 errors, 0 warnings (71 vmdl, 837 smd, 24 vmat)",
+    "notes": "70 manifest bodygroup notes + 3 static-prop/attachment notes. Rendering of every choice not visually reviewed; per-mesh skinning combos not all engine-compiled (live probe covers the three compact HMG bodygroup models)."
+  },
+  "v2_materials": {
+    "option": "--materials-v2 (opt-in); default V1 output unchanged",
+    "features": {
+      "roughness": "phong exponent -> GGX approximation r=sqrt(2/(E+2)); $phongexponenttexture green channel -> derived <name>_rough.png (TextureRoughness, g_flRoughnessScaleFactor 1.000); $phongexponent/$phong -> g_flRoughnessScaleFactor computed so pow(0.5, scale)=r on default_rough.tga (0.5)",
+      "blend": "$additive -> F_TRANSLUCENT + F_ADDITIVE_BLEND; $alphatest -> F_ALPHA_TEST + g_flAlphaTestReference (default 0.500); $translucent/$nocull preserved",
+      "selfillum": "$selfillum -> F_SELF_ILLUM + TextureSelfIllumMask (texture if path, else base color PNG)",
+      "occlusion": "$ao/$ambientocclusion texture converted to PNG + TextureAmbientOcclusion"
+    },
+    "gun_batch_v2": {
+      "output_scratch": "/tmp/asset-gun-batch-v2",
+      "models_converted": 71,
+      "triangles": 161470,
+      "materials": 16,
+      "elapsed_seconds": 13.15,
+      "validator_fbx_materials": "0 errors, 0 warnings",
+      "deltas": "9 VMATs get scalar g_flRoughnessScaleFactor (1.161-1.292) from $phongexponent; RAC_512 gets F_ALPHA_TEST; no gun material uses $selfillum/$additive/$phongexponenttexture"
+    },
+    "targeted_feature_test": {
+      "models": [
+        "models/engines/turbine_m.mdl",
+        "models/golem/Zaslin_APS.mdl",
+        "models/missiles/lmur.mdl",
+        "models/rotarycannon/kw/30mmrac.mdl"
+      ],
+      "output_scratch": "/tmp/asset-v2-test",
+      "converted": 4,
+      "triangles": 28183,
+      "materials": 7,
+      "validator_fbx_materials": "0 errors, 0 warnings",
+      "exercised": "selfillum mask (turbine_sheet), alpha test (RAC_512), derived roughness PNGs (Main_e/lens_e/main_e _rough.png), scalar roughness scale"
+    },
+    "material_only_feature_survey": {
+      "output_scratch": "/tmp/asset-v2-materials",
+      "targets": 23,
+      "converted": 23,
+      "errors": 0,
+      "features": "19 additive, 6 selfillum, 2 alphatest VMTs; VMAT feature lines generated (F_TRANSLUCENT+F_ADDITIVE_BLEND, F_SELF_ILLUM+TextureSelfIllumMask, F_ALPHA_TEST+g_flAlphaTestReference)"
+    },
+    "limitations": [
+      "GGX roughness mapping and selfillum mask choice are approximations; no GMod reference visual comparison.",
+      "Detail textures ($detail: 5 VMTs incl. tankgun_sheet), envmap-mask metalness maps, color2/color tint, unlit shaders not covered in V2.",
+      "V2 feature VMAT compilation is checked live only for the targeted model materials in the V2 probe; additive/selfillum twinke materials have no model in the ACE repo."
+    ]
+  },
+  "live_verification": {
+    "status": "PENDING \u2014 queued probe BodyGroupProbe (and V2MaterialProbe)"
+  }
+}

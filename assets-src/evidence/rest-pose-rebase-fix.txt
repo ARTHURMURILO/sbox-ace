@@ -1,0 +1,80 @@
+Rest-pose rebase fix (2026-12-17 model round)
+=============================================
+
+Symptom
+-------
+After the howitzer batch was regenerated with `--rest-pose idle` (rest = idle
+frame 0) the rest pose was right, but **playing any clip on those models was
+wildly wrong**: the linked howitzer swung backwards with the breech / recoil
+parts to the side, and 170mm Breech Autoloader (`tankgun_new/tankgun_170mm`)
+shots were far off.  RAC (all-root skeleton) was unaffected.
+
+Root cause
+----------
+`tools/asset-pipeline/gltf_export.py` rebased every take onto the idle rest
+pose with the parent-side correction
+
+    A[k] = bind_parent @ inv(idle_parent)          # WRONG
+
+The rest pose itself does not use `A[k]`, so rest still matched Source exactly
+and only playback broke.  The rebased local must satisfy
+
+    J'_k(t) = J'_parent(t) @ A[k] @ L_k(t) @ B[k]
+    J'_k(t) = G_k(t) @ idle_k^-1 @ bind_k,   B[k] = idle_k^-1 @ bind_k
+
+which requires
+
+    A[k] = inv(bind_parent) @ idle_parent          # FIXED
+
+(for root bones `A = identity`).  Replaced in `gltf_export.py` with a comment
+explaining the product order.
+
+Verification
+------------
+`/tmp/verify_rest_rebase.py` re-implements the skinning at glTF level (mesh +
+JOINTS/WEIGHTS + node animation + inverse bind matrices, positions compared in
+Source model space against Source bind/idle/clip poses):
+
+- before the fix: rest matched idle-0 (0.000), but clip errors reached
+  **247 units** (howitzer_105mm load/shoot) and **663 units**
+  (tankgun_170mm shoot/load).
+- after the fix: rest vs Source idle-0 = 0.000; every sampled frame of
+  idle/shoot/load = **0.0** for howitzer_105mm and tankgun_170mm; all-root RAC
+  skeleton 0.0 in both formulas.
+
+This also confirms the rest pose itself was right (rest == idle-0 is the pose
+GMod displays; the howitzer bind pose is *not* assembled).
+
+Regenerated / compiled assets
+-----------------------------
+30 FBXs were regenerated with `--rest-pose idle` (2026-12-17 12:57), pre-round
+FBXs kept in `/tmp/fbx-backup-before-restfix/` (scratch only):
+
+- `autocannon/semiautocannon_25/37/45/57/76mm_bp0_m0.fbx`
+- `howitzer/howitzer_75/105/122/155/203/240/290/406mm_bp0_m0.fbx`
+- `machinegun/machinegun_20/30/40mm_compact_bg_m0.fbx` (bodygroup export)
+- `mortar/mortar_300mm_bp0_m0.fbx`
+- `rotarycannon/kw/14_5mmrac/20mmrac/30mmrac_bp0_m0.fbx`
+- `tankgun/tankgun_85mm`, `tankgun_short_85/140/170mm`
+- `tankgun_new/tankgun_50/75/100/120/140/170mm`
+
+The 406mm has idle == bind, so its regenerated FBX is harmless/unchanged in
+pose.  VMDLs are unchanged except the material remaps documented in
+`launcher-autocannon-textures.txt`; 35 VMDLs were compiled in the live editor
+(all `Success: true`).
+
+Offline renders (`--textures current`): `assets-src/renders/howitzer/
+howitzer_155mm_rest_idle_fixed.png`, `.../howitzer_155mm_load30_fixed.png`,
+`assets-src/renders/tankgun_new/tankgun_170mm_idle.png`,
+`assets-src/renders/rotarycannon/30mmrac_idle.png`.
+
+Status: offline-verified; **live confirmation pending** — spawn fresh instances
+(old spawned props keep the old model) and test: link a crate to a 155mm
+howitzer (load clip), fire and reload a 170mm Breech Autoloader, fire the
+30mm RAC.
+
+Follow-up (same day, Pass 5): the howitzer rest pose chosen here (`idle` frame
+0) was the collapsed-breech frame. `--rest-pose close` now bakes the last
+frame of `load` (the pose GMod's `cl_init.lua` freezes at) for the seven
+75-290mm howitzers; see `howitzer-rest-and-close-animation.txt`. The rebase
+math in this file is unchanged and still verified.

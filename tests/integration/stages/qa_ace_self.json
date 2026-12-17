@@ -1,0 +1,19 @@
+{
+  "title": "QA - ACE AceSelfTest isolated",
+  "ident": "it_qa_ace_self",
+  "startup_scene": "scenes/qa_ace_self.scene",
+  "sources": [
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": [
+        "ace/**",
+        "tests/**"
+      ]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/qa_ace_self"
+    }
+  ]
+}

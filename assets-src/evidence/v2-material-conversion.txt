@@ -1,0 +1,54 @@
+# V2 materials (--materials-v2) offline evidence (ACE-only asset follow-up, 2026-12-16)
+# V1 default output is unchanged (materials dir diff empty on re-run; see gun-batch-conversion.txt).
+
+## Gun-batch V2 VMAT deltas (9 roughness factors + RAC_512 alpha test)
+== models/autocannon/autocannon_sheet.vmat
+< 	g_flRoughnessScaleFactor "1.000"
+> 	g_flRoughnessScaleFactor "1.292"
+== models/rotarycannon/kw/RAC_512.vmat
+< 	g_flRoughnessScaleFactor "1.000"
+> 	g_flRoughnessScaleFactor "1.161"
+> 
+> 	F_ALPHA_TEST 1
+> 	g_flAlphaTestReference "0.500"
+== models/tankgun_new/tankgun_sheet1.vmat
+
+## Targeted feature models (/tmp/asset-v2-test, validator 0 errors/0 warnings with --fbx-materials)
+- turbine_sheet: F_SELF_ILLUM + TextureSelfIllumMask (base PNG mask, Source $selfillum 1)
+30:	g_flRoughnessScaleFactor "1.292"
+40:	F_SELF_ILLUM 1
+41:	TextureSelfIllumMask "materials/models/engines/turbine_sheet.png"
+- RAC_512: F_ALPHA_TEST + g_flAlphaTestReference
+30:	g_flRoughnessScaleFactor "1.161"
+40:	F_ALPHA_TEST 1
+41:	g_flAlphaTestReference "0.500"
+- main.vmat: derived roughness PNG (green-channel exponent -> GGX roughness; Source $phongexponenttexture)
+30:	g_flRoughnessScaleFactor "1.000"
+31:	TextureRoughness "materials/models/missiles/lmur/main_e_rough.png"
+-rw-r--r-- 1 user user 165499 dez 16 09:34 /tmp/asset-v2-test/materials/models/golem/zaslin/Main_e_rough.png
+-rw-r--r-- 1 user user   3158 dez 16 09:34 /tmp/asset-v2-test/materials/models/missiles/lmur/lens_e_rough.png
+-rw-r--r-- 1 user user  21397 dez 16 09:34 /tmp/asset-v2-test/materials/models/missiles/lmur/main_e_rough.png
+
+## Material-only feature survey (/tmp/asset-v2-materials, 23/23 target VMTs converted)
+- additive (19): HUD/killicons/acf_*.vmat, sprites/acf_tracer.vmat, models/roller/rollermine_gloworange.vmat, models/weapons/v_models/twinke.m16/{dot,haze,lense,line}.vmat
+  -> F_TRANSLUCENT 1 + F_ADDITIVE_BLEND 1
+40:	F_TRANSLUCENT 1
+41:	F_ADDITIVE_BLEND 1
+- selfillum (6): models/engines/turbine_sheet{,2}.vmat, twinke.m16/{dot,haze,lense,line}.vmat
+  -> F_SELF_ILLUM 1 + TextureSelfIllumMask; additive selfillum also gets F_ADDITIVE_BLEND
+41:	F_TRANSLUCENT 1
+42:	F_ADDITIVE_BLEND 1
+43:	F_SELF_ILLUM 1
+44:	TextureSelfIllumMask "materials/models/weapons/v_models/twinke.m16/dot.png"
+- alphatest (2): models/chairs_playerstart/orangeat.vmat, RAC_512.vmat
+  -> F_ALPHA_TEST 1 + g_flAlphaTestReference 0.500
+40:	F_ALPHA_TEST 1
+41:	g_flAlphaTestReference "0.500"
+
+## Mapping
+- roughness: Source phong exponent E -> GGX approximation sqrt(2/(E+2)), clamped 0.04..0.95;
+  $phongexponenttexture green channel (exponent 0..255) -> derived <name>_rough.png; $phongexponent or $phong (default 10) -> g_flRoughnessScaleFactor = -log2(r) so pow(default_rough 0.5, scale)=r
+- blend: additive -> F_TRANSLUCENT + F_ADDITIVE_BLEND; alphatest (without additive/translucent) -> F_ALPHA_TEST + reference (0.5 default); translucent/nocull preserved
+- selfillum: texture path -> converted mask; boolean 1 -> base texture PNG as mask; emits F_SELF_ILLUM + TextureSelfIllumMask
+- AO: $ao/$ambientocclusion VTF converted when present (none in current ACE materials)
+- Not implemented in V2: $detail maps, envmap-mask metalness maps, $color/$color2 tints, unlit feature, visual/GMod calibration.

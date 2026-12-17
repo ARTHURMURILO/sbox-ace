@@ -1,0 +1,2473 @@
+{
+  "cases": [
+    {
+      "expected": [
+        1,
+        1.0000000000000022,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "ap_100mm.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        2.0000000000000022
+      ],
+      "function_name": "PostPenMult",
+      "id": "ap_100mm.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        136.48731019383001
+      ],
+      "function_name": "LethalityPen",
+      "id": "ap_100mm.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "ap_100mm.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "ap_100mm.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        272.97462038766031
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "ap_100mm.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        136.48731019383001
+      ],
+      "function_name": "GatePen",
+      "id": "ap_100mm.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        54.391623221970136
+      ],
+      "function_name": "RoundScore",
+      "id": "ap_100mm.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "AP",
+          "blastMass": 0,
+          "guidance": "",
+          "maxPen": 136.48731019383001
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.87500000000000189,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "aphe_empty.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1.8750000000000018
+      ],
+      "function_name": "PostPenMult",
+      "id": "aphe_empty.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        200
+      ],
+      "function_name": "LethalityPen",
+      "id": "aphe_empty.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "aphe_empty.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "aphe_empty.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        375.00000000000034
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "aphe_empty.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        200
+      ],
+      "function_name": "GatePen",
+      "id": "aphe_empty.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        100.20040080160331
+      ],
+      "function_name": "RoundScore",
+      "id": "aphe_empty.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 0,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.87500000000000189,
+        3.1622776601683795
+      ],
+      "function_name": "PostPenParts",
+      "id": "aphe_loaded.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        5.0372776601683817
+      ],
+      "function_name": "PostPenMult",
+      "id": "aphe_loaded.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        459.78565943613182
+      ],
+      "function_name": "LethalityPen",
+      "id": "aphe_loaded.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "aphe_loaded.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1.5
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "aphe_loaded.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        3474.102046115122
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "aphe_loaded.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        459.78565943613182
+      ],
+      "function_name": "GatePen",
+      "id": "aphe_loaded.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1584.2160257587568
+      ],
+      "function_name": "RoundScore",
+      "id": "aphe_loaded.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "APHE",
+          "blastMass": 60,
+          "maxPen": 200
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.6400000000000039,
+        1
+      ],
+      "function_name": "PostPenParts",
+      "id": "he_6kg.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        2.6400000000000041
+      ],
+      "function_name": "PostPenMult",
+      "id": "he_6kg.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        99.057817466838785
+      ],
+      "function_name": "LethalityPen",
+      "id": "he_6kg.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        0.5
+      ],
+      "function_name": "GuidanceMul",
+      "id": "he_6kg.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        1.5
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "he_6kg.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        196.13447858434108
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "he_6kg.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        99.057817466838785
+      ],
+      "function_name": "GatePen",
+      "id": "he_6kg.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        30.00296321734421
+      ],
+      "function_name": "RoundScore",
+      "id": "he_6kg.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 50.265482457437002,
+          "Type": "HE",
+          "blastMass": 6,
+          "guidance": "Dumb",
+          "maxPen": 10
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.12,
+        0.44721359549995793
+      ],
+      "function_name": "PostPenParts",
+      "id": "heat_slug.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        1.567213595499958
+      ],
+      "function_name": "PostPenMult",
+      "id": "heat_slug.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        300
+      ],
+      "function_name": "LethalityPen",
+      "id": "heat_slug.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        0.5
+      ],
+      "function_name": "GuidanceMul",
+      "id": "heat_slug.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "heat_slug.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        235.0820393249937
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "heat_slug.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        300
+      ],
+      "function_name": "GatePen",
+      "id": "heat_slug.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        83.116808246904071
+      ],
+      "function_name": "RoundScore",
+      "id": "heat_slug.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "SlugCaliber": 2,
+          "Type": "HEAT",
+          "blastMass": 1.2,
+          "guidance": "Dumb",
+          "maxPen": 300
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.067499999999999991,
+        0.36514837167011072
+      ],
+      "function_name": "PostPenParts",
+      "id": "heatfs.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        1.4326483716701106
+      ],
+      "function_name": "PostPenMult",
+      "id": "heatfs.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        400
+      ],
+      "function_name": "LethalityPen",
+      "id": "heatfs.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "heatfs.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "heatfs.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        573.05934866804421
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "heatfs.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        400
+      ],
+      "function_name": "GatePen",
+      "id": "heatfs.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        241.669730592744
+      ],
+      "function_name": "RoundScore",
+      "id": "heatfs.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "SlugCaliber": 1.5,
+          "Type": "HEATFS",
+          "blastMass": 0.80000000000000004,
+          "maxPen": 400
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.60000000000000131,
+        0.81649658092772603
+      ],
+      "function_name": "PostPenParts",
+      "id": "hesh.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        2.4164965809277277
+      ],
+      "function_name": "PostPenMult",
+      "id": "hesh.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        75.595262993692387
+      ],
+      "function_name": "LethalityPen",
+      "id": "hesh.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "hesh.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "hesh.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        182.67569455859004
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "hesh.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        20
+      ],
+      "function_name": "GatePen",
+      "id": "hesh.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        6.426585560548463
+      ],
+      "function_name": "RoundScore",
+      "id": "hesh.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 78.539816339745002,
+          "Type": "HESH",
+          "blastMass": 4,
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.38197186342054879,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "apfsds.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        1.3819718634205489
+      ],
+      "function_name": "PostPenMult",
+      "id": "apfsds.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        500
+      ],
+      "function_name": "LethalityPen",
+      "id": "apfsds.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "apfsds.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "apfsds.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        690.98593171027449
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "apfsds.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        500
+      ],
+      "function_name": "GatePen",
+      "id": "apfsds.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        329.51165079173796
+      ],
+      "function_name": "RoundScore",
+      "id": "apfsds.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 20,
+          "Type": "APFSDS",
+          "blastMass": 0,
+          "maxPen": 500
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.50929581789406508,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "hp.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        1.5092958178940652
+      ],
+      "function_name": "PostPenMult",
+      "id": "hp.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        5
+      ],
+      "function_name": "LethalityPen",
+      "id": "hp.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "hp.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "hp.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        7.546479089470326
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "hp.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        5
+      ],
+      "function_name": "GatePen",
+      "id": "hp.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        0.068170542813643403
+      ],
+      "function_name": "RoundScore",
+      "id": "hp.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 10,
+          "Type": "HP",
+          "blastMass": 0,
+          "maxPen": 5
+        }
+      }
+    },
+    {
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "smoke.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "PostPenMult",
+      "id": "smoke.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "LethalityPen",
+      "id": "smoke.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "smoke.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "smoke.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "smoke.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "GatePen",
+      "id": "smoke.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "RoundScore",
+      "id": "smoke.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "SM",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "refill.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "PostPenMult",
+      "id": "refill.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "LethalityPen",
+      "id": "refill.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "refill.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "refill.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "refill.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "GatePen",
+      "id": "refill.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "RoundScore",
+      "id": "refill.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 0,
+          "Type": "Refill",
+          "blastMass": 0,
+          "maxPen": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.63661977236758138,
+        0.57735026918962573
+      ],
+      "function_name": "PostPenParts",
+      "id": "guided_radar.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        2.2139700415572072
+      ],
+      "function_name": "PostPenMult",
+      "id": "guided_radar.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        47.622031559045979
+      ],
+      "function_name": "LethalityPen",
+      "id": "guided_radar.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1.3999999999999999
+      ],
+      "function_name": "GuidanceMul",
+      "id": "guided_radar.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1.5
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "guided_radar.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        221.41087749862129
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "guided_radar.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        47.622031559045979
+      ],
+      "function_name": "GatePen",
+      "id": "guided_radar.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        17.687713651816303
+      ],
+      "function_name": "RoundScore",
+      "id": "guided_radar.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Radar",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.63661977236758138,
+        0.57735026918962573
+      ],
+      "function_name": "PostPenParts",
+      "id": "guided_unknown.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        2.2139700415572072
+      ],
+      "function_name": "PostPenMult",
+      "id": "guided_unknown.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        47.622031559045979
+      ],
+      "function_name": "LethalityPen",
+      "id": "guided_unknown.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "guided_unknown.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1.5
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "guided_unknown.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        158.1506267847295
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "guided_unknown.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        47.622031559045979
+      ],
+      "function_name": "GatePen",
+      "id": "guided_unknown.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        12.634081179868787
+      ],
+      "function_name": "RoundScore",
+      "id": "guided_unknown.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 50,
+          "Type": "HE",
+          "blastMass": 2,
+          "guidance": "Custom_Guidance",
+          "maxPen": 20
+        }
+      }
+    },
+    {
+      "expected": [
+        1,
+        0.50929581789406508,
+        0
+      ],
+      "function_name": "PostPenParts",
+      "id": "unknown_type.PostPenParts",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        1.5092958178940652
+      ],
+      "function_name": "PostPenMult",
+      "id": "unknown_type.PostPenMult",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        100
+      ],
+      "function_name": "LethalityPen",
+      "id": "unknown_type.LethalityPen",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "GuidanceMul",
+      "id": "unknown_type.GuidanceMul",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        1
+      ],
+      "function_name": "IntrinsicValueMul",
+      "id": "unknown_type.IntrinsicValueMul",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        150.92958178940651
+      ],
+      "function_name": "BaseRoundCost",
+      "id": "unknown_type.BaseRoundCost",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        100
+      ],
+      "function_name": "GatePen",
+      "id": "unknown_type.GatePen",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        23.273644069299387
+      ],
+      "function_name": "RoundScore",
+      "id": "unknown_type.RoundScore",
+      "inputs": {
+        "round": {
+          "FrArea": 40,
+          "Type": "ZZZ",
+          "blastMass": 0,
+          "maxPen": 100
+        }
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "Gate",
+      "id": "gate_zero",
+      "inputs": {
+        "pen": 0
+      }
+    },
+    {
+      "expected": [
+        0.017905102954341987
+      ],
+      "function_name": "Gate",
+      "id": "gate_small",
+      "inputs": {
+        "pen": 10
+      }
+    },
+    {
+      "expected": [
+        0.5
+      ],
+      "function_name": "Gate",
+      "id": "gate_half",
+      "inputs": {
+        "pen": 548.5
+      }
+    },
+    {
+      "expected": [
+        0.64578624475298674
+      ],
+      "function_name": "Gate",
+      "id": "gate_large",
+      "inputs": {
+        "pen": 1000
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "Gate",
+      "id": "gate_negative",
+      "inputs": {
+        "pen": -5
+      }
+    },
+    {
+      "expected": [
+        1,
+        1
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.RHA",
+      "inputs": {
+        "mat": "RHA"
+      }
+    },
+    {
+      "expected": [
+        0.97999999999999998,
+        0.97999999999999998
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.CHA",
+      "inputs": {
+        "mat": "CHA"
+      }
+    },
+    {
+      "expected": [
+        2.0499999999999998,
+        2.0499999999999998
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.Cer",
+      "inputs": {
+        "mat": "Cer"
+      }
+    },
+    {
+      "expected": [
+        3,
+        3
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.DU",
+      "inputs": {
+        "mat": "DU"
+      }
+    },
+    {
+      "expected": [
+        1.7,
+        1.7
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.Ti",
+      "inputs": {
+        "mat": "Ti"
+      }
+    },
+    {
+      "expected": [
+        0.83250000000000002,
+        0.16650000000000001
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.Alum",
+      "inputs": {
+        "mat": "Alum"
+      }
+    },
+    {
+      "expected": [
+        2.5,
+        8
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.ERA",
+      "inputs": {
+        "mat": "ERA"
+      }
+    },
+    {
+      "expected": [
+        0.050000000000000003,
+        3
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.Rub",
+      "inputs": {
+        "mat": "Rub"
+      }
+    },
+    {
+      "expected": [
+        0.5,
+        1.2
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.Texto",
+      "inputs": {
+        "mat": "Texto"
+      }
+    },
+    {
+      "expected": [
+        null
+      ],
+      "function_name": "MaterialEff",
+      "id": "material_eff.Unknown",
+      "inputs": {
+        "mat": "Unknown"
+      }
+    },
+    {
+      "expected": [
+        7.4074074074074074
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_auto_mg",
+      "inputs": {
+        "baseRps": 600,
+        "gunClass": "MG",
+        "loaders": 0,
+        "magReload": 4,
+        "magSize": 30
+      }
+    },
+    {
+      "expected": [
+        7.4074074074074074
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_auto_mg_loaders",
+      "inputs": {
+        "baseRps": 600,
+        "gunClass": "MG",
+        "loaders": 2,
+        "magReload": 4,
+        "magSize": 30
+      }
+    },
+    {
+      "expected": [
+        0.98461538461538467
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_cannon_no_loader",
+      "inputs": {
+        "baseRps": 2,
+        "gunClass": "C",
+        "loaders": 0,
+        "magReload": 2.5,
+        "magSize": 8
+      }
+    },
+    {
+      "expected": [
+        1.2307692307692308
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_cannon_one_loader",
+      "inputs": {
+        "baseRps": 2,
+        "gunClass": "C",
+        "loaders": 1,
+        "magReload": 2.5,
+        "magSize": 8
+      }
+    },
+    {
+      "expected": [
+        2.4615384615384617
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_cannon_three_loaders",
+      "inputs": {
+        "baseRps": 2,
+        "gunClass": "C",
+        "loaders": 3,
+        "magReload": 2.5,
+        "magSize": 8
+      }
+    },
+    {
+      "expected": [
+        0.40000000000000002
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_no_mag",
+      "inputs": {
+        "baseRps": 0.5,
+        "gunClass": "C",
+        "loaders": 0,
+        "magReload": 0,
+        "magSize": 0
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "SustainedRps",
+      "id": "sustained_zero",
+      "inputs": {
+        "baseRps": 0,
+        "gunClass": "MG",
+        "loaders": 0,
+        "magReload": 4,
+        "magSize": 30
+      }
+    },
+    {
+      "expected": [
+        562.43200000000013
+      ],
+      "function_name": "GunCost",
+      "id": "gun_cost_normal",
+      "inputs": {
+        "baseRoundCost": 20,
+        "sustainedRps": 10,
+        "threat": 0.80000000000000004
+      }
+    },
+    {
+      "expected": [
+        13
+      ],
+      "function_name": "GunCost",
+      "id": "gun_cost_floor",
+      "inputs": {
+        "baseRoundCost": 1,
+        "sustainedRps": 0.001,
+        "threat": 1
+      }
+    },
+    {
+      "expected": [
+        3515.2000000000007
+      ],
+      "function_name": "GunCost",
+      "id": "gun_cost_large",
+      "inputs": {
+        "baseRoundCost": 50,
+        "sustainedRps": 100,
+        "threat": 0.20000000000000001
+      }
+    },
+    {
+      "expected": [
+        0.033333333333333333
+      ],
+      "function_name": "RackRate",
+      "id": "rack_rate_default",
+      "inputs": {
+        "maxMissile": 0,
+        "reloadTime": 0
+      }
+    },
+    {
+      "expected": [
+        0.10000000000000001
+      ],
+      "function_name": "RackRate",
+      "id": "rack_rate_10s_4missiles",
+      "inputs": {
+        "maxMissile": 4,
+        "reloadTime": 10
+      }
+    },
+    {
+      "expected": [
+        0.033333333333333333
+      ],
+      "function_name": "RackRate",
+      "id": "rack_rate_fast",
+      "inputs": {
+        "maxMissile": 0,
+        "reloadTime": 0.20000000000000001
+      }
+    },
+    {
+      "expected": [
+        0.033333333333333333
+      ],
+      "function_name": "RackRate",
+      "id": "rack_rate_many_tubes",
+      "inputs": {
+        "maxMissile": 100,
+        "reloadTime": 30
+      }
+    },
+    {
+      "expected": [
+        65
+      ],
+      "function_name": "RackCostFromRate",
+      "id": "rack_cost_from_rate_normal",
+      "inputs": {
+        "bestScore": 30,
+        "rate": 0.10000000000000001
+      }
+    },
+    {
+      "expected": [
+        65
+      ],
+      "function_name": "RackCostFromRate",
+      "id": "rack_cost_from_rate_zero",
+      "inputs": {
+        "bestScore": 0.10000000000000001,
+        "rate": 0
+      }
+    },
+    {
+      "expected": [
+        65
+      ],
+      "function_name": "RackCost",
+      "id": "rack_cost_10s_4",
+      "inputs": {
+        "bestScore": 30,
+        "maxMissile": 4,
+        "reloadTime": 10
+      }
+    },
+    {
+      "expected": [
+        65
+      ],
+      "function_name": "RackCost",
+      "id": "rack_cost_default",
+      "inputs": {
+        "bestScore": 0,
+        "maxMissile": 0,
+        "reloadTime": 0
+      }
+    },
+    {
+      "expected": [
+        0.033333333333333333
+      ],
+      "function_name": "RateFloor",
+      "id": "rate_floor",
+      "inputs": {}
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "ChargeCost",
+      "id": "charge_cost.0",
+      "inputs": {
+        "fillerKg": 0
+      }
+    },
+    {
+      "expected": [
+        0.0074690806874665528
+      ],
+      "function_name": "ChargeCost",
+      "id": "charge_cost.0.1",
+      "inputs": {
+        "fillerKg": 0.10000000000000001
+      }
+    },
+    {
+      "expected": [
+        0.19253444043105944
+      ],
+      "function_name": "ChargeCost",
+      "id": "charge_cost.1",
+      "inputs": {
+        "fillerKg": 1
+      }
+    },
+    {
+      "expected": [
+        2.6632933409497026
+      ],
+      "function_name": "ChargeCost",
+      "id": "charge_cost.6",
+      "inputs": {
+        "fillerKg": 6
+      }
+    },
+    {
+      "expected": [
+        21.842861735185434
+      ],
+      "function_name": "ChargeCost",
+      "id": "charge_cost.25",
+      "inputs": {
+        "fillerKg": 25
+      }
+    },
+    {
+      "expected": [
+        100
+      ],
+      "function_name": "EffectiveMm",
+      "id": "effective_mm_rha",
+      "inputs": {
+        "armourMm": 100,
+        "chem": 1,
+        "ke": 1
+      }
+    },
+    {
+      "expected": [
+        63.270000000000003
+      ],
+      "function_name": "EffectiveMm",
+      "id": "effective_mm_alum",
+      "inputs": {
+        "armourMm": 100,
+        "chem": 0.16650000000000001,
+        "ke": 0.83250000000000002
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "EffectiveMm",
+      "id": "effective_mm_nil",
+      "inputs": {}
+    },
+    {
+      "expected": [
+        16.889925000000002
+      ],
+      "function_name": "ArmorProp",
+      "id": "armor_prop_50mm_75hp",
+      "inputs": {
+        "effMm": 50,
+        "maxHealth": 75
+      }
+    },
+    {
+      "expected": [
+        118.860744799258
+      ],
+      "function_name": "ArmorProp",
+      "id": "armor_prop_100mm_200hp",
+      "inputs": {
+        "effMm": 100,
+        "maxHealth": 200
+      }
+    },
+    {
+      "expected": [
+        0
+      ],
+      "function_name": "ArmorProp",
+      "id": "armor_prop_zero",
+      "inputs": {
+        "effMm": 0,
+        "maxHealth": 75
+      }
+    },
+    {
+      "expected": [
+        487.82499999999999
+      ],
+      "function_name": "EngineCost",
+      "id": "engine_cost_500hp_petrol",
+      "inputs": {
+        "fuelType": "Petrol",
+        "hp": 500
+      }
+    },
+    {
+      "expected": [
+        585.38999999999999
+      ],
+      "function_name": "EngineCost",
+      "id": "engine_cost_500hp_diesel",
+      "inputs": {
+        "fuelType": "Diesel",
+        "hp": 500
+      }
+    },
+    {
+      "expected": [
+        390.25999999999999
+      ],
+      "function_name": "EngineCost",
+      "id": "engine_cost_500hp_electric",
+      "inputs": {
+        "fuelType": "Electric",
+        "hp": 500
+      }
+    },
+    {
+      "expected": [
+        97.564999999999998
+      ],
+      "function_name": "EngineCost",
+      "id": "engine_cost_unknown",
+      "inputs": {
+        "fuelType": "Fusion",
+        "hp": 100
+      }
+    },
+    {
+      "expected": [
+        65
+      ],
+      "function_name": "CrewCost",
+      "id": "crew_cost_seat",
+      "inputs": {
+        "isLoader": false
+      }
+    },
+    {
+      "expected": [
+        195
+      ],
+      "function_name": "CrewCost",
+      "id": "crew_cost_loader",
+      "inputs": {
+        "isLoader": true
+      }
+    },
+    {
+      "expected": [
+        true
+      ],
+      "function_name": "IsBetterCandidate",
+      "id": "better_none",
+      "inputs": {
+        "best": false,
+        "candidate": {
+          "FinalScore": 1,
+          "RoundScore": 1,
+          "SourceIndex": 1
+        }
+      }
+    },
+    {
+      "expected": [
+        true
+      ],
+      "function_name": "IsBetterCandidate",
+      "id": "better_higher_final",
+      "inputs": {
+        "best": {
+          "FinalScore": 1,
+          "RoundScore": 9,
+          "SourceIndex": 0
+        },
+        "candidate": {
+          "FinalScore": 2,
+          "RoundScore": 1,
+          "SourceIndex": 3
+        }
+      }
+    },
+    {
+      "expected": [
+        false
+      ],
+      "function_name": "IsBetterCandidate",
+      "id": "better_lower_final",
+      "inputs": {
+        "best": {
+          "FinalScore": 2,
+          "RoundScore": 1,
+          "SourceIndex": 3
+        },
+        "candidate": {
+          "FinalScore": 1,
+          "RoundScore": 9,
+          "SourceIndex": 0
+        }
+      }
+    },
+    {
+      "expected": [
+        true
+      ],
+      "function_name": "IsBetterCandidate",
+      "id": "better_tie_round",
+      "inputs": {
+        "best": {
+          "FinalScore": 1,
+          "RoundScore": 1,
+          "SourceIndex": 0
+        },
+        "candidate": {
+          "FinalScore": 1,
+          "RoundScore": 2,
+          "SourceIndex": 3
+        }
+      }
+    },
+    {
+      "expected": [
+        true
+      ],
+      "function_name": "IsBetterCandidate",
+      "id": "better_tie_source",
+      "inputs": {
+        "best": {
+          "FinalScore": 1,
+          "RoundScore": 1,
+          "SourceIndex": 2
+        },
+        "candidate": {
+          "FinalScore": 1,
+          "RoundScore": 1,
+          "SourceIndex": 1
+        }
+      }
+    }
+  ],
+  "constants": {
+    "P50": 548.5,
+    "Scale": 0.65000000000000002,
+    "kArmor": 0.25984499999999999,
+    "kEng": 1.5009999999999999,
+    "kGun": 5.4080000000000004
+  },
+  "functions": [
+    "ArmorProp",
+    "BaseRoundCost",
+    "ChargeCost",
+    "ChargeEntCost",
+    "CrewCost",
+    "EffectiveMm",
+    "EngineCost",
+    "Gate",
+    "GatePen",
+    "GuidanceMul",
+    "GunCost",
+    "GunSustainedRps",
+    "IntrinsicValueMul",
+    "IsBetterCandidate",
+    "LethalityPen",
+    "MaterialEff",
+    "PostPenMult",
+    "PostPenParts",
+    "PropArmor",
+    "RackCost",
+    "RackCostFromRate",
+    "RackRate",
+    "RateFloor",
+    "RoundFromBullet",
+    "RoundScore",
+    "SustainedRps"
+  ],
+  "meta": {
+    "generator": "tools/lua-extract/run.lua",
+    "note": "Pure ACE.Points model loaded with ACE={} under LuaJIT 2.1 (Lua 5.1 semantics), matching ACE's own tests/lua/ace_points_model_luajit_selftest.lua. expected is always an array of return values; null means Lua nil. Gameplay constants are in constants (ACE.PointsModel).",
+    "repo_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "schema": 1,
+    "source_files": [
+      "lua/acf/shared/sh_ace_points_model.lua"
+    ]
+  }
+}

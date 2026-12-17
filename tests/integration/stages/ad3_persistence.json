@@ -1,0 +1,21 @@
+{
+  "title": "IT - AD3 Persistence",
+  "ident": "it_ad3_persistence",
+  "startup_scene": "it/ad3_persistence.scene",
+  "sources": [
+    {
+      "kind": "workshop",
+      "id": "3848112733",
+      "include": ["advdupe3"]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/ad3_persistence"
+    },
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": ["ace/core/**", "tests/**"]
+    }
+  ]
+}

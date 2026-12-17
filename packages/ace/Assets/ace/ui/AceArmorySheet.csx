@@ -1,0 +1,1471 @@
+// ACE Menu sheet: the custom ACE spawn/configure tool sheet.
+//
+// Layout mirrors GMod ACE's menu: the top pane is a collapsible file tree
+// (Guns -> classes -> guns; Missiles -> groups -> missiles/racks; Ammo ->
+// AP/HE round groups -> rounds), and the bottom pane shows the selected
+// item's configuration. Both panes scroll independently; selecting an item
+// never swaps the whole sheet.
+//
+// ACE semantics enforced here:
+//  - Guns spawn without an ammo selection; a linked ammo crate feeds them.
+//  - Missiles select a RACK (the missile's preferred rack from the rack table);
+//    no warhead or loaded-count choice at spawn; ammo/guidance/fuse live on the
+//    ammo crate (Crate Config).
+//  - Ammo selects a round for Crate Config: procedural X:Y:Z dimensions,
+//    configured gun/missile (filtered by round compatibility), guidance/fuse
+//    for missile ammo, and loadout sliders. Capacity follows ACE geometry.
+//
+// Themed with the stock S&box tool-window palette: follows the interface theme
+// toggle (dark default, `.sandbox-light` root class = stock Light palette; see
+// ace_ui.scss), so the panes read as native chrome in either theme. Native
+// SliderControl is used for crate/loadout sliders, and the top tree scrolls
+// with a scaled wheel step. Crate Config picks one of ACE's per-round slider
+// sets and auto-adjusts min/max/clamps live (AMR-style coupling).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Sandbox.UI;
+
+public sealed class AceArmorySheet : Panel
+{
+	AceCombatTool _tool;
+	Scene _scene;
+
+	// Current selection: gun | missile | crate (crate = Crate Config for the
+	// round stored in _tool.RoundType).
+	string _kind = "gun";
+	string _gunId = "";
+	string _missileId = "";
+
+	// Expanded tree folders by stable key ("root:guns", "class:C", ...).
+	readonly Dictionary<string, bool> _open = new Dictionary<string, bool>();
+
+	AceSlowScrollPanel _treePane;
+	Panel _detailPane;
+	int _treeRowIndex;
+	int _selectedRowIndex = -1;
+	bool _revealPending;
+	int _revealDelay;
+	bool _treeRestorePending;
+	int _treeRestoreDelay;
+	Vector2 _treeRestoreTarget;
+	bool _detailTopPending;
+	int _detailTopDelay;
+	bool _detailRestorePending;
+	int _detailRestoreDelay;
+	Vector2 _detailRestoreTarget;
+	bool _selectScrollPending;
+	int _selectScrollDelay;
+	int _selectScrollIndex;
+	Panel _selectScrollList;
+
+	// Live Crate Config preview labels.
+	Label _crateCapacity;
+	Label _crateSpeed;
+	Label _cratePenName;
+	Label _cratePen;
+	Label _cratePen2;
+	Panel _cratePen2Row;
+	Label _crateCost;
+	Panel _crateNoteBox;
+	Label _crateNote;
+	Label _loadoutSummary;
+	Panel _tracerToggle;
+	IconPanel _tracerToggleIcon;
+	Label _tracerToggleLabel;
+	Label _tracerToggleNote;
+	readonly List<AceLoadoutSliderRow> _loadoutSliders = new List<AceLoadoutSliderRow>();
+	bool _syncingLoadout;
+
+	// ---------------------------------------------------------------- lifecycle
+
+	public void Bind( AceCombatTool tool )
+	{
+		_tool = tool;
+		_scene = tool != null ? tool.Scene : null;
+		StyleSheet.Load( "/ace/ui/ace_ui.scss" );
+		AddClass( "ace-sheet" );
+		AddClass( "fills-sheet" );
+		AddClass( "ace-armory" );
+		if ( _tool == null ) return;
+
+		_open.Clear();
+		LoadSelectionFromTool();
+		OpenSelectionPath();
+		BuildShell();
+		RebuildTree( true );
+		RebuildDetails();
+	}
+
+	public override void Tick()
+	{
+		base.Tick();
+
+		if ( _revealPending )
+		{
+			if ( _revealDelay-- > 0 ) return;
+			_revealPending = false;
+			if ( _treePane != null && _treePane.IsValid() && _selectedRowIndex >= 0 )
+			{
+				float y = MathF.Max( 0f, ( _selectedRowIndex - 2 ) * 25f );
+				_treePane.ScrollTo( new Vector2( 0f, y ) );
+			}
+		}
+		else if ( _treeRestorePending )
+		{
+			if ( _treeRestoreDelay-- > 0 ) return;
+			_treeRestorePending = false;
+			if ( _treePane != null && _treePane.IsValid() )
+				_treePane.ScrollTo( _treeRestoreTarget );
+		}
+
+		if ( _detailRestorePending )
+		{
+			if ( _detailRestoreDelay-- > 0 ) return;
+			_detailRestorePending = false;
+			if ( _detailPane != null && _detailPane.IsValid() )
+				_detailPane.ScrollTo( _detailRestoreTarget );
+		}
+		else if ( _detailTopPending )
+		{
+			if ( _detailTopDelay-- > 0 ) return;
+			_detailTopPending = false;
+			if ( _detailPane != null && _detailPane.IsValid() )
+				_detailPane.ScrollTo( Vector2.Zero );
+		}
+
+		if ( _selectScrollPending )
+		{
+			if ( _selectScrollDelay-- > 0 ) return;
+			_selectScrollPending = false;
+			if ( _selectScrollList != null && _selectScrollList.IsValid() )
+			{
+				float y = MathF.Max( 0f, ( _selectScrollIndex - 2 ) * 23f );
+				_selectScrollList.ScrollTo( new Vector2( 0f, y ) );
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ helpers
+
+	Label AddLabel( Panel parent, string className, string text )
+	{
+		Label label = parent.AddChild<Label>( className );
+		if ( label != null ) label.Text = text ?? "";
+		return label;
+	}
+
+	Panel AddClickable( Panel parent, string className, Action onClick )
+	{
+		Panel panel = parent.AddChild<Panel>( className );
+		if ( panel != null && onClick != null ) panel.AddEventListener( "onclick", onClick );
+		return panel;
+	}
+
+	IconPanel AddIcon( Panel parent, string className, string glyph )
+	{
+		IconPanel icon = parent.AddChild<IconPanel>( string.IsNullOrEmpty( className ) ? "icon" : className );
+		if ( icon != null ) icon.Text = glyph ?? "";
+		return icon;
+	}
+
+	void SetLabelText( Label label, string text )
+	{
+		if ( label == null || !label.IsValid() ) return;
+		label.Text = text ?? "";
+	}
+
+	static float SnapSlider( float value, float min, float max, float step )
+	{
+		if ( step > 0f ) value = MathF.Round( value / step ) * step;
+		return Math.Clamp( value, min, max );
+	}
+
+	static string FormatSlider( float value, string unit )
+	{
+		if ( unit == "in" ) return value.ToString( "0.#" ) + " in";
+		if ( unit == "cm³" )
+		{
+			int cm3 = (int)MathF.Round( value );
+			return cm3 + " cm³";
+		}
+		int n = (int)MathF.Round( value );
+		if ( unit == "cm" ) return n + " cm";
+		if ( unit == "rds" ) return n + ( n == 1 ? " rd" : " rds" );
+		return n + " " + unit;
+	}
+
+	// ------------------------------------------------------------ tool selection
+
+	AceGunData FirstGun()
+	{
+		foreach ( AceGunData gun in AceGunDatabase.All() )
+		{
+			if ( gun != null ) return gun;
+		}
+		return null;
+	}
+
+	AceMissileSpec FirstMissile()
+	{
+		for ( int i = 0; i < AceMissileDatabase.Missiles.Length; i++ )
+		{
+			if ( AceMissileDatabase.Missiles[i] != null ) return AceMissileDatabase.Missiles[i];
+		}
+		return null;
+	}
+
+	AceMissileSpec CratesConfiguredMissile()
+	{
+		if ( _tool == null ) return null;
+		if ( AceGunDatabase.Get( _tool.CrateWeaponId ) != null ) return null;
+		return AceMissileDatabase.Find( _tool.CrateWeaponId );
+	}
+
+	/// <summary>Keeps Crate Config coherent: configured weapon exists, round is allowed, guidance/fuse are valid.</summary>
+	void EnsureCrateConfig()
+	{
+		if ( _tool == null ) return;
+		if ( string.IsNullOrEmpty( _tool.RoundType ) ) _tool.RoundType = "AP";
+
+		bool weaponIsGun = AceGunDatabase.Get( _tool.CrateWeaponId ) != null;
+		bool weaponIsMissile = AceMissileDatabase.Find( _tool.CrateWeaponId ) != null;
+		if ( !weaponIsGun && !weaponIsMissile )
+		{
+			AceWeaponChoice pick = AceInfo.IsRuntimeRound( _tool.RoundType ) ? AceWeaponCatalog.FirstForRound( _tool.RoundType ) : null;
+			if ( pick != null )
+			{
+				_tool.CrateWeaponId = pick.Id;
+			}
+			else
+			{
+				AceGunData fallback = FirstGun();
+				if ( fallback != null ) _tool.CrateWeaponId = fallback.Id;
+			}
+		}
+
+		// Round must be runtime-selectable for the configured weapon.
+		if ( !AceInfo.IsWeaponRoundAllowed( _tool.CrateWeaponId, _tool.RoundType ) )
+		{
+			if ( AceInfo.IsRuntimeRound( _tool.RoundType ) )
+			{
+				// Round is valid: pick the first compatible weapon (smallest calibre category).
+				AceWeaponChoice pick = AceWeaponCatalog.FirstForRound( _tool.RoundType );
+				if ( pick != null ) _tool.CrateWeaponId = pick.Id;
+			}
+			else
+			{
+				List<string> allowed = AceInfo.AllowedRoundsForWeapon( _tool.CrateWeaponId );
+				if ( allowed.Count > 0 ) _tool.RoundType = allowed[0];
+				else _tool.RoundType = "AP";
+			}
+		}
+
+		ClampLoadoutToWeapon();
+
+		AceMissileSpec missile = CratesConfiguredMissile();
+		if ( missile != null ) EnsureMissileAmmoConfig( missile );
+	}
+
+	/// <summary>Keeps propellant+projectile within the configured weapon's max shell length (ACE couples them).</summary>
+	void ClampLoadoutToWeapon()
+	{
+		if ( _tool == null ) return;
+		double maxTotal = AceInfo.MaxTotalLengthForWeapon( _tool.CrateWeaponId );
+		if ( maxTotal <= 0.0 ) return;
+
+		float limit = Math.Max( (float)maxTotal, 0.2f );
+		float minLen = 0.01f;
+		float prop = Math.Clamp( _tool.PropLengthCm, minLen, 1000f );
+		float proj = Math.Clamp( _tool.ProjLengthCm, minLen, 1000f );
+		if ( prop + proj > limit )
+		{
+			float ratio = limit / ( prop + proj );
+			prop = Math.Max( prop * ratio, minLen );
+			proj = Math.Max( proj * ratio, minLen );
+			// Floating-point slack: keep the pair inside the case before conversion.
+			while ( prop + proj > limit + 0.0001f && ( prop > minLen || proj > minLen ) )
+			{
+				if ( prop >= proj && prop > minLen ) prop = Math.Max( minLen, prop - 0.01f );
+				else if ( proj > minLen ) proj = Math.Max( minLen, proj - 0.01f );
+				else break;
+			}
+		}
+		_tool.PropLengthCm = prop;
+		_tool.ProjLengthCm = proj;
+	}
+
+	void EnsureMissileAmmoConfig( AceMissileSpec spec )
+	{
+		if ( spec == null || _tool == null ) return;
+
+		bool guidanceOk = false;
+		if ( spec.GuidanceNames != null )
+		{
+			for ( int i = 0; i < spec.GuidanceNames.Length; i++ )
+				if ( spec.GuidanceNames[i] == _tool.CrateGuidance ) { guidanceOk = true; break; }
+		}
+		if ( !guidanceOk )
+		{
+			_tool.CrateGuidance = "Dumb";
+			if ( spec.GuidanceNames != null )
+			{
+				bool hasDumb = false;
+				for ( int i = 0; i < spec.GuidanceNames.Length; i++ )
+					if ( spec.GuidanceNames[i] == "Dumb" ) { hasDumb = true; break; }
+				if ( !hasDumb && spec.GuidanceNames.Length > 0 ) _tool.CrateGuidance = spec.GuidanceNames[0];
+			}
+		}
+
+		bool fuseOk = false;
+		if ( spec.FuseNames != null )
+		{
+			for ( int i = 0; i < spec.FuseNames.Length; i++ )
+				if ( spec.FuseNames[i] == _tool.CrateFuse ) { fuseOk = true; break; }
+		}
+		if ( !fuseOk )
+		{
+			_tool.CrateFuse = "Contact";
+			if ( spec.FuseNames != null )
+			{
+				bool hasContact = false;
+				for ( int i = 0; i < spec.FuseNames.Length; i++ )
+					if ( spec.FuseNames[i] == "Contact" ) { hasContact = true; break; }
+				if ( !hasContact && spec.FuseNames.Length > 0 ) _tool.CrateFuse = spec.FuseNames[0];
+			}
+		}
+	}
+
+	void LoadSelectionFromTool()
+	{
+		if ( _tool == null ) return;
+		EnsureCrateConfig();
+
+		if ( _tool.SpawnKind == 2 )
+		{
+			_kind = "crate";
+			return;
+		}
+		if ( _tool.SpawnKind == 3 )
+		{
+			AceMissileSpec spec = AceMissileDatabase.Find( _tool.MissileId );
+			if ( spec == null ) spec = FirstMissile();
+			if ( spec != null )
+			{
+				_kind = "missile";
+				_missileId = spec.Id;
+				_tool.MissileId = spec.Id;
+				return;
+			}
+		}
+
+		AceGunData fallback = AceGunDatabase.Get( _tool.GunId );
+		if ( fallback == null ) fallback = FirstGun();
+		_kind = "gun";
+		_tool.SpawnKind = 1;
+		if ( fallback != null )
+		{
+			_gunId = fallback.Id;
+			_tool.GunId = fallback.Id;
+		}
+	}
+
+	string RoundGroupKey( string roundType )
+	{
+		if ( roundType == "HE" || roundType == "HESH" || roundType == "HEAT" || roundType == "HEATFS" || roundType == "THEAT" || roundType == "THEATFS" )
+			return "he";
+		return "ap";
+	}
+
+	string RoundGroupLabel( string key )
+	{
+		return key == "he" ? "High Explosive Rounds" : "Armor Piercing Rounds";
+	}
+
+	List<string> RoundsInGroup( string key )
+	{
+		var list = new List<string>();
+		for ( int i = 0; i < AceInfo.RuntimeRoundOrder.Length; i++ )
+		{
+			string type = AceInfo.RuntimeRoundOrder[i];
+			if ( !AceInfo.IsRuntimeRound( type ) ) continue;
+			if ( RoundGroupKey( type ) == key ) list.Add( type );
+		}
+		return list;
+	}
+
+	void OpenSelectionPath()
+	{
+		if ( _kind == "gun" )
+		{
+			_open["root:guns"] = true;
+			AceGunData data = AceGunDatabase.Get( _gunId );
+			if ( data != null ) _open["class:" + data.GunClassId] = true;
+		}
+		else if ( _kind == "missile" )
+		{
+			_open["root:missiles"] = true;
+			AceMissileSpec spec = AceMissileDatabase.Find( _missileId );
+			if ( spec != null ) _open["mgroup:" + spec.GunClassId] = true;
+		}
+		else
+		{
+			_open["root:ammo"] = true;
+			_open["roundgroup:" + RoundGroupKey( _tool.RoundType )] = true;
+		}
+	}
+
+	void SelectGun( string gunId )
+	{
+		AceGunData data = AceGunDatabase.Get( gunId );
+		if ( data == null || _tool == null ) return;
+
+		_kind = "gun";
+		_gunId = data.Id;
+		_tool.SpawnKind = 1;
+		_tool.GunId = data.Id;
+		OpenSelectionPath();
+		AceLog.Info( $"AceArmory: selected gun '{data.Id}' ({data.Name})" );
+		// The clicked row is already on screen; re-revealing it would scroll it to the
+		// top and yank the tree around. Only the initial Bind reveals the selection.
+		RebuildTree( false );
+		RebuildDetails();
+	}
+
+	void SelectMissile( string missileId )
+	{
+		AceMissileSpec spec = AceMissileDatabase.Find( missileId );
+		if ( spec == null || _tool == null ) return;
+
+		_kind = "missile";
+		_missileId = spec.Id;
+		_tool.SpawnKind = 3;
+		_tool.MissileId = spec.Id;
+		OpenSelectionPath();
+		AceLog.Info( $"AceArmory: selected missile '{spec.Id}' ({spec.Name}) rack={spec.DefaultRack}" );
+		RebuildTree( false );
+		RebuildDetails();
+	}
+
+	void SelectRound( string roundType )
+	{
+		if ( _tool == null ) return;
+		string wanted = string.IsNullOrEmpty( roundType ) ? "AP" : roundType;
+		bool roundChanged = _tool.RoundType != wanted;
+		_kind = "crate";
+		_tool.SpawnKind = 2;
+		_tool.RoundType = wanted;
+		if ( roundChanged ) ResetRoundLoadout();
+		EnsureCrateConfig();
+		OpenSelectionPath();
+		AceLog.Info( $"AceArmory: selected round '{_tool.RoundType}' for crate weapon '{_tool.CrateWeaponId}'" );
+		RebuildTree( false );
+		RebuildDetails();
+	}
+
+	/// <summary>Drops the previous round type's slider values while keeping shared lengths.</summary>
+	void ResetRoundLoadout()
+	{
+		if ( _tool == null ) return;
+		AceAmmoLoadout loadout = _tool.CurrentLoadout();
+		AceLoadoutRules.ResetRoundSpecific( loadout, _tool.RoundType );
+		_tool.ApplyLoadout( loadout );
+		ClampLoadoutToWeapon();
+	}
+
+	void ChangeCrateWeapon( string weaponId )
+	{
+		if ( _tool == null ) return;
+		if ( !AceInfo.IsWeaponRoundAllowed( weaponId, _tool.RoundType ) )
+		{
+			AceLog.Warning( $"AceArmory: round '{_tool.RoundType}' is not allowed for '{weaponId}'" );
+			return;
+		}
+		if ( _tool.CrateWeaponId == weaponId ) return;
+		_tool.CrateWeaponId = weaponId;
+		ClampLoadoutToWeapon();
+		AceMissileSpec missile = CratesConfiguredMissile();
+		if ( missile != null ) EnsureMissileAmmoConfig( missile );
+		AceLog.Info( $"AceArmory: crate weapon = '{weaponId}' ({AceWeaponCatalog.CategoryOf( weaponId )} {AceWeaponCatalog.FormatCaliber( AceWeaponCatalog.CaliberCmOf( weaponId ) )}) round={_tool.RoundType}" );
+		RebuildDetailsKeepScroll();
+	}
+
+	void ChangeCrateCategory( string categoryId )
+	{
+		if ( _tool == null ) return;
+		AceWeaponChoice choice = AceWeaponCatalog.FirstInCategory( _tool.RoundType, categoryId );
+		if ( choice == null )
+		{
+			AceLog.Warning( $"AceArmory: no '{categoryId}' weapon allows round '{_tool.RoundType}'" );
+			return;
+		}
+		_tool.CrateWeaponId = choice.Id;
+		ClampLoadoutToWeapon();
+		AceMissileSpec missile = CratesConfiguredMissile();
+		if ( missile != null ) EnsureMissileAmmoConfig( missile );
+		AceLog.Info( $"AceArmory: crate category = '{categoryId}' -> weapon '{choice.Id}' ({AceWeaponCatalog.FormatCaliber( choice.CaliberCm )}) round={_tool.RoundType}" );
+		RebuildDetailsKeepScroll();
+	}
+
+	void ChangeGuidance( string guidance )
+	{
+		if ( _tool == null ) return;
+		_tool.CrateGuidance = guidance ?? "Dumb";
+		AceLog.Info( "AceArmory: missile ammo guidance = " + _tool.CrateGuidance );
+	}
+
+	void ChangeFuse( string fuse )
+	{
+		if ( _tool == null ) return;
+		_tool.CrateFuse = fuse ?? "Contact";
+		AceLog.Info( "AceArmory: missile ammo fuse = " + _tool.CrateFuse );
+	}
+
+	// --------------------------------------------------------------------- tree
+
+	bool IsOpen( string key )
+	{
+		return _open.TryGetValue( key, out bool open ) && open;
+	}
+
+	void ToggleFolder( string key )
+	{
+		_open[key] = !IsOpen( key );
+		RebuildTree( false );
+	}
+
+	void BuildShell()
+	{
+		_treePane = AddChild<AceSlowScrollPanel>( "pane tree-pane" );
+		if ( _treePane != null ) _treePane.WheelScale = 0.4f;
+		_detailPane = AddChild<Panel>( "pane detail-pane" );
+	}
+
+	void RebuildTree( bool reveal )
+	{
+		if ( _treePane == null || !_treePane.IsValid() ) return;
+
+		// Rebuilding the rows can clamp/reset the pane's scroll. Keep the user's spot
+		// unless we're explicitly revealing a selection (initial bind).
+		Vector2 keep = _treePane.ScrollOffset;
+		_treeRowIndex = 0;
+		_selectedRowIndex = -1;
+		_treePane.DeleteChildren( true );
+
+		BuildGunsBranch();
+		BuildMissilesBranch();
+		BuildAmmoBranch();
+
+		if ( reveal && _selectedRowIndex >= 0 )
+		{
+			_treeRestorePending = false;
+			_revealPending = true;
+			_revealDelay = 2;
+		}
+		else
+		{
+			_revealPending = false;
+			_treeRestorePending = true;
+			_treeRestoreDelay = 2;
+			_treeRestoreTarget = keep;
+		}
+	}
+
+	void AddFolderRow( string key, string label, int depth, string icon, string tint )
+	{
+		bool open = IsOpen( key );
+		Panel row = _treePane.AddChild<Panel>( "tree-row folder" + ( open ? " open" : "" ) );
+		row.Style.PaddingLeft = 4f + depth * 10f;
+
+		AddIcon( row, "row-chevron", open ? "expand_more" : "chevron_right" );
+		if ( !string.IsNullOrEmpty( icon ) )
+		{
+			Panel chip = row.AddChild<Panel>( "cat-icon " + tint );
+			AddIcon( chip, "", icon );
+		}
+
+		AddLabel( row, "row-label", label );
+		row.AddEventListener( "onclick", () => ToggleFolder( key ) );
+		_treeRowIndex++;
+	}
+
+	void AddLeafRow( string label, int depth, string icon, bool selected, Action onClick )
+	{
+		Panel row = _treePane.AddChild<Panel>( "tree-row leaf" + ( selected ? " selected" : "" ) );
+		row.Style.PaddingLeft = 4f + depth * 10f;
+
+		AddIcon( row, "row-icon", icon );
+		AddLabel( row, "row-label", label );
+		row.AddEventListener( "onclick", onClick );
+		if ( selected ) _selectedRowIndex = _treeRowIndex;
+		_treeRowIndex++;
+	}
+
+	int CountGunsInClass( string classId )
+	{
+		int count = 0;
+		foreach ( AceGunData gun in AceGunDatabase.All() )
+		{
+			if ( gun != null && gun.GunClassId == classId ) count++;
+		}
+		return count;
+	}
+
+	void BuildGunsBranch()
+	{
+		AddFolderRow( "root:guns", "Guns", 0, "gps_fixed", "guns" );
+		if ( !IsOpen( "root:guns" ) ) return;
+
+		// Categories are ordered by their smallest calibre; guns inside each
+		// category are calibre-ascending so the tree reads as a progression.
+		List<string> categories = AceWeaponCatalog.GunCategoriesByCaliber();
+		for ( int c = 0; c < categories.Count; c++ )
+		{
+			string classId = categories[c];
+			AddFolderRow( "class:" + classId, AceWeaponCatalog.CategoryLabel( classId ), 1, "", "" );
+			if ( !IsOpen( "class:" + classId ) ) continue;
+
+			List<AceWeaponChoice> guns = AceWeaponCatalog.GunsInCategory( classId );
+			for ( int i = 0; i < guns.Count; i++ )
+			{
+				AceWeaponChoice choice = guns[i];
+				string gunId = choice.Id;
+				bool selected = _kind == "gun" && _gunId == gunId;
+				AddLeafRow( choice.Name, 2, "gps_fixed", selected, () => SelectGun( gunId ) );
+			}
+		}
+	}
+
+	string MissileGroupLabel( string groupId )
+	{
+		if ( groupId == "AAM" ) return "[AAM] Air-to-Air";
+		if ( groupId == "SAM" ) return "[SAM] Surface-to-Air";
+		if ( groupId == "UAR" ) return "[UAR] Unguided";
+		return "[" + groupId + "]";
+	}
+
+	bool HasMissileInGroup( string groupId )
+	{
+		for ( int i = 0; i < AceMissileDatabase.Missiles.Length; i++ )
+		{
+			AceMissileSpec spec = AceMissileDatabase.Missiles[i];
+			if ( spec != null && spec.GunClassId == groupId ) return true;
+		}
+		return false;
+	}
+
+	void BuildMissilesBranch()
+	{
+		AddFolderRow( "root:missiles", "Missiles", 0, "rocket_launch", "missiles" );
+		if ( !IsOpen( "root:missiles" ) ) return;
+
+		// Groups and missiles are calibre-ordered (smallest first) too.
+		List<string> groups = AceWeaponCatalog.MissileCategoriesByCaliber();
+		for ( int g = 0; g < groups.Count; g++ )
+		{
+			string groupId = groups[g];
+			AddFolderRow( "mgroup:" + groupId, MissileGroupLabel( groupId ), 1, "", "" );
+			if ( !IsOpen( "mgroup:" + groupId ) ) continue;
+
+			List<AceWeaponChoice> missiles = AceWeaponCatalog.MissilesInCategory( groupId );
+			for ( int i = 0; i < missiles.Count; i++ )
+			{
+				AceWeaponChoice choice = missiles[i];
+				string missileId = choice.Id;
+				bool selected = _kind == "missile" && _missileId == missileId;
+				AddLeafRow( choice.Name, 2, "rocket_launch", selected, () => SelectMissile( missileId ) );
+			}
+		}
+	}
+
+	void BuildAmmoBranch()
+	{
+		AddFolderRow( "root:ammo", "Ammo", 0, "inventory_2", "ammo" );
+		if ( !IsOpen( "root:ammo" ) ) return;
+
+		string[] groupKeys = new string[] { "ap", "he" };
+		for ( int g = 0; g < groupKeys.Length; g++ )
+		{
+			string key = groupKeys[g];
+			List<string> rounds = RoundsInGroup( key );
+			if ( rounds.Count == 0 ) continue;
+
+			AddFolderRow( "roundgroup:" + key, RoundGroupLabel( key ), 1, "", "" );
+			if ( !IsOpen( "roundgroup:" + key ) ) continue;
+
+			for ( int i = 0; i < rounds.Count; i++ )
+			{
+				string type = rounds[i];
+				bool selected = _kind == "crate" && _tool.RoundType == type;
+				AddLeafRow( AceInfo.RoundCode( type ), 2, "inventory_2", selected, () => SelectRound( type ) );
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ details
+
+	void RebuildDetails()
+	{
+		RebuildDetailsInternal( false );
+	}
+
+	/// <summary>Category/calibre switches rebuild the detail controls but keep the user's scroll spot.</summary>
+	void RebuildDetailsKeepScroll()
+	{
+		RebuildDetailsInternal( true );
+	}
+
+	void RebuildDetailsInternal( bool keepScroll )
+	{
+		if ( _detailPane == null || !_detailPane.IsValid() || _tool == null ) return;
+
+		Vector2 keep = keepScroll && _detailPane.IsValid() ? _detailPane.ScrollOffset : Vector2.Zero;
+		_detailPane.DeleteChildren( true );
+		_selectScrollPending = false;
+		_selectScrollList = null;
+		_crateCapacity = null;
+		_crateSpeed = null;
+		_cratePen = null;
+		_crateCost = null;
+		_crateNoteBox = null;
+		_crateNote = null;
+		_loadoutSummary = null;
+		_tracerToggle = null;
+		_tracerToggleIcon = null;
+		_tracerToggleLabel = null;
+		_tracerToggleNote = null;
+		_loadoutSliders.Clear();
+		_syncingLoadout = false;
+
+		if ( _kind == "crate" ) BuildCrateDetails();
+		else if ( _kind == "missile" ) BuildMissileDetails();
+		else BuildGunDetails();
+
+		if ( keepScroll )
+		{
+			_detailRestorePending = true;
+			_detailRestoreDelay = 2;
+			_detailRestoreTarget = keep;
+			_detailTopPending = false;
+		}
+		else
+		{
+			_detailTopPending = true;
+			_detailTopDelay = 2;
+			_detailRestorePending = false;
+		}
+	}
+
+	void AddIdentity( string tint, string icon, string title, string meta, string desc )
+	{
+		Panel head = _detailPane.AddChild<Panel>( "detail-head" );
+		Panel iconBox = head.AddChild<Panel>( "detail-icon " + tint );
+		AddIcon( iconBox, "", icon );
+
+		Panel titles = head.AddChild<Panel>( "detail-titles" );
+		AddLabel( titles, "detail-title", title ?? "" );
+		if ( !string.IsNullOrEmpty( meta ) ) AddLabel( titles, "detail-meta", meta );
+
+		if ( !string.IsNullOrEmpty( desc ) )
+			AddLabel( _detailPane, "detail-desc", desc );
+	}
+
+	Label AddStatRow( Panel stats, string name, string value )
+	{
+		Panel row = stats.AddChild<Panel>( "stat-row" );
+		AddLabel( row, "stat-name", name );
+		return AddLabel( row, "stat-value", value ?? "—" );
+	}
+
+	SliderControl AddSlider( Panel parent, string label, string unit, float min, float max, float step, float value, Action<float> onChanged )
+	{
+		Panel field = parent.AddChild<Panel>( "slider-field" );
+		Panel head = field.AddChild<Panel>( "slider-head" );
+		AddLabel( head, "slider-name", label );
+
+		float initial = Math.Clamp( value, min, max );
+		Label readout = AddLabel( head, "slider-val", FormatSlider( initial, unit ) );
+
+		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
+		if ( slider == null ) return null;
+
+		slider.Min = min;
+		slider.Max = max;
+		slider.Step = step;
+		slider.Value = initial;
+		slider.ShowTextEntry = false;
+		slider.ShowRange = false;
+		slider.ShowValueTooltip = false;
+		slider.OnValueChanged = v =>
+		{
+			float snapped = SnapSlider( v, min, max, step );
+			SetLabelText( readout, FormatSlider( snapped, unit ) );
+			if ( onChanged != null ) onChanged( snapped );
+		};
+		return slider;
+	}
+
+	/// <summary>Creates one dynamic loadout slider row. Ranges/readouts are refreshed live from the converter.</summary>
+	void AddLoadoutSlider( Panel parent, AceLoadoutSliderDef def )
+	{
+		AceLoadoutSliderRow row = new AceLoadoutSliderRow();
+		row.Key = def.Key;
+		row.Unit = def.Unit;
+		row.Step = MathF.Max( def.Step, 0.001f );
+		row.Decimals = def.Decimals;
+
+		Panel field = parent.AddChild<Panel>( "slider-field loadout-field" );
+		Panel head = field.AddChild<Panel>( "slider-head" );
+		AddLabel( head, "slider-name", def.Title );
+		row.Readout = AddLabel( head, "slider-val", "—" );
+
+		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
+		row.Info = AddLabel( field, "slider-info", "" );
+		if ( slider == null ) return;
+		slider.ShowTextEntry = false;
+		slider.ShowRange = false;
+		slider.ShowValueTooltip = false;
+		row.Slider = slider;
+		slider.OnValueChanged = v =>
+		{
+			OnLoadoutSliderChanged( row, v );
+		};
+		_loadoutSliders.Add( row );
+	}
+
+	void OnLoadoutSliderChanged( AceLoadoutSliderRow row, float raw )
+	{
+		if ( _syncingLoadout || _tool == null || row == null ) return;
+		float step = MathF.Max( row.Step, 0.001f );
+		float value = MathF.Round( raw / step ) * step;
+		value = Math.Clamp( value, row.Min, row.Max );
+		ApplyLoadoutKey( row.Key, value );
+		RefreshLoadout();
+	}
+
+	void ApplyLoadoutKey( string key, float value )
+	{
+		if ( _tool == null ) return;
+		switch ( key )
+		{
+			case "prop": _tool.PropLengthCm = value; break;
+			case "proj": _tool.ProjLengthCm = value; break;
+			case "filler": _tool.FillerVolume = Math.Max( value, 0f ); break;
+			case "subcal": _tool.SubCaliberMult = value; break;
+			case "detdelay": _tool.DetDelaySeconds = Math.Clamp( value, 0f, 1f ); break;
+			case "cone": _tool.ConeAngleDeg = Math.Max( value, 0f ); break;
+			case "cone2": _tool.ConeAngle2Deg = Math.Max( value, 0f ); break;
+			case "healloc": _tool.HEAllocation = Math.Clamp( value, 0.05f, 0.95f ); break;
+		}
+	}
+
+	// Lightweight inline select (the stock DropDown popup cannot scroll a 100-item weapon
+	// list and its Option type is not visible to script modules). Styled with the stock
+	// light sheet palette; the option list stays inside the scrolling detail pane.
+	void AddDropdown( Panel parent, string label, List<string> values, List<string> titles, string value, Action<string> onChanged )
+	{
+		Panel block = parent.AddChild<Panel>( "detail-block" );
+		AddLabel( block, "mini-label", label );
+
+		Panel select = block.AddChild<Panel>( "ace-select" );
+		if ( select == null ) return;
+
+		int selectedIndex = -1;
+		for ( int i = 0; i < values.Count; i++ )
+		{
+			if ( values[i] == value ) { selectedIndex = i; break; }
+		}
+		string currentTitle = selectedIndex >= 0 && selectedIndex < titles.Count
+			? titles[selectedIndex]
+			: ( value ?? "" );
+
+		Panel button = select.AddChild<Panel>( "ace-select-button" );
+		Label valueLabel = AddLabel( button, "select-value", currentTitle );
+		IconPanel arrow = AddIcon( button, "select-arrow", "expand_more" );
+		AceSlowScrollPanel list = select.AddChild<AceSlowScrollPanel>( "ace-select-list hidden" );
+		if ( list != null ) list.WheelScale = 0.25f;
+
+		bool open = false;
+		button.AddEventListener( "onclick", () =>
+		{
+			open = !open;
+			list.SetClass( "hidden", !open );
+			button.SetClass( "open", open );
+			if ( arrow != null ) arrow.Text = open ? "expand_less" : "expand_more";
+			if ( open && selectedIndex >= 0 )
+			{
+				_selectScrollPending = true;
+				_selectScrollDelay = 2;
+				_selectScrollIndex = selectedIndex;
+				_selectScrollList = list;
+			}
+		} );
+
+		for ( int i = 0; i < values.Count; i++ )
+		{
+			string optionValue = values[i];
+			string optionTitle = i < titles.Count ? titles[i] : values[i];
+			bool isSelected = i == selectedIndex;
+			Panel row = AddClickable( list, "ace-select-option" + ( isSelected ? " selected" : "" ), () =>
+			{
+				if ( valueLabel != null ) valueLabel.Text = optionTitle;
+				open = false;
+				list.AddClass( "hidden" );
+				button.RemoveClass( "open" );
+				if ( arrow != null ) arrow.Text = "expand_more";
+				if ( onChanged != null ) onChanged( optionValue );
+			} );
+			AddLabel( row, "row-label", optionTitle );
+		}
+	}
+
+	// ---- gun details
+
+	void BuildGunDetails()
+	{
+		AceGunData data = AceGunDatabase.Get( _gunId );
+		if ( data == null ) return;
+
+		AceGunClassData cls = data.GetClass();
+		string className = cls != null ? ( cls.Name ?? cls.Id ) : ( data.ClassName ?? data.GunClassId );
+		// Full description, not a summary: the detail pane scrolls, so nothing needs
+		// to be cut off here.
+		string desc = AceInfo.StripPlaceholder( data.Desc ?? "" );
+		string meta = data.Id + " · " + data.CaliberCm.ToString( "0.#" ) + " cm · " + AceInfo.FormatMass( data.WeightKg );
+		AddIdentity( "guns", "gps_fixed", data.Name ?? data.Id, meta, desc );
+
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		AddStatRow( stats, "Calibre", data.CaliberCm.ToString( "0.#" ) + " cm" );
+		AddStatRow( stats, "Mass", AceInfo.FormatMass( data.WeightKg ) );
+		AddStatRow( stats, "Class", className + " (" + data.GunClassId + ")" );
+		AddStatRow( stats, "Year", data.Year.ToString() );
+		if ( data.HasMagSize && data.MagSize > 1 )
+			AddStatRow( stats, "Magazine", data.MagSize + " rds" );
+
+		AddLabel( _detailPane, "detail-note", "Link an ammo crate: RMB the gun, then RMB the crate (hold E to unlink)." );
+	}
+
+	// ---- missile / rack details
+
+	void BuildMissileDetails()
+	{
+		AceMissileSpec spec = AceMissileDatabase.Find( _missileId );
+		if ( spec == null ) return;
+
+		AceRackDef rack = AceRackDatabase.Find( spec.DefaultRack );
+		string desc = ( spec.Desc ?? "" ).Replace( "\n", " " );
+		string meta = spec.Id + " · " + spec.CaliberCm.ToString( "0.#" ) + " cm · " + AceInfo.FormatMass( spec.WeightKg );
+		AddIdentity( "missiles", "rocket_launch", spec.Name ?? spec.Id, meta, desc );
+
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		AddStatRow( stats, "Calibre", spec.CaliberCm.ToString( "0.#" ) + " cm" );
+		AddStatRow( stats, "Mass", AceInfo.FormatMass( spec.WeightKg ) );
+		AddStatRow( stats, "Length", spec.LengthCm.ToString( "0.#" ) + " cm" );
+		AddStatRow( stats, "Armour", spec.ArmourMm.ToString( "0.#" ) + " mm" );
+		AddStatRow( stats, "Fuse time", spec.FuseTimeS.ToString( "0.#" ) + " s" );
+
+		Panel rackBlock = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( rackBlock, "mini-label", "Rack" );
+		Panel rackStats = rackBlock.AddChild<Panel>( "stats" );
+		AddStatRow( rackStats, "Rack", rack != null ? rack.Name + " (" + rack.Id + ")" : ( string.IsNullOrEmpty( spec.DefaultRack ) ? "—" : spec.DefaultRack ) );
+		AddStatRow( rackStats, "Capacity", ( rack != null ? rack.MagSize : 1 ) + ( rack != null && rack.MagSize == 1 ? " missile" : " missiles" ) );
+
+		AddLabel( _detailPane, "detail-note", "Spawns empty. Link a crate to load; configure ammo in Crate Config." );
+	}
+
+	// ---- Crate Config details
+
+	void BuildCrateDetails()
+	{
+		if ( _tool == null ) return;
+		EnsureCrateConfig();
+
+		AceMissileSpec missile = CratesConfiguredMissile();
+		string round = _tool.RoundType ?? "AP";
+		string weaponId = _tool.CrateWeaponId ?? "";
+		string categoryId = AceWeaponCatalog.CategoryOf( weaponId );
+		string weaponName = AceInfo.WeaponDisplayName( weaponId );
+
+		AddIdentity( "ammo", "inventory_2", "Crate Config", "Round " + round + " · " + weaponName, "" );
+
+		// Capacity warning/error banner sits above the crate dimensions so a
+		// too-small crate is obvious before the user starts dragging sliders
+		// (it used to sit below the stats, where it was easy to miss).
+		_crateNoteBox = _detailPane.AddChild<Panel>( "crate-warning" );
+		AddIcon( _crateNoteBox, "crate-warning-icon", "warning" );
+		_crateNote = AddLabel( _crateNoteBox, "crate-warning-text", "" );
+		_crateNoteBox.SetClass( "hidden", true );
+
+		// Procedural crate dimensions (upstream Crate Config: X:Y:Z inches, 5-250).
+		Panel dimsBlock = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( dimsBlock, "mini-label", "Crate dimensions" );
+		AddSlider( dimsBlock, "Length", "in", 5f, 250f, 0.5f, _tool.CrateLengthIn, v =>
+		{
+			if ( _tool == null ) return;
+			_tool.CrateLengthIn = Math.Clamp( v, 5f, 250f );
+			RefreshCrateStats();
+		} );
+		AddSlider( dimsBlock, "Width", "in", 5f, 250f, 0.5f, _tool.CrateWidthIn, v =>
+		{
+			if ( _tool == null ) return;
+			_tool.CrateWidthIn = Math.Clamp( v, 5f, 250f );
+			RefreshCrateStats();
+		} );
+		AddSlider( dimsBlock, "Height", "in", 5f, 250f, 0.5f, _tool.CrateHeightIn, v =>
+		{
+			if ( _tool == null ) return;
+			_tool.CrateHeightIn = Math.Clamp( v, 5f, 250f );
+			RefreshCrateStats();
+		} );
+
+		// Configured weapon = category -> calibre (upstream ACE two-dropdown flow).
+		// Only categories/calibres that can fire the selected round are listed;
+		// all lists are calibre-ascending.
+		List<string> categories = AceWeaponCatalog.CategoriesForRound( round );
+		if ( categories.Count > 0 )
+		{
+			if ( !categories.Contains( categoryId ) ) categoryId = categories[0];
+			var categoryValues = new List<string>();
+			var categoryTitles = new List<string>();
+			for ( int i = 0; i < categories.Count; i++ )
+			{
+				categoryValues.Add( categories[i] );
+				categoryTitles.Add( AceWeaponCatalog.CategoryLabel( categories[i] ) );
+			}
+			AddDropdown( _detailPane, "Category", categoryValues, categoryTitles, categoryId, ChangeCrateCategory );
+
+			List<AceWeaponChoice> choices = AceWeaponCatalog.InCategory( round, categoryId );
+			if ( choices.Count > 0 )
+			{
+				var caliberValues = new List<string>();
+				var caliberTitles = AceWeaponCatalog.CaliberOptionLabels( choices );
+				for ( int i = 0; i < choices.Count; i++ ) caliberValues.Add( choices[i].Id );
+				AddDropdown( _detailPane, "Caliber", caliberValues, caliberTitles, weaponId, ChangeCrateWeapon );
+			}
+		}
+
+		// Missile ammo: guidance + fuse live on the crate (upstream Crate Config).
+		if ( missile != null )
+		{
+			EnsureMissileAmmoConfig( missile );
+			var guidanceValues = new List<string>();
+			var guidanceTitles = new List<string>();
+			if ( missile.GuidanceNames != null )
+			{
+				for ( int i = 0; i < missile.GuidanceNames.Length; i++ )
+				{
+					guidanceValues.Add( missile.GuidanceNames[i] );
+					guidanceTitles.Add( missile.GuidanceNames[i] );
+				}
+			}
+			if ( guidanceValues.Count > 0 )
+				AddDropdown( _detailPane, "Guidance", guidanceValues, guidanceTitles, _tool.CrateGuidance, ChangeGuidance );
+
+			var fuseValues = new List<string>();
+			var fuseTitles = new List<string>();
+			if ( missile.FuseNames != null )
+			{
+				for ( int i = 0; i < missile.FuseNames.Length; i++ )
+				{
+					fuseValues.Add( missile.FuseNames[i] );
+					fuseTitles.Add( missile.FuseNames[i] );
+				}
+			}
+			if ( fuseValues.Count > 0 )
+				AddDropdown( _detailPane, "Fuse", fuseValues, fuseTitles, _tool.CrateFuse, ChangeFuse );
+		}
+
+		// Capacity + round ballistics computed from geometry/loadout.
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		_crateCapacity = AddStatRow( stats, "Capacity", "—" );
+		_crateSpeed = AddStatRow( stats, missile != null ? "Filler mass" : "Muzzle velocity", "—" );
+		Panel penRow = stats.AddChild<Panel>( "stat-row" );
+		_cratePenName = AddLabel( penRow, "stat-name", "Max penetration" );
+		_cratePen = AddLabel( penRow, "stat-value", "—" );
+		_cratePen2Row = stats.AddChild<Panel>( "stat-row" );
+		AddLabel( _cratePen2Row, "stat-name", "Penetration (2nd)" );
+		_cratePen2 = AddLabel( _cratePen2Row, "stat-value", "—" );
+		_cratePen2Row.SetClass( "hidden", true );
+		_crateCost = AddStatRow( stats, "Base cost", "—" );
+
+		// Ammo loadout (ACE Crate Config): the 1:1 per-round slider set. Ranges
+		// and readouts are rebuilt live from the converter on every change.
+		Panel loadout = _detailPane.AddChild<Panel>( "detail-block" );
+		Panel loadoutHead = loadout.AddChild<Panel>( "loadout-head" );
+		AddLabel( loadoutHead, "mini-label", "Ammo loadout" );
+		if ( AceLoadoutRules.IsKineticPenRound( round ) )
+		{
+			Panel optimize = AddClickable( loadoutHead, "loadout-optimize", OptimizePenetration );
+			AddLabel( optimize, "opt-label", "Max pen" );
+		}
+		_loadoutSummary = AddLabel( loadout, "loadout-summary", "" );
+		AddTracerToggle( loadout );
+		AceLoadoutSliderDef[] defs = AceLoadoutRules.ForRound( round );
+		for ( int i = 0; i < defs.Length; i++ ) AddLoadoutSlider( loadout, defs[i] );
+
+		RefreshLoadout();
+	}
+
+	/// <summary>Converts the current Crate Config loadout, mirrors ACE's clamps back to the sliders, and updates stats.</summary>
+	void RefreshLoadout()
+	{
+		if ( _tool == null || _syncingLoadout ) return;
+		string round = _tool.RoundType ?? "AP";
+		string weaponId = _tool.CrateWeaponId ?? "";
+		AceDamageGunDefinition definition = AceInfo.DefinitionForWeapon( weaponId );
+		if ( definition == null )
+		{
+			SetCrateNote( "Crate unavailable: unknown weapon" );
+			return;
+		}
+
+		if ( _tool.PropLengthCm < 0.01f ) _tool.PropLengthCm = 0.01f;
+		if ( _tool.ProjLengthCm < 0.01f ) _tool.ProjLengthCm = 0.01f;
+		if ( _tool.FillerVolume < 0f ) _tool.FillerVolume = 0f;
+		if ( _tool.ConeAngleDeg < 0f ) _tool.ConeAngleDeg = 0f;
+		if ( _tool.ConeAngle2Deg < 0f ) _tool.ConeAngle2Deg = 0f;
+		bool theat = AceLoadoutRules.IsTheatRound( round );
+		if ( theat ) _tool.HEAllocation = Math.Clamp( _tool.HEAllocation, 0.05f, 0.95f );
+
+		AceDamageRoundData data = AceInfo.ConvertRound( weaponId, round, _tool.CurrentLoadout().ToInput() );
+		if ( data == null )
+		{
+			SetCrateNote( "Crate unavailable: round conversion failed" );
+			RefreshTracerToggle( null );
+			RefreshCrateStats();
+			return;
+		}
+
+		// Mirror the converter's clamps back into the tool so the sliders never lie.
+		_tool.PropLengthCm = (float)data.PropLength;
+		_tool.ProjLengthCm = (float)data.ProjLength;
+		if ( round == AceDamageRoundTypes.HP ) _tool.FillerVolume = (float)data.CavVol;
+		else if ( AceLoadoutRules.IsFillerRound( round ) ) _tool.FillerVolume = (float)data.FillerVol;
+		if ( AceLoadoutRules.IsSubcaliberRound( round ) ) _tool.SubCaliberMult = (float)data.SCalMult;
+		if ( round == AceDamageRoundTypes.APHE ) _tool.DetDelaySeconds = (float)data.DetDelay;
+		if ( AceLoadoutRules.IsHeatRound( round ) )
+		{
+			_tool.ConeAngleDeg = (float)data.ConeAng;
+			if ( theat )
+			{
+				_tool.ConeAngle2Deg = (float)data.ConeAng2;
+				_tool.HEAllocation = Math.Clamp( (float)data.HEAllocation, 0.05f, 0.95f );
+			}
+		}
+
+		_syncingLoadout = true;
+		for ( int i = 0; i < _loadoutSliders.Count; i++ )
+			FillLoadoutRow( _loadoutSliders[i], round, data );
+		_syncingLoadout = false;
+
+		if ( _loadoutSummary != null && _loadoutSummary.IsValid() )
+		{
+			double roundLength = data.PropLength + data.ProjLength + data.Tracer;
+			_loadoutSummary.Text = data.MaxTotalLength > 0.0
+				? string.Format( CultureInfo.InvariantCulture, "Round length {0:0.0} / {1:0.#} cm", roundLength, data.MaxTotalLength )
+				: string.Format( CultureInfo.InvariantCulture, "Round length {0:0.0} cm", roundLength );
+		}
+		RefreshTracerToggle( data );
+
+		RefreshCrateStats();
+	}
+
+	void AddTracerToggle( Panel parent )
+	{
+		_tracerToggle = AddClickable( parent, "loadout-toggle", ToggleTracer );
+		if ( _tracerToggle == null ) return;
+		_tracerToggleIcon = AddIcon( _tracerToggle, "loadout-toggle-box", "check_box_outline_blank" );
+		_tracerToggleLabel = AddLabel( _tracerToggle, "loadout-toggle-label", "Enable tracer" );
+		_tracerToggleNote = AddLabel( _tracerToggle, "loadout-toggle-note", "" );
+	}
+
+	void ToggleTracer()
+	{
+		if ( _tool == null ) return;
+		_tool.TracerEnabled = !_tool.TracerEnabled;
+		RefreshLoadout();
+	}
+
+	void RefreshTracerToggle( AceDamageRoundData data )
+	{
+		bool on = _tool != null && _tool.TracerEnabled;
+		double tracerCm = data != null ? Math.Min( data.Caliber / 5.0, 3.0 ) : 0.0;
+		if ( _tracerToggle != null && _tracerToggle.IsValid() ) _tracerToggle.SetClass( "checked", on );
+		if ( _tracerToggleIcon != null && _tracerToggleIcon.IsValid() )
+			_tracerToggleIcon.Text = on ? "check_box" : "check_box_outline_blank";
+		if ( _tracerToggleLabel != null && _tracerToggleLabel.IsValid() )
+			_tracerToggleLabel.Text = on ? "Tracer: " + tracerCm.ToString( "0.#", CultureInfo.InvariantCulture ) + " cm" : "Enable tracer";
+		if ( _tracerToggleNote != null && _tracerToggleNote.IsValid() )
+			_tracerToggleNote.Text = on ? "Bright flight trail" : "Traceless shell";
+	}
+
+	void FillLoadoutRow( AceLoadoutSliderRow row, string round, AceDamageRoundData data )
+	{
+		if ( row == null || row.Slider == null || data == null ) return;
+		float min = 0f, max = 1f, value = 0f, step = row.Step;
+		int decimals = row.Decimals;
+		string info = "";
+
+		switch ( row.Key )
+		{
+			case "prop":
+			{
+				min = (float)Math.Max( data.MinPropLength, 0.01 );
+				max = (float)Math.Max( data.MaxPropLength, min + 0.1 );
+				value = (float)data.PropLength;
+				float range = max - min;
+				step = range <= 0.8f ? 0.05f : 0.1f;
+				decimals = step < 0.1f ? 2 : 1;
+				max = Math.Max( max, min + step * 2f );
+				info = "Propellant mass " + MassText( data.PropMass );
+				break;
+			}
+			case "proj":
+			{
+				min = (float)Math.Max( data.MinProjLength, 0.01 );
+				max = (float)Math.Max( data.MaxProjLength, min + 0.1 );
+				value = (float)data.ProjLength;
+				float range = max - min;
+				step = range <= 0.8f ? 0.05f : 0.1f;
+				decimals = step < 0.1f ? 2 : 1;
+				max = Math.Max( max, min + step * 2f );
+				info = "Projectile mass " + MassText( data.ProjMass );
+				break;
+			}
+			case "filler":
+			{
+				bool cavity = round == AceDamageRoundTypes.HP;
+				min = 0f;
+				max = (float)Math.Max( cavity ? data.MaxCavVol : data.MaxFillerVol, 0.5 );
+				value = (float)( cavity ? data.CavVol : data.FillerVol );
+				step = max <= 3f ? 0.1f : 1f;
+				decimals = step < 1f ? 1 : 0;
+				info = cavity
+					? "Expanded caliber " + ( data.ExpCaliber * 10.0 ).ToString( "0", CultureInfo.InvariantCulture ) + " mm"
+					: "HE filler " + MassText( data.FillerMass );
+				break;
+			}
+			case "subcal":
+			{
+				min = (float)data.MinCalMult;
+				max = (float)Math.Max( data.MaxCalMult, min + 0.01 );
+				value = (float)data.SCalMult;
+				step = 0.01f;
+				decimals = 2;
+				info = "Dart caliber " + ( data.Caliber * data.SCalMult * 10.0 ).ToString( "0", CultureInfo.InvariantCulture ) + " mm";
+				break;
+			}
+			case "detdelay":
+			{
+				min = 0f;
+				max = 1f;
+				value = (float)data.DetDelay;
+				step = 0.01f;
+				decimals = 2;
+				info = "Delay " + Math.Round( data.DetDelay * 1000.0 ).ToString( "0", CultureInfo.InvariantCulture ) + " ms";
+				break;
+			}
+			case "cone":
+			case "cone2":
+			{
+				min = 0f;
+				max = (float)Math.Max( data.MaxConeAng, 1.0 );
+				value = (float)( row.Key == "cone2" ? data.ConeAng2 : data.ConeAng );
+				step = 1f;
+				decimals = 0;
+				info = "Max " + max.ToString( "0", CultureInfo.InvariantCulture ) + "°";
+				break;
+			}
+			case "healloc":
+			{
+				min = 0.05f;
+				max = 0.95f;
+				value = Math.Clamp( (float)data.HEAllocation, min, max );
+				step = 0.01f;
+				decimals = 0;
+				info = "1st " + Math.Round( ( 1.0 - value ) * 100.0 ).ToString( "0", CultureInfo.InvariantCulture )
+					+ "% · 2nd " + Math.Round( value * 100.0 ).ToString( "0", CultureInfo.InvariantCulture ) + "%";
+				break;
+			}
+		}
+
+		value = Math.Clamp( value, min, max );
+		row.Min = min;
+		row.Max = max;
+		row.Step = step;
+		row.Decimals = decimals;
+		row.Slider.Min = min;
+		row.Slider.Max = max;
+		row.Slider.Step = step;
+		row.Slider.Value = value;
+		SetLabelText( row.Readout, FormatLoadoutValue( value, row.Unit, decimals ) );
+		SetLabelText( row.Info, info );
+	}
+
+	static string FormatLoadoutValue( float value, string unit, int decimals )
+	{
+		switch ( unit )
+		{
+			case "cm":
+				return value.ToString( decimals >= 2 ? "0.00" : "0.0", CultureInfo.InvariantCulture ) + " cm";
+			case "cm³":
+				return value.ToString( decimals >= 1 ? "0.0" : "0", CultureInfo.InvariantCulture ) + " cm³";
+			case "×":
+				return value.ToString( "0.00", CultureInfo.InvariantCulture ) + " ×";
+			case "s":
+				return value.ToString( "0.00", CultureInfo.InvariantCulture ) + " s";
+			case "°":
+				return value.ToString( "0", CultureInfo.InvariantCulture ) + "°";
+			case "alloc":
+				return Math.Round( ( 1f - value ) * 100f ).ToString( "0", CultureInfo.InvariantCulture ) + "/"
+					+ Math.Round( value * 100f ).ToString( "0", CultureInfo.InvariantCulture );
+			default:
+				return value.ToString( "0.##", CultureInfo.InvariantCulture );
+		}
+	}
+
+	static string MassText( double kg )
+	{
+		if ( kg >= 1.0 ) return kg.ToString( "0.##", CultureInfo.InvariantCulture ) + " kg";
+		return Math.Round( kg * 1000.0 ).ToString( "0", CultureInfo.InvariantCulture ) + " g";
+	}
+
+	void RefreshCrateStats()
+	{
+		if ( _tool == null ) return;
+
+		AceCratePreview preview = AceInfo.PreviewCrateScalable(
+			_tool.CrateLengthIn, _tool.CrateWidthIn, _tool.CrateHeightIn,
+			_tool.CrateWeaponId, _tool.RoundType,
+			_tool.CurrentLoadout().ToInput() );
+
+		if ( preview == null || preview.Round == null || !preview.Round.Fireable )
+		{
+			SetLabelText( _crateCapacity, "—" );
+			SetLabelText( _crateSpeed, "—" );
+			SetLabelText( _cratePen, "—" );
+			SetLabelText( _crateCost, "—" );
+			string err = preview == null ? "unavailable" : ( !string.IsNullOrEmpty( preview.Error ) ? preview.Error : ( preview.Round != null ? preview.Round.Error : "unavailable" ) );
+			SetCrateNote( "Crate unavailable: " + err );
+			return;
+		}
+
+		bool missileAmmo = CratesConfiguredMissile() != null;
+		SetLabelText( _crateCapacity, preview.Capacity + " rds" );
+		SetLabelText( _crateSpeed, missileAmmo
+			? preview.Round.FillerMassKg.ToString( "0.##" ) + " kg"
+			: preview.Round.MuzzleVelMps.ToString( "0" ) + " m/s" );
+		string type = _tool.RoundType ?? "AP";
+		bool theat = AceLoadoutRules.IsTheatRound( type );
+		SetLabelText( _cratePenName, theat ? "Penetration (1st)" : ( type == AceDamageRoundTypes.HE ? "Max penetration (est.)" : "Max penetration" ) );
+		SetLabelText( _cratePen, AceInfo.PenetrationText( preview.Round, type ) );
+		_cratePen2Row.SetClass( "hidden", !theat );
+		if ( theat ) SetLabelText( _cratePen2, preview.Round.MaxPen2Mm.ToString( "0.#" ) + " mm" );
+		SetLabelText( _crateCost, preview.Round.BaseCost.ToString( "0.##" ) + " pts" );
+		SetCrateNote( preview.Capacity > 0 ? "" : "Crate too small for this round — spawns with 0 rounds. Increase the dimensions below." );
+	}
+
+	/// <summary>
+	/// Walks a coarse propellant x projectile grid and applies the combination with the
+	/// highest converted penetration. Only offered for kinetic rounds (AP/APHE/APDS/
+	/// APFSDS/HVAP/HP/FL); chemical rounds are driven by filler/cone values instead.
+	/// </summary>
+	void OptimizePenetration()
+	{
+		if ( _tool == null ) return;
+		string round = _tool.RoundType ?? "AP";
+		string weaponId = _tool.CrateWeaponId ?? "";
+		AceDamageGunDefinition definition = AceInfo.DefinitionForWeapon( weaponId );
+		if ( definition == null ) return;
+		double maxTotal = definition.MaxLengthCm;
+		if ( maxTotal <= 0.2 ) return;
+
+		AceAmmoLoadout current = _tool.CurrentLoadout();
+		double bestPen = -1.0;
+		float bestProp = current.PropLengthCm;
+		float bestProj = current.ProjLengthCm;
+		const int steps = 32;
+		for ( int i = 1; i < steps; i++ )
+		{
+			float prop = (float)( maxTotal * i / steps );
+			for ( int j = 1; j < steps; j++ )
+			{
+				float proj = (float)( maxTotal * j / steps );
+				if ( prop + proj > maxTotal + 0.0001 ) continue;
+				AceAmmoLoadout trial = CopyLoadout( current );
+				trial.PropLengthCm = prop;
+				trial.ProjLengthCm = proj;
+				AceDamageRoundData data = AceInfo.ConvertRound( weaponId, round, trial.ToInput() );
+				if ( data == null ) continue;
+				AceDamageRoundDisplayData display = AceDamageRoundConverter.GetDisplayData( data, round );
+				double pen = display != null ? display.MaxPen : 0.0;
+				if ( pen > bestPen )
+				{
+					bestPen = pen;
+					bestProp = prop;
+					bestProj = proj;
+				}
+			}
+		}
+		if ( bestPen < 0.0 ) return;
+
+		_tool.PropLengthCm = bestProp;
+		_tool.ProjLengthCm = bestProj;
+		RefreshLoadout();
+		AceLog.Info( $"AceArmory: max-pen loadout {round} prop={bestProp:0.##}cm proj={bestProj:0.##}cm pen={bestPen:0.#}mm" );
+	}
+
+	static AceAmmoLoadout CopyLoadout( AceAmmoLoadout src )
+	{
+		var dst = new AceAmmoLoadout();
+		if ( src == null ) return dst;
+		dst.PropLengthCm = src.PropLengthCm;
+		dst.ProjLengthCm = src.ProjLengthCm;
+		dst.FillerVolume = src.FillerVolume;
+		dst.DetDelaySeconds = src.DetDelaySeconds;
+		dst.ConeAngleDeg = src.ConeAngleDeg;
+		dst.ConeAngle2Deg = src.ConeAngle2Deg;
+		dst.HEAllocation = src.HEAllocation;
+		dst.SubCaliberMult = src.SubCaliberMult;
+		return dst;
+	}
+
+	void SetCrateNote( string text )
+	{
+		bool show = !string.IsNullOrEmpty( text );
+		if ( _crateNoteBox != null && _crateNoteBox.IsValid() )
+			_crateNoteBox.SetClass( "hidden", !show );
+		if ( _crateNote == null || !_crateNote.IsValid() ) return;
+		_crateNote.Text = text ?? "";
+	}
+}
+
+/// <summary>One dynamic loadout slider row (slider + readout + info) owned by the Crate Config pane.</summary>
+public sealed class AceLoadoutSliderRow
+{
+	public string Key = "";
+	public string Unit = "";
+	public float Step = 1f;
+	public int Decimals;
+	public float Min;
+	public float Max;
+	public SliderControl Slider;
+	public Label Readout;
+	public Label Info;
+}
+
+/// <summary>Scroll pane whose wheel notch is scaled down for the compact ACE tree.</summary>
+public sealed class AceSlowScrollPanel : Panel
+{
+	public float WheelScale { get; set; } = 0.4f;
+
+	public override void OnMouseWheel( Vector2 value )
+	{
+		if ( value == Vector2.Zero || WheelScale == 1f )
+		{
+			base.OnMouseWheel( value );
+			return;
+		}
+		base.OnMouseWheel( value * Math.Max( WheelScale, 0.05f ) );
+	}
+}

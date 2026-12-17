@@ -1,0 +1,67 @@
+# ACE-only gun-batch conversion evidence (task-53 follow-up / T5-ASSET-3, 2026-12-16, engine 26.12.15b)
+# Scratch outputs (not committed): /tmp/asset-gun-batch-v1-new, /tmp/asset-gun-batch-bg, /tmp/asset-gun-batch-v2, /tmp/asset-v2-test, /tmp/asset-v2-materials
+# ACE reference repo: ArmoredCombatExtended (README root ../ArmoredCombatExtended)
+
+== 1) Full present-gun batch — merged single-FBX default (71 models) ==
+Command: s1convert.py --mesh-format fbx-skinned --attach-mode source --out /tmp/asset-gun-batch-v1-new <71 model paths from gun-model-fidelity.json where exists=true>
+[70/71] ok   models/tankgun_new/tankgun_50mm.mdl: 2072 tris, 1 meshes, 0 missing mats
+[71/71] ok   models/tankgun_new/tankgun_75mm.mdl: 2072 tris, 1 meshes, 0 missing mats
+Converted 71/71 models, 161470 triangles, 16 materials in 13.4s; failed 0
+Validator (--fbx-materials):
+checked 71 vmdl, 251 smd, 19 vmat
+errors=0 warnings=0
+Manifest: models_converted=71, models_failed=0, triangles=161470, materials=16, FBX files=71 (one per model), clips=180, models_with_animations=70
+  (models/weapons/w_rocket_launcher.mdl is absent from ACE; models/missiles/blackjellypod.mdl is static-prop and uses the flat fallback: 1 mesh, no anims, no attachments)
+V1 regression: full merged VMDLs + materials are byte-identical to the pre-bodygroup/V2 batch (/tmp/asset-gun-batch); materials diff empty.
+
+== 2) Full present-gun batch — bodygroup export (--bodygroups, 71 models) ==
+Command: s1convert.py --mesh-format fbx-skinned --attach-mode source --bodygroups --out /tmp/asset-gun-batch-bg <71 model paths>
+[70/71] ok   models/tankgun_new/tankgun_50mm.mdl: 23824 tris, 1 meshes, 0 missing mats
+[71/71] ok   models/tankgun_new/tankgun_75mm.mdl: 23824 tris, 1 meshes, 0 missing mats
+Converted 71/71 models, 719223 triangles, 21 materials in 15.5s; failed 0
+Validator (plain):
+checked 71 vmdl, 837 smd, 24 vmat
+errors=0 warnings=0
+Validator (--fbx-materials):
+checked 71 vmdl, 837 smd, 24 vmat
+errors=0 warnings=0
+Manifest: models=71, triangles_across_choices=719223, materials=21, FBX files=71 (one multi-mesh FBX per model; 124 MB scratch), elapsed=15.53s
+  bodygroups=215 across 70 models, choice slots=765 (656 non-empty mesh nodes exported), 53 models with >1 choice, max bodyparts/choices/nodes = tankgun_new/tankgun_100mm 10/30/23
+  longbarrel/muzzle2 models: machinegun_20mm_compact, machinegun_30mm_compact, machinegun_40mm_compact (each 4 bodygroups: Body[1], Gun_Model[3], muzzlebrake[5], ammobox[2]; attachment muzzle2 parent=barrel)
+
+== 3) V2 materials (--materials-v2) — full gun batch ==
+Command: s1convert.py --mesh-format fbx-skinned --attach-mode source --materials-v2 --out /tmp/asset-gun-batch-v2 <71 model paths>
+[70/71] ok   models/tankgun_new/tankgun_50mm.mdl: 2072 tris, 1 meshes, 0 missing mats
+[71/71] ok   models/tankgun_new/tankgun_75mm.mdl: 2072 tris, 1 meshes, 0 missing mats
+Converted 71/71 models, 161470 triangles, 16 materials in 13.2s; failed 0
+checked 71 vmdl, 251 smd, 19 vmat
+errors=0 warnings=0
+V1 default output unchanged (default run diff empty; materials_version=1 manifest field added).
+Gun-batch V2 deltas: 9 VMATs get scalar g_flRoughnessScaleFactor from $phongexponent (1.161-1.292); RAC_512 gets F_ALPHA_TEST + g_flAlphaTestReference.
+
+== 4) V2 materials — targeted feature models ==
+Command: s1convert.py ... --materials-v2 models/engines/turbine_m.mdl models/golem/Zaslin_APS.mdl models/missiles/lmur.mdl models/rotarycannon/kw/30mmrac.mdl
+[1/4] ok   models/engines/turbine_m.mdl: 7438 tris, 1 meshes, 0 missing mats
+[2/4] ok   models/golem/Zaslin_APS.mdl: 7902 tris, 1 meshes, 0 missing mats
+[3/4] ok   models/missiles/lmur.mdl: 10038 tris, 1 meshes, 0 missing mats
+[4/4] ok   models/rotarycannon/kw/30mmrac.mdl: 2805 tris, 1 meshes, 0 missing mats
+Converted 4/4 models, 28183 triangles, 7 materials in 1.7s; failed 0
+checked 4 vmdl, 7 smd, 7 vmat
+errors=0 warnings=0
+V2 features present in target output: turbine_m -> F_SELF_ILLUM + TextureSelfIllumMask (turbine_sheet); 30mmrac -> F_ALPHA_TEST on RAC_512; lmur/Zaslin_APS/Main/lens -> derived *_rough.png from green-channel $phongexponenttexture (TextureRoughness -> *_e_rough.png, scale 1.000).
+/tmp/asset-v2-test/materials/models/rotarycannon/kw/RAC_512.vmat:31:	TextureRoughness "materials/default/default_rough.tga"
+/tmp/asset-v2-test/materials/models/rotarycannon/kw/RAC_512.vmat:40:	F_ALPHA_TEST 1
+/tmp/asset-v2-test/materials/models/engines/turbine_sheet.vmat:31:	TextureRoughness "materials/default/default_rough.tga"
+/tmp/asset-v2-test/materials/models/engines/turbine_sheet.vmat:40:	F_SELF_ILLUM 1
+/tmp/asset-v2-test/materials/models/missiles/lmur/main.vmat:31:	TextureRoughness "materials/models/missiles/lmur/main_e_rough.png"
+
+== 5) V2 materials — material-only feature survey (materials with $selfillum/$additive/$alphatest) ==
+Scratch: /tmp/asset-v2-materials; 23/23 target VMTs converted (no errors):
+  - 19 additive VMTs -> F_TRANSLUCENT + F_ADDITIVE_BLEND (HUD/killicons, twinke muzzle glow, tracer, rollermine)
+  - 6 selfillum VMTs -> F_SELF_ILLUM + TextureSelfIllumMask (turbine sheet + twinke dot/haze/lense/line; base texture used as mask when Source has no mask map)
+  - 2 alphatest VMTs -> F_ALPHA_TEST + g_flAlphaTestReference 0.500 (orangeat, RAC_512)
+  - roughness: derived *_rough.png for $phongexponenttexture (green channel); scalar scale from $phongexponent for $phong materials
+
+== Notes ==
+- Bodygroup live verification (BodyGroupProbe) and V2 material compile check are recorded separately: assets-src/evidence/bodygroup-probe-live.txt, bodygroup-v2-live.txt.
+- Validator 'errors=0 warnings=0' refers to validate_output; s1convert manifest warning strings are informational notes (merged/bodygroup counts, static-prop fallback).

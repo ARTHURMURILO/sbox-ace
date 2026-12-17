@@ -1,0 +1,1425 @@
+#!/usr/bin/env python3
+"""Self-serve live probe runner for S&box addon projects (editor + MCP).
+
+One command that does a whole live-test loop for any addon project:
+
+  open/reopen the project's editor (one of 2 editor slots)  ->  optionally open a
+  scene  ->  add a temporary probe object  ->  play_start  ->  equip / pin the
+  spawn menu / run C# / press real input binds  ->  collect console until a marker
+  (or for a fixed time) or wait until the target UI panel is laid out  ->  optional
+  UI scroll/click/capture + in-game camera screenshot  ->  play_stop  ->  remove
+  temp objects  ->  save scene  ->  leave the editor warm (or --close).
+
+Two editor slots are available (flock + per-project lock): different projects can run
+concurrently, never two runs for the same project. Other projects' editors are only
+closed when a slot must be taken (unless --no-take-slot). Use tools/dev/editor-ctl for
+ad-hoc calls against an already running editor; both tools accept multiple instances
+via editor-ctl --pid.
+
+Run `tools/dev/probe-run --help` for all options. Typical uses:
+
+  # add a temporary probe object, wait for its final PASS/FAIL, keep the editor open
+  tools/dev/probe-run packages/ace --probe AceCombatToolProbe --keep-open
+
+  # clean reopen to escape stale hot-reload modules, then run
+  tools/dev/probe-run packages/ace --probe AceCombatToolProbe --reopen
+
+  # fixed-time window, no marker, with an in-game screenshot (camera + HUD/overlay)
+  tools/dev/probe-run packages/ace --wait 18 --shot /tmp/ace_combat.png
+
+  # UI capture is condition-waited (menu open + panel laid out), not slept on:
+  tools/dev/probe-run packages/ace --equip ace_combat --menu-hold \
+    --ui-scroll bottom --ui-shot docs/reports/screenshots/ui_ace_menu_scrolled.png
+
+  # Press real input binds in-engine after equip: attack1=MOUSE1, reload=R, spawnmenu=Q ...
+  # ACTION taps for 150ms; ACTION@SEC holds SEC then releases; ACTION@hold stays down
+  # until after UI capture (use for "Q opens the menu" tests, e.g. spawnmenu@hold).
+  tools/dev/probe-run packages/ace --equip ace_combat --press attack1@0.5 --wait 3
+  tools/dev/probe-run packages/ace --equip ace_combat --press spawnmenu@hold \
+    --ui-shot /tmp/menu_via_q.png
+
+Notes:
+- Console noise (Vulkan/FPL/missing assets/hotload chatter) is filtered from the printed
+  output; the full transcript is saved and its path printed.
+- The transcript is streamed live while the run is in progress (tail it to follow along
+  or to know when the game is playing before driving it with editor-ctl).
+- Binds are injected through the engine's own input path (Sandbox.Input.OnButton), so
+  Input.Down/Input.Pressed behave like a real key. No OS/desktop input is ever sent.
+- UI capture needs no fixed --wait: when no --probe/--until/--wait is given and UI work
+  is requested, the runner waits for the menu/panel to actually exist with layout.
+- Exit codes: 0 OK, 1 FAILED (failure marker or recorded problem), 2 setup/CLI/abort
+  error, 3 timed out without marker (see tools/dev/README.md "Result semantics").
+- Blocks: the editor is left warm by default for a fast next run; pass --close to close
+  it (or --auto-close-after SEC). --keep-open is accepted for compatibility (no-op).
+- Only Lead/users own the desktop; this script never clicks the game window. It may
+  close/reopen S&box editors it manages. Do not edit another agent's probe/scene.
+"""
+
+import argparse
+import fcntl
+import json
+import math
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+CLI = str(REPO / "tools/dev/sbox-cli")
+EDITOR = str(REPO / "tools/dev/sbox-editor")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness_input
+
+LOCK_PATHS = [Path("/tmp/sbox-probe-run.slot0.lock"), Path("/tmp/sbox-probe-run.slot1.lock")]  # 2 concurrent editors (PC-proven spot)
+DEFAULT_MARKER = r"PASS — |PASS \(|FAILED|FAIL \(|Exception when calling"
+# A marker line matching this is a failure, never a pass (exit 1). Keep it narrow:
+# words like "failure"/"failed=0" in a PASS line must not turn a pass into a failure.
+FAIL_MARKER = re.compile(r"\bFAIL\b(?!\s*=)|\bFAILED\b(?!\s*=)|Exception when calling", re.I)
+# Script/runtime diagnostics that mean an addon's own code is broken (.csx scripts
+# are compiled/hotloaded at runtime, so compile_status does not cover them).
+# "requires unavailable type" is an optional-dependency warning, not a failure.
+SCRIPT_ERROR_RE = re.compile(
+    r"error (?:CS|SB)\d+|Exception when calling|unavailable in this script module|no longer current|SCRIPT ERROR|\.csx\(\d+(?:,\d+)?\)",
+    re.I,
+)
+
+
+def is_script_diag(line):
+    return bool(SCRIPT_ERROR_RE.search(line)) and "requires unavailable type" not in line
+
+# Console lines dropped unless --grep/--all is given. Keep errors/FAIL/script diagnostics.
+NOISE = [
+    "Borealis.Vulkan", "[FPL]", "Missing Component:", "Error loading resource file",
+    "TacBaseSandboxWeapon", "TacBaseNetPoseSync", "Synchronous readback",
+    "hotload/GameMenu", "Unknown GameObject", "still referenced 30 s",
+    "CleanupSystem:", "Gave back ", "SteamAPI_Init", "SteamInternal_SetMinidump",
+    "s&warheads", "Content local", "Content build", "package.facepunch", "package.local",
+    "Compiler/", "engine/ResourceSystem", "Gave back", "Agent skill:",
+    "Animgraph is unavailable", "Hammer is unavailable", "FPL] Created",
+]
+ALWAYS_SHOW = re.compile(r"\.csx\(|error CS|Exception when calling|FAIL|FAILED|TIMEOUT", re.I)
+
+
+def log(msg=""):
+    print(msg, flush=True)
+
+
+def die(msg, code=2):
+    log(f"probe-run: ERROR: {msg}")
+    sys.exit(code)
+
+
+def run(cmd, timeout=320, check=False):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, "", f"timeout after {timeout}s: {' '.join(map(str, cmd))}"
+    if check and p.returncode != 0:
+        die(f"command failed ({p.returncode}): {' '.join(map(str, cmd))}\n{p.stdout}\n{p.stderr}")
+    return p.returncode, p.stdout, p.stderr
+
+
+def cli_list():
+    rc, out, err = run([CLI, "--list"], timeout=40)
+    if rc != 0:
+        return []
+    try:
+        data = json.loads(out.strip() or "[]")
+    except Exception:
+        return []
+    return data if isinstance(data, list) else []
+
+
+def call(pid, tool, args=None, timeout=320):
+    cmd = [CLI, "--connect", str(pid), "--call", tool]
+    if args is not None:
+        cmd.append(json.dumps(args))
+    rc, out, err = run(cmd, timeout=timeout)
+    return rc, out, err
+
+
+def call_json(pid, tool, args=None, timeout=120):
+    rc, out, err = call(pid, tool, args=args, timeout=timeout)
+    if rc != 0:
+        return None, f"{out}\n{err}".strip()
+    try:
+        return json.loads(out), ""
+    except Exception:
+        return None, out.strip()
+
+
+def panel_path(pid, selector):
+    """Resolve an MCP UI selector to its dump path (digits/slashes)."""
+    data, err = call_json(pid, "ui_panel_dump", {"panel": selector, "depth": 0}, timeout=60)
+    try:
+        return data[0]["Path"], ""
+    except Exception:
+        return None, (err or str(data))[:200]
+
+
+def scroll_action(value):
+    """Validate a scroll value and return the C# statement that performs it."""
+    v = str(value).strip().lower()
+    if v == "bottom":
+        return "__panel.TryScrollToBottom();"
+    if v == "top":
+        return "__panel.ScrollTo(Vector2.Zero);"
+    if v.startswith("+") or v.startswith("-"):
+        try:
+            delta = float(v)
+        except ValueError:
+            raise ValueError(f"bad --ui-scroll value '{value}' (use bottom, top, +N, -N or N)")
+        if not math.isfinite(delta):
+            raise ValueError(f"bad --ui-scroll value '{value}' (use bottom, top, +N, -N or N)")
+        return f"__panel.TryScroll(new Vector2(0, {delta}f));"
+    try:
+        offset = float(v)
+    except ValueError:
+        raise ValueError(f"bad --ui-scroll value '{value}' (use bottom, top, +N, -N or N)")
+    if not math.isfinite(offset):
+        raise ValueError(f"bad --ui-scroll value '{value}' (use bottom, top, +N, -N or N)")
+    return f"__panel.ScrollTo(new Vector2(0, {offset}f));"
+
+
+def scroll_panel(pid, selector, value):
+    """Scroll a live UI panel via Panel.TryScroll / ScrollTo / TryScrollToBottom (run_csharp)."""
+    path, err = panel_path(pid, selector)
+    if not path:
+        return 2, "", f"panel '{selector}' not found: {err}"
+    action = scroll_action(value)
+    code = (
+        'var __parts = "' + path + '".Split(\'/\', StringSplitOptions.RemoveEmptyEntries);\n'
+        'var __roots = new List<Sandbox.UI.Panel>();\n'
+        'if (Game.ActiveScene != null)\n'
+        '{\n'
+        '    foreach (var __s in Game.ActiveScene.GetAllComponents<ScreenPanel>()) if (__s.GetPanel() is { } __rp) __roots.Add(__rp);\n'
+        '    foreach (var __wp in Game.ActiveScene.GetAllComponents<WorldPanel>()) if (__wp.GetPanel() is { } __rp2) __roots.Add(__rp2);\n'
+        '}\n'
+        'int __rootIndex = int.Parse(__parts[0]);\n'
+        'if (__rootIndex < 0 || __rootIndex >= __roots.Count) return "bad-root";\n'
+        'var __panel = __roots[__rootIndex];\n'
+        'for (int __k = 1; __k < __parts.Length; __k++)\n'
+        '{\n'
+        '    int __child = int.Parse(__parts[__k]);\n'
+        '    var __kids = __panel.Children.ToList();\n'
+        '    if (__child < 0 || __child >= __kids.Count) return "bad-child";\n'
+        '    __panel = __kids[__child];\n'
+        '}\n'
+        + action + '\n'
+        'await Task.Delay(30);\n'
+        'var __last = __panel.ScrollOffset;\n'
+        'for (int __i = 0; __i < 20; __i++)\n'
+        '{\n'
+        '    await Task.Delay(30);\n'
+        '    var __now = __panel.ScrollOffset;\n'
+        '    if (__now == __last && __i >= 1) break;\n'
+        '    __last = __now;\n'
+        '}\n'
+        'return new { offset = new { __panel.ScrollOffset.x, __panel.ScrollOffset.y }, size = new { __panel.ScrollSize.x, __panel.ScrollSize.y } };\n'
+    )
+    return call(pid, "run_csharp", {"code": code}, timeout=60)
+
+
+def panel_rect(pid, selector):
+    """Live UI panel lookup: returns (path, w, h); (None, 0, 0) when absent."""
+    data, err = call_json(pid, "ui_panel_dump", {"panel": selector, "depth": 0}, timeout=30)
+    try:
+        n = data[0]
+        r = n.get("Rect") or {}
+        return n.get("Path"), float(r.get("W") or 0), float(r.get("H") or 0)
+    except Exception:
+        return None, 0.0, 0.0
+
+
+def panel_path_by_text(pid, text):
+    """First panel whose Text contains `text` (case-insensitive) -> dump path, or error."""
+    data, err = call_json(pid, "ui_panel_dump", {"depth": 32}, timeout=60)
+    if not data:
+        return None, f"ui_panel_dump failed: {err[:200]}"
+    needle = str(text).lower()
+    found = []
+
+    def walk(n):
+        t = n.get("Text")
+        if isinstance(t, str) and needle in t.lower():
+            found.append(n)
+        for c in n.get("Children") or []:
+            walk(c)
+
+    for r in data:
+        walk(r)
+    if not found:
+        return None, f"no panel with Text containing '{text}'"
+    found.sort(key=lambda n: (str(n.get("Text", "")).strip().lower() != needle,
+                              not any(k in str(n.get("Type", "")).lower() for k in ("button", "link"))))
+    return found[0].get("Path"), ""
+
+
+def ui_click(pid, target=None, text=None, event="onclick"):
+    """Fire a UI panel event (default onclick) on a path/selector, or on the panel with matching text."""
+    if text is not None:
+        path, err = panel_path_by_text(pid, text)
+        if not path:
+            return 2, "", err
+    else:
+        if not target:
+            return 2, "", "no click target"
+        if all(ch.isdigit() or ch == "/" for ch in str(target)):
+            path = str(target)
+        else:
+            path, w, h = panel_rect(pid, target)
+            if not path:
+                return 2, "", f"panel '{target}' not found"
+    ev = str(event).replace('"', "").replace("\\", "")
+    code = (
+        'var __parts = "' + str(path) + '".Split(\'/\', StringSplitOptions.RemoveEmptyEntries);\n'
+        'var __roots = new List<Sandbox.UI.Panel>();\n'
+        'if (Game.ActiveScene != null)\n'
+        '{\n'
+        '    foreach (var __s in Game.ActiveScene.GetAllComponents<ScreenPanel>()) if (__s.GetPanel() is { } __rp) __roots.Add(__rp);\n'
+        '    foreach (var __wp in Game.ActiveScene.GetAllComponents<WorldPanel>()) if (__wp.GetPanel() is { } __rp2) __roots.Add(__rp2);\n'
+        '}\n'
+        'int __ri = int.Parse(__parts[0]);\n'
+        'if (__ri < 0 || __ri >= __roots.Count) return "bad-root";\n'
+        'var __panel = __roots[__ri];\n'
+        'for (int __k = 1; __k < __parts.Length; __k++)\n'
+        '{\n'
+        '    int __child = int.Parse(__parts[__k]);\n'
+        '    var __kids = __panel.Children.ToList();\n'
+        '    if (__child < 0 || __child >= __kids.Count) return "bad-child";\n'
+        '    __panel = __kids[__child];\n'
+        '}\n'
+        'var __type = __panel.GetType().Name;\n'
+        'var __before = (__panel as Sandbox.UI.Label)?.Text;\n'
+        'if (!__panel.IsVisible) return "not-visible";\n'
+        '__panel.CreateEvent("' + ev + '", null, null);\n'
+        'await Task.Delay(120);\n'
+        'return "clicked " + __type + " (" + (__before ?? "") + ") event=' + ev + '";\n'
+    )
+    return call(pid, "run_csharp", {"code": code}, timeout=60)
+
+
+def compile_error_lines(pid):
+    """Return compile error lines from compile_status (empty list if none / unavailable)."""
+    data, err = call_json(pid, "compile_status", timeout=60)
+    if not data:
+        return [f"compile_status unavailable: {err[:200]}"]
+    out = []
+    for c in data.get("Compilers") or []:
+        for d in c.get("Diagnostics") or []:
+            if str(d.get("Severity", "")).lower() == "error":
+                loc = f"{d.get('File')}:{d.get('Line')}" if d.get("File") else ""
+                out.append(f"{c.get('Name')}: {loc}: {d.get('Id', '')} {d.get('Message', '')}".strip())
+    return out
+
+
+def script_error_lines(pid, limit=300, since=None):
+    """Scan read_console for .csx / hotload / runtime script diagnostics (not covered by compile_status)."""
+    args = {"limit": limit}
+    if since is not None:
+        args["since"] = int(since)
+    rc, out, err = call(pid, "read_console", args, timeout=60)
+    if rc != 0:
+        return []
+    lines, _cursor = parse_read_console(out)
+    return [ln for ln in lines if is_script_diag(ln)]
+
+
+def wait_ui_ready(pid, selectors, need_menu, timeout=15.0):
+    """Wait until the spawn menu (when needed) is open and every selector is laid out (>0x0).
+
+    Returns (ready, pending_selectors). Polls live state instead of sleeping a fixed time.
+    """
+    deadline = time.time() + timeout
+    pending = list(dict.fromkeys(s for s in selectors if s))
+    menu_ok = not need_menu
+    while True:
+        if need_menu and not menu_ok:
+            rc, out, err = call(pid, "run_csharp", {"code": 'return SpawnMenuHost.IsOpen ? "open" : "closed";'}, timeout=30)
+            menu_ok = rc == 0 and out.strip().strip('"') == "open"
+        still = []
+        for s in pending:
+            path, w, h = panel_rect(pid, s)
+            if not (path and w > 0 and h > 0):
+                still.append(s)
+        pending = still
+        if menu_ok and not pending:
+            return True, []
+        if time.time() >= deadline:
+            return False, pending
+        time.sleep(0.1)
+
+
+def open_scene_arg(pid, path):
+    """open_scene helper used by --scene; returns (ok, message)."""
+    st = editor_status(pid) or {}
+    if st.get("IsPlaying"):
+        return False, "--scene needs play stopped (editor is playing; run `editor-ctl stop` first)"
+    rc, out, err = call(pid, "open_scene", {"path": path}, timeout=60)
+    if rc != 0:
+        return False, f"could not open scene '{path}': {(out + ' ' + err).strip()[:500]}"
+    return True, (out or "").strip().replace("\n", " ")[:240]
+
+
+def editor_status(pid):
+    data, err = call_json(pid, "editor_status", timeout=30)
+    if data and isinstance(data, dict) and data.get("EngineVersion"):
+        return data
+    return None
+
+
+def wait_editor_ready(pid, timeout=300):
+    """Wait until the launched editor answers editor_status and has an active scene."""
+    deadline = time.time() + timeout
+    last = ""
+    started = time.time()
+    next_hint = started + 20
+    while time.time() < deadline:
+        st = editor_status(pid)
+        if st:
+            scene = (st.get("ActiveScene") or "").strip()
+            if scene and not st.get("IsCompiling"):
+                log(f"probe-run: editor ready (pid {pid}, {st.get('ProjectTitle')}, scene {st.get('ActiveScene')}, engine {st.get('EngineVersion')})")
+                return True
+            last = "editor compiling..." if scene else "editor answered but no active scene yet"
+        else:
+            # is the process even there?
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return False
+        if time.time() >= next_hint:
+            log(f"probe-run: still waiting for editor MCP ({time.time() - started:.0f}s) — if S&box shows a 'Project compilation failed' dialog, click Continue Anyway/Close Project or fix the compile errors; the dialog blocks MCP")
+            next_hint += 20
+        time.sleep(0.5)
+    log(f"probe-run: editor did not become ready within {timeout}s ({last}); a compile-failed dialog blocks MCP until dismissed")
+    return False
+
+
+def close_editor(pid, why=""):
+    pid = int(pid)
+    if not pid_is_sbox_editor(pid):
+        log(f"probe-run: refusing to close pid {pid}: it is not an sbox-dev editor process")
+        return
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    deadline = time.time() + 20
+    while time.time() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            log(f"probe-run: closed editor pid {pid} {why}".rstrip())
+            return
+        time.sleep(0.25)
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    log(f"probe-run: killed editor pid {pid} {why}".rstrip())
+
+
+def pid_is_sbox_editor(pid):
+    """Guard against PID reuse: only close PIDs whose /proc cmdline is an sbox-dev editor."""
+    try:
+        cmd = Path(f"/proc/{int(pid)}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "ignore")
+        return "sbox-dev" in cmd
+    except FileNotFoundError:
+        return False
+    except Exception:
+        return True  # non-Linux /proc unavailable: fall back to trusting the PID
+
+
+def editor_dirty(pid):
+    st = editor_status(pid)
+    return bool(st and st.get("SceneHasUnsavedChanges"))
+
+
+def project_lock_busy(project_path):
+    """True if some probe-run currently holds the per-project lock for that project."""
+    try:
+        lock_path = Path(f"/tmp/sbox-probe-run.{Path(project_path).stem}.lock")
+        f = open(lock_path, "w")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            f.close()
+            return True
+        fcntl.flock(f, fcntl.LOCK_UN)
+        f.close()
+        return False
+    except Exception:
+        return False
+
+
+def normalize_project(p):
+    p = Path(p).expanduser()
+    if p.is_file():
+        return p.resolve()
+    if p.is_dir():
+        projs = sorted(p.glob("*.sbproj"))
+        if len(projs) == 1:
+            return projs[0].resolve()
+        if p.name.endswith(".sbproj"):
+            pass
+        return None
+    if p.suffix == ".sbproj" and p.exists():
+        return p.resolve()
+    return None
+
+
+def resolve_project(arg):
+    cand = arg if arg else "."
+    p = Path(cand).expanduser()
+    if not p.is_absolute():
+        # prefer cwd; else repo root
+        if (Path.cwd() / p).exists():
+            p = Path.cwd() / p
+        elif (REPO / p).exists():
+            p = REPO / p
+    proj = normalize_project(p)
+    if not proj:
+        die(f"could not find a single .sbproj under '{cand}'")
+    return proj
+
+
+def parse_read_console(out):
+    """Return (lines, cursor) from sbox-cli read_console output."""
+    cursor = None
+    m = re.search(r"Cursor:\s*(\d+)", out)
+    if m:
+        cursor = int(m.group(1))
+    body = []
+    for ln in out.splitlines():
+        if re.match(r"^(\d+ entries|No matching console output)", ln):
+            continue
+        if re.match(r"^Cursor:\s*\d+\s*$", ln):
+            continue
+        if ln.strip() == "":
+            continue
+        body.append(ln.rstrip("\r"))
+    return body, cursor
+
+
+def read_console(pid, since=None, limit=500, timeout=60):
+    args = {"limit": limit}
+    if since is not None:
+        args["since"] = int(since)
+    rc, out, err = call(pid, "read_console", args=args, timeout=timeout)
+    if rc != 0:
+        return [], None, (out + "\n" + err).strip()
+    lines, cursor = parse_read_console(out)
+    return lines, cursor, ""
+
+
+def should_print(line, grep, show_all):
+    if ALWAYS_SHOW.search(line):
+        return True
+    if grep:
+        return re.search(grep, line, re.I) is not None
+    if show_all:
+        return True
+    return not any(n in line for n in NOISE)
+
+
+def take_shot(pid, target, width=1600, height=900, include_ui=True):
+    rc, out, err = call(pid, "camera_screenshot", {"width": width, "height": height, "includeUi": include_ui}, timeout=60)
+    if rc != 0:
+        log(f"probe-run: screenshot failed: {(out + ' ' + err).strip()}")
+        return None
+    path = None
+    for ln in out.splitlines():
+        s = ln.strip()
+        if s.startswith("/") and os.path.exists(s):
+            path = s
+    if not path:
+        log(f"probe-run: screenshot returned no path: {out.strip()[:200]}")
+        return None
+    target = Path(target)
+    if not target.is_absolute():
+        target = REPO / target
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    except Exception as ex:
+        log(f"probe-run: screenshot write failed -> {target}: {ex}")
+        return None
+    log(f"probe-run: screenshot saved -> {target}")
+    return str(target)
+
+
+def run_main():
+    ap = argparse.ArgumentParser(
+        description="Scripted live play runner for S&box addon projects (editor + play + console + input + UI + screenshots + cleanup).",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="See the docstring at the top of tools/dev/probe-run for usage examples.",
+    )
+    ap.add_argument("project", nargs="?", default=".", help="project .sbproj or package dir (default: cwd)")
+    ap.add_argument("--scene", metavar="PATH", help="open this scene asset before play (e.g. scenes/testing_scene.scene); play must be stopped")
+    ap.add_argument("--probe", metavar="COMPONENT", action="append", help="add a temporary GameObject with this script component before play; repeatable")
+    ap.add_argument("--until", metavar="REGEX", help="stop waiting when a console line matches this regex (case-sensitive)")
+    ap.add_argument("--wait", type=float, metavar="SEC", help="with --until: hold this long after the marker. Without --until: collect for this many seconds. Omit with UI work to wait on the menu/panel instead")
+    ap.add_argument("--timeout", type=float, default=600, metavar="SEC", help="max wait for the marker after play_start (default 600; cold ACE loads can take minutes)")
+    ap.add_argument("--grep", metavar="REGEX", help="only print console lines matching this regex (errors/FAIL/.csx exceptions always print)")
+    ap.add_argument("--all", action="store_true", help="print all console lines (no noise filter)")
+    ap.add_argument("--log", metavar="PATH", help="where to save the full transcript (default /tmp/probe-run-<ident>-<ts>.log)")
+    ap.add_argument("--shot", metavar="PATH", help="camera screenshot (world + HUD/overlay) while playing, saved to PATH (relative to repo root)")
+    ap.add_argument("--no-ui", action="store_true", help="with --shot: exclude UI/HUD from the camera screenshot")
+    ap.add_argument("--shot-width", type=int, default=1600)
+    ap.add_argument("--shot-height", type=int, default=900)
+    ap.add_argument("--reopen", action="store_true", help="cleanly close and relaunch this project's editor (fixes stale hot-reload)")
+    ap.add_argument("--no-take-slot", action="store_true", help="never close another project's editor: fail if both editor slots are already occupied by other projects")
+    ap.add_argument("--keep-open", action="store_true", help="no-op, kept for compatibility (the editor is left warm by default)")
+    ap.add_argument("--close", action="store_true", help="close the editor when done (default: leave it warm for the next run)")
+    ap.add_argument("--auto-close-after", type=float, metavar="SEC", help="schedule the editor to auto-close N seconds after the run (frees RAM when idle)")
+    ap.add_argument("--no-cleanup", action="store_true", help="leave temporary probe objects in the scene (debugging)")
+    ap.add_argument("--allow-dirty", action="store_true", help="allow running/saving/reopening when the editor has unsaved scene changes (default: refuse)")
+    ap.add_argument("--allow-compile-errors", action="store_true", help="continue even if compile/script diagnostics are found (default: report diagnostics and stop)")
+    ap.add_argument("--ready", metavar="REGEX", help="after play_start, wait for this console line before equip/exec/press/UI (e.g. 'game.load success' or 'AceWorld ready')")
+    ap.add_argument("--ready-timeout", type=float, default=120.0, metavar="SEC", help="max wait for --ready (default 120)")
+    ap.add_argument("--equip", metavar="TOOL", help="after play_start, equip this tool mode on the local player (e.g. ace_combat)")
+    ap.add_argument("--menu-hold", action="store_true", help="pin the spawn menu open after play starts (SpawnMenuHost.TogglePin via run_csharp); no scene edit and no editor relaunch. SetAction would last only one input frame")
+    ap.add_argument("--exec", metavar="FILE", action="append", help="run a C# script body (run_csharp) after play/equip/menu setup and before presses/waits; repeatable")
+    ap.add_argument("--press", metavar="ACTION[@SEC|@hold]", action="append", help="press a real input bind in-engine after setup: ACTION taps 150ms, ACTION@SEC holds SEC then releases, ACTION@hold stays down until after UI capture; repeatable")
+    ap.add_argument("--ui-shot", metavar="PATH", help="screenshot one live UI panel by selector/path (e.g. toolstab or 0/2/...), while playing")
+    ap.add_argument("--panel", metavar="SELECTOR", help="panel for --ui-shot (default: toolstab, the Tools tab body; element-name selector, not a .class)")
+    ap.add_argument("--dump", metavar="PATH", help="save the live UI panel tree (JSON) to PATH while playing")
+    ap.add_argument("--dump-depth", type=int, default=3, metavar="N", help="ui_panel_dump depth for --dump (default 3; use 14+ to see the spawn menu's tool sheet children)")
+    ap.add_argument("--ui-scroll", metavar="VALUE", action="append", help="scroll a UI panel before clicks/dump/shot while playing: bottom, top, +N/-N (relative px, + down) or N (absolute ScrollOffset px); repeatable")
+    ap.add_argument("--scroll-panel", metavar="SELECTOR", default=".settings-body", help="panel to scroll with --ui-scroll (default: .settings-body, the tool sheet's scroll viewport)")
+    ap.add_argument("--ui-click", metavar="TARGET", action="append", help="fire a UI onclick (bubbles like a real click) before dump/shot; TARGET is a selector/path, or text:SUBSTR to click the first panel whose text contains SUBSTR; repeatable")
+    args = ap.parse_args()
+
+    # Validate everything that does not need a live editor up front, so a typo never
+    # launches/reopens an editor (or leaves play running) before failing.
+    def _check_num(flag, value, minimum=0.0, strict=False):
+        if value is None:
+            return
+        if not math.isfinite(value) or value < minimum or (strict and value == minimum):
+            cmp = ">" if strict else ">="
+            die(f"{flag} must be a finite number {cmp} {minimum:g}")
+
+    _check_num("--wait", args.wait)
+    _check_num("--timeout", args.timeout, strict=True)
+    _check_num("--ready-timeout", args.ready_timeout, strict=True)
+    _check_num("--auto-close-after", args.auto_close_after)
+    if args.auto_close_after is not None and args.auto_close_after < 1:
+        die("--auto-close-after must be >= 1 second")
+    if not (0 <= args.dump_depth <= 32):
+        die("--dump-depth must be between 0 and 32 (engine ui_panel_dump range)")
+    if args.shot_width <= 0 or args.shot_height <= 0:
+        die("--shot-width/--shot-height must be positive")
+    for flag, pat in (("--until", args.until), ("--grep", args.grep), ("--ready", args.ready)):
+        if pat:
+            try:
+                re.compile(pat)
+            except re.error as ex:
+                die(f"bad {flag} regex: {ex}")
+    if args.equip and not re.fullmatch(r"[A-Za-z0-9_.\-]+", str(args.equip)):
+        die(f"bad --equip tool name '{args.equip}' (letters, digits, _ . - only)")
+    probe_comps = []
+    for _comp in (args.probe or []):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", str(_comp)):
+            die(f"bad --probe component name '{_comp}'")
+        if _comp in probe_comps:
+            die(f"duplicate --probe component '{_comp}' (each temp object needs a unique name)")
+        probe_comps.append(_comp)
+    for _sv in (args.ui_scroll or []):
+        try:
+            scroll_action(_sv)
+        except ValueError as ex:
+            die(str(ex))
+    for _flag, _val in (("--log", args.log), ("--shot", args.shot), ("--dump", args.dump), ("--ui-shot", args.ui_shot)):
+        if _val:
+            _p = Path(str(_val)).expanduser()
+            _target = _p if _p.is_absolute() else (REPO / _p)
+            if _target.exists() and _target.is_dir():
+                die(f"{_flag} expects a file path, but '{_target}' is a directory")
+    for _cl in (args.ui_click or []):
+        _cl = str(_cl).strip()
+        if not _cl or _cl == "text:":
+            die("--ui-click needs a selector/path or text:SUBSTR")
+    try:
+        press_plan = [harness_input.parse_press_spec(s) for s in (args.press or [])]
+    except ValueError as ex:
+        die(str(ex))
+    exec_files = []
+    for _ef in (args.exec or []):
+        _fp = Path(_ef).expanduser()
+        if not _fp.is_absolute():
+            _cand = Path.cwd() / _fp
+            _fp = _cand if _cand.exists() else (REPO / _fp)
+        if not _fp.is_file():
+            die(f"--exec file not found or not a file: {_ef}")
+        exec_files.append(_fp.resolve())
+    planned_held_menu = any(leave and action.lower() in ("spawnmenu", "inspectmenu") for action, _, leave in press_plan)
+    # An --exec script may open/pin the menu itself, so never hard-refuse menu targets for it.
+    planned_need_menu = bool(args.menu_hold or planned_held_menu or args.exec)
+    planned_targets = []
+    if args.ui_scroll:
+        planned_targets.append(args.scroll_panel)
+    if args.ui_shot:
+        planned_targets.append(args.panel or "toolstab")
+    if args.dump and planned_need_menu:
+        planned_targets.append(args.panel or "toolstab")
+    if args.ui_click and planned_need_menu:
+        planned_targets.append(args.panel or "toolstab")
+    for _cl in (args.ui_click or []):
+        _cl = str(_cl)
+        if _cl.startswith("text:") or all(ch.isdigit() or ch == "/" for ch in _cl):
+            continue
+        planned_targets.append(_cl)
+    if not planned_need_menu and any(t in ("toolstab", ".settings-body") for t in planned_targets):
+        die("UI target(s) " + ", ".join(t for t in planned_targets if t in ("toolstab", ".settings-body"))
+            + " are inside the spawn menu, which is closed during play: add --menu-hold to pin it "
+            "open, or --press spawnmenu@hold to open it via the real Q bind")
+
+    t0 = time.time()
+    timings = {}
+    proj = resolve_project(args.project)
+    ident = proj.stem
+    # Live transcript: opened before editor work and appended as lines arrive, so an
+    # agent can tail it (or watch for a marker) while the run is still in progress.
+    ts = time.strftime("%Y%m%d-%H%M%S")
+    log_path = Path(args.log) if args.log else Path(f"/tmp/probe-run-{ident}-{ts}.log")
+    if not log_path.is_absolute():
+        log_path = REPO / log_path
+    _sess = os.environ.get("PROBE_RUN_SESSION")
+    if _sess:
+        try:
+            Path(f"/tmp/probe-run-session-{_sess}.path").write_text(str(log_path))
+        except Exception:
+            pass
+    log_fh = None
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_fh = open(log_path, "w", buffering=1)
+    except Exception as ex:
+        log(f"probe-run: WARNING: could not open transcript {log_path}: {ex}")
+    full = []
+
+    def log_write(line):
+        if log_fh is None:
+            return
+        try:
+            log_fh.write(line + "\n")
+            log_fh.flush()
+        except Exception:
+            pass
+
+    def event(msg):
+        log(f"probe-run: {msg}")
+        log_write(f"# probe-run: {msg}")
+
+    # Run state shared by the cleanup/abort helpers below (initialised before any editor
+    # work so an early failure can never leave temp objects or a running game behind).
+    playing = False
+    held_actions = []
+    temp_objects = []
+    problems = []
+
+    def add_problem(msg):
+        problems.append(str(msg))
+        event(f"PROBLEM: {msg}")
+
+    def cleanup_temp_objects():
+        """Delete temp ProbeRun_* objects and save the scene; returns problem strings."""
+        out_problems = []
+        for _tname, _tid in list(temp_objects):
+            # Re-find by exact name on the current editor first: after a relaunch (or an
+            # abort before re-find) the stored GUID belongs to the old editor. Matching
+            # find_game_objects substring results are filtered to the exact name.
+            target_id = _tid
+            try:
+                fd, _fe = call_json(pid, "find_game_objects", {"name": _tname}, timeout=60)
+                if fd:
+                    for _r in (fd.get("Results") or []):
+                        if _r.get("Id") and str(_r.get("Name", "")) == _tname:
+                            target_id = _r["Id"]
+                            break
+            except Exception:
+                pass
+            try:
+                rc2, o2, e2 = call(pid, "delete_game_object", {"id": target_id}, timeout=60)
+            except Exception as ex:
+                rc2, o2, e2 = 1, "", str(ex)
+            first = (o2 or "").strip().splitlines()[0] if (o2 or "").strip() else ""
+            if rc2 != 0:
+                msg = f"could not remove {_tname}: {(o2 + ' ' + e2).strip()[:160]}"
+                out_problems.append(msg)
+                event(f"WARNING: {msg}")
+            else:
+                event(f"removed {_tname} ({first or 'ok'})")
+        if temp_objects:
+            try:
+                rc3, o3, e3 = call(pid, "save_scene", {}, timeout=60)
+            except Exception as ex:
+                rc3, o3, e3 = 1, "", str(ex)
+            if rc3 != 0:
+                msg = f"save_scene after cleanup failed: {(o3 + ' ' + e3).strip()[:160]}"
+                out_problems.append(msg)
+                event(f"WARNING: {msg}")
+        return out_problems
+
+    def abort(msg):
+        """Best-effort cleanup on failure: release binds, stop play, remove temp objects."""
+        for _ha in reversed(held_actions):
+            try:
+                call(pid, "run_csharp", {"code": harness_input.release_snippet(_ha)}, timeout=30)
+            except Exception:
+                pass
+        held_actions.clear()
+        if playing:
+            try:
+                call(pid, "play_stop", {}, timeout=60)
+            except Exception:
+                pass
+            for _ in range(60):
+                st = editor_status(pid)
+                if st and not st.get("IsPlaying"):
+                    break
+                time.sleep(0.1)
+        cleanup_temp_objects()
+        event(f"aborting run: {msg}")
+        if log_fh is not None:
+            try:
+                log_fh.flush()
+                log_fh.close()
+            except Exception:
+                pass
+        die(msg)
+
+    def collect_once():
+        """Read new console lines, log them, return them. Warn/succeed on cursor gaps."""
+        nonlocal cursor
+        collected = []
+        old_cursor = cursor
+        try:
+            new_lines, new_cursor, _e = read_console(pid, since=cursor, limit=500)
+        except Exception:
+            return collected
+        if new_cursor is None:
+            return collected
+        cursor = new_cursor
+        collected.extend(new_lines)
+        # read_console returns the newest ≤500 entries after `since`; the console ring is
+        # bounded. If the cursor advanced by more entries than we got, some rolled off
+        # (or were truncated) — a marker could have been among them, so report it.
+        try:
+            if old_cursor is not None and new_cursor > old_cursor and (new_cursor - old_cursor) > len(new_lines):
+                add_problem(f"console gap: cursor advanced {old_cursor}->{new_cursor} but only {len(new_lines)} entries were readable (ring rolled over or >500 entries arrived); transcript may be incomplete")
+        except Exception:
+            pass
+        for ln in collected:
+            full.append(ln)
+            log_write(ln)
+            if should_print(ln, args.grep, args.all):
+                log("  " + (ln if len(ln) <= 500 else ln[:500] + "…"))
+        return collected
+
+    log_write(f"# probe-run project={proj} args={vars(args)}")
+    log(f"probe-run: live transcript -> {log_path}")
+    # Acquire one of two editor slots (flock per slot file). Wait if both busy.
+    lockf = None
+    while lockf is None:
+        for lp in LOCK_PATHS:
+            f = open(lp, "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                lockf = f
+                break
+            except BlockingIOError:
+                f.close()
+        if lockf is None:
+            log("probe-run: both editor slots busy; waiting...")
+            time.sleep(5)
+    log(f"probe-run: project {proj}")
+    # Per-project lock: two slots may run different projects concurrently, but
+    # never the same project twice (duplicate probe objects would collide).
+    _proj_lock_path = Path(f"/tmp/sbox-probe-run.{ident}.lock")
+    _proj_lock = open(_proj_lock_path, "w")
+    try:
+        fcntl.flock(_proj_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log(f"probe-run: project {ident} already running elsewhere; waiting...")
+        fcntl.flock(_proj_lock, fcntl.LOCK_EX)
+    log(f"probe-run: acquired project lock for {ident}")
+
+    # --- editor slot -----------------------------------------------------------
+    # Up to 2 editors may be open at once. Reuse this project's editor; otherwise launch
+    # one without touching other projects' editors while a slot is free. Only when both
+    # slots are already occupied do we evict an idle other-project editor (never one whose
+    # run is active; --no-take-slot forbids eviction instead).
+    MAX_EDITORS = 2
+    instances = cli_list()
+    editors = [i for i in instances if i.get("kind") == "editor" and i.get("pid")]
+    matching = [e for e in editors if normalize_project(e.get("project", "")) == proj]
+    started = False
+    pid = None
+    if matching and not args.reopen:
+        pid = int(matching[0]["pid"])
+        log(f"probe-run: using already-open editor pid {pid}")
+        if len(matching) > 1:
+            log(f"probe-run: note: {len(matching)} editors are open for this project; using pid {pid}")
+    else:
+        if matching and args.reopen:
+            dirty = [e for e in matching if editor_dirty(e["pid"])]
+            if dirty and not args.allow_dirty:
+                die(f"editor pid {dirty[0]['pid']} has unsaved scene changes; refusing --reopen. Save/discard in the editor or pass --allow-dirty")
+            for e in matching:
+                close_editor(e["pid"], "(clean reopen)")
+        others = [e for e in editors if e not in matching]
+        need_evict = len(others) + 1 - MAX_EDITORS
+        if need_evict > 0:
+            desc = ", ".join(f"{e['pid']} ({Path(str(e.get('project', '?'))).stem})" for e in others)
+            if args.no_take_slot:
+                die(f"both editor slots are occupied by other projects ({desc}) and --no-take-slot was given; close one or rerun without it")
+            evictable = [e for e in others if not project_lock_busy(e.get("project", "")) and not editor_dirty(e["pid"])]
+            if not evictable:
+                die(f"both editor slots are busy with active runs or have unsaved scene changes ({desc}); wait/save and rerun, or close one explicitly")
+            for e in evictable[:need_evict]:
+                close_editor(e["pid"], f"(taking slot from {Path(e.get('project', '?')).stem})")
+        elif others:
+            log(f"probe-run: {len(others)} other editor(s) open; launching alongside in the free slot")
+        rc, out, err = run([EDITOR, str(proj)], timeout=60)
+        m = re.search(r"pid=(\d+)", out)
+        if not m:
+            die(f"could not launch editor: {out}\n{err}")
+        pid = int(m.group(1))
+        started = True
+        log(f"probe-run: launched editor pid {pid} (startup can take 2-3 min)")
+        if not wait_editor_ready(pid, timeout=300):
+            close_editor(pid, "(failed to become ready)")
+            sys.exit(2)
+
+    log_write(f"# pid={pid}")
+    timings["ready_at"] = time.time()
+
+    st_now = editor_status(pid) or {}
+    if st_now.get("SceneHasUnsavedChanges") and not args.allow_dirty:
+        die(f"editor pid {pid} has unsaved scene changes; refusing to run against it (probe runs save the scene). Save/discard in the editor or pass --allow-dirty")
+
+    def check_compile():
+        """Fail early on a failed project compile, with the diagnostics in the transcript."""
+        errs = compile_error_lines(pid)
+        if errs and not args.allow_compile_errors:
+            event("compile failed:")
+            for e in errs[:20]:
+                event("  " + e)
+            abort("project compile failed — fix the errors above (or pass --allow-compile-errors to run anyway)")
+
+    check_compile()
+    if args.scene:
+        ok, msg = open_scene_arg(pid, args.scene)
+        if not ok:
+            abort(msg)
+        event(f"scene -> {msg}")
+
+    # --- console cursor before play -------------------------------------------
+    lines, cursor, err = read_console(pid, since=None, limit=1)
+    if cursor is None:
+        die(f"could not read console: {err}")
+    base_cursor = cursor
+
+    # --- sweep leftover temp probes from crashed/killed prior runs ------------
+    # find_game_objects matches substrings; only touch names that start with ProbeRun_.
+    scene_modified = False
+    _d, _e = call_json(pid, "find_game_objects", {"name": "ProbeRun_"}, timeout=60)
+    if _d:
+        for _r in (_d.get("Results") or []):
+            _rname = str(_r.get("Name", ""))
+            _rid = _r.get("Id")
+            if not _rid or not _rname.startswith("ProbeRun_"):
+                continue
+            _rc, _o, _er = call(pid, "delete_game_object", {"id": _rid}, timeout=60)
+            if _rc == 0:
+                event(f"swept leftover {_rname}")
+                scene_modified = True
+            else:
+                event(f"WARNING: could not sweep leftover {_rname}: {(_o + ' ' + _er).strip()[:160]}")
+        if scene_modified:
+            call(pid, "save_scene", {}, timeout=60)
+
+    # --- optional temporary objects (probe + per-frame UI hold helper) --------
+    def add_temp_object(obj_name, component):
+        data, err = call_json(pid, "create_game_object", {"name": obj_name, "components": component, "position": "0,0,0"}, timeout=60)
+        if not data or not data.get("Id"):
+            return None, err
+        obj_id = data["Id"]
+        rc2, out2, err2 = call(pid, "save_scene", {}, timeout=60)
+        if rc2 != 0:
+            call(pid, "delete_game_object", {"id": obj_id}, timeout=60)
+            return None, f"save_scene failed after adding {obj_name}: {out2} {err2}"
+        return obj_id, ""
+
+    if args.probe:
+        for _comp in args.probe:
+            name = f"ProbeRun_{_comp}"
+            obj_id, err = add_temp_object(name, _comp)
+            if not obj_id:
+                diag = script_error_lines(pid, limit=120)
+                detail = ("; ".join(d.strip() for d in diag[:4])[:600]) if diag else ""
+                abort(f"could not add probe component '{_comp}' (stale scripts? try --reopen): {err}"
+                      + (f" | recent script diagnostics: {detail}" if detail else ""))
+            temp_objects.append((name, obj_id))
+            event(f"added {name} ({_comp}) id={obj_id}")
+        scene_modified = True
+
+    # The editor plays the scene as it was loaded when the editor started; objects added
+    # or removed via MCP after that are written to disk by save_scene but do not appear
+    # in play_start's scene (verified 2026-12-16: a temp probe added after launch never
+    # ran until the editor was relaunched; a saved leftover ProbeRun_* object had masked
+    # this, and close_scene+open_scene does not refresh the play scene either). Relaunch
+    # the editor when the scene changed so both the sweep and the temp probe take effect.
+    if scene_modified:
+        event("scene changed (sweep/probe); relaunching editor so play loads it")
+        close_editor(pid, "(scene changed: sweep/probe)")
+        rc, out, err = run([EDITOR, str(proj)], timeout=60)
+        m = re.search(r"pid=(\d+)", out)
+        if not m:
+            abort(f"could not relaunch editor after scene changes ({out} {err}); temp probe object(s) may remain saved in the scene")
+        pid = int(m.group(1))
+        started = True
+        timings["relaunched"] = True
+        if not wait_editor_ready(pid, timeout=300):
+            close_editor(pid, "(failed to become ready after scene changes)")
+            abort("relaunched editor did not become ready; temp probe object(s) may remain saved in the scene")
+        check_compile()
+        if args.scene:
+            ok, msg = open_scene_arg(pid, args.scene)
+            if not ok:
+                abort(msg)
+            event(f"reopened scene after relaunch -> {msg}")
+        lines, cursor, err = read_console(pid, since=None, limit=1)
+        if cursor is None:
+            abort(f"could not read console after relaunch: {err}")
+        base_cursor = cursor
+        if temp_objects:
+            # Object GUIDs normally survive save/load, but re-find each temp object so cleanup
+            # targets the new editor's instance even if it was reassigned.
+            refreshed = []
+            for _tname, _tid in temp_objects:
+                _pd, _pe = call_json(pid, "find_game_objects", {"name": _tname}, timeout=60)
+                _newid = None
+                if _pd:
+                    for _r in (_pd.get("Results") or []):
+                        if _r.get("Id") and str(_r.get("Name", "")) == _tname:
+                            _newid = _r["Id"]
+                            break
+                refreshed.append((_tname, _newid or _tid))
+            temp_objects = refreshed
+        event(f"relaunched editor pid {pid}; play will load the modified scene")
+
+    # --- play -----------------------------------------------------------------
+    rc, out, err = call(pid, "play_start", {}, timeout=300)
+    if rc != 0 or '"IsPlaying": true' not in out:
+        log(out.strip()[:1500])
+        log(err.strip()[:1500])
+        abort("play_start failed")
+    event("play started; collecting console...")
+
+    timings["play_at"] = time.time()
+    playing = True
+
+    # Optional explicit readiness gate: wait for a console line (e.g. 'game.load success'
+    # or 'AceWorld ready') before equip/exec/press/UI touch the game. Lines seen here are
+    # kept for marker matching later (a PASS emitted during readiness must not be lost).
+    pending_marker_lines = []
+    if args.ready:
+        ready_re = re.compile(args.ready)
+        ready_deadline = time.time() + args.ready_timeout
+        ready_ok = False
+        while time.time() < ready_deadline:
+            for ln in collect_once():
+                pending_marker_lines.append(ln)
+                if ready_re.search(ln):
+                    ready_ok = True
+            if ready_ok:
+                break
+            time.sleep(0.15)
+        if not ready_ok:
+            abort(f"--ready /{args.ready}/ not seen within {args.ready_timeout:.0f}s")
+        event(f"ready (/{args.ready}/) after {time.time() - timings['play_at']:.2f}s")
+
+    # --- setup inside play: equip / pin menu / C# / real bind presses --------
+    def first_line(*chunks):
+        for c in chunks:
+            for ln in str(c or "").strip().splitlines():
+                if ln.strip():
+                    return ln.strip()
+        return ""
+
+    if args.equip:
+        tool = str(args.equip).replace(chr(34), '')
+        # play_start returns before the local player spawns. A one-shot run_csharp can
+        # miss Player.FindLocalPlayer() and silently leave the old tool equipped, so
+        # poll asynchronously (run_csharp is an async method body) until the player exists.
+        code = (
+            'var __deadline = DateTime.UtcNow.AddSeconds(90);\n'
+            'Player __p = null;\n'
+            'while ((__p = Player.FindLocalPlayer()) == null && DateTime.UtcNow < __deadline) await Task.Delay(50);\n'
+            'if (__p == null) { Log.Info("[ProbeRun] equip ' + tool + ' FAILED: no local player"); return "no-local-player"; }\n'
+            'var __inv = __p.GetComponent<PlayerInventory>();\n'
+            'if (__inv == null) { Log.Info("[ProbeRun] equip ' + tool + ' FAILED: no PlayerInventory"); return "no-inventory"; }\n'
+            'Log.Info("[ProbeRun] equip tool ' + tool + '");\n'
+            '__inv.SetToolMode("' + tool + '");\n'
+            'return "equipped ' + tool + '";\n'
+        )
+        rc2, out2, err2 = call(pid, "run_csharp", {"code": code}, timeout=120)
+        res = first_line(out2, err2)
+        event(f"equip {args.equip} rc={rc2} result={res[:160]}")
+        if rc2 != 0 or res.startswith(("no-local-player", "no-inventory")):
+            abort(f"equip {args.equip} failed: {res[:240]}")
+    if args.menu_hold:
+        # The spawn menu follows an input action, which Sandbox.Input.SetAction only sets
+        # for the current input frame; a one-shot SetAction never keeps it open. Pin the
+        # engine SpawnMenuHost instead (internal but stable TogglePin) - no scene edit and
+        # no editor relaunch are needed.
+        pin_code = (
+            'var __deadline = DateTime.UtcNow.AddSeconds(90);\n'
+            'SpawnMenuHost __host = null;\n'
+            'while ((__host = Game.ActiveScene?.Get<SpawnMenuHost>()) == null && DateTime.UtcNow < __deadline) await Task.Delay(50);\n'
+            'if (__host == null) return "no-spawn-menuhost";\n'
+            'if (!SpawnMenuHost.IsOpen)\n'
+            '{\n'
+            '    var __m = __host.GetType().GetMethod("TogglePin", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);\n'
+            '    if (__m == null) return "no-TogglePin";\n'
+            '    __m.Invoke(__host, null);\n'
+            '}\n'
+            'var __wait = DateTime.UtcNow.AddMilliseconds(2500);\n'
+            'while (!SpawnMenuHost.IsOpen && DateTime.UtcNow < __wait) await Task.Delay(25);\n'
+            'return "menu-open=" + SpawnMenuHost.IsOpen;\n'
+        )
+        rc2, out2, err2 = call(pid, "run_csharp", {"code": pin_code}, timeout=120)
+        res = first_line(out2, err2)
+        event(f"menu pin rc={rc2} result={res[:160]}")
+        if rc2 != 0 or not res.startswith("menu-open=True"):
+            abort(f"menu pin failed: {res[:240]}")
+    for _ef, _fp in zip(args.exec or [], exec_files):
+        rc2, out2, err2 = call(pid, "run_csharp", {"path": str(_fp)}, timeout=180)
+        _res = (out2 or "").strip()
+        if rc2 != 0:
+            event(f"exec {_ef} FAILED rc={rc2}: {(err2 or _res)[:1200]}")
+            abort(f"--exec {_ef} failed")
+        event(f"exec {_ef} -> {(_res[:2000] if _res else '(no result)')}")
+    for _spec, (_action, _hold_ms, _leave) in zip(args.press or [], press_plan):
+        rc2, out2, err2 = call(pid, "run_csharp", {"code": harness_input.press_snippet(_action, _hold_ms, _leave)}, timeout=60)
+        res = first_line(out2, err2)
+        if rc2 != 0 or res.startswith(("unknown-action:", "no-key-code:", "unmapped-key:", "input-api-missing", "button-code-type-missing")):
+            abort(f"press '{_spec}' failed: {res[:240]}")
+        event(f"press {_spec} rc={rc2} result={res[:160]}")
+        if _leave:
+            held_actions.append(_action)
+        time.sleep(0.06)
+
+    # UI work that must wait for live panels to exist / the menu to be open.
+    held_menu = any(a.lower() in ("spawnmenu", "inspectmenu") for a in held_actions)
+    need_menu = bool(args.menu_hold or held_menu)
+    ui_ops = bool(args.ui_shot or args.ui_scroll or args.ui_click or args.dump)
+    ui_targets = []
+    if args.ui_scroll:
+        ui_targets.append(args.scroll_panel)
+    if args.ui_shot:
+        ui_targets.append(args.panel or "toolstab")
+    if args.dump and (need_menu or args.exec):
+        ui_targets.append(args.panel or "toolstab")
+    if args.ui_click and (need_menu or args.exec):
+        ui_targets.append(args.panel or "toolstab")
+    for _cl in (args.ui_click or []):
+        _cl = str(_cl)
+        if _cl.startswith("text:") or all(ch.isdigit() or ch == "/" for ch in _cl):
+            continue
+        ui_targets.append(_cl)
+    ui_targets = list(dict.fromkeys(s for s in ui_targets if s))
+    # An --exec script may open/pin the menu; only wait on the menu when a menu panel is a target.
+    if args.exec and any(t in ("toolstab", ".settings-body") for t in ui_targets):
+        need_menu = True
+    # Without an explicit wait/marker/probe, wait on the live UI instead of sleeping.
+    ui_auto = ui_ops and not args.probe and not args.until and args.wait is None
+    timings["setup_done_at"] = time.time()
+
+    # --- decide mode ----------------------------------------------------------
+    marker_re = None
+    hold = 0.0
+    fixed_until = None
+    if args.until:
+        marker_re = re.compile(args.until)
+        hold = args.wait if args.wait is not None else 0.8
+    elif args.probe:
+        marker_re = re.compile(DEFAULT_MARKER)
+        hold = args.wait if args.wait is not None else 1.0
+    elif ui_auto:
+        fixed_until = None  # condition-waited UI: no fixed sleep window
+    else:
+        fixed_until = time.time() + (args.wait if args.wait is not None else 15.0)
+
+    timeout_at = time.time() + args.timeout
+    matched = False
+    matched_fail = False
+    marker_at = None
+    marker_line = ""
+    pending_marker = list(pending_marker_lines)
+
+    if ui_auto:
+        log("probe-run: no --wait/--probe/--until; waiting for UI readiness instead")
+    else:
+        while True:
+            now = time.time()
+            new_lines = collect_once()
+            if marker_re and not matched:
+                for ln in pending_marker + new_lines:
+                    if marker_re.search(ln):
+                        matched = True
+                        marker_at = now
+                        matched_fail = bool(FAIL_MARKER.search(ln)) or bool(is_script_diag(ln))
+                        marker_line = ln
+                        break
+                pending_marker = []
+            if matched:
+                if now >= (marker_at + hold):
+                    break
+                time.sleep(0.15)
+                continue
+            if fixed_until is not None:
+                if now >= fixed_until:
+                    break
+                time.sleep(0.2)
+                continue
+            if now >= timeout_at:
+                break
+            time.sleep(0.25)
+
+        if marker_re is not None and not matched:
+            event(f"TIMEOUT: no line matched /{args.until or DEFAULT_MARKER}/ in {args.timeout:.0f}s")
+        elif marker_re is not None:
+            event(f"marker matched (/{(args.until or DEFAULT_MARKER)}/): {marker_line.strip()[:240]}"
+                  + (" [FAILURE MARKER]" if matched_fail else "") + f"; holding {hold:.1f}s")
+        else:
+            event("fixed collection window done")
+    timings["wait_done_at"] = time.time()
+
+    # --- UI capture while still playing --------------------------------------
+    if ui_ops:
+        # Wait on live conditions: menu open when needed, each target panel laid out (>0x0).
+        ui_wait = min(args.timeout, 90.0) if (ui_auto and not (args.equip or args.menu_hold or held_menu)) else 25.0
+        t_ui = time.time()
+        ready, pending = wait_ui_ready(pid, ui_targets, need_menu, timeout=ui_wait)
+        if ready:
+            event(f"UI ready in {time.time() - t_ui:.2f}s (menu={need_menu}, targets={ui_targets or ['-']})")
+        else:
+            add_problem(f"UI not ready after {time.time() - t_ui:.1f}s (menu_ok={not need_menu}, pending={pending})")
+        time.sleep(0.12)  # let the ready frame finish painting
+        collect_once()
+        for _sv in (args.ui_scroll or []):
+            rc2, out2, err2 = scroll_panel(pid, args.scroll_panel, _sv)
+            _r = (out2.strip() or err2.strip())[:240].replace("\n", " ")
+            if rc2 != 0 or _r.startswith(("bad-root", "bad-child")):
+                add_problem(f"ui scroll {_sv} on {args.scroll_panel} failed (rc={rc2}): {_r}")
+            else:
+                event(f"ui scroll {_sv} on {args.scroll_panel} rc={rc2} -> {_r}")
+        for _cl in (args.ui_click or []):
+            _cl = str(_cl)
+            if _cl.startswith("text:"):
+                _txt = _cl[5:]
+                rc2, out2, err2 = ui_click(pid, text=_txt)
+                _list = f"text '{_txt}'"
+            else:
+                rc2, out2, err2 = ui_click(pid, target=_cl)
+                _list = _cl
+            _r = (out2.strip() or err2.strip())[:240].replace("\n", " ")
+            if rc2 != 0 or _r.startswith(("bad-root", "bad-child", "not-visible", "unknown-action:", "no-key-code:", "unmapped-key:")):
+                add_problem(f"ui click {_list} failed (rc={rc2}): {_r}")
+            else:
+                event(f"ui click {_list} rc={rc2} -> {_r}")
+            time.sleep(0.08)
+        collect_once()  # collect handler logs emitted by the scroll/click actions
+    if args.dump:
+        rc2, out2, err2 = call(pid, "ui_panel_dump", {"depth": args.dump_depth}, timeout=60)
+        if rc2 != 0:
+            add_problem(f"UI dump failed: {(out2 + ' ' + err2).strip()[:200]}")
+        else:
+            dp = Path(args.dump)
+            if not dp.is_absolute():
+                dp = REPO / dp
+            try:
+                dp.parent.mkdir(parents=True, exist_ok=True)
+                dp.write_text(out2)
+                event(f"UI dump saved -> {dp}")
+            except Exception as ex:
+                add_problem(f"could not write UI dump {dp}: {ex}")
+    if args.ui_shot:
+        panel = args.panel or "toolstab"
+        rc2, out2, err2 = call(pid, "ui_screenshot", {"panel": panel, "padding": 6}, timeout=60)
+        if rc2 == 0:
+            src = None
+            for ln in out2.splitlines():
+                ss = ln.strip()
+                if ss.startswith("/") and os.path.exists(ss):
+                    src = ss
+            if src:
+                dp = Path(args.ui_shot)
+                if not dp.is_absolute():
+                    dp = REPO / dp
+                try:
+                    dp.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src, dp)
+                    event(f"UI screenshot saved -> {dp}")
+                except Exception as ex:
+                    add_problem(f"could not write UI screenshot {dp}: {ex}")
+            else:
+                add_problem(f"UI shot returned no image path: {out2.strip()[:200]}")
+        else:
+            add_problem(f"UI shot failed: {(out2 + ' ' + err2).strip()[:200]}")
+    # --- camera screenshot while still playing --------------------------------
+    if args.shot:
+        time.sleep(0.25)
+        if take_shot(pid, args.shot, args.shot_width, args.shot_height, not args.no_ui) is None:
+            add_problem(f"camera screenshot failed -> {args.shot}")
+    collect_once()
+    timings["ui_done_at"] = time.time()
+
+    # release binds left down (after UI capture so e.g. spawnmenu@hold keeps the menu open)
+    for _ha in reversed(held_actions):
+        rc2, out2, err2 = call(pid, "run_csharp", {"code": harness_input.release_snippet(_ha)}, timeout=60)
+        _rr = first_line(out2, err2)
+        if rc2 != 0 or _rr.startswith(("unknown-action:", "no-key-code:", "unmapped-key:", "input-api-missing", "button-code-type-missing")):
+            add_problem(f"release bind '{_ha}' failed: {_rr[:160]}")
+        else:
+            event(f"release {_ha} rc={rc2} result={_rr[:160]}")
+    held_actions.clear()
+
+    # --- stop play ------------------------------------------------------------
+    rc_stop, out_stop, err_stop = call(pid, "play_stop", {}, timeout=60)
+    stopped = False
+    for _ in range(100):
+        st = editor_status(pid)
+        if st and not st.get("IsPlaying"):
+            stopped = True
+            break
+        time.sleep(0.15)
+    if not stopped or rc_stop != 0:
+        add_problem(f"play_stop did not finish cleanly (rc={rc_stop}, stopped={stopped})")
+    else:
+        event("play stopped")
+    playing = False
+
+    # --- cleanup --------------------------------------------------------------
+    if temp_objects and not args.no_cleanup:
+        for _p in cleanup_temp_objects():
+            add_problem(_p)
+    elif temp_objects:
+        for _tname, _tid in temp_objects:
+            event(f"--no-cleanup: left {_tname} ({_tid}) in the scene")
+
+    # Final console sweep: late logs from UI handlers, release, stop and cleanup.
+    time.sleep(0.08)
+    collect_once()
+    timings["cleanup_done_at"] = time.time()
+
+    # Script/runtime diagnostics seen during this run mean the addon's own code is broken.
+    if not args.allow_compile_errors:
+        seen = []
+        for ln in full:
+            if is_script_diag(ln) and ln not in seen:
+                seen.append(ln)
+        for ln in seen[:10]:
+            add_problem("script diagnostic: " + ln.strip()[:300])
+
+    # --- result & timing ------------------------------------------------------
+    total = time.time() - t0
+    parts = [f"total {total:.1f}s"]
+    if "ready_at" in timings:
+        parts.append(f"editor-ready {timings['ready_at'] - t0:.1f}s")
+    if "play_at" in timings:
+        parts.append(f"{'relaunch+' if timings.get('relaunched') else ''}play-start {timings['play_at'] - timings.get('ready_at', t0):.1f}s")
+    if "setup_done_at" in timings:
+        parts.append(f"setup {timings['setup_done_at'] - timings.get('play_at', t0):.1f}s")
+    if "wait_done_at" in timings:
+        parts.append(f"wait {timings['wait_done_at'] - timings.get('setup_done_at', t0):.1f}s")
+    if "ui_done_at" in timings:
+        parts.append(f"ui {timings['ui_done_at'] - timings.get('wait_done_at', t0):.1f}s")
+    if "cleanup_done_at" in timings:
+        parts.append(f"stop+cleanup {timings['cleanup_done_at'] - timings.get('ui_done_at', t0):.1f}s")
+    rc = 0
+    if marker_re is not None and not matched:
+        rc = 3
+    elif matched_fail or problems:
+        rc = 1
+    result = "OK" if rc == 0 else ("TIMEOUT" if rc == 3 else "FAILED")
+    timing_line = f"timing: {', '.join(parts)}"
+    log(f"probe-run: {timing_line}")
+    log_write(f"# probe-run: {timing_line}")
+    if problems:
+        for _p in problems:
+            log(f"probe-run: problem: {_p}")
+            log_write(f"# probe-run: problem: {_p}")
+    event(f"RESULT {result} (exit {rc})")
+    try:
+        if log_fh is not None:
+            log_fh.flush()
+            log_fh.close()
+            log_fh = None
+        log(f"probe-run: transcript ({len(full)} console lines): {log_path}")
+    except Exception as ex:
+        log(f"probe-run: could not save transcript: {ex}")
+
+    # --- close editor if needed ----------------------------------------------
+    if args.close:
+        close_editor(pid, "(end of run)")
+    elif pid:
+        log(f"probe-run: editor left warm (pid {pid}) for a fast next run; close with tools/dev/editor-ctl close {pid} (or --all), or rerun with --close")
+        if args.auto_close_after is not None:
+            sec = int(args.auto_close_after)
+            # Only signal if the PID is still an sbox-dev editor (PID-reuse guard).
+            subprocess.Popen(
+                ["bash", "-c", f"sleep {sec}; grep -qa sbox-dev /proc/{int(pid)}/cmdline 2>/dev/null && kill -TERM {int(pid)} 2>/dev/null"],
+                start_new_session=True,
+            )
+            log(f"probe-run: auto-close scheduled in {sec}s if still running")
+    sys.exit(rc)
+
+
+def main():
+    # Auto-retry once with a clean reopen when the transcript shows stale
+    # hot-reload modules ("closure is no longer current" / "unavailable in
+    # this script module") — the known Linux workaround, now automatic.
+    import subprocess as _sp
+    if os.environ.get("PROBE_RUN_CHILD") == "1" or "--reopen" in sys.argv:
+        run_main(); return
+    env = dict(os.environ); env["PROBE_RUN_CHILD"] = "1"
+    session = f"{os.getpid()}-{int(time.time() * 1000)}"
+    env["PROBE_RUN_SESSION"] = session
+    pointer = Path(f"/tmp/probe-run-session-{session}.path")
+    try:
+        pointer.unlink()
+    except FileNotFoundError:
+        pass
+    p1 = _sp.run([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env)
+    # Inspect only the transcript this child actually used (pointer written by the child,
+    # so custom --log and concurrent runs never get misattributed).
+    stale = False
+    try:
+        log_file = pointer.read_text().strip()
+        if log_file and os.path.exists(log_file):
+            txt = open(log_file, errors="ignore").read()
+            stale = ("no longer current" in txt) or ("unavailable in this script module" in txt)
+    except Exception:
+        pass
+    try:
+        pointer.unlink()
+    except FileNotFoundError:
+        pass
+    if stale and p1.returncode != 0:
+        print("probe-run: stale-module diagnostics detected; retrying once with --reopen ...", flush=True)
+        p2 = _sp.run([sys.executable, os.path.abspath(__file__), "--reopen"] + sys.argv[1:], env=env)
+        sys.exit(p2.returncode)
+    sys.exit(p1.returncode)
+
+
+if __name__ == "__main__":
+    main()

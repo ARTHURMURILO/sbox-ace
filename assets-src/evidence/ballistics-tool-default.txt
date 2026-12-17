@@ -1,0 +1,82 @@
+Ballistics for ACE Menu guns (2026-12-17)
+=========================================
+
+What the user saw
+-----------------
+"Extremely low muzzle velocity rounds aren't dropping... no drop off and wind
+resistance"; wants arcing artillery.
+
+State before
+------------
+The pure flight model existed since task-44 (`AceProjectileModel.csx`: ACE
+`ACE_CalcBulletFlight` — quadratic drag `DragCoef*|v|^2/40` clamped to 90% of
+speed/step, gravity 600 in/s^2, position integrates pre-update velocity) and
+`AceGun.FlightMode` could use it, but **FlightMode was opt-in and off by
+default**, and the ACE Menu spawn path never enabled it. Tool-spawned guns
+therefore used the hitscan segment path and showed no drop.
+
+Changes
+-------
+`packages/ace/Assets/ace/core/tools/AceCombatTool.csx` (`ApplyGunFeel`, used by
+ACE Menu spawns and the refresh path):
+- `FlightMode = true`, `FlightGravityInPerSec2 = 600`, `FlightStepSeconds = 0.008`.
+- rps <= 1.5 (cannons/howitzers/mortars/autoloaders): `RangeInches = 300000`
+  (7.62 km path), `FlightMaxSubsteps = 6500` (52 s at 8 ms).
+- rps > 1.5 (autocannons/MGs/RAC/GL): `RangeInches = 80000`, `FlightMaxSubsteps = 800`
+  (6.4 s) so a sky burst cannot stall the frame.
+- The feel log now ends `flight=on gravity=600in/s2 range=...in substeps=...`.
+- Spawner/probe guns keep the hitscan default (`FlightMode` off), so existing
+  golden probes stay straight-line.
+- 8 ms was chosen after comparing against the 2 ms pure model: 30°/45° range
+  differs < 1 m, 254 m drop differs ~1.5 in; it is 2x finer than ACE's own
+  66 Hz per-tick ballistics and keeps synchronous trace cost ~120-140 ms for a
+  full 30° / 254 m-penetrating 290mm shot.
+
+`packages/ace/Assets/ace/combat/AceGun.csx`:
+- World penetration (`TryPenetrateWorld` / `RoundPenetratesWorld`) is no longer
+  skipped in FlightMode: the same dig/exit calculation runs and velocity is
+  re-seeded from the reduced speed at the exit point. (Verified by code path
+  sharing; the live probe below covers armor penetration in flight, not world
+  digging in FlightMode specifically.)
+- `FlightMode` doc comment updated. Defaults (`0.002 s`, `20000 in`) unchanged
+  for direct/probe use.
+
+Live probe (`AceModelBallisticsProbe`, 2026-12-17 15:04, `testing_scene`)
+------------------------------------------------------------------------
+Log: `docs/reports/logs/ace_model_ballistics_probe.log`.
+
+1. `ApplyGunFeel` on `290mmHW`: `flight=True range=300000in substeps=6500`
+   (rps 0.035), step 0.008, gravity 600 -> PASS.
+2. 290mmHW AP (`mv=461.1 m/s`) flat at a 254 m plate from z=4000:
+   `hitZ=3907.1` vs pure model `3907.1`, hitscan would be 4000 ->
+   **drop 92.9 in (2.36 m)**, matches model, `TryFireFrom` took 141 ms
+   (the round penetrated the plate and continued to the 300k path cap,
+   `flight=29.528 s` total simulated).
+3. 40mm GL HE (`mv=24.6 m/s`, an extremely low-velocity round): from z=4000
+   it fell to the map floor at `(3329.8, -1)`; pure-model landing x = 3329.4;
+   `flight=3.808 s`; drop = 4000 in (100 m). A hitscan round would have flown
+   flat at z=4000 past the 152 m mark -> PASS "drops 100 m to the map floor and
+   matches the pure model".
+4. 290mmHW AP at 30° elevation from z=4000: `outcome=miss flight=32.7 s
+   end=(235944, 0, -69166)` (left the map; ~6 km downrange); `TryFireFrom`
+   took 120 ms -> PASS "flies a long arc and comes down far downrange".
+
+Regression checks
+-----------------
+- `AceFlightProbe` re-run PASS (`docs/reports/logs/ace_flight_probe_recheck.log`):
+  hitscan AP 4000 vs flight AP 3906.1 == pure model, APHE fuse, lobbed HE.
+- `AceVisualsProbe` re-run PASS.
+- `AceCombatProbe` (auto-runs in `testing_scene`) PASS in every probe run.
+
+Limits / notes
+--------------
+- Flight is resolved synchronously inside `TryFireFrom`: impacts, damage and
+  explosions occur at the computed point immediately; there is no visible
+  in-flight shell/trail (ACE's per-tick active bullet entity is not ported).
+- Arcing needs the gun prop tilted upward; the shot always follows the prop's
+  local +X (forward). Aiming by elevation is done by rotating the prop
+  (physgun/toolgun); the ACE Menu still spawns guns flat on the surface.
+- Budgets are per-shot path/time caps, not ACE's skybox/`IsInWorld` rules:
+  shots leaving the map run to the path cap (or substep cap) and end as a miss;
+  high fast-gun arcs above ~52 s are cut at the cap.
+- Fuse/slug budgets remain segment-level approximations (see combat.md).

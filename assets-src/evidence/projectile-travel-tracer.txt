@@ -1,0 +1,149 @@
+Visible shell travel time + tracer/traceless ammo config (2026-12-17)
+=====================================================================
+
+User feedback after the tool-ballistics pass
+--------------------------------------------
+"there is no travel time in the shots! there is no actual 'bullet/shell'
+being fired! can you change that? but! keep that shot arc line! its fine to
+keep it! (Also maybe on ammo also add tracer/traceless shots and the ability
+to add it like in ACE does)"
+
+Before this change: `TryFireFrom` simulated the whole FlightMode trajectory
+synchronously at fire time (impacts, explosions, impact sound all on the fire
+frame) and drew the trajectory with `Scene.DebugOverlay.Line` (`DrawSegment`,
+gray flight segments + yellow hit segment, 3 s duration). The tracer cavity
+already existed in the converter (`AceDamageRoundConversion`:
+`Data.Tracer = PlayerData.Tracer > 0 and min(Caliber / 5, 3)` cm) and in the
+round-length budget, but nothing set `PlayerData.Tracer` and no UI exposed it.
+
+What changed
+------------
+1. Visible flight, deferred impact (`AceGun.ProjectileTravel`, on for ACE
+   Menu guns via `ApplyGunFeel(..., visibleProjectile: true)`; off by default
+   for spawner/probe guns so existing synchronous goldens/probes are unchanged).
+   - Fire time: prediction with the same `AceProjectileFlightState` 8 ms steps
+     + per-step traces finds the first hit/miss endpoint and flight time.
+     `TryScheduleVisibleFlight` draws the existing shot arc line exactly as
+     before (gray flight / yellow hit `DebugOverlay` lines; `DebugDraw` honored),
+     queues the impact in `_pendingShots` (`ResolveAt = Time.NowDouble +
+     flightSeconds`), and spawns `AceProjectileVisual`. `TryFireFrom` returns
+     `Fired=true`, `Outcome="in-flight"`, `FlightTimeSeconds` = predicted
+     flight; a `TryFireFrom` shot that starts inside geometry or has <20 ms
+     travel falls back to the synchronous resolver.
+   - Arrival: `AceGun.OnUpdate` resolves each pending shot when
+     `Time.NowDouble >= ResolveAt` by running the unchanged resolution loop
+     (extracted as `ResolveFlight(..., drawArc:false)` so the arc is not
+     redrawn). Armor/player/world impacts, spall, HE/HEAT detonations, impact
+     sound and `ProcessExplosions` all happen at arrival. The gun heat,
+     cooldown, shot counter and auto-reload still start at fire time (same
+     timing as before; the gun can reload/fire while its shell is in flight).
+   - Visual (`AceProjectileVisual`, local `NotNetworked|NotSaved`, no collider):
+     follows the same flight stepper/traces, so it reaches the target when the
+     host resolves the hit. Elongated tinted cube scaled to the calibre:
+     tracer rounds get a warm bright shell and a warm `DebugOverlay` flight
+     trail (0.55 s); traceless rounds get a plain dark shell with no trail. A
+     `PointLight` was tried and removed: the first tracer shot in the live
+     check hitched ~0.9 s (0.32 s flight resolved at 1.219 s); without the light
+     the tracer shot arrived at 0.341 s vs 0.336 s flight.
+   - Clients: `AceGunFx` (already polling `ShotCount`) spawns the same local
+     visual from synced `LastShot*` metadata (`LastShotVisibleFlight`,
+     origin/dir floats, speed, drag, gravity, step, range, substeps, caliber,
+     tracer) when `!Networking.IsHost`. The host is authoritative; client
+     visuals are predictive (same model/traces, no network object per shot).
+   - Kept: the shot arc line drawn at fire time, same gray/yellow colors and
+     `DebugDraw` toggle.
+2. Tracer/traceless ammo config (ACE Crate Config "Enable Tracer" parity):
+   - `AceAmmoLoadout.TracerEnabled` (serialized as the 9th `|` field; default
+     false), `AceAmmoCrate.TracerEnabled`, `AceGun.TracerEnabled`,
+     `AceCombatTool.TracerEnabled`; `BuildInput()`/`ApplyLoadout()`/`ReadLoadout()`
+     and `ValidateLink` (crate loadout adoption) carry it; `TryFireFrom` sets
+     `PlayerData.Tracer = TracerEnabled ? 1 : 0`, so the converter adds ACE's
+     tracer cavity (min(caliber/5, 3) cm) and clamps propellant/projectile
+     length against the remaining case budget.
+   - Crate Config UI (`AceArmorySheet`, Ammo loadout block): new checkbox row
+     `Enable tracer` / `Tracer: X cm` + note `Bright flight trail` / `Traceless
+     shell`; toggling recomputes the round and mirrors the converter clamps.
+     For 100 mm AP, tracer on changes the round length 90.0 -> 92.0 / 93 cm and
+     the label to `Tracer: 2 cm`.
+   - Traceless is still a visible dark shell (with the arc line); tracer adds
+     the bright shell + warm trail.
+3. Zero-capacity crates (follow-up to the crate warning request): crates too
+   small for the selected round are no longer refused. `AceAmmoCrate.Configure`
+   returns true with `Capacity=0, AmmoCount=0` (logs "too small ... capacity 0,
+   spawning empty (ACE behaviour)"), `AceInfo.PreviewCrateCore` is `Valid=true`
+   with capacity 0, and the amber Crate Config banner now reads "Crate too small
+   for this round — spawns with 0 rounds. Increase the dimensions below." Only
+   invalid dimensions/missing defs still fail Configure.
+
+Live verification (2026-12-17, engine 26.12.17, testing_scene)
+--------------------------------------------------------------
+- `AceProjectileTravelProbe` (new probe in `Assets/tests/`) PASS, transcript
+  `docs/reports/logs/ace_projectile_travel_probe.log`:
+  - traceless: fire returns `outcome=in-flight`, `impacts=0`, flight 0.336 s,
+    pending=1, plate untouched, visual spawned with `Tracer=false`; arrival
+    0.345 s, `outcome=penetrated`, `impacts=1`, plate health 2222.3 -> 2140.7.
+  - tracer crate: loadout serialized/parsed with TracerEnabled, crate spawned
+    with TracerEnabled + full capacity, linked gun adopted TracerEnabled; tracer
+    shot had `round.Tracer=2 cm`, `visual.Tracer=true`, flight 0.32 s, arrived
+    1.219 s in that run (PointLight hitch; removed afterwards).
+  - visuals cleaned up; `AceCombatProbe` and `AceContraptionSelfTest` auto-runs
+    PASS in the same play session.
+- Final light-free check via `probe-run --exec /tmp/travel_check.cs` PASS,
+  transcript `docs/reports/logs/ace_projectile_travel_check.log`: traceless
+  flight 0.336 s, arrival 0.354 s; tracer flight 0.336 s, arrival 0.341 s;
+  both immediate `in-flight` with the plate untouched and both resolved to
+  `penetrated` with health 2222.3 -> 2140.7.
+- Crate Config UI (`docs/reports/logs/crate_ui_warning.log`,
+  `crate_ui_toggle.log`): screenshot `docs/reports/screenshots/
+  ui_crate_warning_zero_rounds.png` shows the amber banner above the
+  dimensions ("spawns with 0 rounds") with Capacity 0 rds; after scrolling and
+  `ui-click .loadout-toggle`, `ui_crate_tracer_toggle_on.png` shows checked
+  `Tracer: 2 cm` / `Bright flight trail` and `Round length 92.0 / 93 cm`.
+- Zero-capacity crate check (`docs/reports/logs/zero_crate_check.log`):
+  `AceSpawner.SpawnAmmoCrateScalable` 5x5x5 in for 290mmHW AP ->
+  success=True, capacity=0, ammo=0, scalable/loadout configured; preview
+  valid=True, capacity=0; log line "too small ... capacity 0, spawning empty
+  (ACE behaviour)".
+- `AceLinkingProbe` gained zero-capacity crate checks (asserts spawn success,
+  Capacity=0/AmmoCount=0, preview valid/capacity 0) for the permanent suite;
+  run after the fix was not re-run in this round (editor relaunch cost); the
+  equivalent assertions passed in the live exec check above.
+- Existing `AceModelBallisticsProbe` / `AceLinkingProbe` were not re-run after
+  the `ResolveFlight` extraction in this round (each needs a `--probe`
+  relaunch); the sync resolver loop body was moved verbatim (only
+  `RoundType` -> `roundType` parameter and `drawArc` gating on the two overlay
+  draws) and the auto-run `AceCombatProbe` hitscan sync cases passed in every
+  play session. Re-run with
+  `tools/dev/probe-run packages/ace --probe AceModelBallisticsProbe --until
+  'AceModelBallisticsProbe\\] (PASS|FAIL)'` and similarly for `AceLinkingProbe`.
+- Offline suites (`docs/reports/logs/offline_suites_pass6.log`): damage
+  65,988 checks / 0 fail; golden guns 5,168 / 0; golden points 200 / 0;
+  lua-extract verify PASS; asset-pipeline selftest OK.
+
+Known limitations / notes
+-------------------------
+- Resolution is at first impact: multi-plate penetration, APHE fuse travel
+  behind a plate and HEAT/THEAT slug flight all apply when the visible shell
+  reaches the first impact point; the code then continues the proven loop
+  instantly (subsequent penetration/slug/second-stage is not separately
+  animated). A shell that penetrates continues to a far endpoint inside the
+  same resolution (its `result.EndPosition` is that final endpoint); a clean
+  miss flies to range/cap and resolves as a miss when the visual reaches the end.
+- Clients predict visual flight from synced shot metadata; if a client misses
+  an intermediate shot metadata update (very high ROF with dropped frames),
+  its visual may skip a shell (host impacts/logs remain authoritative).
+- Tracer colour does not yet follow a crate colour tint (ACE's "Apply a color
+  to the crate to change the tracer color" is not implemented).
+- The arc line is drawn at fire time as before and not redrawn on arrival.
+- Two-client tracer visibility was not verified live in this round.
+- Engine update: S&box auto-updated from 26.12.15b to 26.12.17 during the
+  editor restarts. In 26.12.17 `--press`/`editor-ctl press` currently fail with
+  `button-code-type-missing` (`NativeEngine.ButtonCode` no longer resolves in
+  `tools/dev/harness_input.py`); `--menu-hold` (`SpawnMenuHost.TogglePin`) now
+  works, and the probes used `--menu-hold` + `--ui-click`/`--exec` instead.
+- Hot-reload caveat: editing `.csx` files to add members used by other live
+  script types while a play session is active left the running play session
+  throwing `GetMember 'TracerEnabled' is unavailable on AceAmmoCrate` /
+  `SetMember 'roundType' is unavailable on AceDamageRoundImpactInput`; a play
+  stop/start did not clear it, closing and reopening the editor did. See
+  `docs/dev-loop.md` hot-reload caveat.

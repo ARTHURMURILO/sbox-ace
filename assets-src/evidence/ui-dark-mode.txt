@@ -1,0 +1,64 @@
+ACE Menu / ACE Armor Properties dark mode (2026-12-17)
+======================================================
+
+Symptom
+-------
+With the S&box interface theme set to Dark (sun/moon button in the spawn
+menu, `sandbox.ui_theme Dark`), the stock tool window chrome turned dark but
+the ACE Menu sheet stayed light (white panes / dark text), and ACE Armor
+Properties shared the same stylesheet. User request: "our menu/UI doesn't
+support dark mode on the spawn menu".
+
+Stock theme mechanism (`addons/sandbox/Code/...`)
+-------------------------------------------------
+- `GamePreferences.Theme` (`sandbox.ui_theme`, Light/Dark, Saved) toggles the
+  interface palette; `ToolsMenu.ToggleTheme` flips it.
+- `SpawnMenuHost.OnUpdate` sets `.sandbox-light` on the root panel when the
+  active theme is Light; the class is absent in Dark mode.
+- `addons/sandbox/Code/UI/Theme.scss` imports the Dark palette by default;
+  stock component SCSS define `@mixin component-theme` using `$ui-*` variables
+  and end with `@import "/UI/Theme/Apply.scss"`, which applies Light (under
+  `.sandbox-light`) and Dark (default) by re-declaring the variables around
+  `@include component-theme`.
+
+Change (`packages/ace/Assets/ace/ui/ace_ui.scss`)
+-------------------------------------------------
+The sheet's 948 lines had a hard-coded light palette (matches stock
+`UI/Theme/Light.scss`). Now:
+- every rule lives in `@mixin ace-sheet-theme`;
+- the palette tokens are declared twice around it — Light (stock Light values,
+  current look: `$accent #3e83eb`, text `#3d434b/#2a2f36/...`, white surfaces
+  `rgba(255,255,255,.72/.88)`, etc.) then `.sandbox-light { @include
+  ace-sheet-theme; }`, then Dark (stock Dark values: `$accent #6891e0`,
+  `$selected #2d5da1`, text `#dbe1df/#f1f5f2/...`, surfaces
+  `rgba(33,39,41,.86)`/`rgba(42,48,50,.94)`, lines/controls/sliders/badges
+  mapped to dark equivalents) then the default `@include ace-sheet-theme`.
+- hard-coded colours inside rules were replaced by tokens (accent alphas via
+  `rgba($accent, a)`, badge fg/bg, slider track/thumb, control bg/border,
+  shadow, row-alt, on-accent, icon-muted).
+- HUD (`ace_hud.scss`) is intentionally unchanged: it is a game overlay styled
+  dark in both themes.
+- C# header comments in `AceArmorySheet.csx` / `AceArmorSheet.csx` updated
+  (no code/layout change).
+
+Live verification (2026-12-17, warm editor, `testing_scene`)
+------------------------------------------------------------
+- Dark (the user's current setting, confirmed `exec /tmp/theme_get.cs ->
+  theme=Dark`): `docs/reports/screenshots/ui_ace_menu_dark.png` — dark panes,
+  light text, blue selection, cube badges adapted; captured via probe-run
+  `--equip ace_combat --press spawnmenu@hold --ui-shot`.
+  Log: `docs/reports/logs/ui_ace_menu_dark.log`.
+- Light (`ConsoleSystem.SetValue("sandbox.ui_theme","Light")`):
+  `docs/reports/screenshots/ui_ace_menu_light.png` — identical to the previous
+  light design (light panes, dark text). Log:
+  `docs/reports/logs/ui_ace_menu_light.log`.
+- ACE Armor Properties in Dark (same stylesheet): `docs/reports/screenshots/
+  ui_ace_armor_dark.png`, log `docs/reports/logs/ui_ace_armor_dark.log`.
+- The setting was restored to Dark afterwards (`/tmp/theme_dark.cs` -> set=Dark).
+- `testing_scene.scene` was restored from HEAD after the probe-run saves left
+  runtime HUD/player objects in it (`git status --short packages/ace/Assets/scenes/`
+  is empty; the editor reloaded the clean 147-line scene).
+
+Note: `--menu-hold` (SpawnMenuHost.TogglePin reflection) returned
+`menu-open=False` in this editor build during the test; the real
+`spawnmenu@hold` bind was used instead (same menu opened, exit 0).

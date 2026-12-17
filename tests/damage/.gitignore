@@ -1,0 +1,5 @@
+# The repository root ignores *.csproj (S&box editor output). This test harness
+# needs its project file tracked, so re-include it here.
+!AceDamageTests.csproj
+bin/
+obj/

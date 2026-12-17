@@ -1,0 +1,107 @@
+Howitzer model geometry fix (task-3)
+====================================
+
+Symptom
+-------
+Every howitzer except the 406mm rendered wrong in game: the loading tray
+bodypart poked out sideways instead of sitting at the rear of the gun, and the
+gun body was shown in raw VVD space (stubby/wide) instead of the pose GMod
+shows.
+
+Root cause
+----------
+The howitzer MDLs (75/105/122/155/203/240/290mm) share one skeleton whose bone
+bind pose is NOT the visible pose: static_prop is rotated -90 deg about Z at
+bind while the idle sequence poses it at identity, and the loading tray /
+recoil-system bodyparts are authored in bone space and placed by their bones.
+The skinned glTF/FBX export keeps the Source bind pose as the skeleton rest and
+writes inverse bind matrices, so with no sequence playing the renderer shows the
+raw VVD vertex space (identity skinning) - the tray and recoil system detach.
+The 406mm (a different source model, single bodypart, howitzer_203mm001.mdl) has
+idle pose == bind pose, so it was unaffected.
+
+Two conversion defects were fixed:
+
+1. `--anim-channels varying` (default) dropped animation channels that are
+   constant across a clip even when the constant value differs from the bind
+   value, e.g. the howitzer static_prop idle rotation (identity vs -90 deg).
+   The exported idle/load takes therefore left the root at bind while root-level
+   tray bones stayed at their own bind pose.
+   Fix (tools/asset-pipeline/gltf_export.py): a constant channel is now kept
+   when its value differs from the node rest transform (translation or
+   rotation, quaternion sign-insensitive).
+
+2. The skeleton rest pose was the bind pose, not the pose Source/GMod displays
+   (the idle sequence's first frame).  Since the runtime never plays `idle`
+   (AceGunFx only plays shoot/load on demand), the model sat in raw VVD space.
+   Fix (new opt-in `--rest-pose idle`, tools/asset-pipeline/s1convert.py +
+   gltf_export.py `rest_pose_clip`): the idle frame 0 pose is baked into the
+   mesh and used as the skeleton rest; every take is rebased so the rendered
+   result is unchanged.  `--rest-pose bind` (default) keeps the old output for
+   every other model, so this only changes the howitzers.
+
+Evidence (offline)
+------------------
+- Source render math: bone matrix B_k(t) = G_k(t) * bind_k^-1.  Skinning the
+  VVD with B(idle frame 0) reproduces the MDL hull bbox EXACTLY for
+  75mm/105mm/290mm (err 0.0) and ~= for 406mm (hull is slightly larger than the
+  VVD; the 406 idle pose is identity).  Python: tools/asset-pipeline modules.
+- The old howitzer_105mm FBX at rest is 130.7 x 51.9 x 19.6 (Source units) with
+  loadingtray1 at x +-7, y 29..44.6 (perpendicular to a body lying along X).
+  The regenerated FBX at rest has loadingtray1 y 29..44.6 in line with a body
+  lying along Y (Blender axis convention), i.e. attached at the rear.
+- Blender check on the regenerated howitzer_105mm FBX: rest pose == idle take
+  frame 0 == shoot take frame 0 (max vertex deviation 0.00000 cm); idle/shoot
+  frames 0/10/25/30/50/60/100 match the old asset when its takes are played
+  (max deviation 1.04 cm ~ 0.8%, from the FBX float/euler round-trip).
+- tools/asset-pipeline/validate_output.py --fbx-materials: 8 vmdl, 32 smd,
+  1 vmat, errors=0 warnings=0.  tools/asset-pipeline/selftest.py: SELFTEST OK.
+- VMDL files are byte-identical to the previously shipped ones; only the 8 FBX
+  files changed (howitzer_<cal>_bp0_m0.fbx).
+
+Remaining gaps
+--------------
+- Not verified live in s&box (s&box is not installed on this machine).  The
+  rest-pose rebase is verified offline only.
+- The 406mm FBX is regenerated but effectively unchanged (idle == bind).
+- Other skinned gun models keep the bind rest pose by default; if they also
+  have idle != bind they will show the same raw-VVD rest issue.  Only the
+  howitzers were regenerated here.
+- Bodygroup/attachment/muzzle placement was not re-probed.
+
+Round 2 (reopened task-3): per-bone-group verification and honest renders
+--------------------------------------------------------------------------
+Convention settled: Source bone matrix B_k(t) = G_k(t) * poseToBone_k with
+poseToBone = inverse bind (checked: G_k(bind) * poseToBone_k == identity exactly
+for every bone of 105mm and 406mm, max error 0.000).
+
+Per-bone-group check in Source space (tools script /tmp/group_compare.py: reads
+the exported glTF, undoes the baked pre-rotation, groups vertices by joint and
+compares against B_k(idle frame 0) * VVD from the ACE MDL):
+  105mm: static_prop/barrel/slider/htch/glider/loadingtray1 - all groups
+         max error 0.0 (exact bbox match)
+  406mm: static_prop/barrel/breech/lock - all groups max error 0.0
+So the shipped rest pose reproduces the Source idle-0 rendered layout per bone
+group, not just the overall hull bbox.  In that layout every part is attached:
+  105mm barrel x[-29.3,101.5]; loadingtray1 x[-44.6,-29.0] (abuts the barrel
+  rear); slider x[-5.6,5.6]; htch x[-1.4,0.7]; glider x[-5.0,5.0] (recoil parts
+  at the breech); all y within +-7.3.
+  406mm barrel x[-117.0,387.0]; static_prop x[-170.2,94.2]; breech x[-119.7,
+  -111.7]; lock x[-136.5,-98.4].
+
+Why earlier renders were misleading: they were orthographic views after
+canonicalising each model by its bbox axes (longest axis -> X, etc.), which
+re-orients parts independently of the gun's real frame and made the 406 look
+like a crossing X.  New renders are rendered directly in Source coordinates
+(Z up, gun along X, identity axis import), perspective camera, ground plane,
+one colour per bone group:
+  assets-src/renders/howitzer/howitzer_<caliber>_{hero,side,front,top}.png
+  (8 calibers x 4 views)
+
+Note on Blender as a judge: importing this FBX into Blender does NOT reproduce
+the Source-space layout (e.g. Blender shows the glider offset from the barrel),
+because Blender's FBX importer rebuilds bone rest transforms from its own bone
+convention (head/tail/roll) instead of the FBX node transforms, so the armature
+rest no longer cancels the inverse bind matrices.  Measured on 105mm: raw mesh
+extent y 17.1 vs armature-evaluated y 51.9.  Blender's FBX view is therefore not
+a reliable proxy for s&box ModelDoc; the Source-space glTF check above is.

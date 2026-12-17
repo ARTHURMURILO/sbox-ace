@@ -1,0 +1,323 @@
+// ACE HUD overlay: compact active-tool chip (bottom-left) + slim aim readout
+// next to the crosshair for aimed guns, crates and missile racks. Uses the
+// stock S&box HUD language: dark translucent neutral, Inter, one blue accent,
+// warm/red only for heat/state. Loaded by AceHudPanel.
+.ace-hud
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	font-family: Inter;
+	font-size: 11px;
+	font-weight: 500;
+	color: #eef1f5;
+
+	IconPanel
+	{
+		font-family: "Material Symbols Outlined";
+	}
+
+	Label
+	{
+		color: inherit;
+	}
+
+	.hidden
+	{
+		display: none;
+	}
+
+	.hud-tool-strip
+	{
+		position: absolute;
+		left: 24px;
+		bottom: 24px;
+		max-width: 380px;
+		flex-direction: row;
+		align-items: center;
+		gap: 5px;
+		padding: 5px 10px 5px 8px;
+		background-color: rgba( 20, 22, 26, 0.78 );
+		border: 1px solid rgba( 255, 255, 255, 0.12 );
+		border-radius: 6px;
+		backdrop-filter: blur( 8px );
+		box-shadow: 0 4px 14px rgba( 0, 0, 0, 0.24 );
+
+		.strip-icon
+		{
+			width: 16px;
+			flex-shrink: 0;
+			font-size: 14px;
+			line-height: 16px;
+			text-align: center;
+			color: #8fb6ff;
+		}
+
+		.strip-brand
+		{
+			flex-shrink: 0;
+			font-size: 10.5px;
+			font-weight: 700;
+			color: #9fc0ff;
+		}
+
+		.strip-title
+		{
+			min-width: 0;
+			font-size: 11.5px;
+			font-weight: 500;
+			color: #eef1f5;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+
+	.hud-aim
+	{
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		margin-left: 38px;
+		width: 232px;
+		flex-direction: column;
+		overflow: hidden;
+		background-color: rgba( 20, 22, 26, 0.86 );
+		border: 1px solid rgba( 255, 255, 255, 0.12 );
+		border-radius: 8px;
+		backdrop-filter: blur( 10px );
+		box-shadow: 0 8px 24px rgba( 0, 0, 0, 0.32 );
+		opacity: 0;
+		transform: translateY( 4px );
+		transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+
+		&.visible
+		{
+			opacity: 1;
+			transform: translateY( 0px );
+		}
+
+		.aim-head
+		{
+			flex-direction: column;
+			gap: 1px;
+			padding: 8px 10px 5px;
+		}
+
+		.aim-title-row
+		{
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.aim-title
+		{
+			flex-grow: 1;
+			min-width: 0;
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 1.2;
+			color: #f5f7fa;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.aim-badge
+		{
+			flex-shrink: 0;
+			min-width: 48px;
+			padding: 2px 6px;
+			border-radius: 10px;
+			background-color: rgba( 126, 176, 255, 0.16 );
+			border: 1px solid rgba( 126, 176, 255, 0.28 );
+			font-size: 9.5px;
+			font-weight: 700;
+			line-height: 12px;
+			letter-spacing: 0.3px;
+			text-align: center;
+			color: #a9c8ff;
+			white-space: nowrap;
+		}
+
+		.aim-badge.warn
+		{
+			background-color: rgba( 255, 195, 107, 0.14 );
+			border-color: rgba( 255, 195, 107, 0.34 );
+			color: #ffd18c;
+		}
+
+		.aim-badge.danger
+		{
+			background-color: rgba( 255, 143, 131, 0.14 );
+			border-color: rgba( 255, 143, 131, 0.36 );
+			color: #ffada3;
+		}
+
+		.aim-sub
+		{
+			font-size: 10px;
+			line-height: 1.3;
+			color: #98a1ad;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.aim-ammo-row
+		{
+			flex-direction: row;
+			align-items: baseline;
+			gap: 6px;
+			padding: 2px 10px 6px;
+		}
+
+		.aim-ammo-value
+		{
+			font-size: 22px;
+			font-weight: 700;
+			line-height: 1;
+			letter-spacing: -0.3px;
+			color: #f5f7fa;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+			flex-shrink: 0;
+
+			&.compact
+			{
+				font-size: 18px;
+			}
+
+			&.condensed
+			{
+				font-size: 15px;
+			}
+
+			&.tiny
+			{
+				font-size: 13px;
+			}
+		}
+
+		.aim-ammo-unit
+		{
+			font-size: 10px;
+			color: #9aa3af;
+			white-space: nowrap;
+			flex-shrink: 0;
+		}
+
+		.aim-ammo-note
+		{
+			margin-left: auto;
+			align-self: center;
+			min-width: 28px;
+			padding: 1px 6px;
+			border-radius: 10px;
+			background-color: rgba( 126, 176, 255, 0.14 );
+			border: 1px solid rgba( 126, 176, 255, 0.24 );
+			font-size: 9.5px;
+			font-weight: 600;
+			line-height: 13px;
+			text-align: center;
+			color: #a9c8ff;
+			white-space: nowrap;
+		}
+
+		.aim-stats
+		{
+			flex-direction: row;
+			gap: 6px;
+			padding: 7px 10px;
+			border-top: 1px solid rgba( 255, 255, 255, 0.07 );
+		}
+
+		.aim-stat
+		{
+			flex-grow: 1;
+			min-width: 0;
+			flex-direction: column;
+			gap: 1px;
+		}
+
+		.aim-stat-label
+		{
+			font-size: 10px;
+			line-height: 1.25;
+			color: #8f98a4;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.aim-stat-value
+		{
+			font-size: 11.5px;
+			font-weight: 600;
+			line-height: 1.3;
+			color: #eef1f5;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		.aim-temp
+		{
+			flex-direction: column;
+			gap: 4px;
+			padding: 7px 10px 8px;
+			border-top: 1px solid rgba( 255, 255, 255, 0.07 );
+		}
+
+		.aim-temp-top
+		{
+			flex-direction: row;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 8px;
+		}
+
+		.aim-temp-label
+		{
+			font-size: 10px;
+			color: #8f98a4;
+		}
+
+		.aim-temp-value
+		{
+			font-size: 10px;
+			font-weight: 600;
+			color: #dfe4ea;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.aim-meter
+		{
+			width: 100%;
+			height: 4px;
+			border-radius: 2px;
+			overflow: hidden;
+			background-color: rgba( 255, 255, 255, 0.12 );
+		}
+
+		.aim-meter-fill
+		{
+			height: 4px;
+			border-radius: 2px;
+			background-color: #7fb0ff;
+		}
+
+		.aim-meter-fill.hot
+		{
+			background-color: #ffc36b;
+		}
+
+		.aim-meter-fill.danger
+		{
+			background-color: #ff8f83;
+		}
+	}
+}

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Thin wrapper around the sbox-cli that ships inside the S&box installation.
+# Linux/macOS only. Set SBOX_ENGINE to override discovery.
+set -euo pipefail
+
+find_engine() {
+	local candidate
+	for candidate in "${SBOX_ENGINE:-}" "${FACEPUNCH_ENGINE:-}" \
+		"$HOME/.local/share/Steam/steamapps/common/sbox"; do
+		if [ -n "$candidate" ] && [ -x "$candidate/sbox-dev" ] && [ -f "$candidate/bin/managed/sbox-cli.dll" ]; then
+			printf '%s\n' "$candidate"
+			return 0
+		fi
+	done
+
+	# Last resort: look in the usual Steam library roots.
+	if command -v find >/dev/null 2>&1; then
+		candidate="$(find -L /mnt "$HOME/.local/share/Steam" -maxdepth 7 -type f -name sbox-dev 2>/dev/null | head -n 1 || true)"
+		if [ -n "$candidate" ]; then
+			dirname "$candidate"
+			return 0
+		fi
+	fi
+
+	return 1
+}
+
+if ! ENGINE="$(find_engine)"; then
+	echo "sbox-cli wrapper: S&box installation not found. Set SBOX_ENGINE to the folder containing sbox-dev." >&2
+	exit 1
+fi
+
+DOTNET="$ENGINE/bin/dotnet/dotnet"
+CLI="$ENGINE/bin/managed/sbox-cli.dll"
+if [ ! -x "$DOTNET" ] || [ ! -f "$CLI" ]; then
+	echo "sbox-cli wrapper: bundled dotnet or sbox-cli is missing under $ENGINE" >&2
+	exit 1
+fi
+
+exec "$DOTNET" "$CLI" "$@"

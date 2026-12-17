@@ -1,0 +1,3976 @@
+{
+  "summary": {
+    "gun_definitions": 86,
+    "unique_models": 72,
+    "models_present_in_ace": 71,
+    "models_missing": [
+      "models/weapons/w_rocket_launcher.mdl"
+    ],
+    "models_missing_muzzle": [],
+    "models_with_muzzle2_longbarrel": [
+      "models/machinegun/machinegun_20mm_compact.mdl",
+      "models/machinegun/machinegun_30mm_compact.mdl",
+      "models/machinegun/machinegun_40mm_compact.mdl"
+    ],
+    "all_present_have_sequences": true,
+    "sequence_sets": {
+      "idle,shoot,load": 44,
+      "idle,shoot": 14,
+      "idle,shoot,newmag": 4,
+      "Idle": 1,
+      "idle": 8
+    },
+    "bone_count_distribution": {
+      "3": 20,
+      "2": 7,
+      "13": 8,
+      "7": 13,
+      "5": 11,
+      "11": 3,
+      "1": 9
+    },
+    "priority_models": [
+      "models/autocannon/autocannon_20mm.mdl",
+      "models/tankgun/tankgun_100mm.mdl",
+      "models/tankgun_new/tankgun_100mm.mdl",
+      "models/tankgun/tankgun_al_100mm.mdl",
+      "models/tankgun/tankgun_short_75mm.mdl",
+      "models/machinegun/machinegun_762mm.mdl",
+      "models/machinegun/machinegun_30mm_compact.mdl",
+      "models/howitzer/howitzer_105mm.mdl",
+      "models/mortar/mortar_120mm.mdl",
+      "models/launcher/40mmgl.mdl"
+    ],
+    "priority_reasons": {
+      "models/autocannon/autocannon_20mm.mdl": "spike sample; 20mmAC/25mmAC; autocannon class",
+      "models/tankgun/tankgun_100mm.mdl": "100mmC; the gun used by current ACE combat runtime probes",
+      "models/tankgun_new/tankgun_100mm.mdl": "100mmBAL/100mmSBC; newer breech/autoloader tank gun model",
+      "models/tankgun/tankgun_al_100mm.mdl": "100mmAL; autoloader with 7 bones",
+      "models/tankgun/tankgun_short_75mm.mdl": "75mmSC; short-cannon class",
+      "models/machinegun/machinegun_762mm.mdl": "7.62mmMG/7.92mmATR; uses 'newmag' reload sequence",
+      "models/machinegun/machinegun_30mm_compact.mdl": "30mmHMG; long-barrel class -> muzzle2 attachment via bodygroup",
+      "models/howitzer/howitzer_105mm.mdl": "105mmHW; howitzer class, 7 bones",
+      "models/mortar/mortar_120mm.mdl": "120mmM; 1 bone, only 'idle' sequence (no shoot/load playback)",
+      "models/launcher/40mmgl.mdl": "40mmCL/40mmGL/60mmFGL; three gun definitions share one model"
+    },
+    "consumer_evidence": {
+      "acf_gun_init_muzzle": "lua/entities/acf_gun/init.lua:322-336 and 600-610: GetAttachment(LookupAttachment('muzzle')); bodygroup longbarrel uses class longbarrel.newpos when bodygroup index==submodel",
+      "acf_gun_fire_origin": "lua/entities/acf_gun/init.lua:993-1008: LocalToWorld(self.Muzzle) is the projectile origin; direction is GetForward(), not attachment rotation",
+      "acf_gun_sequences": "lua/entities/acf_gun/cl_init.lua:17-18,60-83: LookupSequence('shoot') and LookupSequence('load'), played with SetCycle/PlaybackRate on fire/reload",
+      "current_sbox_runtime": "packages/ace/Assets/ace/combat/AceGun.csx: MuzzleOffset [Property] default (60,0,0); fire origin = WorldPosition + WorldRotation*MuzzleOffset; no attachment API use yet"
+    }
+  },
+  "models": [
+    {
+      "model": "models/autocannon/autocannon_20mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmAC",
+        "25mmAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": true,
+      "priority_reason": "spike sample; 20mmAC/25mmAC; autocannon class",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "revolver"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            66.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            66.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/autocannon_20mm_compact.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmHAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "barrel"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            0.0,
+            0.0,
+            55.0
+          ],
+          "local_angles": [
+            90.0,
+            -90.0,
+            0.0
+          ],
+          "model_position": [
+            55.0,
+            -0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/autocannon_30mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "30mmAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "revolver"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            84.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/autocannon_30mm_compact.mdl",
+      "exists": true,
+      "gun_ids": [
+        "30mmHAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "barrel"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            0.0,
+            0.0,
+            70.0
+          ],
+          "local_angles": [
+            90.0,
+            -90.0,
+            0.0
+          ],
+          "model_position": [
+            70.0,
+            -0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/autocannon_40mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "40mmAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "revolver"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            96.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            96.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/autocannon_40mm_compact.mdl",
+      "exists": true,
+      "gun_ids": [
+        "40mmHAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "barrel"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            0.0,
+            0.0,
+            80.0
+          ],
+          "local_angles": [
+            90.0,
+            -90.0,
+            0.0
+          ],
+          "model_position": [
+            80.0,
+            -0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/autocannon_50mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "50mmAC"
+      ],
+      "gun_classes": [
+        "AC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "revolver"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            120.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            120.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/semiautocannon_25mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "25mmSA"
+      ],
+      "gun_classes": [
+        "SA"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "smdimport01",
+        "barrel01",
+        "static_prop",
+        "smdimport06",
+        "smdimport07",
+        "smdimport08",
+        "smdimport04",
+        "smdimport05",
+        "smdimport03",
+        "smdimport",
+        "smdimport02",
+        "Mag",
+        "Mag01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            44.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            44.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/semiautocannon_37mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "37mmSA"
+      ],
+      "gun_classes": [
+        "SA"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "smdimport01",
+        "barrel01",
+        "static_prop",
+        "smdimport06",
+        "smdimport07",
+        "smdimport08",
+        "smdimport04",
+        "smdimport05",
+        "smdimport03",
+        "smdimport",
+        "smdimport02",
+        "Mag",
+        "Mag01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            65.12,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            65.12,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/semiautocannon_45mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "45mmSA"
+      ],
+      "gun_classes": [
+        "SA"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "smdimport01",
+        "barrel01",
+        "static_prop",
+        "smdimport06",
+        "smdimport07",
+        "smdimport08",
+        "smdimport04",
+        "smdimport05",
+        "smdimport03",
+        "smdimport",
+        "smdimport02",
+        "Mag",
+        "Mag01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            79.2,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            79.2,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/semiautocannon_57mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "57mmSA"
+      ],
+      "gun_classes": [
+        "SA"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "smdimport01",
+        "barrel01",
+        "static_prop",
+        "smdimport06",
+        "smdimport07",
+        "smdimport08",
+        "smdimport04",
+        "smdimport05",
+        "smdimport03",
+        "smdimport",
+        "smdimport02",
+        "Mag",
+        "Mag01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            109.12,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            109.12,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/autocannon/semiautocannon_76mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "76mmSA"
+      ],
+      "gun_classes": [
+        "SA"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "smdimport01",
+        "barrel01",
+        "static_prop",
+        "smdimport06",
+        "smdimport07",
+        "smdimport08",
+        "smdimport04",
+        "smdimport05",
+        "smdimport03",
+        "smdimport",
+        "smdimport02",
+        "Mag",
+        "Mag01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            167.2,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            90.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            167.2,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_105mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "105mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": true,
+      "priority_reason": "105mmHW; howitzer class, 7 bones",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            64.992,
+            0.0,
+            -3.385
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0003,
+            -101.0815,
+            -1.0838
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_122mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "122mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            75.552,
+            0.0,
+            -3.935
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0004,
+            -117.5054,
+            -1.2599
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_155mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "155mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            96.0,
+            -0.0,
+            -5.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0005,
+            -149.308,
+            -1.6009
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_203mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "203mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            125.76,
+            0.0,
+            -6.55
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0006,
+            -195.5935,
+            -2.0972
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_240mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "240mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            148.608,
+            0.0,
+            -7.74
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0007,
+            -231.1288,
+            -2.4782
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_290mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "290mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            179.52,
+            0.0,
+            -9.35
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0009,
+            -279.206,
+            -2.9937
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_406mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "406mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slide",
+        "breech",
+        "lock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            88.0,
+            90.0
+          ],
+          "model_position": [
+            388.36,
+            -0.0001,
+            0.0001
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/howitzer/howitzer_75mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "75mmHW"
+      ],
+      "gun_classes": [
+        "HW"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "slider",
+        "htch",
+        "glider",
+        "loadingtray1",
+        "loadingtray2"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            46.08,
+            0.0,
+            -2.4
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            -0.0002,
+            -71.6678,
+            -0.7684
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/launcher/20mmgl.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmGL"
+      ],
+      "gun_classes": [
+        "GL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "chambers"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            0.0,
+            19.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            90.0
+          ],
+          "model_position": [
+            19.0,
+            0.0002,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/launcher/20mmsl.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmSL"
+      ],
+      "gun_classes": [
+        "SL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "smdimport"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            -0.0,
+            5.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            90.0
+          ],
+          "model_position": [
+            5.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/launcher/40mmgl.mdl",
+      "exists": true,
+      "gun_ids": [
+        "40mmCL",
+        "40mmGL",
+        "60mmFGL"
+      ],
+      "gun_classes": [
+        "FGL",
+        "GL",
+        "SL"
+      ],
+      "priority": true,
+      "priority_reason": "40mmCL/40mmGL/60mmFGL; three gun definitions share one model",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "chambers"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            0.0,
+            19.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            90.0
+          ],
+          "model_position": [
+            19.0,
+            0.0002,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/launcher/40mmsl.mdl",
+      "exists": true,
+      "gun_ids": [
+        "40mmSL"
+      ],
+      "gun_classes": [
+        "SL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 2,
+      "bone_names": [
+        "static_prop",
+        "smdimport"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            90.0
+          ],
+          "model_position": [
+            5.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_127mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "12.7mmMG"
+      ],
+      "gun_classes": [
+        "MG"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "cover",
+        "flap",
+        "belt",
+        "bolt"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            37.1,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            37.1382,
+            0.0,
+            -0.0746
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "newmag"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_145mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "14.5mmATR",
+        "14.5mmMG"
+      ],
+      "gun_classes": [
+        "ATR",
+        "MG"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "cover",
+        "flap",
+        "belt",
+        "bolt"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            39.75,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            39.791,
+            0.0,
+            -0.08
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "newmag"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_20mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmATR",
+        "20mmMG"
+      ],
+      "gun_classes": [
+        "ATR",
+        "MG"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "cover",
+        "flap",
+        "belt",
+        "bolt"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            53.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            53.0546,
+            0.0,
+            -0.1066
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "newmag"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_20mm_compact.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmHMG"
+      ],
+      "gun_classes": [
+        "HMG"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": true,
+      "bones_count": 11,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "Cylinder013",
+        "cannon",
+        "151-20",
+        "cannon2",
+        "cannon3",
+        "cannon1",
+        "barrel_long",
+        "shells",
+        "ammobox01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            -5.0,
+            0.0,
+            0.02
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            30.9333,
+            -0.02,
+            0.0
+          ]
+        },
+        {
+          "name": "muzzle2",
+          "parent_bone": "barrel",
+          "local_position": [
+            34.0,
+            0.0,
+            0.15
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            69.9333,
+            -0.15,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": true,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_30mm_compact.mdl",
+      "exists": true,
+      "gun_ids": [
+        "30mmHMG",
+        "30mmHMGShort"
+      ],
+      "gun_classes": [
+        "HMG"
+      ],
+      "priority": true,
+      "priority_reason": "30mmHMG; long-barrel class -> muzzle2 attachment via bodygroup",
+      "needs_longbarrel_attachment": true,
+      "bones_count": 11,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "Cylinder013",
+        "cannon",
+        "151-20",
+        "cannon2",
+        "cannon3",
+        "cannon1",
+        "barrel_long",
+        "shells",
+        "ammobox01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            -6.75,
+            0.0,
+            0.027
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            41.76,
+            -0.027,
+            0.0
+          ]
+        },
+        {
+          "name": "muzzle2",
+          "parent_bone": "barrel",
+          "local_position": [
+            45.9,
+            0.0,
+            0.2025
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            94.41,
+            -0.2025,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": true,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_40mm_compact.mdl",
+      "exists": true,
+      "gun_ids": [
+        "40mmHMG",
+        "40mmHMGShort"
+      ],
+      "gun_classes": [
+        "HMG"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": true,
+      "bones_count": 11,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "Cylinder013",
+        "cannon",
+        "151-20",
+        "cannon2",
+        "cannon3",
+        "cannon1",
+        "barrel_long",
+        "shells",
+        "ammobox01"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            -8.25,
+            0.0,
+            0.033
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            51.04,
+            -0.033,
+            0.0
+          ]
+        },
+        {
+          "name": "muzzle2",
+          "parent_bone": "barrel",
+          "local_position": [
+            56.1,
+            0.0,
+            0.2475
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            115.39,
+            -0.2475,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": true,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/machinegun/machinegun_762mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "7.62mmMG",
+        "7.92mmATR"
+      ],
+      "gun_classes": [
+        "ATR",
+        "MG"
+      ],
+      "priority": true,
+      "priority_reason": "7.62mmMG/7.92mmATR; uses 'newmag' reload sequence",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "cover",
+        "flap",
+        "belt",
+        "bolt"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            26.5,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            26.5273,
+            0.0,
+            -0.0533
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "newmag"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/missiles/blackjellypod.mdl",
+      "exists": true,
+      "gun_ids": [
+        "40mmFGL"
+      ],
+      "gun_classes": [
+        "FGL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            6.0,
+            0.0,
+            3.2
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            6.0,
+            0.0,
+            3.2
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "Idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": true
+    },
+    {
+      "model": "models/mortar/mortar_120mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "120mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": true,
+      "priority_reason": "120mmM; 1 bone, only 'idle' sequence (no shoot/load playback)",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            24.0226,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_150mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "150mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            75.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            30.0282,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_200mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "200mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            100.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            40.0376,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_280mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "280mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            140.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            56.0526,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_300mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "380mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            140.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            56.0526,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_50mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "50mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            20.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            8.0075,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_60mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "60mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            30.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            12.0113,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/mortar/mortar_80mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "80mmM"
+      ],
+      "gun_classes": [
+        "MO"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 1,
+      "bone_names": [
+        "static_prop"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            40.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            16.015,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle"
+      ],
+      "animation_count": 1,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/rotarycannon/kw/14_5mmrac.mdl",
+      "exists": true,
+      "gun_ids": [
+        "14.5mmRAC"
+      ],
+      "gun_classes": [
+        "RAC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "Chassis",
+        "Cyl_Default_BarrelBrace",
+        "Cyl_Revolver_BarrelBrace",
+        "Cyl_Flashhider_Full",
+        "Cyl_Flashhider_Slot",
+        "Cyl_Gau-8_Style",
+        "Cyl_GSH-6-030",
+        "Tri_Default_BarrelBrace",
+        "Tri_Flashhider_Full",
+        "Tri_Flashhider_Slot",
+        "6_Barrels",
+        "3_Barrels",
+        "Mount"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "Chassis",
+          "local_position": [
+            0.0,
+            -43.21,
+            1.2597
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            0.0,
+            -43.21,
+            1.2597
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/rotarycannon/kw/20mmrac.mdl",
+      "exists": true,
+      "gun_ids": [
+        "20mmRAC"
+      ],
+      "gun_classes": [
+        "RAC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "Chassis",
+        "Cyl_Default_BarrelBrace",
+        "Cyl_Revolver_BarrelBrace",
+        "Cyl_Flashhider_Full",
+        "Cyl_Flashhider_Slot",
+        "Cyl_Gau-8_Style",
+        "Cyl_GSH-6-030",
+        "Tri_Default_BarrelBrace",
+        "Tri_Flashhider_Full",
+        "Tri_Flashhider_Slot",
+        "6_Barrels",
+        "3_Barrels",
+        "Mount"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "Chassis",
+          "local_position": [
+            0.0,
+            -59.6,
+            1.7375
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            0.0,
+            -59.6,
+            1.7375
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/rotarycannon/kw/30mmrac.mdl",
+      "exists": true,
+      "gun_ids": [
+        "30mmRAC"
+      ],
+      "gun_classes": [
+        "RAC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 13,
+      "bone_names": [
+        "Chassis",
+        "Cyl_Default_BarrelBrace",
+        "Cyl_Revolver_BarrelBrace",
+        "Cyl_Flashhider_Full",
+        "Cyl_Flashhider_Slot",
+        "Cyl_Gau-8_Style",
+        "Cyl_GSH-6-030",
+        "Tri_Default_BarrelBrace",
+        "Tri_Flashhider_Full",
+        "Tri_Flashhider_Slot",
+        "6_Barrels",
+        "3_Barrels",
+        "Mount"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "Chassis",
+          "local_position": [
+            0.0,
+            -89.4,
+            2.6062
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            0.0,
+            -89.4,
+            2.6062
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot"
+      ],
+      "animation_count": 2,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_100mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "100mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": true,
+      "priority_reason": "100mmC; the gun used by current ACE combat runtime probes",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            138.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            173.25,
+            -0.0164,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_120mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "120mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            165.6,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            207.9,
+            -0.0197,
+            -0.0001
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_140mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "140mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            193.2,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            242.55,
+            -0.023,
+            -0.0001
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_170mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "170mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            193.2,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            242.55,
+            -0.023,
+            -0.0001
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_37mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "37mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            51.06,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            64.1025,
+            -0.0061,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_50mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "50mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            69.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            86.625,
+            -0.0082,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_75mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "75mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            103.5,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            129.9375,
+            -0.0123,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_85mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "85mmC"
+      ],
+      "gun_classes": [
+        "C"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            116.955,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            143.3925,
+            -0.0,
+            0.0123
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_al_100mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "100mmAL"
+      ],
+      "gun_classes": [
+        "AL"
+      ],
+      "priority": true,
+      "priority_reason": "100mmAL; autoloader with 7 bones",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock",
+        "loader",
+        "piston",
+        "arm",
+        "round"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            146.2,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            146.2,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_al_120mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "120mmAL"
+      ],
+      "gun_classes": [
+        "AL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock",
+        "loader",
+        "piston",
+        "arm",
+        "round"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            175.44,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            175.44,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_al_140mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "140mmAL"
+      ],
+      "gun_classes": [
+        "AL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock",
+        "loader",
+        "piston",
+        "arm",
+        "round"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            204.68,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            204.68,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_al_170mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "170mmAL"
+      ],
+      "gun_classes": [
+        "AL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock",
+        "loader",
+        "piston",
+        "arm",
+        "round"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            247.6628,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            247.6628,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_al_50mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "50mmAL"
+      ],
+      "gun_classes": [
+        "AL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock",
+        "loader",
+        "piston",
+        "arm",
+        "round"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            73.1,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            73.1,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_al_75mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "75mmAL"
+      ],
+      "gun_classes": [
+        "AL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 7,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock",
+        "loader",
+        "piston",
+        "arm",
+        "round"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "static_prop",
+          "local_position": [
+            109.65,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            109.65,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_100mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "100mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            95.25,
+            -0.0164,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_120mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "120mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            86.4,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            128.7,
+            -0.0197,
+            -0.0001
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_140mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "140mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            119.25,
+            -0.0164,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_170mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "170mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            84.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            119.25,
+            -0.0164,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_37mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "37mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            8.214,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            21.2565,
+            -0.0061,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_50mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "50mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            15.0,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            32.625,
+            -0.0082,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_75mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "75mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": true,
+      "priority_reason": "75mmSC; short-cannon class",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            33.75,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            60.1875,
+            -0.0123,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun/tankgun_short_85mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "85mmSC"
+      ],
+      "gun_classes": [
+        "SC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 3,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breechblock"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            38.1375,
+            0.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "model_position": [
+            64.575,
+            -0.0123,
+            -0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun_new/tankgun_100mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "100mmBAL",
+        "100mmSBC"
+      ],
+      "gun_classes": [
+        "AL",
+        "SBC"
+      ],
+      "priority": true,
+      "priority_reason": "100mmBAL/100mmSBC; newer breech/autoloader tank gun model",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breech",
+        "breechblock",
+        "blender_implicit"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            -175.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            -24.0,
+            -175.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun_new/tankgun_120mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "120mmBAL",
+        "120mmSBC"
+      ],
+      "gun_classes": [
+        "AL",
+        "SBC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breech",
+        "breechblock",
+        "blender_implicit"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            -210.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            -24.0,
+            -210.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun_new/tankgun_140mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "140mmBAL",
+        "140mmSBC"
+      ],
+      "gun_classes": [
+        "AL",
+        "SBC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breech",
+        "breechblock",
+        "blender_implicit"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            -245.0,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            -24.0,
+            -245.0,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun_new/tankgun_170mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "170mmBAL",
+        "170mmSBC"
+      ],
+      "gun_classes": [
+        "AL",
+        "SBC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breech",
+        "breechblock",
+        "blender_implicit"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            -297.5,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            -24.0,
+            -297.5,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun_new/tankgun_50mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "50mmBAL",
+        "50mmSBC"
+      ],
+      "gun_classes": [
+        "AL",
+        "SBC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breech",
+        "breechblock",
+        "blender_implicit"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            -82.0312,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            -24.0,
+            -82.0312,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/tankgun_new/tankgun_75mm.mdl",
+      "exists": true,
+      "gun_ids": [
+        "75mmBAL",
+        "75mmSBC"
+      ],
+      "gun_classes": [
+        "AL",
+        "SBC"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false,
+      "bones_count": 5,
+      "bone_names": [
+        "static_prop",
+        "barrel",
+        "breech",
+        "breechblock",
+        "blender_implicit"
+      ],
+      "attachments": [
+        {
+          "name": "muzzle",
+          "parent_bone": "barrel",
+          "local_position": [
+            0.0,
+            -131.25,
+            0.0
+          ],
+          "local_angles": [
+            0.0,
+            -0.0,
+            -90.0
+          ],
+          "model_position": [
+            -24.0,
+            -131.25,
+            0.0
+          ]
+        }
+      ],
+      "attachment_names": [
+        "muzzle"
+      ],
+      "has_muzzle": true,
+      "has_muzzle2": false,
+      "sequences": [
+        "idle",
+        "shoot",
+        "load"
+      ],
+      "animation_count": 3,
+      "static_prop_flag": false
+    },
+    {
+      "model": "models/weapons/w_rocket_launcher.mdl",
+      "exists": false,
+      "gun_ids": [
+        "84mmAT4"
+      ],
+      "gun_classes": [
+        "RL"
+      ],
+      "priority": false,
+      "priority_reason": "",
+      "needs_longbarrel_attachment": false
+    }
+  ]
+}

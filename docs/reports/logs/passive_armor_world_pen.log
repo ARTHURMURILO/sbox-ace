@@ -1,0 +1,133 @@
+# Passive prop armor + world/map penetration + HE/blast passive targeting
+# Session 2026-12-16 ~21:07-21:12, live warm editor PID 325511 (host play, testing_scene).
+# NOTE: these probes ran after a hotload (tool callbacks had been dropped by script save);
+# direct TryFireFrom / AceCombatEffects calls were used. Cold-restart confirmation appended below
+# once the clean play verification completed.
+
+# 1) Plain rigidbody prop gets default RHA armor on first hit (ACE_Check/ACE_Activate).
+# Temp prop: 100x100x100 BoxCollider, Rigidbody mass 10kg, at (0,0,5000); 7.62mmMG AP
+# (prop=7.381 proj=5.619 cm), bare AceGun at (-300,0,5000) firing +X.
+fired=True err='' outcome=penetrated impacts=1
+  impact target=Temp_PassiveProp outcome=breach damage=1.03 kill=False penetrated=True cont=True healthAfter=729.99 armourAfter=0.066
+targetValid=True armor=True
+armor mat=RHA duct=0 armour=0.066/0.066 health=729.99/731.02 destroyed=False mass=10 area=193500
+# console: AceGun '7.62mmMG': passive RHA armor activated on 'Temp_PassiveProp'
+#   (armour=0.066mm health=731 mass=10kg area=193500cm2).
+#   (before: hit non-ACE ... shot stopped; now the same plain prop is armored, penetrated and damaged)
+
+# 2) 100mmC AP vs plain 40x40x40in, 5kg BoxCollider+Rigidbody prop at (0,0,5600).
+# Shot 1: passive armor 0.207mm / health 117; AP hit damage=81.631, continue=True, health=35.3.
+# Shot 2: AP hit damage=81.631 kill=True; destroyed=True; BoxCollider enabled=False.
+shot0 fired=True outcome=penetrated dmg=81.63 kill=False hp=35.33 arm=0.135
+shot1 fired=True outcome=penetrated dmg=81.63 kill=True hp=35.33 arm=0.135
+target valid=True armor=True destroyed=True colEnabled=False
+AceArmor 'Temp_KillProp2': KILLED by AP damage=81.631.
+AceArmor 'Temp_KillProp2': APKill debris chunks=0 (plate wreck hidden, debris carries the visual).
+# NOTE: debris chunks=0 in this hotloaded session even though AceDebrisProbe previously
+# passed live; re-checked after cold restart (see cold section).
+
+# 3) HE blast passive targeting (AceCombatEffects.CollectHeTargets plain-rigidbody pass).
+# Plain 20in, 1kg prop at (0,0,6230); DetonateHe(filler=3.3kg, frag=3.0kg) at (0,0,6200)
+# (30in away, clear LOS):
+damaged=1 propArmor=True armour=0.166/0.166 health=29.24/29.24 destroyed=True mass=1
+
+# 4) ACE_PenetrateGround analog on ACEGun.AceGun (reverse-trace thickness probe).
+# Static 20in-thick BoxCollider at (0,0,5000), gun at (-300,0,5000) firing +X:
+Temp_WorldGun762: fired=True err='' outcome=blocked impacts=0 endPos=-10,0,5000 round=747.5m/s
+Temp_WorldGun100: fired=True err='' outcome=miss impacts=0 endPos=20011.5,0,5000 round=461.1m/s
+# logs:
+AceGun '7.62mmMG': world/map hit 'Temp_WorldBox' at -10,0,5000; not penetrated (maxDig=3.34in); shot stopped.
+AceGun '100mmC': penetrated world 'Temp_WorldBox' thickness=20in maxDig=39.35in loss=0.51 exit=10,0,5000 remaining=8928in/s.
+# NOTE: outcome showed "miss" because the no-hit branch overwrote "penetrated" when no
+# impact records were added; patched to preserve "penetrated" (Verify) and re-checked cold.
+
+# 5) Map floor and Terrain (fixed points, independent of player view):
+# 7.62mmMG AP down at (300,300,500) -> map Collision 0 floor z=382:
+Temp_MapGun762: fired=True outcome=blocked impacts=0 endPos=300,300,382
+AceGun '7.62mmMG': world/map hit 'Collision 0' at 300,300,382; not penetrated (maxDig=3.34in); shot stopped.
+# 100mmC AP down at (320,300,500):
+Temp_MapGun100: fired=True outcome=blocked impacts=0 endPos=320,300,32
+AceGun '100mmC': penetrated world 'Collision 0' thickness=6in maxDig=39.35in loss=0.15 exit=320,300,376 remaining=15387.2in/s.
+AceGun '100mmC': world/map hit 'Collision 0' at 320,300,32; not penetrated (maxDig=31.69in); shot stopped.
+# 100mmC AP down at terrain point (2000,2000,200):
+Temp_TerrainGun100: fired=True outcome=blocked impacts=0 endPos=2000,2000,-1
+AceGun '100mmC': world/map hit 'Terrain' at 2000,2000,-1; not penetrated (maxDig=39.35in); shot stopped.
+# Terrain is a one-sided heightfield with no measurable back face; map Collision mesh
+# floors/walls are measurable and puncture when thickness < MaxDig (ACE GroundtoRHA formula).
+
+# 6) Dig budgets for loaded AP rounds (ground max dig, inches):
+7.62mmMG AP: 2.63in (live clamped loadout 3.34in); 20mmAC AP: 8.63in; 30mmHMG AP: 11.88in;
+40mmHMG AP: 14.95in; 100mmC AP: 39.35in (all from live AceInfo/AceDamageRoundConverter run).
+# So 20mm+ AP punctures the 6in map floor; 7.62mm does not (ACE-faithful thin-surface rule).
+
+# Cleanup: all Temp_* / ACE_Debris_* probes destroyed; no scene save; testing_scene.scene clean.
+
+# ============================ COLD-RESTART VERIFICATION ============================
+# Clean stop/play (host play, testing_scene; 1 player health=100 data=ok, 1 Hud/SpawnMenu,
+# rootObjects=720, script diagnostics 0, scene unchanged). All probes below ran in this
+# cold session and cleaned up after themselves; no scene save.
+# 2026-12-16 21:23-21:31.
+
+# A) Passive armor + kill + debris (cold):
+# 40in 5kg plain prop, 2x 100mmC AP:
+shot0 fired=True outcome=penetrated dmg=81.63 kill=False cont=True hp=35.33 arm=0.135
+shot1 fired=True outcome=penetrated dmg=81.63 kill=True cont=True hp=35.33 arm=0.135
+# with ModelRenderer + BoxCollider (edge2 40in, 5kg):
+targetValid=True destroyed=True rendererEnabled=False debrisCount=12
+AceDebris: spawned 12 chunks for killed 'Temp_ColdModelProp' (area=30960cm2 radius=20in).
+AceArmor 'Temp_ColdModelProp': APKill debris chunks=12 (plate wreck hidden, debris carries the visual).
+# (a probe prop without a ModelRenderer had world-size fallback 10in -> no debris; real props
+#  carry a ModelRenderer, so the wreck/debris path works. AceDebrisProbe-created plate also
+#  spawned 12 chunks in the same cold session.)
+
+# B) World / map / terrain penetration (cold):
+Temp_ColdWorldGun762: fired=True err='' outcome=blocked impacts=0 endPos=-10,0,7200
+Temp_ColdWorldGun100: fired=True err='' outcome=penetrated impacts=0 endPos=20011.5,0,7200
+Temp_ColdMapGun762: fired=True err='' outcome=blocked impacts=0 endPos=300,300,382
+Temp_ColdMapGun100: fired=True err='' outcome=blocked impacts=0 endPos=320,300,32
+Temp_ColdTerrainGun100: fired=True err='' outcome=blocked impacts=0 endPos=2000,2000,-1
+# logs:
+AceGun '7.62mmMG': world/map hit 'Temp_ColdWorldBox' at -10,0,7200; not penetrated (maxDig=3.34in); shot stopped.
+AceGun '100mmC': penetrated world 'Temp_ColdWorldBox' thickness=20in maxDig=39.35in loss=0.51 exit=10,0,7200 remaining=8928in/s.
+AceGun '7.62mmMG': world/map hit 'Collision 0' at 300,300,382; not penetrated (maxDig=3.34in); shot stopped.
+AceGun '100mmC': penetrated world 'Collision 0' thickness=6in maxDig=39.35in loss=0.15 exit=320,300,376 remaining=15387.2in/s.
+AceGun '100mmC': world/map hit 'Collision 0' at 320,300,32; not penetrated (maxDig=31.69in); shot stopped.
+AceGun '100mmC': world/map hit 'Terrain' at 2000,2000,-1; not penetrated (maxDig=39.35in); shot stopped.
+# The static-box 100mm outcome now correctly reports "penetrated" (the no-hit branch no
+# longer overwrites a prior world penetration with "miss"). Map 100mm punched the 6in
+# surface layer and was stopped by a second layer 344in lower.
+
+# C) HE blast passive targeting (cold):
+combat=True
+damaged=1 propArmor=True armour=0.166/0.166 health=29.24/29.24 destroyed=True mass=1
+# Plain 20in 1kg prop at 30in from a filler=3.3kg frag=3.0kg DetonateHe call; prop got
+# passive RHA armor and was destroyed. (Debris for a 20in prop is skipped: bounding
+# radius = 10in <= ACE MinBoundingRadiusInches, matching upstream debris-scale rule.)
+
+# ============================ PLAYER DAMAGE (direct shots) ============================
+# Installed in AceGun.csx: Player hits are intercepted before passive/armor/world code
+# and routed to ACE_SquishyDamage math (torso/head/arm/leg via secondary UseHitboxes trace
+# + citizen hitbox tags; fallback torso), then Player.OnDamage(DamageInfo) with attacker
+# resolved from Ownable/gun owner, Origin=gun muzzle, tags bullet (+explosion for HE/
+# HEAT/HESH direct hits). Stock Player.OnDamage handles health, flat Player.Armour,
+# PvP, godmode, spawn protection, damage indicators, death/ragdoll, and Vitals HUD.
+# AceArmor.TryActivatePassive and IsWorldHit both exclude Player; playerArmorComp=False.
+# Cold session, 7.62mmMG AP (prop=7.381 proj=5.619; muzzle 747.4 m/s), temp gun 110in in
+# front of the local player:
+TORSO: fired=True outcome=hit-player health=100->58.06 armour=0->0 valid=True
+HEAD:  fired=True outcome=hit-player health=100->3.63 armour=0->0 alive=True
+ARM:   fired=True outcome=hit-player health=100->76.20 armour=0->0 valid=True
+# (LEG target below the pelvis hit the torso hitbox from the elevated test gun; region
+#  mapping for leg is implemented from citizen tags but not independently measured.)
+AceGun '7.62mmMG': hit player 'Player' region=torso rawDamage=41.9 attacker='Player' health=100->58.1 armour=0->0 killed=False.
+AceGun '7.62mmMG': hit player 'Player' region=arm rawDamage=23.8 attacker='Player' health=100->76.2 armour=0->0 killed=False.
+AceGun '7.62mmMG': hit player 'Player' region=head rawDamage=96.4 attacker='Player' health=100->3.6 armour=0->0 killed=False.
+# Stock armour interplay (Player.Armour=50, torso hit):
+ARMOUR50: fired=True outcome=hit-player health=100 armour=8.06
+AceGun '7.62mmMG': hit player 'Player' region=torso rawDamage=41.9 attacker='Player' health=100->100 armour=50->8.1 killed=False.
+# ACE body armor thickness was deliberately not stacked on top of stock Player.Armour
+# (BodyArmorMm=0) so armour is not applied twice. Head region applies ACE x2.5 in the math;
+# the stock extra x2 Headshot tag is not added (so no 5x double dip).
+# Player health/armour restored to 100/0; temp gun destroyed; player never got AceArmor.
+# Not covered in this pass: HE/spall/mine/missile blast-only damage to players, player
+# penetration continuation, limb/leg explicit hit test, two-client PvP verification.

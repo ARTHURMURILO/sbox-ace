@@ -1,0 +1,234 @@
+{
+  "materials": {
+    "Alum": {
+      "ArmorMul": 0.33400000000000002,
+      "HEATMul": 5,
+      "NormMult": 0.69999999999999996,
+      "curve": 0.92000000000000004,
+      "desc": "Aluminum is normally used by AFVs or light constructions, as it provides significantly more protection for a given weight. It is more costly and prone to spalling though.",
+      "effectiveness": 0.83250000000000002,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "Alum",
+      "massMod": 0.33300000000000002,
+      "name": "Aluminum",
+      "resiliance": 1.1000000000000001,
+      "sname": "Aluminum",
+      "source_file": "lua/acf/shared/armor/aluminum.lua",
+      "spallmult": 1.2,
+      "spallresist": 1,
+      "year": 1955
+    },
+    "CHA": {
+      "ArmorMul": 1,
+      "NormMult": 0.80000000000000004,
+      "curve": 1,
+      "desc": "Despite of being heavier than RHA, Cast steel material provides more resiliance against damage than its rolled counterpart. Highly vulnerable to spalling.",
+      "effectiveness": 0.97999999999999998,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "CHA",
+      "massMod": 1.2,
+      "name": "Cast homogeneous Armor",
+      "resiliance": 0.40000000000000002,
+      "sname": "Cast",
+      "source_file": "lua/acf/shared/armor/cast.lua",
+      "spallmult": 2,
+      "spallresist": 1.0249999999999999,
+      "year": 1930
+    },
+    "Cer": {
+      "ArmorMul": 1.8,
+      "NormMult": 1.5,
+      "curve": 0.98999999999999999,
+      "desc": "Ceramic is usually used as a material to ensure shells do not penetrate due to its high penetration resistance. Due to its frailty it is usually only used as a backing and is not meant to take the brunt of damage. Do not let it get penetrated or it will shatter.",
+      "effectiveness": 2.0499999999999998,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "Cer",
+      "massMod": 1.2,
+      "name": "Ceramic",
+      "resiliance": 15,
+      "sname": "Ceramic",
+      "source_file": "lua/acf/shared/armor/ceramic.lua",
+      "spallmult": 3.5,
+      "spallresist": 1,
+      "year": 1955
+    },
+    "DU": {
+      "ArmorMul": 1,
+      "NormMult": 1,
+      "curve": 1.0600000000000001,
+      "desc": "Heavy yet extremely effective armor. Though costly, a slab of this can stop just about anything.\n Has some nasty secondary effects when penetrated. More effective at higher thicknesses.",
+      "effectiveness": 3,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "DU",
+      "massMod": 2.4300000000000002,
+      "name": "Depleted Uranium",
+      "resiliance": 0.90000000000000002,
+      "sname": "DU",
+      "source_file": "lua/acf/shared/armor/du.lua",
+      "spallmult": 3,
+      "spallresist": 1,
+      "year": 1970
+    },
+    "ERA": {
+      "APSensorFactor": 4,
+      "ArmorMul": 1,
+      "HEATList": {
+        "HEAT": true,
+        "HEATFS": true,
+        "THEAT": true,
+        "THEATFS": true
+      },
+      "HEATSensorFactor": 16,
+      "HEATeffectiveness": 8,
+      "HEATresiliance": 1,
+      "HEList": {
+        "Frag": true,
+        "HE": true,
+        "HESH": true
+      },
+      "IsExplosive": true,
+      "NCurve": 1,
+      "Neffectiveness": 0.25,
+      "NormMult": 1,
+      "Nresiliance": 1,
+      "Stopshock": true,
+      "curve": 0.94999999999999996,
+      "desc": "An explosive composite sandwiched between 2 plates. When penetrated the plate detonates damaging or even destroying the incoming shell degrading its performance. This material is heavy compared to RHA and unlike other materials, will damage anything near the detonation. Explosive rounds can make short work of this material.",
+      "effectiveness": 2.5,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "ERA",
+      "massMod": 2,
+      "name": "Explosive Reactive Armor",
+      "resiliance": 1,
+      "sname": "ERA",
+      "source_file": "lua/acf/shared/armor/era.lua",
+      "spallmult": 0,
+      "spallresist": 1,
+      "year": 1955
+    },
+    "RHA": {
+      "ArmorMul": 1,
+      "NormMult": 1,
+      "curve": 1,
+      "desc": "Simple, generic, but trusty steel. The standard armor everything else is compared to.",
+      "effectiveness": 1,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "RHA",
+      "massMod": 1,
+      "name": "Rolled homogeneous Armor",
+      "resiliance": 1,
+      "sname": "RHA",
+      "source_file": "lua/acf/shared/armor/rha.lua",
+      "spallmult": 1,
+      "spallresist": 1.1200000000000001,
+      "year": 1900
+    },
+    "Rub": {
+      "ArmorMul": 0.050000000000000003,
+      "Catchresiliance": 1.25,
+      "HEATeffectiveness": 3,
+      "HEATresiliance": 2,
+      "HEresiliance": 6,
+      "NormMult": 0.050000000000000003,
+      "Stopshock": true,
+      "curve": 0.93000000000000005,
+      "desc": "Another material that while useless against kinetic rounds, excels at stopping shaped charges and spall",
+      "effectiveness": 0.050000000000000003,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "Rub",
+      "massMod": 0.20000000000000001,
+      "name": "Rubber",
+      "resiliance": 0.69999999999999996,
+      "sname": "Rubber",
+      "source_file": "lua/acf/shared/armor/rubber.lua",
+      "spallmult": 0.01,
+      "spallresist": 0.14999999999999999,
+      "specialeffect": 20,
+      "year": 1955
+    },
+    "Texto": {
+      "ArmorMul": 0.23000000000000001,
+      "HEATeffectiveness": 1.2,
+      "HEATresiliance": 0.5,
+      "HEeffectiveness": 0.90000000000000002,
+      "HEresiliance": 0.75,
+      "NormMult": 0.5,
+      "curve": 0.93999999999999995,
+      "desc": "Fiberglass based material, this material provides decent protection agaisnt both chemical especially and kinetic rounds, while taking reduced damage from explosions.",
+      "effectiveness": 0.5,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "Texto",
+      "massMod": 0.34999999999999998,
+      "name": "Textolite",
+      "resiliance": 2,
+      "sname": "Textolite",
+      "source_file": "lua/acf/shared/armor/textolite.lua",
+      "spallmult": 0.69999999999999996,
+      "spallresist": 1,
+      "year": 1955
+    },
+    "Ti": {
+      "ArmorMul": 1,
+      "NormMult": 1,
+      "curve": 1,
+      "desc": "Lightweight and super resiliant. But E X P E N S I V E. 60% Lighter than RHA for a given thickness.\nUnlike aluminum works at high thicknesses but for a price.",
+      "effectiveness": 1.7,
+      "functions": [
+        "ArmorResolution"
+      ],
+      "has_ArmorResolution": true,
+      "has_GUI": false,
+      "id": "Ti",
+      "massMod": 0.60999999999999999,
+      "name": "Titanium",
+      "resiliance": 0.75,
+      "sname": "Titanium",
+      "source_file": "lua/acf/shared/armor/titanium.lua",
+      "spallmult": 0.69999999999999996,
+      "spallresist": 1,
+      "year": 1950
+    }
+  },
+  "meta": {
+    "generator": "tools/lua-extract/run.lua",
+    "note": "All fields of each ACE.ArmorTypes table. has_ArmorResolution is true because modules loaded with SERVER=true. Field names match ACE exactly.",
+    "repo_commit": "58f39fe7e4fb4de27ec74e53cbb5a294e02c18ae",
+    "schema": 1,
+    "server": true,
+    "source_files": [
+      "lua/acf/shared/armor/*.lua"
+    ]
+  }
+}

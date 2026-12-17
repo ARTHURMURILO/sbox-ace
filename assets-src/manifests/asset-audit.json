@@ -1,0 +1,166 @@
+{
+  "ace_root": "../ArmoredCombatExtended",
+  "acf_root": "/tmp/acf3",
+  "counts": {
+    "models": {
+      "vtx": 511,
+      "mdl": 510,
+      "vvd": 510,
+      "phy": 506
+    },
+    "materials": {
+      "vtf": 451,
+      "vmt": 364,
+      "png": 43
+    },
+    "sounds": {
+      "wav": 1422,
+      "mp3": 1014
+    },
+    "particles": {
+      "pcf": 6
+    }
+  },
+  "bytes": {
+    "models": 228089019,
+    "materials": 542701703,
+    "sounds": 709862259,
+    "particles": 244651,
+    "lua": 3123624
+  },
+  "total_asset_bytes": 1480897632,
+  "unique_models": 510,
+  "unique_vmt": 364,
+  "unique_vtf": 451,
+  "model_authors": {
+    "RDC": 394,
+    "RedDeadlyCreeper": 86,
+    "Mr Marty": 20,
+    "Agentgollem": 6,
+    "(untracked)": 2,
+    "KemGus": 1,
+    "Matt": 1
+  },
+  "model_acf3": {
+    "ace-only": 328,
+    "identical-to-acf3": 174,
+    "partly-acf3-different": 8
+  },
+  "material_files": 815,
+  "material_in_acf3": 347,
+  "material_acf3_identical": 277,
+  "sounds_by_dir": {
+    "ace_weapons": {
+      "files": 802,
+      "bytes": 30519125,
+      "authors": {
+        "Mr Marty": 802
+      },
+      "subjects": {
+        "Git 467: SWEPs Overhaul": 474,
+        "Rev 460: quality of life changes": 318,
+        "Git 479: Scalable ammos, javelin, tons of fixes and improvements": 10
+      }
+    },
+    "acf_engines": {
+      "files": 82,
+      "bytes": 59925278,
+      "authors": {
+        "RDC": 82
+      },
+      "subjects": {
+        "Create Base Version": 82
+      }
+    },
+    "acf_extra": {
+      "files": 1166,
+      "bytes": 502796595,
+      "authors": {
+        "RDC": 1055,
+        "RedDeadlyCreeper": 29
+      },
+      "subjects": {
+        "Create Base Version": 973,
+        "Final test commit": 55,
+        "Added Custom Sounds": 29,
+        "Preliminary Sonar": 12,
+        "More sonar changes": 4
+      }
+    },
+    "acf_new": {
+      "files": 135,
+      "bytes": 82747706,
+      "authors": {
+        "Mr Marty": 135
+      },
+      "subjects": {
+        "Rev 459 enviroment update 2": 135
+      }
+    },
+    "acf_other": {
+      "files": 212,
+      "bytes": 24669909,
+      "authors": {
+        "Mr Marty": 166,
+        "RDC": 42
+      },
+      "subjects": {
+        "Rev 462": 166,
+        "Massive Rework to missiles and FX": 38,
+        "Basic Flesh Impacts": 3,
+        "Adjusted recoil and guidance cones. Improved cluster. Fixed some bugs.": 1
+      }
+    },
+    "weapons": {
+      "files": 39,
+      "bytes": 9203646,
+      "authors": {
+        "RDC": 30,
+        "RedDeadlyCreeper": 9
+      },
+      "subjects": {
+        "Create Base Version": 30,
+        "Massive combat centered update": 9
+      }
+    }
+  },
+  "conversion": {
+    "models_requested": 510,
+    "models_converted": 510,
+    "models_failed": 0,
+    "triangles": 1849309,
+    "materials_converted": 211,
+    "materials_with_missing_textures": 6,
+    "missing_materials_unique": 49,
+    "missing_materials_refs": 141,
+    "models_with_missing_materials": 98,
+    "missing_materials_top": {
+      "models/ammo/valvewheel001_skin2": 37,
+      "Models/ammo/prisonkitchen01": 16,
+      "Models/props_pipes/valvewheel001_skin2": 12,
+      "Models/ammo/valvewheel001_skin2": 11,
+      "Models/props_pipes/prisonkitchen01": 8,
+      "models/missiles/eyeglass": 7,
+      "models/engines/no_material": 3,
+      "Models/props_wasteland/prisonkitchen01": 3,
+      "Models/props_wasteland/valvewheel001_skin2": 2,
+      "macc/9M317ME_Screws": 2,
+      "models/Weapons/V_hand/v_hand_sheet": 2,
+      "models/ace_logo/main": 1,
+      "models/bombs/gbu/eyeglass": 1,
+      "models/missiles/EYEGLASS": 1,
+      "models/missiles/powerbox001": 1,
+      "models/missiles/scanner_sheet": 1,
+      "models/missiles/borealis_vent001b": 1,
+      "models/missiles/prisonkitchen01": 1,
+      "models/missiles/valvewheel001_skin2": 1,
+      "models/props_combine/innerpod_sheet": 1,
+      "models/buggy/breenchair_sheet": 1,
+      "models/buggy/buggy001": 1,
+      "models/buggy/chair_kleiner03a": 1,
+      "models/buggy/prisonkitchen01": 1,
+      "models/weapon/bipod_mat": 1
+    },
+    "bodypart_note": "converted default bodygroup model 0 only"
+  }
+}

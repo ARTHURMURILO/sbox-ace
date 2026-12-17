@@ -1,0 +1,12 @@
+{
+  "title": "IT - Script Networking Probe",
+  "ident": "it_sync_probe",
+  "startup_scene": "it/sync_probe.scene",
+  "sources": [
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/sync_probe",
+      "exclude": ["it/ItSyncChange.csx"]
+    }
+  ]
+}

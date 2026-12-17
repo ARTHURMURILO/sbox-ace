@@ -1,0 +1,31 @@
+# ACE Armor Properties hover HUD — cold live verification (2026-12-16 21:22-21:25)
+# Clean restart play, PID 325511, testing_scene, 1 player, script diagnostics 0.
+# Implementation: AceHud.csx only (existing ace_hud.scss classes reused); see Playable report.
+# Tool mode ace_armor; temp armored prop 60in cube, RHA ductility 0.2, 25mm applied via
+# AceArmorActions.ApplyArmorWithThickness; look-away clear first, then aim and sample 12ms.
+
+cleared vis=False target=False
+ARMOR firstTargetAge=0.000s firstVisibleAge=0.067s
+  i0:tgt=True:age=0.000:vis=False i1:tgt=True:age=0.011:vis=False
+  i2:tgt=True:age=0.033:vis=False i3:tgt=True:age=0.044:vis=False
+ARMOR: vis=True aimRect=592,316,136,90 badge='INTACT' title='Temp_ArmorHudProp'
+  sub='Rolled homogeneous Armor' value='25 / 25' unit='mm armour' note='RHA'
+  stats=[Thickness=25 mm | Ductility=+20% | Health=316 / 316]
+DAMAGED: badge='DAMAGED' value='18.7 / 25' stats=[Thickness=25 mm | Ductility=+20% | Health=158 / 316]
+  (armor.Health = MaxHealth*0.5, ArmourMm = MaxArmourMm*0.75, NotifyChanged; 400ms later)
+RESTORED: badge='INTACT' value='25 / 25' stats=[Thickness=25 mm | Ductility=+20% | Health=316 / 316]
+
+# Plain rigidbody target (no AceArmor), tool preview:
+PLAIN firstTargetAge=0.011s firstVisibleAge=0.056s
+PLAIN: vis=True aimRect=592,316,136,58 badge='NO ARMOR' title='Temp_PlainHudProp'
+  sub='Tool preview · Rolled homogeneous Armor' value='25' unit='mm' note='RHA'
+  stats=[Thickness=25 mm | Ductility=+20% | Health=316 / 316]   (stats row hidden; rect 136x58)
+PLAIN-CHANGED: sub='Tool preview · Cast homogeneous Armor' value='40' unit='mm' note='CHA'
+  (changed armorTool.MaterialId='CHA', ThicknessMm=40; signature refreshed next tick)
+# Dwell: ~50ms delay + 50ms HUD poll => first visible sample at 0.056-0.067s.
+# Existing gun/crate/rack 400ms path untouched (non-armor branch preserved).
+# Screenshot: docs/reports/screenshots/ui_hud_armor_tool.png (1600x900).
+# Cleanup: temp props destroyed, tool mode restored to ace_combat, view horizontal.
+# NOTE: tool's AceArmorTool.OnControl uses direct GetComponent<Rigidbody>() while the HUD
+# falls back to GetComponentInParent<Rigidbody>(); on a child-collider/parent-rigidbody prop
+# the plain preview may appear while LMB reports no target. Not hit in normal props tests.

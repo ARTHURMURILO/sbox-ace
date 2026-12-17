@@ -1,0 +1,9 @@
+# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': 'FAIL', 'wait': 0.1, 'timeout': 600, 'grep': None, 'all': False, 'log': '/tmp/qa_fail.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/fail_log.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=125935
+# probe-run: play started; collecting console...
+# probe-run: exec /tmp/fail_log.cs -> logged synthetic FAIL
+12:51:43 [Generic] Info: [QA] FAIL (synthetic failure marker test)
+# probe-run: marker matched (/FAIL/): 12:51:43 [Generic] Info: [QA] FAIL (synthetic failure marker test) [FAILURE MARKER]; holding 0.1s
+# probe-run: play stopped
+# probe-run: timing: total 1.2s, editor-ready 0.1s, play-start 0.3s, setup 0.1s, wait 0.3s, ui 0.1s, stop+cleanup 0.3s
+# probe-run: RESULT FAILED (exit 1)

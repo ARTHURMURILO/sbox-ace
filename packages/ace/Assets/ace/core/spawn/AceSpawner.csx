@@ -1,0 +1,504 @@
+using System;
+
+/// <summary>
+/// Host-authoritative ACE entity spawn finalizer. The caller (future ACE menu/spawn tool, or a
+/// prefab builder) creates a fresh, unspawned root and configures its model/comps, then calls
+/// Spawn: the spawner enforces host authority, the category allowlist and per-category scene
+/// limits, adds the AceSpawnedEntity marker + ACE tag, sets Ownable ownership before the first
+/// snapshot, and network-spawns the root exactly like the stock Sandbox spawners
+/// (new GameObject(false,name) → Ownable.Set → NetworkSpawn(true,null)).
+///
+/// Pure component spawning is used; no prefab asset is required for the base. Typed convenience
+/// wrappers for AceArmor/AceGun live here once those combat components exist.
+/// </summary>
+public static class AceSpawner
+{
+	/// <summary>Global (per-profile) spawn config object. Instance fields are intentionally mutable for server configuration.</summary>
+	public static readonly AceSpawnConfig Config = new AceSpawnConfig();
+
+	/// <summary>True when this machine may perform spawns (host or single-player).</summary>
+	public static bool CanSpawnHost()
+	{
+		return Networking.IsHost;
+	}
+
+	/// <summary>Spawn a rigidbody prop and attach Damage's AceArmor component. Host only.</summary>
+	public static AceSpawnResult SpawnArmorProp( GameObject root, string materialId, float ductility, Connection owner )
+	{
+		if ( root == null || !root.IsValid() )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Armor, SpawnId = materialId ?? "RHA", Owner = owner, FailureReason = "invalid root" };
+		}
+		var armor = root.AddComponent<AceArmor>();
+		if ( armor == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Armor, SpawnId = materialId ?? "RHA", Owner = owner, FailureReason = "AceArmor component creation failed" };
+		}
+		armor.MaterialId = string.IsNullOrEmpty( materialId ) ? "RHA" : materialId;
+		armor.Ductility = System.Math.Clamp( ductility, -0.8f, 0.8f );
+		return Spawn( root, AceSpawnCategories.Armor, owner, armor.MaterialId );
+	}
+
+	/// <summary>Spawn a rigidbody prop and attach Damage's AceGun component. Host only.</summary>
+	public static AceSpawnResult SpawnGunProp( GameObject root, string gunId, string roundType, Connection owner )
+	{
+		return SpawnGunProp( root, gunId, roundType, 30f, 60f, 0f, 10, owner );
+	}
+
+	/// <summary>Spawn a rigidbody prop with a fully configured AceGun. Host only. Fields are set before the first snapshot.</summary>
+	public static AceSpawnResult SpawnGunProp( GameObject root, string gunId, string roundType, float propLengthCm, float projLengthCm, float fillerVolume, int ammoCount, Connection owner )
+	{
+		AceAmmoLoadout loadout = LegacyLoadout( propLengthCm, projLengthCm, fillerVolume );
+		return SpawnGunInternal( root, gunId, roundType, loadout, ammoCount, owner, false );
+	}
+
+	/// <summary>Full-loadout gun spawn (Crate Config-driven loadout with every round-specific slider).</summary>
+	public static AceSpawnResult SpawnGunProp( GameObject root, string gunId, string roundType, AceAmmoLoadout loadout, int ammoCount, Connection owner )
+	{
+		return SpawnGunInternal( root, gunId, roundType, loadout, ammoCount, owner, false );
+	}
+
+	/// <summary>
+	/// Spawn a gun plus its Wirebox companion (WireAceGun + WireNode) when Wirebox is present.
+	/// Graceful degradation: types are looked up by name via TypeLibrary (no compile-time reference
+	/// from core to Wirebox); when unavailable this logs a warning and spawns a plain gun.
+	/// Adapter/node are added before NetworkSpawn so dupes/network snapshots include them.
+	/// </summary>
+	public static AceSpawnResult SpawnGunPropWithWire( GameObject root, string gunId, string roundType, float propLengthCm, float projLengthCm, float fillerVolume, int ammoCount, Connection owner )
+	{
+		AceAmmoLoadout loadout = LegacyLoadout( propLengthCm, projLengthCm, fillerVolume );
+		return SpawnGunInternal( root, gunId, roundType, loadout, ammoCount, owner, true );
+	}
+
+	/// <summary>Wired gun spawn with the complete loadout (used by the ACE Menu tool).</summary>
+	public static AceSpawnResult SpawnGunPropWithWire( GameObject root, string gunId, string roundType, AceAmmoLoadout loadout, int ammoCount, Connection owner )
+	{
+		return SpawnGunInternal( root, gunId, roundType, loadout, ammoCount, owner, true );
+	}
+
+	static AceAmmoLoadout LegacyLoadout( float propLengthCm, float projLengthCm, float fillerVolume )
+	{
+		var loadout = new AceAmmoLoadout();
+		loadout.PropLengthCm = propLengthCm;
+		loadout.ProjLengthCm = projLengthCm;
+		loadout.FillerVolume = fillerVolume;
+		return loadout;
+	}
+
+	static AceSpawnResult SpawnGunInternal( GameObject root, string gunId, string roundType, AceAmmoLoadout loadout, int ammoCount, Connection owner, bool withWire )
+	{
+		if ( root == null || !root.IsValid() )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Gun, SpawnId = gunId ?? "", Owner = owner, FailureReason = "invalid root" };
+		}
+		var data = AceGunDatabase.Get( gunId );
+		if ( data == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Gun, SpawnId = gunId ?? "", Owner = owner, FailureReason = "unknown ACE gun '" + gunId + "'" };
+		}
+		if ( !string.IsNullOrEmpty( roundType ) && !data.CanUseAmmo( roundType ) )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Gun, SpawnId = gunId, Owner = owner, FailureReason = "round '" + roundType + "' not allowed for gun '" + gunId + "'" };
+		}
+		var gun = root.AddComponent<AceGun>();
+		if ( gun == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Gun, SpawnId = gunId ?? "", Owner = owner, FailureReason = "AceGun component creation failed" };
+		}
+		if ( loadout == null ) loadout = new AceAmmoLoadout();
+		gun.GunId = data.Id;
+		gun.RoundType = string.IsNullOrEmpty( roundType ) ? "AP" : roundType;
+		gun.ApplyLoadout( loadout );
+		gun.AmmoCount = ammoCount;
+		gun.MaxAmmo = ammoCount;
+
+		if ( withWire )
+		{
+			var adapterType = TypeLibrary.GetType( "WireAceGun" );
+			var nodeType = TypeLibrary.GetType( "WireNode" );
+			if ( adapterType == null || nodeType == null )
+			{
+				AceLog.Warning( "AceSpawner: Wirebox adapter unavailable (WireAceGun/WireNode not found); spawning plain gun" );
+			}
+			else
+			{
+				// Dynamic creation by TypeDescription: core must not reference Wirebox types
+				// at compile time, or ACE would fail to load without Wirebox (task-41).
+				root.Components.Create( adapterType, true );
+				root.Components.Create( nodeType, true );
+			}
+		}
+
+		return Spawn( root, AceSpawnCategories.Gun, owner, gun.GunId );
+	}
+
+	/// <summary>Spawn a rigidbody ammo crate configured for a gun/round (Damage AceAmmoCrate). Host only.</summary>
+	public static AceSpawnResult SpawnAmmoCrateProp( GameObject root, string crateId, string gunId, string roundType, float propLengthCm, float projLengthCm, float fillerVolume, Connection owner )
+	{
+		if ( root == null || !root.IsValid() )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId ?? "", Owner = owner, FailureReason = "invalid root" };
+		}
+		var crateDef = AceAmmoCrateDatabase.Find( crateId );
+		if ( crateDef == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId ?? "", Owner = owner, FailureReason = "unknown ammo crate '" + crateId + "'" };
+		}
+		var data = AceGunDatabase.Get( gunId );
+		if ( data == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId ?? "", Owner = owner, FailureReason = "unknown ACE gun '" + gunId + "'" };
+		}
+		string wanted = string.IsNullOrEmpty( roundType ) ? "AP" : roundType;
+		bool isRefill = wanted == "Refill";
+		if ( !isRefill && !data.CanUseAmmo( wanted ) )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId, Owner = owner, FailureReason = "round '" + wanted + "' not allowed for gun '" + gunId + "'" };
+		}
+
+		var definition = AceGunAdapters.ToDamageGunDefinition( data );
+		var player = new AceDamageRoundInput();
+		player.PropLengthCm = propLengthCm;
+		player.ProjLengthCm = projLengthCm;
+		player.FillerVolume = fillerVolume;
+		player.DetDelay = 0f;
+		// Refill capacity ignores shell geometry in AceAmmoCrate.Configure; the converter has no
+		// Refill round, so convert AP as the (unused) geometry source for refill crates.
+		var roundData = AceDamageRoundConverter.Convert( isRefill ? "AP" : wanted, definition, player );
+		if ( roundData == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId, Owner = owner, FailureReason = "round conversion failed for '" + wanted + "'" };
+		}
+
+		var crate = root.AddComponent<AceAmmoCrate>();
+		if ( crate == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId, Owner = owner, FailureReason = "AceAmmoCrate component creation failed" };
+		}
+		crate.CrateId = crateDef.Id;
+		if ( !crate.Configure( data.Id, wanted, definition, roundData ) )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = crateId, Owner = owner, FailureReason = "ammo crate configure failed (invalid dimensions)" };
+		}
+		crate.PropLengthCm = propLengthCm;
+		crate.ProjLengthCm = projLengthCm;
+		crate.FillerVolume = fillerVolume;
+		crate.LoadoutConfigured = true;
+		return Spawn( root, AceSpawnCategories.Ammo, owner, crateDef.Id );
+	}
+
+	/// <summary>
+	/// Spawn a procedural ACE ammo crate (upstream Crate Config): X:Y:Z dimensions
+	/// in inches, configured for a gun or missile id plus a round type. The crate
+	/// owns the loadout/guidance/fuse values a linked weapon later reads. Host only.
+	/// </summary>
+	public static AceSpawnResult SpawnAmmoCrateScalable( GameObject root, float lengthIn, float widthIn, float heightIn, string weaponId, string roundType, float propLengthCm, float projLengthCm, float fillerVolume, string guidanceName, string fuseName, Connection owner )
+	{
+		AceAmmoLoadout loadout = LegacyLoadout( propLengthCm, projLengthCm, fillerVolume );
+		return SpawnAmmoCrateScalableInternal( root, lengthIn, widthIn, heightIn, weaponId, roundType, loadout, guidanceName, fuseName, owner, false );
+	}
+
+	/// <summary>Procedural crate spawn with the complete round loadout (all Crate Config sliders).</summary>
+	public static AceSpawnResult SpawnAmmoCrateScalable( GameObject root, float lengthIn, float widthIn, float heightIn, string weaponId, string roundType, AceAmmoLoadout loadout, string guidanceName, string fuseName, Connection owner )
+	{
+		return SpawnAmmoCrateScalableInternal( root, lengthIn, widthIn, heightIn, weaponId, roundType, loadout, guidanceName, fuseName, owner, false );
+	}
+
+	/// <summary>Procedural crate plus Wirebox companion (WireAceAmmoCrate + WireNode) when Wirebox is present.</summary>
+	public static AceSpawnResult SpawnAmmoCrateScalableWithWire( GameObject root, float lengthIn, float widthIn, float heightIn, string weaponId, string roundType, AceAmmoLoadout loadout, string guidanceName, string fuseName, Connection owner )
+	{
+		return SpawnAmmoCrateScalableInternal( root, lengthIn, widthIn, heightIn, weaponId, roundType, loadout, guidanceName, fuseName, owner, true );
+	}
+
+	static AceSpawnResult SpawnAmmoCrateScalableInternal( GameObject root, float lengthIn, float widthIn, float heightIn, string weaponId, string roundType, AceAmmoLoadout loadout, string guidanceName, string fuseName, Connection owner, bool withWire )
+	{
+		string spawnId = weaponId ?? "";
+		if ( root == null || !root.IsValid() )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "invalid root" };
+
+		float lx = Math.Clamp( lengthIn, 5f, 250f );
+		float wy = Math.Clamp( widthIn, 5f, 250f );
+		float hz = Math.Clamp( heightIn, 5f, 250f );
+		string wanted = string.IsNullOrEmpty( roundType ) ? "AP" : roundType;
+		bool isRefill = wanted == "Refill";
+		if ( loadout == null ) loadout = new AceAmmoLoadout();
+
+		AceGunData gunData = AceGunDatabase.Get( weaponId );
+		AceMissileSpec missileSpec = gunData == null ? AceMissileDatabase.Find( weaponId ) : null;
+		if ( gunData == null && missileSpec == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "unknown ACE gun or missile '" + ( weaponId ?? "" ) + "'" };
+
+		bool allowed;
+		if ( gunData != null )
+			allowed = isRefill || ( AceInfo.IsRuntimeRound( wanted ) && gunData.CanUseAmmo( wanted ) );
+		else
+			allowed = !isRefill && AceInfo.IsRuntimeRound( wanted ) && AceInfo.IsMissileRoundAllowed( missileSpec, wanted );
+		if ( !allowed )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "round '" + wanted + "' not allowed for '" + ( weaponId ?? "" ) + "'" };
+
+		AceDamageGunDefinition definition = gunData != null ? AceGunAdapters.ToDamageGunDefinition( gunData ) : AceMissile.ToGunDefinition( missileSpec );
+		AceDamageRoundData roundData = AceDamageRoundConverter.Convert( isRefill ? "AP" : wanted, definition, loadout.ToInput() );
+		if ( roundData == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "round conversion failed for '" + wanted + "'" };
+
+		var crate = root.AddComponent<AceAmmoCrate>();
+		if ( crate == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "AceAmmoCrate component creation failed" };
+		crate.CrateId = "";
+		crate.LengthIn = lx;
+		crate.WidthIn = wy;
+		crate.HeightIn = hz;
+		crate.GuidanceName = string.IsNullOrEmpty( guidanceName ) ? "Dumb" : guidanceName;
+		crate.FuseName = string.IsNullOrEmpty( fuseName ) ? "Contact" : fuseName;
+		crate.ApplyLoadout( loadout );
+		// A crate too small for the round still configures (Capacity 0, AmmoCount 0)
+		// and spawns like ACE; Configure only fails on invalid crate dimensions.
+		if ( !crate.Configure( weaponId, wanted, definition, roundData ) )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "ammo crate configure failed (invalid dimensions)" };
+
+		if ( withWire )
+		{
+			var adapterType = TypeLibrary.GetType( "WireAceAmmoCrate" );
+			var nodeType = TypeLibrary.GetType( "WireNode" );
+			if ( adapterType == null || nodeType == null )
+			{
+				AceLog.Warning( "AceSpawner: Wirebox crate adapter unavailable (WireAceAmmoCrate/WireNode not found); spawning plain crate" );
+			}
+			else
+			{
+				root.Components.Create( adapterType, true );
+				root.Components.Create( nodeType, true );
+			}
+		}
+		return Spawn( root, AceSpawnCategories.Ammo, owner, spawnId );
+	}
+
+	/// <summary>Spawn a rigidbody missile rack (Damage AceMissileRack) with the given missile/loadout. Host only.</summary>
+	public static AceSpawnResult SpawnMissileRackProp( GameObject root, string missileId, int loadedCount, Connection owner )
+	{
+		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, false );
+	}
+
+	/// <summary>Spawn a missile rack plus its Wirebox companion when Wirebox is present (graceful plain fallback).</summary>
+	public static AceSpawnResult SpawnMissileRackPropWithWire( GameObject root, string missileId, int loadedCount, Connection owner )
+	{
+		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, true );
+	}
+
+	static AceSpawnResult SpawnMissileRackInternal( GameObject root, string missileId, int loadedCount, Connection owner, bool withWire )
+	{
+		if ( root == null || !root.IsValid() )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Rack, SpawnId = missileId ?? "", Owner = owner, FailureReason = "invalid root" };
+		}
+		var spec = AceMissileDatabase.Find( missileId );
+		if ( spec == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Rack, SpawnId = missileId ?? "", Owner = owner, FailureReason = "unknown ACE missile '" + missileId + "'" };
+		}
+		var rack = root.AddComponent<AceMissileRack>();
+		if ( rack == null )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Rack, SpawnId = missileId ?? "", Owner = owner, FailureReason = "AceMissileRack component creation failed" };
+		}
+		rack.MissileId = spec.Id;
+		rack.LoadedCount = Math.Max( loadedCount, 0 );
+		if ( loadedCount <= 0 ) rack.WarheadRoundType = "";
+		AceRackDef rackDef = AceRackDatabase.Find( spec.DefaultRack );
+		if ( rackDef != null )
+		{
+			rack.RackId = rackDef.Id;
+			rack.Capacity = Math.Max( rackDef.MagSize, 1 );
+		}
+
+		if ( withWire )
+		{
+			var adapterType = TypeLibrary.GetType( "WireMissileRack" );
+			var nodeType = TypeLibrary.GetType( "WireNode" );
+			if ( adapterType == null || nodeType == null )
+			{
+				AceLog.Warning( "AceSpawner: Wirebox rack adapter unavailable (WireMissileRack/WireNode not found); spawning plain rack" );
+			}
+			else
+			{
+				root.Components.Create( adapterType, true );
+				root.Components.Create( nodeType, true );
+			}
+		}
+
+		return Spawn( root, AceSpawnCategories.Rack, owner, spec.Id );
+	}
+
+	/// <summary>Create a fresh, disabled, unspawned root at a world transform. Caller adds components then calls Spawn.</summary>
+	public static GameObject NewRoot( string name, Vector3 position, Rotation rotation )
+	{
+		var go = new GameObject( false, name );
+		go.WorldTransform = new Transform( position, rotation );
+		return go;
+	}
+
+	/// <summary>Number of enabled AceSpawnedEntity markers in this category in the given scene.</summary>
+	public static int CountSpawned( Scene scene, string category )
+	{
+		if ( scene == null || category == null ) return 0;
+		int count = 0;
+		foreach ( var marker in scene.GetAllComponents<AceSpawnedEntity>() )
+		{
+			if ( marker == null || marker.Category != category ) continue;
+			if ( marker.GameObject == null || !marker.GameObject.IsValid() ) continue;
+			count++;
+		}
+		return count;
+	}
+
+	/// <summary>Number of spawned markers in this category owned by a connection (per-player ACE limits).</summary>
+	public static int CountSpawnedByOwner( Scene scene, string category, Connection owner )
+	{
+		if ( scene == null || category == null ) return 0;
+		int count = 0;
+		foreach ( var marker in scene.GetAllComponents<AceSpawnedEntity>() )
+		{
+			if ( marker == null || marker.Category != category ) continue;
+			var go = marker.GameObject;
+			if ( go == null || !go.IsValid() ) continue;
+			var ownable = go.GetComponent<Ownable>();
+			Connection markerOwner = ownable != null ? ownable.Owner : null;
+			if ( !SameConnection( markerOwner, owner ) ) continue;
+			count++;
+		}
+		return count;
+	}
+
+	static bool SameConnection( Connection a, Connection b )
+	{
+		if ( a == null && b == null ) return true;
+		if ( a == null || b == null ) return false;
+		if ( a == b ) return true;
+		return a.SteamId != 0 && a.SteamId == b.SteamId;
+	}
+
+	public static bool IsAllowed( string category )
+	{
+		return Config.IsAllowed( category );
+	}
+
+	/// <summary>Finalize a caller-built root and network-spawn it as an owned ACE entity. Host only.</summary>
+	public static AceSpawnResult Spawn( GameObject root, string category, Connection owner )
+	{
+		return Spawn( root, category, owner, "" );
+	}
+
+	/// <summary>Finalize a caller-built root with a spawn id (usually the ACE data id, e.g. a gun id). Host only.</summary>
+	public static AceSpawnResult Spawn( GameObject root, string category, Connection owner, string spawnId )
+	{
+		var result = new AceSpawnResult
+		{
+			Root = root,
+			Category = category,
+			SpawnId = spawnId ?? "",
+			Owner = owner,
+		};
+
+		if ( root == null || !root.IsValid() )
+		{
+			result.FailureReason = "invalid root";
+			return result;
+		}
+		if ( !Networking.IsHost )
+		{
+			result.FailureReason = "spawns are host-authoritative";
+			return result;
+		}
+		if ( !Config.IsAllowed( category ) )
+		{
+			result.FailureReason = "category is not in the ACE spawn allowlist";
+			return result;
+		}
+		if ( root.GetComponent<AceSpawnedEntity>() != null )
+		{
+			result.FailureReason = "root is already ACE-spawner managed";
+			return result;
+		}
+
+		var scene = root.Scene;
+		if ( scene == null ) scene = Game.ActiveScene;
+		if ( scene == null )
+		{
+			result.FailureReason = "no active scene";
+			return result;
+		}
+
+		int limit = Config.LimitFor( category );
+		if ( limit <= 0 )
+		{
+			result.FailureReason = "category has no spawn limit";
+			return result;
+		}
+
+		// Server config enforcement (task-35): ACE sbox_max_* limits are per-player; scene-global
+		// caps are opt-in (0 = unlimited). Host-side only, denials carry a reason.
+		var serverConfig = AceServerConfig.Current;
+		int globalLimit = serverConfig.GlobalLimitFor( category );
+		if ( globalLimit > 0 && CountSpawned( scene, category ) >= globalLimit )
+		{
+			result.FailureReason = "global spawn limit reached for category " + category + " (" + globalLimit + ")";
+			return result;
+		}
+		int perPlayerLimit = serverConfig.PerPlayerLimitFor( category );
+		if ( perPlayerLimit <= 0 )
+		{
+			result.FailureReason = "per-player spawn limit is 0 for category " + category + " (server config)";
+			return result;
+		}
+		if ( CountSpawnedByOwner( scene, category, owner ) >= perPlayerLimit )
+		{
+			result.FailureReason = "per-player spawn limit reached for category " + category + " (" + perPlayerLimit + ")";
+			return result;
+		}
+
+		// Components added before the first network snapshot are replicated with the object.
+		var marker = root.AddComponent<AceSpawnedEntity>();
+		if ( marker == null )
+		{
+			result.FailureReason = "could not add spawn marker";
+			return result;
+		}
+		marker.Category = category;
+		marker.SpawnId = result.SpawnId;
+		AceTags.Mark( root );
+		// Stock tools (Remover) only act on objects tagged "removable"; ACE roots are
+		// regular physics props, so they should be removable like any other prop.
+		AceTags.MarkRemovable( root );
+
+		// Ownership must be set before the first snapshot (stock tool/spawner convention).
+		var ownership = Ownable.Set( root, owner );
+
+		if ( !root.NetworkSpawn( true, null ) )
+		{
+			result.FailureReason = "NetworkSpawn failed";
+			return result;
+		}
+
+		result.Success = true;
+		result.Ownership = ownership;
+
+		// Opt-in points-budget enforcement (default off = display only). The just-spawned root's
+		// contraption (or solo part) is priced after spawn because armor derivation happens on
+		// enable; over-budget spawns are destroyed and reported as failures.
+		if ( serverConfig.EnforcePointsBudget )
+		{
+			var graph = scene.GetSystem<AceContraptionGraph>();
+			if ( graph != null ) graph.RefreshNow();
+			var breakdown = AcePoints.ComputeForPart( root );
+			if ( breakdown != null && breakdown.Total > serverConfig.PointsBudget )
+			{
+				result.Success = false;
+				result.FailureReason = "points budget exceeded (" + breakdown.Total.ToString( "0.#" ) + " > " + serverConfig.PointsBudget.ToString( "0.#" ) + ")";
+				root.Destroy();
+				return result;
+			}
+		}
+
+		return result;
+	}
+}

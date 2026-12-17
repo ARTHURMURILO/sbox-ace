@@ -1,0 +1,67 @@
+# Pass 3 offline suite results — 2026-12-16
+# Run from repository root after the pass 3 reload/wire/test edits.
+
+$ tests/damage/run.sh
+[cookoff_schedule] checks=108 failures=0
+TOTAL checks=65988 failures=0
+# exit 0
+
+$ tools/golden-compare/guns/run.sh
+ACE gun data golden tests: 86 guns, 16 classes
+  checks=5168 failures=0
+ACE gun data golden tests: PASS
+# exit 0
+
+$ tools/golden-compare/points/run.sh
+ACE points golden tests: 149 cases compared (19 skipped e.g. IsBetterCandidate)
+  checks=200 failures=0
+ACE points golden tests: PASS
+# exit 0
+
+$ python3 tools/lua-extract/verify.py
+ACE fixture verification: PASS
+# exit 0
+
+$ python3 tools/asset-pipeline/selftest.py --ace-root ../ArmoredCombatExtended
+SELFTEST OK
+# exit 0
+
+===== /tmp/suite_damage.log (tail) =====
+[sensor_irst] checks=54 failures=0
+[sensor_sonar] checks=20 failures=0
+[projectile_flight] checks=299 failures=0
+[internal_damage] checks=25 failures=0
+[ammo_cookoff] checks=31 failures=0
+[cookoff_schedule] checks=108 failures=0
+
+TOTAL checks=65988 failures=0
+
+===== /tmp/suite_guns.log (tail) =====
+ACE gun data golden tests: 86 guns, 16 classes
+  checks=5168 failures=0
+ACE gun data golden tests: PASS
+
+===== /tmp/suite_points.log (tail) =====
+ACE points golden tests: 149 cases compared (19 skipped e.g. IsBetterCandidate)
+  checks=200 failures=0
+ACE points golden tests: PASS
+
+===== /tmp/suite_lua_verify.log (tail) =====
+ok   PointsLimit = 10000
+ok   MaxWeight = 200000
+ok   legality timing defaults
+ok   legality active by default
+ok   ace_legalcheck convar default recorded
+ok   ace_legal_ignore_solid convar default recorded
+
+ACE fixture verification: PASS
+
+===== /tmp/suite_asset_selftest.log (tail) =====
+ok  - models/autocannon/autocannon_20mm.mdl: min bound -4.40 inside hull -4.55
+ok  - models/autocannon/autocannon_20mm.mdl: min bound -6.49 inside hull -6.75
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 66.20 inside hull 76.45
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 4.29 inside hull 4.55
+ok  - models/autocannon/autocannon_20mm.mdl: max bound 4.90 inside hull 4.90
+ok  - models/ace_logo/ace_logo.mdl carries the static-prop flag
+ok  - all MDL files parse and have companions (0 bad)
+SELFTEST OK

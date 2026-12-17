@@ -1,0 +1,238 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = 
+	{
+		_class = "RootNode"
+		children = 
+		[
+			{
+				_class = "MaterialGroupList"
+				children = 
+				[
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = 
+						[
+							{
+								from = "v_hand_sheet.vmat"
+								to = "materials/models/weapons/v_sniper/amr_sheet1.vmat"
+							},
+							{
+								from = "round_shell.vmat"
+								to = "materials/models/ammo/round_shell.vmat"
+							},
+							{
+								from = "round_skin_AP.vmat"
+								to = "materials/models/ammo/round_skin_ap.vmat"
+							},
+							{
+								from = "amr_sheet1.vmat"
+								to = "materials/models/weapons/v_sniper/amr_sheet1.vmat"
+							},
+							{
+								from = "amr_sheet2.vmat"
+								to = "materials/models/weapons/v_sniper/amr_sheet2.vmat"
+							},
+							{
+								from = "amr_lens.vmat"
+								to = "materials/models/weapons/v_sniper/amr_lens.vmat"
+							},
+							{
+								from = "amr_scope_sheet.vmat"
+								to = "materials/models/weapons/v_sniper/amr_scope_sheet.vmat"
+							},
+							{
+								from = "amr_scope.vmat"
+								to = "materials/models/weapons/v_sniper/amr_scope.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+				]
+			},
+			{
+				_class = "AttachmentList"
+				children = 
+				[
+					{
+						_class = "Attachment"
+						name = "muzzle1"
+						parent_bone = "gun"
+						relative_origin = [ 1.000000, 32.999985, 1.000002 ]
+						relative_angles = [ -144.999997, 0.000002, 90.000004 ]
+						weight = 1.000000
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "muzzle2"
+						parent_bone = "gun"
+						relative_origin = [ 0.999998, 29.999985, 1.000000 ]
+						relative_angles = [ -0.000003, 24.999999, -24.999992 ]
+						weight = 1.000000
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "muzzle3"
+						parent_bone = "gun"
+						relative_origin = [ 0.999998, 29.999985, 1.000000 ]
+						relative_angles = [ 0.000001, -44.999998, -155.000003 ]
+						weight = 1.000000
+						ignore_rotation = false
+					},
+				]
+			},
+			{
+				_class = "AnimationList"
+				children = 
+				[
+					{
+						_class = "AnimFile"
+						name = "sniper_idle02"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = true
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/weapons/v_sniper_bp0_m0.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "sniper_fire"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/weapons/v_sniper_bp0_m0.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 1
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "sniper_fire_dry"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/weapons/v_sniper_bp0_m0.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 2
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "sniper_draw"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/weapons/v_sniper_bp0_m0.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 3
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "sniper_reload"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/weapons/v_sniper_bp0_m0.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 4
+						reverse = false
+					},
+				]
+				default_root_bone_name = ""
+			},
+			{
+				_class = "RenderMeshList"
+				children = 
+				[
+					{
+						_class = "RenderMeshFile"
+						name = "bp0_m0"
+						filename = "models/weapons/v_sniper_bp0_m0.fbx"
+						import_translation = [ 0.0, 0.0, 0.0 ]
+						import_rotation = [ 0.000000, 0.000000, 0.000000 ]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = 
+						{
+							exclude_by_default = false
+							exception_list = [ ]
+						}
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}
