@@ -315,6 +315,15 @@ def build_release(stats) -> None:
     files = publishable_files()
     included = stats["included"]
     assets = stats["assets"]
+    # Read the previous project config BEFORE deleting the tree: it holds publish
+    # state (WorkshopId, org/ident/title, extra rules) that must survive rebuilds.
+    old_cfg = None
+    old_proj = DEST / "ace.sbproj"
+    if old_proj.is_file():
+        try:
+            old_cfg = json.loads(old_proj.read_text(encoding="utf-8"))
+        except Exception:
+            old_cfg = None
     if DEST.exists():
         if DEST.resolve().parent != RELEASE_ROOT.resolve():
             raise SystemExit(f"refusing to remove unexpected path: {DEST}")
@@ -346,14 +355,7 @@ def build_release(stats) -> None:
     if editorconfig.is_file():
         shutil.copy2(editorconfig, DEST / ".editorconfig")
 
-    # Preserve publish state (WorkshopId, chosen org/ident/title) across rebuilds.
-    old_cfg = None
-    old_proj = DEST / "ace.sbproj"
-    if old_proj.is_file():
-        try:
-            old_cfg = json.loads(old_proj.read_text(encoding="utf-8"))
-        except Exception:
-            old_cfg = None
+    # Preserve publish state (WorkshopId, chosen org/ident/title) read above.
     cfg = dict(DEFAULT_PROJECT)
     cfg["Metadata"] = dict(DEFAULT_PROJECT["Metadata"])
     if old_cfg:

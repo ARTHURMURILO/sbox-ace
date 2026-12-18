@@ -8,7 +8,7 @@
 //
 // Like ACE's client bullet effect (ace_bulleteffect), the in-flight projectile is
 // the round's own shell model scaled to caliber; a tracer only adds a warm tint
-// plus a short glow mesh trailing the shell (world-rendered like ACE's tracer
+// plus a short fading TrailRenderer streak (the S&box equivalent of ACE's tracer
 // sprites, no debug overlay). No full-path line is drawn here: the gray/yellow
 // shot arc is AceGun's DebugDraw overlay and is opt-in (off by default).
 using System;
@@ -19,11 +19,9 @@ public sealed class AceProjectileVisual : Component
 	const float TracerColorR = 1f;
 	const float TracerColorG = 0.8f;
 	const float TracerColorB = 0.38f;
-	// Tracer glow length = speed * this lifetime, mirroring ACE tracer sprite die
-	// time (0.0275-0.056s), capped so hypersonic shells keep a readable streak.
-	const float TracerGlowSeconds = 0.045f;
-	const float TracerGlowMinInches = 24f;
-	const float TracerGlowMaxInches = 600f;
+	// Trail lifetime mirrors ACE tracer sprite die time (0.0275 to 0.056 s), kept
+	// slightly longer so the streak survives a couple of frames.
+	const float TracerTrailSeconds = 0.09f;
 
 	// Runtime setup (set before the first update by Spawn/Setup).
 	Vector3 _origin;
@@ -42,8 +40,8 @@ public sealed class AceProjectileVisual : Component
 
 	// Visual/state.
 	GameObject _shell;
-	GameObject _glow;
 	ModelRenderer _renderer;
+	TrailRenderer _trail;
 	AceProjectileFlightState _state;
 	Vector3 _prevPos;
 	Vector3 _visualPos;
@@ -122,7 +120,9 @@ public sealed class AceProjectileVisual : Component
 		_modelPath = modelPath ?? "";
 		Tracer = tracer;
 
-		_shell = new GameObject( false, "shell" );
+		// Enabled children: GameObject(false, ...) would create them disabled and
+		// nothing would ever render (the old invisible-shell bug).
+		_shell = new GameObject( true, "shell" );
 		_shell.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
 		_shell.NetworkMode = NetworkMode.Never;
 		_shell.Parent = root;
@@ -163,7 +163,9 @@ public sealed class AceProjectileVisual : Component
 		if ( model != null && _renderer != null )
 		{
 			_renderer.Model = model;
-			if ( tracer ) _renderer.Tint = new Color( 2.4f, 1.6f, 0.6f, 1f );
+			// Warm tint only; the additive trail carries the glow (HDR values just clip
+			// to a flat yellow without bloom).
+			if ( tracer ) _renderer.Tint = new Color( 1f, 0.82f, 0.5f, 1f );
 			ShellAssetPath = assetPath;
 			UsedFallbackCube = false;
 
@@ -176,8 +178,7 @@ public sealed class AceProjectileVisual : Component
 			float scale = cross > 0.01f ? Math.Clamp( desiredDiameter / cross, 0.05f, 3f ) : 1f;
 			_shell.LocalScale = Vector3.One * scale;
 			_shell.LocalPosition = -center * scale;
-			BuildTracerGlow( size.x * scale * 0.5f, desiredDiameter );
-			AceLog.Info( $"AceProjectileVisual '{_label}': shell model='{assetPath}' bounds={size} scale={scale:0.###} tracer={tracer}" );
+			BuildTracerTrail( desiredDiameter );
 			return;
 		}
 
@@ -195,39 +196,48 @@ public sealed class AceProjectileVisual : Component
 		float diameter = Math.Clamp( _caliberCm / 2.54f * 1.5f, 4f, 18f );
 		float length = Math.Clamp( _caliberCm / 2.54f * 6.0f, 14f, 60f );
 		_shell.WorldScale = new Vector3( length, diameter, diameter ) / cubeSize;
-		BuildTracerGlow( length * 0.5f, diameter );
+		BuildTracerTrail( diameter );
 		if ( !string.IsNullOrEmpty( _modelPath ) )
 			AceLog.Info( $"AceProjectileVisual '{_label}': shell model '{_modelPath}' unavailable ({error}); fallback cube" );
 	}
 
 	/// <summary>
-	/// Tracer glow mesh: a thin HDR-warm bar trailing the shell tail, length
-	/// speed*lifetime like ACE's tracer sprites. World-rendered child of the root
-	/// (root local +X is the flight direction), so it shows in game and standalone
-	/// builds alike, unlike DebugOverlay lines. No collider.
+	/// Tracer streak: a short-lived TrailRenderer on the flying root, warm and
+	/// fading, like ACE's tracer sprite trail. World-rendered, so it shows in game
+	/// and standalone builds alike, unlike DebugOverlay lines.
 	/// </summary>
-	void BuildTracerGlow( float shellHalfLengthInches, float diameterInches )
+	void BuildTracerTrail( float diameterInches )
 	{
 		if ( !Tracer ) return;
 		GameObject root = GameObject;
 		if ( root == null || !root.IsValid() ) return;
-		float glowLength = Math.Clamp( _speedInPerSec * TracerGlowSeconds, TracerGlowMinInches, TracerGlowMaxInches );
-		float thickness = Math.Max( diameterInches * 0.45f, 0.8f );
-		_glow = new GameObject( false, "tracer-glow" );
-		_glow.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
-		_glow.NetworkMode = NetworkMode.Never;
-		_glow.Parent = root;
-		_glow.LocalRotation = Rotation.Identity;
-		_glow.LocalPosition = new Vector3( -( shellHalfLengthInches + glowLength * 0.5f ), 0f, 0f );
-		ModelRenderer glowRenderer = _glow.AddComponent<ModelRenderer>();
-		if ( glowRenderer != null )
+		try
 		{
-			glowRenderer.Model = Model.Cube;
-			glowRenderer.Tint = new Color( 2.4f, 1.6f, 0.6f, 1f );
+			_trail = root.AddComponent<TrailRenderer>();
+			if ( _trail == null ) return;
+			_trail.MaxPoints = 64;
+			_trail.PointDistance = 8f;
+			_trail.LifeTime = TracerTrailSeconds;
+			_trail.Emitting = true;
+			_trail.Opaque = false;
+			_trail.CastShadows = false;
+			_trail.BlendMode = BlendMode.Lighten;
+			// Warm streak fading out along its length (ACE tracer colour, alpha to 0).
+			_trail.Color = new Gradient(
+				new Gradient.ColorFrame( 0f, new Color( 1f, 0.72f, 0.28f, 1f ) ),
+				new Gradient.ColorFrame( 1f, new Color( 1f, 0.45f, 0.12f, 0f ) ) );
+			_trail.Width = new Curve(
+				new Curve.Frame( 0f, Math.Max( diameterInches * 1.2f, 2f ) ),
+				new Curve.Frame( 1f, 0.25f ) );
+			// The engine's own trail prefabs set a texture explicitly; with a null
+			// texture the trail renders nothing.
+			_trail.Texturing = _trail.Texturing with { Texture = Texture.White, WorldSpace = true };
 		}
-		Vector3 cubeSize = Model.Cube.Bounds.Size;
-		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = new Vector3( 1f, 1f, 1f );
-		_glow.LocalScale = new Vector3( glowLength, thickness, thickness ) / cubeSize;
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceProjectileVisual '{_label}': tracer trail failed: {ex.Message}" );
+			_trail = null;
+		}
 	}
 
 	static float CrossSectionInches( Vector3 size )
@@ -300,8 +310,6 @@ public sealed class AceProjectileVisual : Component
 			hit = trace.Run();
 			hasHit = hit.Hit;
 		}
-
-		// Tracer glow is the mesh built in BuildTracerGlow (no per-step overlay draws).
 
 		_visualPos = hasHit ? hit.HitPosition : end;
 		_currentDir = segDir;

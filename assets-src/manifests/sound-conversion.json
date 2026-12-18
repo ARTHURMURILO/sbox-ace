@@ -417,14 +417,6 @@
    "pitch": 100.0,
    "event": "sounds/ace_weapons/multi_sound/content/120/far.sound",
    "files": 4
-  },
-  {
-   "id": "acf_extra/tankfx/gnomefather/7mm1.wav",
-   "layer": "main",
-   "volume": 1.0,
-   "pitch": 100.0,
-   "event": "sounds/acf_extra/tankfx/close.sound",
-   "files": 1
   }
  ],
  "gunfire_layer_missing": [
@@ -435,10 +427,6 @@
   "ace_weapons/multi_sound/content/howitzer/medium/mid1.wav",
   "ace_weapons/multi_sound/content/howitzer/medium/mid2.wav",
   "ace_weapons/multi_sound/content/howitzer/medium/mid3.wav",
-  "ace_weapons/multi_sound/content/howitzer/medium/mid4.wav",
-  "acf_other/gunfire/autocannon/autocannon_mid_far1.wav",
-  "acf_other/gunfire/autocannon/autocannon_mid_far2.wav",
-  "acf_other/gunfire/autocannon/autocannon_mid_far3.wav",
-  "acf_other/gunfire/autocannon/autocannon_mid_far4.wav"
+  "ace_weapons/multi_sound/content/howitzer/medium/mid4.wav"
  ]
 }

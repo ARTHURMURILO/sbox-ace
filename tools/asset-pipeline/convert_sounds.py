@@ -229,6 +229,10 @@ def main() -> int:
         copied: set[str] = set()
         written_events: set[str] = set()
         for layer in parsed:
+            # Only ids the runtime resolves to a distance layer (multi_sound content)
+            # get layer events; other gunfire ids keep their single-file sound.
+            if "/multi_sound/content/" not in layer["packages"][0].replace("\\\\", "/"):
+                continue
             vsnds: list[str] = []
             for pkg in layer["packages"]:
                 if pkg not in copied:

@@ -186,7 +186,12 @@ public static class AceAudio
 		return "close";
 	}
 
-	/// <summary>ACE gunfire volume curve: (1/(dist/500) * propellant/18), floored propellant 50, clamped like ACE_EmitSound.</summary>
+	/// <summary>
+	/// ACE gunfire volume curve: (1/(dist/500) * propellant/18), floored propellant 50,
+	/// clamped like ACE_EmitSound. Deviations from ACE: a 0.02 lower clamp keeps very
+	/// distant shots faintly audible (ACE decays to zero), and the delay is capped
+	/// at 2.5 s (ACE has no cap).
+	/// </summary>
 	public static float GunVolumeForDistance( float distanceInches, double propellantKg )
 	{
 		double prop = Math.Max( propellantKg, 50.0 );
@@ -265,7 +270,16 @@ public static class AceAudio
 			plan.VolumeUsed = GunVolumeForDistance( distance, propellantKg );
 			plan.PitchUsed = 1f; // per-layer pitch lives in the layer event itself
 			plan.FallbackEventPath = SourceToEventPath( primary );
-			plan.FallbackEventPaths = new string[] { plan.FallbackEventPath };
+			// ACE falls back to the close layer when a layer is missing; after the
+			// primary single file, keep the old whole-chain behavior (class, generic).
+			var layeredFallbacks = new List<string> { plan.FallbackEventPath };
+			for ( int i = 1; i < sources.Count; i++ )
+			{
+				string ev = SourceToEventPath( sources[i] );
+				if ( !layeredFallbacks.Contains( ev ) )
+					layeredFallbacks.Add( ev );
+			}
+			plan.FallbackEventPaths = layeredFallbacks.ToArray();
 			plan.EventFound = true; // planned; Played is set by PlayPlanned
 			return plan;
 		}

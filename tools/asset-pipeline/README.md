@@ -365,8 +365,10 @@ The raw ACE repo is never copied in full.
   the quadrant's inscribed circle; the GL chambers cylinder samples the
   `launcher_sheet` strip x 113..217, y 178..461.
 - Particles (`.pcf`, 6 files) are not mountable/converted and need recreation
-  in S&box. Sounds (2436 files, 710 MB) are not converted yet and have
-  unresolved provenance/licensing.
+  in S&box. A curated sound subset (gun and gun-class fire sounds, layered
+  close/medium/far gunfire, explosions, metal impacts, autoloader) is converted
+  by `tools/asset-pipeline/convert_sounds.py`; the rest of the 2436 sound files
+  (710 MB) are not converted and have unresolved provenance/licensing.
 - FBX units/scale and orientation were confirmed live for the autocannon
   (scale correct with `import_scale = 1.0`). Flat route:
   `import_rotation = [-90,0,-90]`; skinned+animated route: axis correction
