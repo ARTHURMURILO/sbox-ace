@@ -20,9 +20,11 @@
 //   ACE, a direct hit on a player and the resulting HE detonation both apply.
 // - Each target is damaged at most once per detonation (ACE removes hit targets
 //   from FRTargets the same way). HE blast + Frag calls both apply, as in ACE.
-// - Perf caps: max 8 LoopKill rescan iterations, 64 spall fragment traces and
-//   16 segments per fragment (ACE defaults: unbounded rescans, 128 fragments,
-//   depth budget 250). Counts are logged per detonation/penetration.
+// - Safety caps: 64 LoopKill rescans (ACE is unbounded; a rescan only happens
+//   when a target is killed and power still remains), 128 spall fragment traces
+//   (the ACE_Spall cap) and 250 segments per fragment (ACE's depth budget), with
+//   an 8192-segment total budget per penetration so pathological plate stacks
+//   cannot stall a frame. Counts and budget exhaustion are logged.
 using System;
 using System.Collections.Generic;
 
@@ -41,14 +43,17 @@ public sealed class AceHeTarget
 
 public static class AceCombatEffects
 {
-	/// <summary>Max ACE_HE LoopKill rescan iterations per detonation.</summary>
-	public const int MaxHeIterations = 8;
+	/// <summary>Max ACE_HE LoopKill rescan iterations per detonation (ACE loops until power runs out; safety cap).</summary>
+	public const int MaxHeIterations = 64;
 
-	/// <summary>Max spall fragment traces spawned per penetration (ACE caps count at 128 in the math).</summary>
-	public const int MaxFragmentTraces = 64;
+	/// <summary>Max spall fragment traces spawned per penetration (the ACE_Spall count cap is 128).</summary>
+	public const int MaxFragmentTraces = 128;
 
 	/// <summary>Max trace segments per fragment (ACE depth budget defaults to 250).</summary>
-	public const int MaxSegmentsPerFragment = 16;
+	public const int MaxSegmentsPerFragment = 250;
+
+	/// <summary>Total spall trace segments per penetration; safety valve well above normal play (ACE has no total budget).</summary>
+	public const int MaxSpallSegmentsPerPenetration = 8192;
 
 	/// <summary>Visual-only explosion size multiplier (user tuning: explosions read too small).</summary>
 	public const float ExplosionVisualScale = 1.8f;
@@ -82,6 +87,7 @@ public static class AceCombatEffects
 		// Presentation only (never affects damage): clone the mounted Sandbox
 		// explosion prefab (damage/sound components disabled) and play an ACE
 		// explosion sound at the detonation point. Failures are logged, not fatal.
+		int fxShards = 0;
 		if ( Game.IsPlaying )
 		{
 			try
@@ -94,6 +100,14 @@ public static class AceCombatEffects
 				AceLog.Info( $"AceCombatEffects [{label}]: explosion fx={fxOk} prefab='{fxPrefab}' scale={fxScale:0.##}"
 					+ ( fxOk ? "" : $" fxError='{fxError}'" )
 					+ " sound=" + AceAudio.Describe( explosionSound ) );
+
+				// Visible hot shrapnel: fast, dim red-hot, strongly pulled down by gravity.
+				// Visual only (damage is the ACE_HE fragment math below).
+				float shardSpeed = (float)Math.Clamp( fragVel * 0.9, 900.0, 15000.0 );
+				float shardCaliber = (float)Math.Clamp( Math.Pow( Math.Max( fillerMassKg, 0.01 ) * 20.0, 0.36 ) + 2.0, 3.0, 20.0 );
+				int shardWanted = (int)Math.Clamp( 6.0 + fragMassKg * 6.0 + fillerMassKg * 2.0, 6.0, 32.0 );
+				fxShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos + Vector3.Up * 3f, Vector3.Up, shardSpeed, 1.45f, shardWanted, shardCaliber, 2.0f, 1200f, 0.9f, false );
+				AceLog.Info( $"AceCombatEffects [{label}]: shrapnel shards={fxShards} speed={shardSpeed:0.#}in/s gravity=1200in/s2" );
 			}
 			catch ( Exception ex )
 			{
@@ -233,7 +247,7 @@ public static class AceCombatEffects
 			power = Math.Max( power - powerSpent, 0.0 );
 		}
 
-		AceLog.Info( $"AceCombatEffects HE[{label}]: filler={fillerMassKg:0.###}kg frag={fragMassKg:0.###}kg blastPenMul={blastPenMul:0.###} radius={radius:0.#}in damaged={totalDamaged} playersDamaged={playersDamaged} attacker='{ObjectName( attackerGo )}' iterations={iteration}" );
+		AceLog.Info( $"AceCombatEffects HE[{label}]: filler={fillerMassKg:0.###}kg frag={fragMassKg:0.###}kg blastPenMul={blastPenMul:0.###} radius={radius:0.#}in damaged={totalDamaged} playersDamaged={playersDamaged} attacker='{ObjectName( attackerGo )}' iterations={iteration} shards={fxShards}" );
 		return totalDamaged + playersDamaged;
 	}
 
@@ -629,9 +643,19 @@ public static class AceCombatEffects
 		double traceLength = Math.Max( spallParams.SpallVelocity / 8.0, 600.0 );
 		int traceCount = Math.Min( spallParams.Count, MaxFragmentTraces );
 		int hits = 0;
+		int segmentsUsed = 0;
+		bool budgetHit = false;
+
+		// Visible red-hot spall fragments: one visual shard per two traces (capped),
+		// dim glow, fast and strongly gravity-dropped. Purely cosmetic; the ACE_Spall
+		// trace math below stays authoritative for damage.
+		int visualCount = Math.Clamp( traceCount / 2, 4, 24 );
+		float shardSpeed = (float)Math.Clamp( spallParams.SpallVelocity * 1.2, 900.0, 12000.0 );
+		int visualShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos, flightDir, shardSpeed, 0.9f, visualCount, 2.5f, 1.4f, 1000f, 0.7f, false );
 
 		for ( int fragment = 0; fragment < traceCount; fragment++ )
 		{
+			if ( segmentsUsed >= MaxSpallSegmentsPerPenetration ) { budgetHit = true; break; }
 			AceDamageKineticEnergy energy = new AceDamageKineticEnergy(
 				spallParams.Energy.Kinetic, spallParams.Energy.Momentum, spallParams.Energy.Penetration );
 			Vector3 pos = hitPos;
@@ -642,6 +666,8 @@ public static class AceCombatEffects
 
 			for ( int segment = 0; segment < MaxSegmentsPerFragment; segment++ )
 			{
+				if ( segmentsUsed >= MaxSpallSegmentsPerPenetration ) { budgetHit = true; break; }
+				segmentsUsed++;
 				Vector3 end = pos + dir * (float)traceLength;
 				var trace = scene.Trace.Ray( pos, end ).UseHitPosition( true );
 				foreach ( GameObject ignored in localIgnores )
@@ -710,9 +736,10 @@ public static class AceCombatEffects
 				pos = hit.HitPosition;
 				dir = JitterDirection( dir, spallRandom );
 			}
+			if ( budgetHit ) break;
 		}
 
-		AceLog.Info( $"AceCombatEffects spall[{label}]: traces={traceCount} hits={hits} velocity={spallParams.SpallVelocity:0.#}" );
+		AceLog.Info( $"AceCombatEffects spall[{label}]: traces={traceCount} hits={hits} segments={segmentsUsed} velocity={spallParams.SpallVelocity:0.#} shards={visualShards}" + ( budgetHit ? " (segment budget reached)" : "" ) );
 		return hits;
 	}
 

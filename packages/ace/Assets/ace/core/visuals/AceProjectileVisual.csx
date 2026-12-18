@@ -42,6 +42,11 @@ public sealed class AceProjectileVisual : Component
 	GameObject _shell;
 	ModelRenderer _renderer;
 	TrailRenderer _trail;
+	TrailRenderer _glowTrail;
+	GameObject _glowGo;
+	GameObject _lightGo;
+	PointLight _light;
+	AcePassByTracker _passBy = new AcePassByTracker();
 	AceProjectileFlightState _state;
 	Vector3 _prevPos;
 	Vector3 _visualPos;
@@ -63,6 +68,9 @@ public sealed class AceProjectileVisual : Component
 
 	/// <summary>Number of simulation steps advanced so far (diagnostic).</summary>
 	public int SimulatedSteps => _simSteps;
+
+	/// <summary>Per-projectile pass-by audio tracker (sonic crack + incoming whistle; local listener).</summary>
+	public AcePassByTracker PassBy => _passBy;
 
 	/// <summary>True once the shell reached its hit/miss endpoint (diagnostic).</summary>
 	public bool Finished => _done;
@@ -202,41 +210,121 @@ public sealed class AceProjectileVisual : Component
 	}
 
 	/// <summary>
-	/// Tracer streak: a short-lived TrailRenderer on the flying root, warm and
-	/// fading, like ACE's tracer sprite trail. World-rendered, so it shows in game
-	/// and standalone builds alike, unlike DebugOverlay lines.
+	/// Tracer streaks: a warm bright core trail on the root (ACE's tracer sprite),
+	/// plus a wider, dimmer glow trail on a child that reads as the heat/air blur
+	/// around the shell, and a short-range warm PointLight just behind the round
+	/// (tracer rounds only). Traceless rounds keep a very faint cool halo so the
+	/// air disturbance still reads without looking like a tracer. World-rendered,
+	/// so it shows in game and standalone builds alike, unlike DebugOverlay lines.
 	/// </summary>
 	void BuildTracerTrail( float diameterInches )
 	{
-		if ( !Tracer ) return;
 		GameObject root = GameObject;
 		if ( root == null || !root.IsValid() ) return;
+		BuildGlowTrail( root, diameterInches );
+		if ( Tracer )
+		{
+			try
+			{
+				_trail = root.AddComponent<TrailRenderer>();
+				if ( _trail != null )
+				{
+					_trail.MaxPoints = 64;
+					_trail.PointDistance = 8f;
+					_trail.LifeTime = TracerTrailSeconds;
+					_trail.Emitting = true;
+					_trail.Opaque = false;
+					_trail.CastShadows = false;
+					_trail.BlendMode = BlendMode.Lighten;
+					// Warm streak fading out along its length (ACE tracer colour, alpha to 0).
+					_trail.Color = new Gradient(
+						new Gradient.ColorFrame( 0f, new Color( 1f, 0.72f, 0.28f, 1f ) ),
+						new Gradient.ColorFrame( 1f, new Color( 1f, 0.45f, 0.12f, 0f ) ) );
+					_trail.Width = new Curve(
+						new Curve.Frame( 0f, Math.Max( diameterInches * 1.2f, 2f ) ),
+						new Curve.Frame( 1f, 0.25f ) );
+					// The engine's own trail prefabs set a texture explicitly; with a null
+					// texture the trail renders nothing.
+					_trail.Texturing = _trail.Texturing with { Texture = Texture.White, WorldSpace = true };
+				}
+			}
+			catch ( Exception ex )
+			{
+				AceLog.Warning( $"AceProjectileVisual '{_label}': tracer trail failed: {ex.Message}" );
+				_trail = null;
+			}
+			BuildTracerLight( root, diameterInches );
+		}
+	}
+
+	/// <summary>Wide, short, low-alpha halo behind the shell (heat shimmer / motion blur read).</summary>
+	void BuildGlowTrail( GameObject root, float diameterInches )
+	{
 		try
 		{
-			_trail = root.AddComponent<TrailRenderer>();
-			if ( _trail == null ) return;
-			_trail.MaxPoints = 64;
-			_trail.PointDistance = 8f;
-			_trail.LifeTime = TracerTrailSeconds;
-			_trail.Emitting = true;
-			_trail.Opaque = false;
-			_trail.CastShadows = false;
-			_trail.BlendMode = BlendMode.Lighten;
-			// Warm streak fading out along its length (ACE tracer colour, alpha to 0).
-			_trail.Color = new Gradient(
-				new Gradient.ColorFrame( 0f, new Color( 1f, 0.72f, 0.28f, 1f ) ),
-				new Gradient.ColorFrame( 1f, new Color( 1f, 0.45f, 0.12f, 0f ) ) );
-			_trail.Width = new Curve(
-				new Curve.Frame( 0f, Math.Max( diameterInches * 1.2f, 2f ) ),
-				new Curve.Frame( 1f, 0.25f ) );
-			// The engine's own trail prefabs set a texture explicitly; with a null
-			// texture the trail renders nothing.
-			_trail.Texturing = _trail.Texturing with { Texture = Texture.White, WorldSpace = true };
+			_glowGo = new GameObject( true, "glow" );
+			_glowGo.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+			_glowGo.NetworkMode = NetworkMode.Never;
+			_glowGo.Parent = root;
+			_glowGo.LocalPosition = Vector3.Zero;
+			_glowGo.LocalRotation = Rotation.Identity;
+			_glowTrail = _glowGo.AddComponent<TrailRenderer>();
+			if ( _glowTrail == null ) return;
+			_glowTrail.MaxPoints = 20;
+			_glowTrail.PointDistance = 4f;
+			_glowTrail.LifeTime = Tracer ? 0.07f : 0.05f;
+			_glowTrail.Emitting = true;
+			_glowTrail.Opaque = false;
+			_glowTrail.CastShadows = false;
+			_glowTrail.BlendMode = BlendMode.Lighten;
+			if ( Tracer )
+			{
+				_glowTrail.Color = new Gradient(
+					new Gradient.ColorFrame( 0f, new Color( 1f, 0.78f, 0.45f, 0.42f ) ),
+					new Gradient.ColorFrame( 1f, new Color( 1f, 0.5f, 0.2f, 0f ) ) );
+			}
+			else
+			{
+				// Traceless rounds still disturb the air: keep it cool, wide and very faint.
+				_glowTrail.Color = new Gradient(
+					new Gradient.ColorFrame( 0f, new Color( 0.85f, 0.9f, 1f, 0.1f ) ),
+					new Gradient.ColorFrame( 1f, new Color( 0.8f, 0.85f, 1f, 0f ) ) );
+			}
+			float core = Math.Max( diameterInches * ( Tracer ? 4.5f : 3.0f ), 8f );
+			_glowTrail.Width = new Curve(
+				new Curve.Frame( 0f, core ),
+				new Curve.Frame( 1f, Math.Max( core * 0.25f, 1.5f ) ) );
+			_glowTrail.Texturing = _glowTrail.Texturing with { Texture = Texture.White, WorldSpace = true };
 		}
 		catch ( Exception ex )
 		{
-			AceLog.Warning( $"AceProjectileVisual '{_label}': tracer trail failed: {ex.Message}" );
-			_trail = null;
+			AceLog.Warning( $"AceProjectileVisual '{_label}': glow trail failed: {ex.Message}" );
+			_glowTrail = null;
+		}
+	}
+
+	/// <summary>Small warm light trailing just behind a tracer round (short radius, fades near the end of flight).</summary>
+	void BuildTracerLight( GameObject root, float diameterInches )
+	{
+		try
+		{
+			_lightGo = new GameObject( true, "tracerlight" );
+			_lightGo.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+			_lightGo.NetworkMode = NetworkMode.Never;
+			_lightGo.Parent = root;
+			_lightGo.LocalPosition = Vector3.Zero;
+			_light = _lightGo.AddComponent<PointLight>();
+			if ( _light == null ) return;
+			// Light radius grows a little with caliber but stays local to the round;
+			// intensity is dim enough to read as a glowing shell, not a lamp.
+			_light.Radius = Math.Clamp( 130f + _caliberCm * 8f, 140f, 460f );
+			_light.LightColor = new Color( 1f, 0.62f, 0.3f );
+			_light.Intensity = Math.Clamp( 1.4f + _caliberCm * 0.04f, 1.4f, 2.8f );
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceProjectileVisual '{_label}': tracer light failed: {ex.Message}" );
+			_light = null;
 		}
 	}
 
@@ -269,6 +357,7 @@ public sealed class AceProjectileVisual : Component
 		GameObject.WorldPosition = _visualPos;
 		if ( _currentDir.LengthSquared > 0.0001f )
 			GameObject.WorldRotation = Rotation.LookAt( _currentDir );
+		SyncLight();
 	}
 
 	/// <summary>Advances one flight substep + trace. Returns true when the shell finished/destroyed.</summary>
@@ -313,15 +402,33 @@ public sealed class AceProjectileVisual : Component
 
 		_visualPos = hasHit ? hit.HitPosition : end;
 		_currentDir = segDir;
+		// Pass-by audio: each client checks its own listener against this step's segment.
+		_passBy.Step( prev, _visualPos, (float)_state.SpeedInPerSec, _caliberCm, false );
 		GameObject.WorldPosition = _visualPos;
 		GameObject.WorldRotation = Rotation.LookAt( _currentDir );
+		SyncLight();
 
+		if ( hasHit )
+		{
+			// Local impact FX: caliber-scaled decal/mark + sparks on every client. The
+			// host's resolver skips first-impact FX for visible-flight shots and only
+			// replays later impacts (AceShotReplay).
+			int kind = AceImpactFxBridge.ClassifyHit( hit.GameObject );
+			AceImpactFxBridge.SpawnImpact( Scene, hit.HitPosition, hit.Normal, hit.GameObject, kind, _caliberCm, (float)_state.SpeedInPerSec, 0 );
+		}
 		if ( hasHit || _traveledInches >= _rangeInches - 0.001 || _simSteps >= _maxSubsteps )
 		{
 			Finish();
 			return true;
 		}
 		return false;
+	}
+
+	/// <summary>Keeps the short tracer light just behind the shell (no-op for traceless rounds).</summary>
+	void SyncLight()
+	{
+		if ( _lightGo == null || !_lightGo.IsValid() ) return;
+		_lightGo.WorldPosition = _visualPos - _currentDir * 10f;
 	}
 
 	void Finish()

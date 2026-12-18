@@ -370,6 +370,80 @@ public static class AceAudio
 		return result;
 	}
 
+	// Pass-by audio written by convert_sounds.py: one random-selection aggregate
+	// event per ACE crack size (all acf_other/fly/cracks/<size>/close variants) and
+	// one for the incoming-shell whistle (whistle_arty_01..03). The aggregate events
+	// have distance attenuation off, so the runtime volume/pitch is the final mix.
+	public const string CrackSmallEvent = "sounds/acf_other/fly/cracks/small.sound";
+	public const string CrackMediumEvent = "sounds/acf_other/fly/cracks/medium.sound";
+	public const string CrackLargeEvent = "sounds/acf_other/fly/cracks/large.sound";
+	public const string WhistleEvent = "sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle.sound";
+
+	/// <summary>Per-listener emit offset toward the source (ACE plays at hearingPos + dir*64).</summary>
+	public const float PassByListenerOffsetIn = 64f;
+
+	static readonly string[] WhistleFallbackEvents = new string[]
+	{
+		"sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_01.sound",
+		"sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_02.sound",
+		"sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_03.sound",
+	};
+
+	/// <summary>Aggregate crack event for an ACE crack size name ("small"/"medium"/"large").</summary>
+	public static string CrackEventFor( string size )
+	{
+		if ( string.Equals( size, "large", StringComparison.OrdinalIgnoreCase ) ) return CrackLargeEvent;
+		if ( string.Equals( size, "medium", StringComparison.OrdinalIgnoreCase ) ) return CrackMediumEvent;
+		return CrackSmallEvent;
+	}
+
+	/// <summary>
+	/// Plays a pass-by sonic crack at 64 in from the listener toward the source.
+	/// size is ACE's crack size name; volume/pitch are the runtime mix values
+	/// (AcePassByTracker computes them from caliber and miss distance).
+	/// </summary>
+	public static AceAudioPlay PlayCrack( string size, Vector3 listenerPosition, Vector3 sourcePosition, float volume, float pitch = 1f )
+	{
+		string resolvedSize = string.IsNullOrEmpty( size ) ? "small" : size;
+		AceAudioPlay result = PlayResolved( CrackEventFor( resolvedSize ), PassByPosition( listenerPosition, sourcePosition ),
+			Math.Clamp( volume, 0.01f, 1f ), Math.Clamp( pitch, 0.25f, 2f ) );
+		result.RequestedSource = "acf_other/fly/cracks/" + resolvedSize + "/close";
+		result.Layer = "crack-" + resolvedSize;
+		return result;
+	}
+
+	/// <summary>
+	/// Plays the incoming-shell whistle at 64 in from the listener toward the
+	/// source; walks the per-file whistle events when the aggregate event is
+	/// missing. Pitch carries ACE's speed scaling (AcePassByTracker).
+	/// </summary>
+	public static AceAudioPlay PlayWhistle( Vector3 listenerPosition, Vector3 sourcePosition, float volume, float pitch = 1f )
+	{
+		Vector3 position = PassByPosition( listenerPosition, sourcePosition );
+		AceAudioPlay result = PlayResolved( WhistleEvent, position, Math.Clamp( volume, 0.01f, 1f ), Math.Clamp( pitch, 0.25f, 2f ) );
+		result.RequestedSource = "acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_0*.wav";
+		result.Layer = "whistle";
+		result.FallbackEventPaths = WhistleFallbackEvents;
+		if ( result.Ok ) return result;
+		foreach ( string fallbackEvent in WhistleFallbackEvents )
+		{
+			AceAudioPlay fallback = PlayResolved( fallbackEvent, position, Math.Clamp( volume, 0.01f, 1f ), Math.Clamp( pitch, 0.25f, 2f ) );
+			fallback.RequestedSource = result.RequestedSource;
+			fallback.FallbackFrom = result.EventPath;
+			fallback.Layer = "whistle";
+			if ( fallback.Ok ) return fallback;
+			result = fallback;
+		}
+		return result;
+	}
+
+	static Vector3 PassByPosition( Vector3 listenerPosition, Vector3 sourcePosition )
+	{
+		Vector3 offset = sourcePosition - listenerPosition;
+		if ( offset.LengthSquared < 0.0001f ) return listenerPosition;
+		return listenerPosition + offset.Normal * PassByListenerOffsetIn;
+	}
+
 	/// <summary>Formats a one-line outcome for logs: "event='...' source='...' ok=True" or the error.</summary>
 	public static string Describe( AceAudioPlay result )
 	{

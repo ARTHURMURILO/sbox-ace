@@ -1,0 +1,22 @@
+=== 2026-12-18T13:08:34-03:00 offline suites after AceImpactFx/AceShrapnel ===
+--- tests/damage/run.sh
+[ammo_cookoff] checks=31 failures=0
+[cookoff_schedule] checks=108 failures=0
+
+TOTAL checks=66093 failures=0
+--- tools/golden-compare/guns/run.sh
+ACE gun data golden tests: 86 guns, 16 classes
+  checks=5168 failures=0
+ACE gun data golden tests: PASS
+--- tools/golden-compare/points/run.sh
+ACE points golden tests: 149 cases compared (19 skipped e.g. IsBetterCandidate)
+  checks=200 failures=0
+ACE points golden tests: PASS
+--- lua-extract verify
+ok   ace_legal_ignore_solid convar default recorded
+
+ACE fixture verification: PASS
+--- asset-pipeline selftest
+ok  - models/ace_logo/ace_logo.mdl carries the static-prop flag
+ok  - all MDL files parse and have companions (0 bad)
+SELFTEST OK

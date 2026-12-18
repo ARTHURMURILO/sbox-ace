@@ -15,6 +15,7 @@ public sealed class AceGunFx : Component
 
 	int _seenShots = -1;
 	int _seenReloadSerial = -1;
+	int _seenImpactFxSerial = -1;
 
 	bool _autoPending;
 	float _autoDelay;
@@ -97,6 +98,7 @@ public sealed class AceGunFx : Component
 		{
 			_seenShots = _gun.ShotCount;
 			_seenReloadSerial = _gun.ReloadSerial;
+			_seenImpactFxSerial = _gun.LastImpactFxSerial;
 		}
 	}
 
@@ -132,6 +134,20 @@ public sealed class AceGunFx : Component
 
 		if ( _seenShots < 0 ) _seenShots = _gun.ShotCount;
 		if ( _seenReloadSerial < 0 ) _seenReloadSerial = _gun.ReloadSerial;
+		if ( _seenImpactFxSerial < 0 ) _seenImpactFxSerial = _gun.LastImpactFxSerial;
+
+		// Clients reproduce penetration continuation + later impact FX from the
+		// host's synced resolved-shot replay payload. The host spawns its own copy
+		// directly in AceGun.HandleResolvedShotFx.
+		if ( !Networking.IsHost && _gun.LastImpactFxSerial != _seenImpactFxSerial )
+		{
+			_seenImpactFxSerial = _gun.LastImpactFxSerial;
+			if ( !string.IsNullOrEmpty( _gun.LastImpactFxData ) && Scene != null )
+			{
+				AceShotReplayData replay = AceShotReplayData.Parse( _gun.LastImpactFxData );
+				if ( replay != null ) AceShotReplay.Spawn( Scene, replay );
+			}
+		}
 
 		bool shotPending = _gun.ShotCount > _seenShots;
 		if ( _seenReloadSerial != _gun.ReloadSerial )

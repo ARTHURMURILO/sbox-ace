@@ -42,6 +42,9 @@ public sealed class AceGunImpactRecord
 	public double SpallVelocity;
 	public string Note;
 	public Vector3 Position;
+	public Vector3 Normal;
+	/// <summary>Total flight time from the muzzle to this impact (seconds; 0 in hitscan mode).</summary>
+	public double TimeSeconds;
 }
 
 /// <summary>Result of one AceGun.TryFire call.</summary>
@@ -52,6 +55,8 @@ public sealed class AceGunFireResult
 	public string Outcome; // miss | penetrated | ricochet | detonated | stopped | kill | blocked | target-removed
 	public AceDamageRoundData Round;
 	public List<AceGunImpactRecord> Impacts = new List<AceGunImpactRecord>();
+	/// <summary>Every resolved impact in order, including world/player hits, for FX and replay.</summary>
+	public List<AceShotFxEvent> FxEvents = new List<AceShotFxEvent>();
 	public Vector3 EndPosition;
 	public double FlightTimeSeconds;
 }
@@ -116,8 +121,9 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Range (in)" )]
 	public float RangeInches { get; set; } = 20000f;
 
+	/// <summary>Max hit segments resolved per shot in the hitscan path (FlightMode uses FlightMaxSubsteps). ACE has no small hard cap; 64 covers normal multi-layer stacks.</summary>
 	[Property, Title( "Max impacts" )]
-	public int MaxImpacts { get; set; } = 8;
+	public int MaxImpacts { get; set; } = 64;
 
 	/// <summary>
 	/// Weapon dispersion cone half-angle in degrees (ACE class `spread`). The ACE Menu
@@ -244,6 +250,15 @@ public sealed class AceGun : AceEntity
 	[Sync] public bool LastShotTracer { get; set; }
 	[Sync] public string LastShotModel { get; set; } = "";
 	[Sync] public float LastShotPropMass { get; set; }
+
+	// Post-first-impact replay payload (penetration continuation + later impact FX).
+	// Bumped when a visible-flight shot resolves; clients parse LastImpactFxData and
+	// spawn the same continuation shell / later decals locally. Empty = nothing to replay.
+	[Sync, Title( "Impact FX serial" )]
+	public int LastImpactFxSerial { get; set; }
+
+	[Sync, Title( "Impact FX replay" )]
+	public string LastImpactFxData { get; set; } = "";
 
 	// Dispersion draws are local and cosmetic; a private instance RNG keeps them
 	// from consuming the shared damage RNG sequence.
@@ -549,7 +564,7 @@ public sealed class AceGun : AceEntity
 				resolved.Fired = true;
 				resolved.Round = pending.Round;
 				resolved.Outcome = "miss";
-				ResolveFlight( pending.Origin, pending.Direction, pending.Round, pending.RoundType, resolved, false );
+				ResolveFlight( pending.Origin, pending.Direction, pending.Round, pending.RoundType, resolved, false, true );
 				LastResolvedShot = resolved;
 				LastResolvedAt = Time.NowDouble;
 				AceLog.Info( $"AceGun '{GunId}': {pending.RoundType} shell arrived after {pending.FlightSeconds:0.###}s - outcome={resolved.Outcome} impacts={resolved.Impacts.Count} end={resolved.EndPosition}" );
@@ -989,7 +1004,7 @@ public sealed class AceGun : AceEntity
 	/// explosions. The visible-flight path runs the same resolver when the shell arrives;
 	/// drawArc=false skips redrawing the trajectory overlay already drawn at fire time.
 	/// </summary>
-	void ResolveFlight( Vector3 origin, Vector3 direction, AceDamageRoundData round, string roundType, AceGunFireResult result, bool drawArc = true )
+	void ResolveFlight( Vector3 origin, Vector3 direction, AceDamageRoundData round, string roundType, AceGunFireResult result, bool drawArc = true, bool visibleFlightArrival = false )
 	{
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		// HE shells queued by this gun blame the gun owner for player blast/fragment
@@ -1016,7 +1031,7 @@ public sealed class AceGun : AceEntity
 
 		List<GameObject> ignored = BuildFiringIgnores();
 		int ricochets = 0;
-		int maxImpacts = MaxImpacts > 0 ? MaxImpacts : 8;
+		int maxImpacts = MaxImpacts > 0 ? MaxImpacts : 64;
 
 		// FlightMode (opt-in): stepped pure-model flight; hitscan path unchanged when off.
 		double curDragCoef = AceProjectileDrag.DragCoefFor( round );
@@ -1087,6 +1102,7 @@ public sealed class AceGun : AceEntity
 						Vector3 detPos = segmentStart + segDir * (float)(fuseSecondsLeft * speedInPerSec);
 						result.Outcome = "fuse-detonated";
 						result.EndPosition = detPos;
+						AddFx( result, detPos, dir, AceImpactKinds.Metal, AceImpactFlags.Detonated, curCaliber, ( FlightMode ? flightState.Time : 0.0 ) - segTime + fuseSecondsLeft );
 						if ( combat != null )
 							combat.EnqueueExplosion( detPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "APHE fuse" );
 						AceLog.Info( $"AceGun '{GunId}': APHE fuse detonated at {detPos}." );
@@ -1101,6 +1117,7 @@ public sealed class AceGun : AceEntity
 						result.Outcome = "slug-expired";
 						float remain = (float)Math.Max( slugBudgetInches - slugTravelInches, 0.0 );
 						result.EndPosition = segmentStart + segDir * remain;
+						AddFx( result, result.EndPosition, segDir, AceImpactKinds.Prop, 0, curCaliber, FlightMode ? flightState.Time : 0.0 );
 						AceLog.Info( $"AceGun '{GunId}': HEAT slug fuse expired (travel={slugTravelInches:0.#}in budget={slugBudgetInches:0.#}in)." );
 						break;
 					}
@@ -1120,6 +1137,7 @@ public sealed class AceGun : AceEntity
 
 			Vector3 hitPos = hit.HitPosition;
 			Vector3 normal = hit.Normal;
+			double hitTime = FlightMode ? flightState.Time : 0.0;
 			if ( drawArc ) DrawSegment( segmentStart, hitPos, new Color( 1f, 0.85f, 0.2f, 1f ) );
 
 			if ( hit.StartedSolid )
@@ -1176,6 +1194,7 @@ public sealed class AceGun : AceEntity
 
 				result.EndPosition = hitPos;
 				result.Outcome = killed ? "kill" : ( tookDamage ? "hit-player" : "blocked" );
+				AddFx( result, hitPos, normal, AceImpactKinds.Player, killed ? AceImpactFlags.Kill : 0, curCaliber, hitTime );
 				break;
 			}
 
@@ -1197,6 +1216,7 @@ public sealed class AceGun : AceEntity
 				{
 					result.Outcome = "detonated";
 					result.EndPosition = hitPos;
+					AddFx( result, hitPos, normal, AceImpactKinds.World, AceImpactFlags.Detonated, curCaliber, hitTime );
 					AceLog.Info( $"AceGun '{GunId}': HE detonation on world surface at {hitPos} (filler={round.FillerMass:0.###}kg)." );
 					if ( combat != null )
 						combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
@@ -1210,6 +1230,7 @@ public sealed class AceGun : AceEntity
 						EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
 					result.Outcome = "detonated";
 					result.EndPosition = hitPos;
+					AddFx( result, hitPos, normal, AceImpactKinds.World, AceImpactFlags.Detonated, curCaliber, hitTime );
 					AceLog.Info( $"AceGun '{GunId}': {roundType} carrier detonated on world surface at {hitPos}; slug stop at surface." );
 					break;
 				}
@@ -1223,6 +1244,7 @@ public sealed class AceGun : AceEntity
 						speedInPerSec = (float)( speedInPerSec * ( 1.0 - loss ) );
 						result.Outcome = "penetrated";
 						result.EndPosition = worldExit;
+						AddFx( result, hitPos, normal, AceImpactKinds.World, AceImpactFlags.Penetrated | AceImpactFlags.Continued, curCaliber, hitTime );
 						AceLog.Info( $"AceGun '{GunId}': penetrated world '{( hitGo != null && hitGo.IsValid() ? hitGo.Name : "?" )}' thickness={worldThickness:0.##}in maxDig={worldMaxDig:0.##}in loss={loss:0.00} exit={worldExit} remaining={speedInPerSec:0.#}in/s." );
 						if ( speedInPerSec <= 0f ) { result.Outcome = "stopped"; break; }
 						// FlightMode: re-seed velocity from the reduced speed at the exit
@@ -1235,6 +1257,7 @@ public sealed class AceGun : AceEntity
 
 				result.Outcome = "blocked";
 				result.EndPosition = hitPos;
+				AddFx( result, hitPos, normal, AceImpactKinds.World, 0, curCaliber, hitTime );
 				AceLog.Info( $"AceGun '{GunId}': world/map hit '{( hitGo != null && hitGo.IsValid() ? hitGo.Name : "?" )}' at {hitPos}; not penetrated (maxDig={worldMaxDig:0.##}in); shot stopped." );
 				break;
 			}
@@ -1244,19 +1267,26 @@ public sealed class AceGun : AceEntity
 				result.Outcome = "blocked";
 				result.EndPosition = hitPos;
 				AceLog.Info( $"AceGun '{GunId}': hit non-ACE {(hitGo != null && hitGo.IsValid() ? hitGo.Name : "?")} at {hitPos}; shot stopped." );
+				int propFlags = 0;
+				int propKind = AceImpactKinds.Prop;
 				if ( isHeatFamily && heatStage == 0 && combat != null )
 				{
 					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
 					result.Outcome = "detonated";
+					propFlags |= AceImpactFlags.Detonated;
 				}
 				if ( roundType == AceDamageRoundTypes.HE && combat != null )
+				{
 					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
+					propFlags |= AceImpactFlags.Detonated;
+				}
 				else if ( !(isHeatFamily && heatStage == 0) )
 				{
 					// Crit-ent direct hit: shell damages the internal component and continues
 					// at halved speed (slice energy-consumption approximation).
 					AceInternalComponent internalComp = hitGo != null && hitGo.IsValid()
 						? hitGo.GetComponentInParent<AceInternalComponent>( true ) : null;
+					if ( internalComp != null ) propKind = AceImpactKinds.Metal;
 					if ( internalComp != null && !internalComp.IsDestroyed )
 					{
 						double directAngle = AceDamageMath.GetHitAngleDegrees(
@@ -1265,6 +1295,7 @@ public sealed class AceGun : AceEntity
 						if ( internalComp.ApplyInternalDamage( shellEnergy, curPenArea, directAngle, roundType, out AceInternalDamageResult directResult ) )
 						{
 							AceLog.Info( $"AceGun '{GunId}': shell crit-damaged '{internalComp.GameObject.Name}' ({internalComp.ComponentType}) damage={directResult.Damage:0.#} healthAfter={directResult.HealthAfter:0.#}; shell continues at half speed." );
+							AddFx( result, hitPos, normal, propKind, AceImpactFlags.Continued, curCaliber, hitTime );
 							speedInPerSec *= 0.5f;
 							flightResyncVelocity = true;
 							pos = hitPos + dir * 2f;
@@ -1272,6 +1303,7 @@ public sealed class AceGun : AceEntity
 						}
 					}
 				}
+				AddFx( result, hitPos, normal, propKind, propFlags, curCaliber, hitTime );
 				break;
 			}
 
@@ -1279,6 +1311,7 @@ public sealed class AceGun : AceEntity
 			{
 				result.Outcome = "blocked";
 				result.EndPosition = hitPos;
+				AddFx( result, hitPos, normal, AceImpactKinds.Metal, 0, curCaliber, hitTime );
 				break;
 			}
 
@@ -1287,6 +1320,7 @@ public sealed class AceGun : AceEntity
 				float carrierSpeed = speedInPerSec;
 				if ( combat != null )
 					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
+				AddFx( result, hitPos, normal, AceImpactKinds.Metal, AceImpactFlags.Detonated, curCaliber, hitTime );
 				curProjMass = round.SlugMass;
 				curPenArea = round.SlugPenArea;
 				curCaliber = round.SlugCaliber;
@@ -1322,6 +1356,7 @@ public sealed class AceGun : AceEntity
 				{
 					result.Outcome = "stopped";
 					result.EndPosition = hitPos;
+					AddFx( result, hitPos, normal, AceImpactKinds.Metal, 0, curCaliber, hitTime );
 					AceLog.Info( $"AceGun '{GunId}': HESH below threshold vs '{armor.GameObject.Name}' ({threshold:0.#} <= {thickness:0.#}); no damage (ACE HESH gate)." );
 					break;
 				}
@@ -1372,9 +1407,19 @@ public sealed class AceGun : AceEntity
 			record.ExplosionRequested = armorResult.ExplosionRequested;
 			record.Outcome = armorResult.Outcome;
 			record.Position = hitPos;
+			record.Normal = normal;
+			record.TimeSeconds = hitTime;
 			record.HealthAfter = armorResult.HealthAfter;
 			record.ArmourAfter = armorResult.ArmourAfter;
 			record.Note = "";
+
+			int armorFxFlags = 0;
+			if ( armorResult.Continued && !armorResult.RicochetSelected ) armorFxFlags |= AceImpactFlags.Penetrated;
+			if ( armorResult.Kill ) armorFxFlags |= AceImpactFlags.Kill;
+			if ( armorResult.ExplosionRequested || roundType == AceDamageRoundTypes.HE ) armorFxFlags |= AceImpactFlags.Detonated;
+			if ( armorResult.Ricochet ) armorFxFlags |= AceImpactFlags.Ricochet;
+			if ( armorResult.Continued ) armorFxFlags |= AceImpactFlags.Continued;
+			AddFx( result, hitPos, normal, AceImpactKinds.Metal, armorFxFlags, curCaliber, hitTime );
 
 			int spallHits = 0;
 			if ( armorResult.Continued && !armorResult.RicochetSelected && roundType != AceDamageRoundTypes.HESH )
@@ -1457,6 +1502,7 @@ public sealed class AceGun : AceEntity
 				float slug1Speed = speedInPerSec;
 				if ( combat != null )
 					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 2, shotAttackerGo, GameObject );
+				AddFx( result, hitPos, normal, AceImpactKinds.Metal, AceImpactFlags.Detonated, curCaliber, hitTime );
 				curProjMass = round.SlugMass2;
 				curPenArea = round.SlugPenArea2;
 				curCaliber = round.SlugCaliber2;
@@ -1511,6 +1557,7 @@ public sealed class AceGun : AceEntity
 			{
 				// ACE APHE detonates on endflight after its fuse; timing is a placeholder.
 				record.Note = (record.Note.Length > 0 ? record.Note + "; " : "") + "APHE detonation on stop (fuse not simulated)";
+				AddFx( result, hitPos, normal, AceImpactKinds.Metal, AceImpactFlags.Detonated, curCaliber, hitTime );
 				combat.EnqueueExplosion( hitPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "APHE shell" );
 			}
 			break;
@@ -1527,8 +1574,41 @@ public sealed class AceGun : AceEntity
 		}
 
 		result.FlightTimeSeconds = FlightMode ? flightState.Time : 0.0;
+		HandleResolvedShotFx( result, round, roundType, visibleFlightArrival );
 
 		if ( combat != null ) combat.ProcessExplosions();
+	}
+
+	/// <summary>
+	/// Spawns impact FX / continuation replay after a shot resolves. Visible-flight
+	/// arrivals already had their first-impact FX spawned by the local projectile
+	/// visual; later impacts and the shell's continuation are replayed from the
+	/// resolved path on host and clients (synced LastImpactFxData). Hitscan and
+	/// synchronous fallbacks spawn every impact's decal + sparks right here.
+	/// </summary>
+	void HandleResolvedShotFx( AceGunFireResult result, AceDamageRoundData round, string roundType, bool visibleFlightArrival )
+	{
+		if ( result == null || result.FxEvents == null || result.FxEvents.Count == 0 || Scene == null ) return;
+		if ( visibleFlightArrival )
+		{
+			AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( roundType );
+			string model = spec != null ? spec.Model : "";
+			bool tracer = TracerEnabled || round.Tracer > 0.0;
+			AceShotReplayData replay = AceShotReplayData.Build( result, result.FxEvents[0].TimeSeconds, (float)round.Caliber, tracer, model, roundType );
+			if ( replay == null ) return;
+			AceShotReplay spawned = AceShotReplay.Spawn( Scene, replay );
+			LastImpactFxData = replay.Serialize();
+			LastImpactFxSerial++;
+			AceLog.Info( $"AceGun '{GunId}': shot continuation replay spawned={( spawned != null )} keys={replay.Keys.Count} events={replay.Events.Count} duration={( replay.Keys[replay.Keys.Count - 1].TimeSeconds ):0.###}s serial={LastImpactFxSerial}" );
+			return;
+		}
+
+		// Hitscan / synchronous fallback: decal + sparks for every resolved impact now.
+		for ( int i = 0; i < result.FxEvents.Count; i++ )
+		{
+			AceShotFxEvent ev = result.FxEvents[i];
+			AceImpactFxBridge.SpawnImpact( Scene, ev.Position, ev.Normal, null, ev.Kind, ev.CaliberCm, 0f, ev.Flags );
+		}
 	}
 
 	/// <summary>Starts the ACE auto-reload (timed chamber/magazine load) after a shot if the gun is empty.</summary>
@@ -1816,7 +1896,7 @@ public sealed class AceGun : AceEntity
 		float best = 0f;
 		Vector3 bestPos = entryPos;
 
-		for ( int iter = 0; iter < 12 && probe > 0.1f; iter++ )
+		for ( int iter = 0; iter < 32 && probe > 0.1f; iter++ )
 		{
 			Vector3 start = entryPos + dir * probe;
 			Vector3 end = entryPos - dir * 1.5f;
@@ -1907,6 +1987,20 @@ public sealed class AceGun : AceEntity
 		if ( remainingKinetic <= 0.0 || massKg <= 0.0 ) return 0f;
 		double speedMps = Math.Sqrt( remainingKinetic * factor * 2000.0 / massKg );
 		return (float)(speedMps * 39.37);
+	}
+
+	/// <summary>Records one resolved impact for impact FX and continuation replay.</summary>
+	static void AddFx( AceGunFireResult result, Vector3 position, Vector3 normal, int kind, int flags, double caliberCm, double timeSeconds )
+	{
+		if ( result == null ) return;
+		AceShotFxEvent ev = new AceShotFxEvent();
+		ev.Position = position;
+		ev.Normal = normal.LengthSquared > 0.0001f ? normal.Normal : Vector3.Up;
+		ev.Kind = kind;
+		ev.Flags = flags;
+		ev.CaliberCm = (float)caliberCm;
+		ev.TimeSeconds = timeSeconds > 0.0 ? timeSeconds : 0.0;
+		result.FxEvents.Add( ev );
 	}
 
 	void DrawSegment( Vector3 from, Vector3 to, Color color )

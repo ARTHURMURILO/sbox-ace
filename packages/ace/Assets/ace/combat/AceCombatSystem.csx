@@ -120,7 +120,7 @@ public sealed class AceCombatSystem : GameObjectSystem
 	public int ProcessExplosions()
 	{
 		int processed = 0;
-		const int maxProcessed = 32;
+		const int maxProcessed = 128;
 		while ( _pending.Count > 0 && processed < maxProcessed )
 		{
 			if ( Scene == null || !Scene.IsValid ) break;
@@ -131,7 +131,7 @@ public sealed class AceCombatSystem : GameObjectSystem
 			AceCombatEffects.DetonateHe( Scene, this, next.Position, next.FillerMassKg, next.FragMassKg, next.BlastPenMul, next.Source, next.Attacker, next.Weapon, next.Label );
 		}
 		if ( _pending.Count > 0 )
-			AceLog.Warning( $"AceCombatSystem: explosion queue cap reached, {_pending.Count} detonation(s) deferred/dropped this pump." );
+			AceLog.Warning( $"AceCombatSystem: explosion queue cap reached, {_pending.Count} detonation(s) deferred to the next pump." );
 		return processed;
 	}
 }

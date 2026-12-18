@@ -19,9 +19,21 @@ entries point at the compiled `.vsnd` path (without the `_c` suffix). This scrip
    layer Volume/Pitch. Runtime distance layering (AceAudio) picks the layer event;
    these events ship with distance attenuation off because the runtime volume
    already encodes ACE's distance/propellant curve.
+6. converts the pass-by audio used by AcePassBy: the sonic bullet crack variants
+   (`acf_other/fly/cracks/{small,medium,large}/close/*.mp3`, ACE_SBulletCrack /
+   getBulletCrackSound) and the incoming-shell whistle
+   (`acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_0{1,2,3}.wav`,
+   ACE_SBulletWhistle). Every source file keeps its own event, and one
+   random-selection aggregate event per crack size / the whistle
+   (`sounds/acf_other/fly/cracks/<size>.sound`,
+   `sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle.sound`) is the
+   event the runtime plays. These aggregate events have distance attenuation off
+   because the runtime encodes the listener distance in Volume/Pitch. A
+   deterministic `.meta` (GUID derived from the asset path) is written for every
+   new audio/event file so the editor imports it with a stable identity.
 
 The `.sound` path for a source path `p` is `sounds/<p without extension>.sound`
-with the same character folding: see `AceAudio.EventPath` in
+with the same character folding: see `AceAudio.SourceToEventPath` in
 `packages/ace/Assets/ace/audio/AceAudio.csx`.
 
 Run from the repo root:
@@ -35,6 +47,7 @@ import json
 import re
 import shutil
 import sys
+import uuid
 from pathlib import Path
 
 # Extra sounds not named by the gun tables: explosions + metal impacts used by
@@ -49,6 +62,24 @@ EXTRA_SOUNDS = [
     "acf_other/impact/Metal/impact3.mp3",
 ]
 
+# ACE pass-by audio. The crack loader only registers the "close" distance
+# variants (lua/acf/shared/sh_ace_sound_loader.lua: Distance = { "close" }), so
+# the missile/other folders are intentionally not converted.
+CRACK_SOUND_ROOT = "acf_other/fly/cracks"
+CRACK_SIZES = ("small", "medium", "large")
+WHISTLE_SOUND_DIR = "acf_extra/ACE/SoundsMaccnificient/IncomingShell"
+WHISTLE_SOURCES = [
+    f"{WHISTLE_SOUND_DIR}/whistle_arty_01.wav",
+    f"{WHISTLE_SOUND_DIR}/whistle_arty_02.wav",
+    f"{WHISTLE_SOUND_DIR}/whistle_arty_03.wav",
+]
+
+AUDIO_EXTS = (".wav", ".mp3", ".ogg")
+
+# Stable namespace for deterministic .meta GUIDs (uuid5 of the asset path), so a
+# re-run on another machine produces the same asset identity.
+META_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://sbox-ace.local/asset-meta")
+
 SOUND_RE = re.compile(r'(?:Sound|AutoSound)\s*=\s*"([^"]+)"')
 
 
@@ -60,6 +91,36 @@ def fold(name: str) -> str:
 def asset_rel(source_rel: str) -> str:
     """Upstream sound path -> asset-relative path (sounds/...)."""
     return "sounds/" + fold(source_rel)
+
+
+def vsnd_for(source_rel: str) -> str:
+    """Upstream sound path -> the engine's compiled .vsnd path (no _c suffix)."""
+    return "sounds/" + re.sub(r"\.(wav|mp3|ogg)$", ".vsnd", fold(source_rel), flags=re.I)
+
+
+def ensure_meta(out: Path, asset_path: Path) -> bool:
+    """Write a deterministic `.meta` next to an asset when it has none.
+
+    Existing `.meta` files are never touched (they keep the editor-assigned
+    GUID). Returns True when a new meta was written.
+    """
+    meta = asset_path.with_name(asset_path.name + ".meta")
+    if meta.exists():
+        return False
+    rel = asset_path.relative_to(out).as_posix()
+    guid = uuid.uuid5(META_NAMESPACE, rel)
+    meta.write_text(json.dumps({"guid": str(guid)}, indent=2), encoding="utf-8")
+    return True
+
+
+def write_event(out: Path, event_render: str, ev: dict, with_meta: bool = False) -> Path:
+    """Write one `.sound` event JSON (and optionally its `.meta`)."""
+    event_path = out / (event_render + ".sound")
+    event_path.parent.mkdir(parents=True, exist_ok=True)
+    event_path.write_text(json.dumps(ev, indent=2) + "\n", encoding="utf-8")
+    if with_meta:
+        ensure_meta(out, event_path)
+    return event_path
 
 
 def make_event(asset_without_ext: str, volume: str, distance: int, pitch: str = "1") -> dict:
@@ -153,7 +214,7 @@ def parse_gunfire_layers(lua_text: str) -> list[dict]:
     return layers
 
 
-def copy_sound(sound_root: Path, out: Path, source_rel: str) -> bool:
+def copy_sound(sound_root: Path, out: Path, source_rel: str, with_meta: bool = False) -> bool:
     """Copy one ACE sound file into the output tree (folded). True when present."""
     src = sound_root / source_rel
     if not src.exists():
@@ -161,6 +222,8 @@ def copy_sound(sound_root: Path, out: Path, source_rel: str) -> bool:
     dst = out / "sounds" / fold(source_rel)
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
+    if with_meta:
+        ensure_meta(out, dst)
     return True
 
 
@@ -270,6 +333,67 @@ def main() -> int:
     else:
         print(f"WARN missing gunfire definitions {gunfire_lua}", file=sys.stderr)
 
+    # Pass-by audio: sonic bullet crack + incoming shell whistle. Each source file
+    # gets its own event; the aggregate random events are what AceAudio plays.
+    crack_events: list[dict] = []
+    whistle_events: list[dict] = []
+    passby_missing: list[str] = []
+    for size in CRACK_SIZES:
+        src_dir = sound_root / CRACK_SOUND_ROOT / size / "close"
+        sources = sorted(
+            p for p in src_dir.iterdir() if p.is_file() and p.suffix.lower() in AUDIO_EXTS
+        ) if src_dir.is_dir() else []
+        if not sources:
+            print(f"WARN no crack sounds for '{size}' in {src_dir}", file=sys.stderr)
+            passby_missing.append(f"{CRACK_SOUND_ROOT}/{size}/close")
+            continue
+        vsnds: list[str] = []
+        for src in sources:
+            source_rel = src.relative_to(sound_root).as_posix()
+            if not copy_sound(sound_root, out, source_rel, with_meta=True):
+                passby_missing.append(source_rel)
+                continue
+            event_render = re.sub(r"\.(wav|mp3|ogg)$", "", asset_rel(source_rel), flags=re.I)
+            write_event(out, event_render, make_event(event_render, "0.8", 30000), with_meta=True)
+            vsnds.append(vsnd_for(source_rel))
+        if not vsnds:
+            continue
+        aggregate_render = f"sounds/{CRACK_SOUND_ROOT}/{size}"
+        aggregate = make_event(vsnds[0][:-len(".vsnd")], "1", 30000)
+        aggregate["Sounds"] = vsnds
+        aggregate["DistanceAttenuation"] = False
+        aggregate["AirAbsorption"] = False
+        write_event(out, aggregate_render, aggregate, with_meta=True)
+        crack_events.append({
+            "size": size,
+            "event": aggregate_render + ".sound",
+            "files": len(vsnds),
+            "sources": [f"{CRACK_SOUND_ROOT}/{size}/close/{p.name}" for p in sources],
+        })
+
+    whistle_vsnds: list[str] = []
+    whistle_sources: list[str] = []
+    for source_rel in WHISTLE_SOURCES:
+        if not copy_sound(sound_root, out, source_rel, with_meta=True):
+            passby_missing.append(source_rel)
+            continue
+        event_render = re.sub(r"\.(wav|mp3|ogg)$", "", asset_rel(source_rel), flags=re.I)
+        write_event(out, event_render, make_event(event_render, "0.8", 30000), with_meta=True)
+        whistle_vsnds.append(vsnd_for(source_rel))
+        whistle_sources.append(source_rel)
+    if whistle_vsnds:
+        aggregate_render = f"sounds/{WHISTLE_SOUND_DIR}/whistle"
+        aggregate = make_event(whistle_vsnds[0][:-len(".vsnd")], "1", 30000)
+        aggregate["Sounds"] = whistle_vsnds
+        aggregate["DistanceAttenuation"] = False
+        aggregate["AirAbsorption"] = False
+        write_event(out, aggregate_render, aggregate, with_meta=True)
+        whistle_events.append({
+            "event": aggregate_render + ".sound",
+            "files": len(whistle_vsnds),
+            "sources": whistle_sources,
+        })
+
     manifest = {
         "generator": "tools/asset-pipeline/convert_sounds.py",
         "ace_root": str(ace),
@@ -279,6 +403,9 @@ def main() -> int:
         "entries": entries,
         "gunfire_layers": gunfire_layers,
         "gunfire_layer_missing": sorted(set(layer_missing)),
+        "crack_events": crack_events,
+        "whistle_events": whistle_events,
+        "passby_missing": sorted(set(passby_missing)),
     }
     if args.manifest:
         Path(args.manifest).parent.mkdir(parents=True, exist_ok=True)
@@ -287,6 +414,11 @@ def main() -> int:
     print(f"converted {len(entries)} sounds ({len(missing)} referenced but absent in ACE: {', '.join(missing)})")
     print(f"gunfire layers: {len(gunfire_layers)} events, {layer_files} variant files "
           f"({len(set(layer_missing))} referenced but absent in ACE)")
+    crack_files = sum(c["files"] for c in crack_events)
+    whistle_files = sum(w["files"] for w in whistle_events)
+    print(f"pass-by audio: {len(crack_events)} crack events ({crack_files} variant files), "
+          f"{len(whistle_events)} whistle events ({whistle_files} variant files), "
+          f"{len(set(passby_missing))} referenced but absent in ACE")
     return 0
 
 

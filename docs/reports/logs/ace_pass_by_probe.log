@@ -1,0 +1,173 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AcePassByProbe'], 'until': 'AcePassByProbe\\] (PASS|FAIL) \\(', 'wait': None, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_pass_by_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': True, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=581230
+# probe-run: added ProbeRun_AcePassByProbe (AcePassByProbe) id=ada834e5-2a04-49aa-9f39-3aac3c7f160f
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 582418; play will load the modified scene
+# probe-run: play started; collecting console...
+13:06:50 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+13:06:52 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.015s)
+13:06:52 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+13:06:52 [Generic] Warn: Borealis.Vulkan: Frame 2496 took 2.5 s; at 2.0 s: frame thread outside the device for 2042 ms; Graphics reached 35608 of 35608 flushed (35608 submitted), Compute reached 2152 of 2152 flushed (2152 submitted); since the frame began 0 driver allocations and 0 frees, reserved 718 -> 718 MiB
+13:06:52 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+13:06:53 [Generic] Info: Gave back 330 MiB of the managed heap after a scene's load (1135 MiB committed, 159 ms)
+13:06:53 [Generic] Info: game.load success facepunch.sandbox 44595ms [start=0, teardown=21, reset=470, fetch=4, install=0, assemblies=73, resources=9996, fonts=26, scene=34002]
+13:06:53 [Generic] Info: 👋 Arthur has joined the game
+13:07:02 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+13:07:02 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+13:07:02 [Generic] Info: [AcePassByProbe] begin (crack/whistle selection + playback)
+13:07:02 [Generic] Warn: Borealis.Vulkan: Frame 2509 took 8.3 s; at 8.0 s: frame thread outside the device for 8008 ms; Graphics reached 35869 of 35869 flushed (35869 submitted), Compute reached 2166 of 2166 flushed (2166 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1116 -> 1116 MiB
+13:07:02 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+13:07:02 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 0.5 cm selects the small crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 2.9 cm selects the small crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 3 cm selects the medium crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 9.9 cm selects the medium crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm selects the large crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm still selects the large crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm crack volume multiplier is 0.1 (ACE)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm crack volume multiplier is 1 (ACE)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm crack volume multiplier is 0.5 (ACE)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm crack range is the 250 in ACE floor
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm crack range is 1000 in
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm crack range is 2000 in
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 0 in/s is below the speed gate
+13:07:02 [Generic] Info: [AcePassByProbe] PASS just below 50 m/s is rejected
+13:07:02 [Generic] Info: [AcePassByProbe] PASS just above 50 m/s is accepted
+13:07:02 [Generic] Info: [AcePassByProbe] PASS segment distance at closest approach is 0
+13:07:02 [Generic] Info: [AcePassByProbe] PASS segment distance is the perpendicular miss
+13:07:02 [Generic] Info: [AcePassByProbe] PASS whistle pitch scales with speed (18000 in/s -> 1.52)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS local listener position resolves
+13:07:02 [Generic] Info: [AcePassByProbe] listener eye=(32,-128,446)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm: no crack before entering range
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm: crack plays on the pass-by segment
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm: crack size is 'large'
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm: event path is sounds/acf_other/fly/cracks/large.sound
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm: crack Sound.Play ok (event='sounds/acf_other/fly/cracks/large.sound' source='acf_other/fly/cracks/large/close' layer='crack-large' vol=0.97 pitch=1 delay=0s ok=True)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 20 cm: crack is one-shot per projectile
+13:07:02 [Generic] Info: [AcePassByProbe] steps=3 listener=True miss=100in crackPlayed=True crackSize='large' crackEvent='sounds/acf_other/fly/cracks/large.sound' crackVol=0.97 whizPlayed=False whizEvent='' whizVol=0 whizPitch=0 sounds=1
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm: no crack before entering range
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm: crack plays on the pass-by segment
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm: crack size is 'large'
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm: event path is sounds/acf_other/fly/cracks/large.sound
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm: crack Sound.Play ok (event='sounds/acf_other/fly/cracks/large.sound' source='acf_other/fly/cracks/large/close' layer='crack-large' vol=1 pitch=1 delay=0s ok=True)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm: crack is one-shot per projectile
+13:07:02 [Generic] Info: [AcePassByProbe] steps=3 listener=True miss=100in crackPlayed=True crackSize='large' crackEvent='sounds/acf_other/fly/cracks/large.sound' crackVol=1 whizPlayed=False whizEvent='' whizVol=0 whizPitch=0 sounds=1
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm: no crack before entering range
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm: crack plays on the pass-by segment
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm: crack size is 'small'
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm: event path is sounds/acf_other/fly/cracks/small.sound
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm: crack Sound.Play ok (event='sounds/acf_other/fly/cracks/small.sound' source='acf_other/fly/cracks/small/close' layer='crack-small' vol=0.15 pitch=1 delay=0s ok=True)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 1 cm: crack is one-shot per projectile
+13:07:02 [Generic] Info: [AcePassByProbe] steps=3 listener=True miss=100in crackPlayed=True crackSize='small' crackEvent='sounds/acf_other/fly/cracks/small.sound' crackVol=0.15 whizPlayed=False whizEvent='' whizVol=0 whizPitch=0 sounds=1
+13:07:02 [Generic] Info: [AcePassByProbe] PASS shrapnel: crack plays
+13:07:02 [Generic] Info: [AcePassByProbe] PASS shrapnel: uses the small crack even at 20 cm
+13:07:02 [Generic] Info: [AcePassByProbe] PASS shrapnel: crack Sound.Play ok (event='sounds/acf_other/fly/cracks/small.sound' source='acf_other/fly/cracks/small/close' layer='crack-small' vol=0.18 pitch=1 delay=0s ok=True)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS shrapnel: volume 0.18 is below the 20 cm bullet crack 0.97
+13:07:02 [Generic] Info: [AcePassByProbe] PASS shrapnel: never plays the incoming whistle
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm descending shell: whistle plays
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm shell: whistle event path is the aggregate event
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm shell: whistle Sound.Play ok (event='sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle.sound' source='acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_0*.wav' layer='whistle' vol=0.33 pitch=1.52 delay=0s ok=True)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm shell: whistle pitch scales with speed (1.52)
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 10 cm shell: whistle is one-shot per shell
+13:07:02 [Generic] Info: [AcePassByProbe] PASS ascending shell: no whistle
+13:07:02 [Generic] Info: [AcePassByProbe] PASS 3 cm shell: no whistle below 5 cm
+13:07:02 [Generic] Info: [AcePassByProbe] PASS far projectile at 6000 in: no crack
+13:07:02 [Generic] Info: [AcePassByProbe] PASS far projectile at 6000 in: no whistle
+13:07:02 [Generic] Info: [AcePassByProbe] PASS far projectile: no sounds played
+13:07:02 [Generic] Info: [AcePassByProbe] PASS (52 checks: ACE crack size/range/volume rules, crack one-shot for 1/10/20 cm, shrapnel lesser crack without whistle, descending-shell whistle with speed pitch, far projectile silent)
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+13:07:03 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+13:07:03 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.152s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.152s ok=True
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+13:07:03 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=23 segments=50 velocity=85.4 shards=24
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:07:03 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=24
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+13:07:03 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.152s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.152s ok=True
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+13:07:03 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.152s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.152s ok=True
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+13:07:03 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+13:07:03 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+13:07:03 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+13:07:03 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=32
+13:07:03 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+13:07:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.152s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:07:03 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+13:07:04 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+13:07:04 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+13:07:04 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+13:07:04 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (non-solid wreck; explosion particles carry the flying debris).
+13:07:04 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+13:07:04 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+13:07:04 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+13:07:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.152s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:07:04 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+13:07:04 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+13:07:05 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+13:07:05 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+# probe-run: marker matched (/AcePassByProbe\] (PASS|FAIL) \(/): 13:07:02 [Generic] Info: [AcePassByProbe] PASS (52 checks: ACE crack size/range/volume rules, crack one-shot for 1/10/20 cm, shrapnel lesser crack without whistle, descending-shell whistle with speed pitch, far projectile silent); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AcePassByProbe (Deleted 'ProbeRun_AcePassByProbe')
+13:07:11 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
+13:07:18 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1226 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.EntityAdded
+13:07:18 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1226 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.EntityRemoved
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method104 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method106 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method108 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method110 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method112 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method112 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method106 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method108 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method110 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method104 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method143 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method139 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:19 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method141 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.Engine.GlobalContext::Game].scripting.Module.disposables[].action.entry.action.Locals[].Value
+13:07:20 [Generic] Warn: Borealis.Vulkan: Frame 3739 took 2.3 s; at 2.0 s: frame thread outside the device for 1835 ms; Graphics reached 62638 of 62638 flushed (62638 submitted), Compute reached 3414 of 3414 flushed (3414 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1273 -> 1273 MiB; image 1 acquired 1835 ms ago, given back, not submitted for yet
+13:07:23 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 228.1s, editor-ready 104.1s, relaunch+play-start 89.1s, setup 0.0s, wait 18.5s, ui 2.1s, stop+cleanup 14.2s
+# probe-run: RESULT OK (exit 0)
