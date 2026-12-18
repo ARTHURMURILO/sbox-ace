@@ -653,6 +653,12 @@ public static class AceCombatEffects
 		float shardSpeed = (float)Math.Clamp( spallParams.SpallVelocity * 1.2, 900.0, 12000.0 );
 		int visualShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos, flightDir, shardSpeed, 0.9f, visualCount, 2.5f, 1.4f, 1000f, 0.7f, false );
 
+		// Per-fragment state reused across the loop: the ignore list is identical
+		// for every fragment and the visit set only needs clearing (this runs on
+		// every penetration, so avoid thousands of small allocations per shot).
+		List<GameObject> localIgnores = new List<GameObject>();
+		if ( ignoreParts != null ) localIgnores.AddRange( ignoreParts );
+		HashSet<string> visited = new HashSet<string>();
 		for ( int fragment = 0; fragment < traceCount; fragment++ )
 		{
 			if ( segmentsUsed >= MaxSpallSegmentsPerPenetration ) { budgetHit = true; break; }
@@ -660,9 +666,7 @@ public static class AceCombatEffects
 				spallParams.Energy.Kinetic, spallParams.Energy.Momentum, spallParams.Energy.Penetration );
 			Vector3 pos = hitPos;
 			Vector3 dir = JitterDirection( flightDir, spallRandom );
-			HashSet<string> visited = new HashSet<string>();
-			List<GameObject> localIgnores = new List<GameObject>();
-			if ( ignoreParts != null ) localIgnores.AddRange( ignoreParts );
+			visited.Clear();
 
 			for ( int segment = 0; segment < MaxSegmentsPerFragment; segment++ )
 			{

@@ -39,6 +39,8 @@ public sealed class AceImpactFxResult
 	public bool Spawned;
 	/// <summary>True when the mark was deliberately suppressed (self/local player hit).</summary>
 	public bool Suppressed;
+	/// <summary>True when the mark was skipped because a recent mark already covered this spot.</summary>
+	public bool Coalesced;
 	/// <summary>Why the mark was suppressed ("self-player"); empty otherwise.</summary>
 	public string SuppressedReason = "";
 	/// <summary>True when a real engine Decal component carries the mark's base layer.</summary>
@@ -74,6 +76,7 @@ public sealed class AceImpactFxResult
 	public string Describe()
 	{
 		return "spawned=" + Spawned + ( Suppressed ? " suppressed='" + SuppressedReason + "'" : "" ) + " archetype='" + Archetype
+			+ ( Coalesced ? " coalesced" : "" )
 			+ "' decal=" + UsedRealDecal + " source='" + DecalSource + "' kind='" + SurfaceKind
 			+ "' diameter=" + DiameterInches.ToString( "0.##" ) + "in visual=" + VisualDiameterInches.ToString( "0.##" )
 			+ "in decalScale=" + DecalScale.ToString( "0.##" ) + " sparks=" + Sparks + " primitives=" + Primitives
@@ -103,12 +106,39 @@ public sealed class AceImpactMarkRegistry
 	public int Recycled;
 	/// <summary>Marks suppressed before creation (self/local player blacklist).</summary>
 	public int SuppressedCount;
+	/// <summary>Marks skipped because a recent mark already covered the same spot (full-auto coalescing).</summary>
+	public int CoalescedCount;
+	/// <summary>Concurrent real engine decals allowed; older marks beyond this stay procedural.</summary>
+	public int MaxLiveDecals = 96;
+	/// <summary>Real engine decals currently alive (each is a prefab clone under a mark).</summary>
+	public int LiveDecals;
+	/// <summary>Real engine decals created since load.</summary>
+	public int TotalDecals;
+	/// <summary>Decal spawns skipped because the decal budget was full.</summary>
+	public int SkippedDecals;
 	/// <summary>Monotonic spawn order, stored on each mark to find the oldest.</summary>
 	public int NextSequence;
 	/// <summary>Ids handed out and not yet notified as destroyed (integers only).</summary>
 	public readonly List<int> Alive = new List<int>( 256 );
 	/// <summary>Ids already scheduled for destruction; their marks self-destroy on the next update.</summary>
 	public readonly List<int> DestroyRequested = new List<int>( 64 );
+
+	// O(1) membership for DestroyRequested (the list keeps the public/debug view).
+	readonly HashSet<int> _destroyRequested = new HashSet<int>();
+
+	// Coalescing ring: recent mark positions/times (plain values only, no object refs).
+	// A full-auto burst hitting the same spot within a few inches and a fraction of a
+	// second only needs one mark: decals and overlay discs would just stack.
+	readonly Vector3[] _recentPositions = new Vector3[16];
+	readonly double[] _recentTimes = new double[16];
+	int _recentCursor;
+	const float CoalesceRadiusInches = 6f;
+	const double CoalesceWindowSeconds = 0.3;
+
+	public AceImpactMarkRegistry()
+	{
+		for ( int i = 0; i < _recentTimes.Length; i++ ) _recentTimes[i] = -1e9;
+	}
 
 	/// <summary>Registers a new mark id (marks store it as AceImpactMark.SequenceId).</summary>
 	public int NextId()
@@ -123,13 +153,49 @@ public sealed class AceImpactMarkRegistry
 	public void NotifyDestroyed( int id )
 	{
 		Alive.Remove( id );
-		DestroyRequested.Remove( id );
+		if ( _destroyRequested.Remove( id ) ) DestroyRequested.Remove( id );
 	}
 
 	/// <summary>True when this id was scheduled for destruction but may not be findable yet.</summary>
 	public bool IsDestroyRequested( int id )
 	{
-		return DestroyRequested.Contains( id );
+		return _destroyRequested.Contains( id );
+	}
+
+	/// <summary>
+	/// True when an impact at this position should spawn a mark: no recently spawned
+	/// mark is within a few inches. Records the position when it returns true.
+	/// </summary>
+	public bool AllowImpactAt( Vector3 position, double nowSeconds )
+	{
+		for ( int i = 0; i < _recentPositions.Length; i++ )
+		{
+			if ( nowSeconds - _recentTimes[i] > CoalesceWindowSeconds ) continue;
+			if ( ( position - _recentPositions[i] ).LengthSquared < CoalesceRadiusInches * CoalesceRadiusInches ) return false;
+		}
+		_recentPositions[_recentCursor] = position;
+		_recentTimes[_recentCursor] = nowSeconds;
+		_recentCursor = ( _recentCursor + 1 ) % _recentPositions.Length;
+		return true;
+	}
+
+	/// <summary>True while the real-decal budget has room for another mark's decal.</summary>
+	public bool DecalBudgetAvailable()
+	{
+		return LiveDecals < MaxLiveDecals;
+	}
+
+	/// <summary>A mark's decal clone was created (counted until the mark is destroyed).</summary>
+	public void NotifyDecalSpawned()
+	{
+		LiveDecals++;
+		TotalDecals++;
+	}
+
+	/// <summary>A mark carrying a decal clone was destroyed.</summary>
+	public void NotifyDecalDestroyed()
+	{
+		if ( LiveDecals > 0 ) LiveDecals--;
 	}
 
 	/// <summary>Integer live count (marks created but not yet destroyed).</summary>
@@ -146,34 +212,33 @@ public sealed class AceImpactMarkRegistry
 	public void EnforceCap( Scene scene )
 	{
 		int cap = Math.Max( MaxLive, 1 );
-		int guard = 0;
 		// Destroy() and OnDestroy are end-of-frame, so requested victims still count in
 		// Alive until then: treat them as already gone or every mark would be evicted.
-		while ( Alive.Count - DestroyRequested.Count > cap && guard < 4096 )
+		int effective = Alive.Count - DestroyRequested.Count;
+		if ( effective <= cap ) return;
+		// Ids are monotonic and Alive keeps insertion order, so the oldest victims are
+		// the first not-yet-requested ids. Mark them all first (cheap integer work).
+		for ( int i = 0; i < Alive.Count && effective > cap; i++ )
 		{
-			guard++;
-			int victim = -1;
-			for ( int i = 0; i < Alive.Count; i++ )
-			{
-				int id = Alive[i];
-				if ( DestroyRequested.Contains( id ) ) continue;
-				if ( victim < 0 || id < victim ) victim = id;
-			}
-			if ( victim < 0 ) break;
-			DestroyRequested.Add( victim );
+			int id = Alive[i];
+			if ( _destroyRequested.Contains( id ) ) continue;
+			_destroyRequested.Add( id );
+			DestroyRequested.Add( id );
 			Recycled++;
-			if ( scene == null || !scene.IsValid ) continue;
-			// Best effort: destroy now when the mark is already in the scene directory.
-			List<AceImpactMark> marks = new List<AceImpactMark>();
-			scene.GetAll<AceImpactMark>( marks );
-			for ( int i = 0; i < marks.Count; i++ )
-			{
-				AceImpactMark mark = marks[i];
-				if ( mark == null || !mark.IsValid() || mark.SequenceId != victim ) continue;
-				GameObject go = mark.GameObject;
-				if ( go != null && go.IsValid() ) go.Destroy();
-				break;
-			}
+			effective--;
+		}
+		if ( scene == null || !scene.IsValid ) return;
+		// Best effort, one directory scan for all victims: destroy now when the mark is
+		// already in the scene directory; same-frame marks self-destroy on their update.
+		List<AceImpactMark> marks = new List<AceImpactMark>();
+		scene.GetAll<AceImpactMark>( marks );
+		for ( int i = 0; i < marks.Count; i++ )
+		{
+			AceImpactMark mark = marks[i];
+			if ( mark == null || !mark.IsValid() ) continue;
+			if ( !_destroyRequested.Contains( mark.SequenceId ) ) continue;
+			GameObject go = mark.GameObject;
+			if ( go != null && go.IsValid() ) go.Destroy();
 		}
 	}
 
@@ -194,6 +259,8 @@ public sealed class AceImpactMarkRegistry
 		}
 		Alive.Clear();
 		DestroyRequested.Clear();
+		_destroyRequested.Clear();
+		for ( int i = 0; i < _recentTimes.Length; i++ ) _recentTimes[i] = -1e9;
 	}
 }
 
@@ -573,6 +640,16 @@ public static class AceImpactFx
 		result.DiameterInches = fp;
 		int seed = SeedFor( position );
 
+		// Full-auto coalescing: a burst landing on the same spot within a fraction of
+		// a second would stack identical decals and overlay discs for no visual gain.
+		// One mark per spot per window keeps sustained autocannon/rotary fire cheap.
+		if ( !Registry.AllowImpactAt( position, Time.NowDouble ) )
+		{
+			result.Coalesced = true;
+			Registry.CoalescedCount++;
+			return result;
+		}
+
 		GameObject root = null;
 		try
 		{
@@ -614,6 +691,7 @@ public static class AceImpactFx
 				// accounting: fail cleanly instead of leaking an untracked mark.
 				result.Error = "could not add mark component";
 				if ( root != null && root.IsValid() ) root.Destroy();
+				if ( result.UsedRealDecal ) Registry.NotifyDecalDestroyed();
 				return result;
 			}
 			lifetime.LifetimeSeconds = DefaultMarkLifetimeSeconds;
@@ -664,7 +742,8 @@ public static class AceImpactFx
 				result.Primitives = root.GetComponentsInChildren<ModelRenderer>( true ).Length;
 			}
 
-			if ( lifetime != null ) lifetime.SequenceId = Registry.NextId();
+			lifetime.HasDecal = result.UsedRealDecal;
+			lifetime.SequenceId = Registry.NextId();
 			result.Mark = root;
 			result.Spawned = true;
 			Registry.EnforceCap( scene );
@@ -673,6 +752,7 @@ public static class AceImpactFx
 		{
 			result.Error = "mark failed: " + ex.Message;
 			if ( root != null && root.IsValid() ) root.Destroy();
+			if ( result.UsedRealDecal ) Registry.NotifyDecalDestroyed();
 			result.Mark = null;
 			result.Spawned = false;
 			return result;
@@ -749,6 +829,15 @@ public static class AceImpactFx
 	static bool TryAddDecal( GameObject root, AceImpactFxResult result, string surfaceKind, float targetInches, Vector3 position, Vector3 normal, int seed, out float actualInches )
 	{
 		actualInches = 0f;
+		// Decal budget: each real decal is a prefab clone with its own projected
+		// draw. Under sustained fire the mark cap alone would keep 256 of them
+		// alive; keep a smaller concurrent set and let the rest stay procedural.
+		if ( !Registry.DecalBudgetAvailable() )
+		{
+			Registry.SkippedDecals++;
+			result.DecalSource = "procedural";
+			return false;
+		}
 		string prefab = DecalPrefabFor( surfaceKind );
 		float natural = DecalNaturalSizeInches( surfaceKind );
 		if ( string.IsNullOrEmpty( prefab ) || natural <= 0.01f || targetInches <= 0.01f ) return false;
@@ -779,8 +868,9 @@ public static class AceImpactFx
 			TemporaryEffect te = fx.GetComponentInChildren<TemporaryEffect>( true );
 			if ( te != null )
 			{
-				te.DestroyAfterSeconds = DefaultMarkLifetimeSeconds + 8f;
-				te.WaitForChildEffects = false;
+				// The mark root owns the decal lifetime (cap, 90s lifetime, clear):
+				// disable the prefab's own timer so it does not tick every frame.
+				te.Enabled = false;
 			}
 			if ( root != null && root.IsValid() )
 			{
@@ -808,6 +898,7 @@ public static class AceImpactFx
 			result.DecalPrefab = prefab;
 			result.DecalScale = scale;
 			result.DecalSource = "engine-decal-prefab+procedural";
+			Registry.NotifyDecalSpawned();
 			return true;
 		}
 		catch ( Exception )
@@ -866,27 +957,40 @@ public static class AceImpactFx
 		}
 	}
 
+	/// <summary>
+	/// Overlay count scaled by footprint: a 20 mm HE mark is a sixth of a 155 mm
+	/// blast, so it gets proportionally fewer strokes, clods and pocks. This keeps
+	/// small-caliber full-auto impacts cheap (fewer draw calls) and readable while
+	/// the large artillery marks keep their full detail.
+	/// </summary>
+	static int DetailCount( int fullCount, float fp, float referenceFp )
+	{
+		float t = Math.Clamp( fp / Math.Max( referenceFp, 1f ), 0.35f, 1f );
+		return Math.Max( 1, (int)MathF.Round( fullCount * t ) );
+	}
+
 	/// <summary>HE: a blast site with ejecta and shrapnel pocks, never a clean penetration hole.</summary>
 	static void BuildHE( GameObject root, string kind, float fp, int seed )
 	{
 		Color charDark = CharDarkFor( kind );
 		Color charWarm = CharWarmFor( kind );
+		const float refFp = 42f;
 		if ( kind == SurfaceDirt || kind == SurfaceGrass )
 		{
 			AddScorchCore( root, fp, 0.30f, seed + 1, charWarm, charDark );
-			AddEjecta( root, seed + 11, fp, 9, 0.12f, 0.46f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.14f );
-			AddClods( root, seed + 23, fp, 13, 0.16f, 0.56f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.040f );
-			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 18 );
-			AddShrapnelPocks( root, seed + 41, fp, 6, new Color( 0.22f, 0.17f, 0.11f, 1f ) );
+			AddEjecta( root, seed + 11, fp, DetailCount( 9, fp, refFp ), 0.12f, 0.46f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.14f );
+			AddClods( root, seed + 23, fp, DetailCount( 13, fp, refFp ), 0.16f, 0.56f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.040f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, DetailCount( 18, fp, refFp ) );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 6, fp, refFp ) ), new Color( 0.22f, 0.17f, 0.11f, 1f ) );
 			AddHotRim( root, fp, 0.26f, RimOrange(), 0.40f );
 		}
 		else if ( kind == SurfaceConcrete )
 		{
 			AddScorchCore( root, fp, 0.22f, seed + 1, new Color( 0.20f, 0.18f, 0.15f, 1f ), charDark );
-			AddCracks( root, seed + 5, fp, 8, ConcreteCrack(), 0.10f, 0.16f, 0.34f, 0.010f );
-			AddClods( root, seed + 23, fp, 13, 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
-			AddEjecta( root, seed + 11, fp, 6, 0.12f, 0.38f, new Color( 0.50f, 0.48f, 0.44f, 1f ), 0.10f );
-			AddShrapnelPocks( root, seed + 41, fp, 6, new Color( 0.20f, 0.18f, 0.15f, 1f ) );
+			AddCracks( root, seed + 5, fp, DetailCount( 8, fp, refFp ), ConcreteCrack(), 0.10f, 0.16f, 0.34f, 0.010f );
+			AddClods( root, seed + 23, fp, DetailCount( 13, fp, refFp ), 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
+			AddEjecta( root, seed + 11, fp, DetailCount( 6, fp, refFp ), 0.12f, 0.38f, new Color( 0.50f, 0.48f, 0.44f, 1f ), 0.10f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 6, fp, refFp ) ), new Color( 0.20f, 0.18f, 0.15f, 1f ) );
 			AddHotRim( root, fp, 0.22f, RimOrange(), 0.38f );
 		}
 		else if ( kind == SurfaceMetal || kind == SurfaceProp )
@@ -894,25 +998,25 @@ public static class AceImpactFx
 			// Painted/armored metal: a single medium-grey soot patch (no large black
 			// outer ring; user review) + chipped paint, cracks and shrapnel pocks.
 			AddSootPatch( root, fp, 0.37f, seed + 1, new Color( 0.085f, 0.085f, 0.09f, 1f ) );
-			AddEjecta( root, seed + 11, fp, 8, 0.25f, 0.56f, new Color( 0.055f, 0.055f, 0.06f, 1f ), 0.16f );
-			AddPaintChips( root, seed + 23, fp, 16, 0.12f, 0.50f );
+			AddEjecta( root, seed + 11, fp, DetailCount( 8, fp, refFp ), 0.25f, 0.56f, new Color( 0.055f, 0.055f, 0.06f, 1f ), 0.16f );
+			AddPaintChips( root, seed + 23, fp, DetailCount( 16, fp, refFp ), 0.12f, 0.50f );
 			AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.04f, 1f ), 0.12f, 0.12f, 0.24f, 0.008f );
-			AddShrapnelPocks( root, seed + 41, fp, 5, new Color( 0.10f, 0.10f, 0.11f, 1f ) );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 5, fp, refFp ) ), new Color( 0.10f, 0.10f, 0.11f, 1f ) );
 			AddHotRim( root, fp, 0.26f, RimOrange(), 0.38f );
 		}
 		else if ( kind == SurfaceWood )
 		{
 			AddScorchCore( root, fp, 0.34f, seed + 1, new Color( 0.13f, 0.085f, 0.04f, 1f ), new Color( 0.045f, 0.03f, 0.018f, 1f ) );
-			AddSplinters( root, seed + 11, fp, 12, 0.16f, 0.52f );
-			AddCracks( root, seed + 5, fp, 5, new Color( 0.09f, 0.06f, 0.03f, 1f ), 0.12f, 0.12f, 0.28f, 0.012f );
-			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.16f, 0.11f, 0.06f, 1f ) );
+			AddSplinters( root, seed + 11, fp, DetailCount( 12, fp, refFp ), 0.16f, 0.52f );
+			AddCracks( root, seed + 5, fp, DetailCount( 5, fp, refFp ), new Color( 0.09f, 0.06f, 0.03f, 1f ), 0.12f, 0.12f, 0.28f, 0.012f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, refFp ) ), new Color( 0.16f, 0.11f, 0.06f, 1f ) );
 			AddHotRim( root, fp, 0.30f, RimOrange(), 0.36f );
 		}
 		else
 		{
 			AddScorchCore( root, fp, 0.36f, seed + 1, charWarm, charDark );
-			AddPaintChips( root, seed + 23, fp, 10, 0.12f, 0.48f );
-			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.16f, 0.16f, 0.17f, 1f ) );
+			AddPaintChips( root, seed + 23, fp, DetailCount( 10, fp, refFp ), 0.12f, 0.48f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, refFp ) ), new Color( 0.16f, 0.16f, 0.17f, 1f ) );
 			AddHotRim( root, fp, 0.28f, RimOrange(), 0.36f );
 		}
 	}
@@ -926,35 +1030,35 @@ public static class AceImpactFx
 		{
 			AddScorchCore( root, fp, 0.66f, seed + 1, new Color( 0.075f, 0.075f, 0.08f, 1f ), new Color( 0.022f, 0.022f, 0.026f, 1f ) );
 			AddScab( root, fp, 0.46f, seed + 3 );
-			AddCracks( root, seed + 5, fp, 12, new Color( 0.03f, 0.03f, 0.035f, 1f ), 0.15f, 0.16f, 0.36f, 0.016f );
-			AddRingCracks( root, seed + 7, fp, 6, 0.25f, 0.10f, 0.012f, new Color( 0.035f, 0.035f, 0.04f, 1f ) );
-			AddPaintChips( root, seed + 23, fp, 14, 0.20f, 0.56f );
-			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.10f, 0.10f, 0.11f, 1f ) );
+			AddCracks( root, seed + 5, fp, DetailCount( 12, fp, 37f ), new Color( 0.03f, 0.03f, 0.035f, 1f ), 0.15f, 0.16f, 0.36f, 0.016f );
+			AddRingCracks( root, seed + 7, fp, DetailCount( 6, fp, 37f ), 0.25f, 0.10f, 0.012f, new Color( 0.035f, 0.035f, 0.04f, 1f ) );
+			AddPaintChips( root, seed + 23, fp, DetailCount( 14, fp, 37f ), 0.20f, 0.56f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, 37f ) ), new Color( 0.10f, 0.10f, 0.11f, 1f ) );
 			AddHotRim( root, fp, 0.16f, RimOrange(), 0.22f );
 		}
 		else if ( kind == SurfaceConcrete )
 		{
 			AddScorchCore( root, fp, 0.22f, seed + 1, new Color( 0.19f, 0.17f, 0.14f, 1f ), charDark );
-			AddCracks( root, seed + 5, fp, 11, ConcreteCrack(), 0.13f, 0.16f, 0.36f, 0.012f );
-			AddRingCracks( root, seed + 7, fp, 5, 0.25f, 0.10f, 0.010f, ConcreteCrack() );
-			AddClods( root, seed + 23, fp, 12, 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
-			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.20f, 0.18f, 0.15f, 1f ) );
+			AddCracks( root, seed + 5, fp, DetailCount( 11, fp, 37f ), ConcreteCrack(), 0.13f, 0.16f, 0.36f, 0.012f );
+			AddRingCracks( root, seed + 7, fp, DetailCount( 5, fp, 37f ), 0.25f, 0.10f, 0.010f, ConcreteCrack() );
+			AddClods( root, seed + 23, fp, DetailCount( 12, fp, 37f ), 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, 37f ) ), new Color( 0.20f, 0.18f, 0.15f, 1f ) );
 			AddHotRim( root, fp, 0.20f, RimOrange(), 0.24f );
 		}
 		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
 		{
 			AddScorchCore( root, fp, 0.26f, seed + 1, charWarm, charDark );
-			AddEjecta( root, seed + 11, fp, 7, 0.12f, 0.44f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.13f );
-			AddClods( root, seed + 23, fp, 10, 0.16f, 0.52f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.038f );
-			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 12 );
-			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.22f, 0.17f, 0.11f, 1f ) );
+			AddEjecta( root, seed + 11, fp, DetailCount( 7, fp, 37f ), 0.12f, 0.44f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.13f );
+			AddClods( root, seed + 23, fp, DetailCount( 10, fp, 37f ), 0.16f, 0.52f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.038f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, DetailCount( 12, fp, 37f ) );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, 37f ) ), new Color( 0.22f, 0.17f, 0.11f, 1f ) );
 			AddHotRim( root, fp, 0.24f, RimOrange(), 0.28f );
 		}
 		else if ( kind == SurfaceWood )
 		{
 			AddScorchCore( root, fp, 0.30f, seed + 1, charWarm, charDark );
-			AddSplinters( root, seed + 11, fp, 10, 0.14f, 0.46f );
-			AddCracks( root, seed + 5, fp, 6, new Color( 0.08f, 0.055f, 0.03f, 1f ), 0.12f, 0.14f, 0.30f, 0.012f );
+			AddSplinters( root, seed + 11, fp, DetailCount( 10, fp, 37f ), 0.14f, 0.46f );
+			AddCracks( root, seed + 5, fp, DetailCount( 6, fp, 37f ), new Color( 0.08f, 0.055f, 0.03f, 1f ), 0.12f, 0.14f, 0.30f, 0.012f );
 			AddHotRim( root, fp, 0.24f, RimOrange(), 0.26f );
 		}
 		else
@@ -974,34 +1078,34 @@ public static class AceImpactFx
 		if ( kind == SurfaceMetal || kind == SurfaceProp )
 		{
 			AddScorchCore( root, fp, 0.18f, seed + 1, new Color( 0.10f, 0.10f, 0.11f, 1f ), new Color( 0.025f, 0.025f, 0.03f, 1f ) );
-			AddSpallStar( root, seed + 7, fp, 9, 0.12f, 0.34f );
-			AddPaintChips( root, seed + 23, fp, 9, 0.10f, 0.40f );
-			AddCracks( root, seed + 5, fp, 4, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.12f, 0.24f, 0.010f );
-			AddShrapnelPocks( root, seed + 41, fp, 3, new Color( 0.10f, 0.10f, 0.11f, 1f ) );
+			AddSpallStar( root, seed + 7, fp, DetailCount( 9, fp, 18f ), 0.12f, 0.34f );
+			AddPaintChips( root, seed + 23, fp, DetailCount( 9, fp, 18f ), 0.10f, 0.40f );
+			AddCracks( root, seed + 5, fp, DetailCount( 4, fp, 18f ), new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.12f, 0.24f, 0.010f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 3, fp, 18f ) ), new Color( 0.10f, 0.10f, 0.11f, 1f ) );
 			AddHotRim( root, fp, 0.34f, RimHot(), 0.18f );
 		}
 		else if ( kind == SurfaceConcrete )
 		{
 			AddScorchCore( root, fp, 0.20f, seed + 1, new Color( 0.19f, 0.17f, 0.14f, 1f ), charDark );
-			AddCracks( root, seed + 5, fp, 6, ConcreteCrack(), 0.10f, 0.14f, 0.30f, 0.010f );
-			AddClods( root, seed + 23, fp, 8, 0.14f, 0.44f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.032f );
-			AddShrapnelPocks( root, seed + 41, fp, 3, new Color( 0.20f, 0.18f, 0.15f, 1f ) );
+			AddCracks( root, seed + 5, fp, DetailCount( 6, fp, 18f ), ConcreteCrack(), 0.10f, 0.14f, 0.30f, 0.010f );
+			AddClods( root, seed + 23, fp, DetailCount( 8, fp, 18f ), 0.14f, 0.44f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.032f );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 3, fp, 18f ) ), new Color( 0.20f, 0.18f, 0.15f, 1f ) );
 			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
 		}
 		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
 		{
 			AddScorchCore( root, fp, 0.22f, seed + 1, charWarm, charDark );
-			AddEjecta( root, seed + 11, fp, 6, 0.12f, 0.40f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.12f );
-			AddClods( root, seed + 23, fp, 8, 0.14f, 0.42f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.012f, 0.032f );
-			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 8 );
-			AddShrapnelPocks( root, seed + 41, fp, 3, new Color( 0.22f, 0.17f, 0.11f, 1f ) );
+			AddEjecta( root, seed + 11, fp, DetailCount( 6, fp, 18f ), 0.12f, 0.40f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.12f );
+			AddClods( root, seed + 23, fp, DetailCount( 8, fp, 18f ), 0.14f, 0.42f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.012f, 0.032f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, DetailCount( 8, fp, 18f ) );
+			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 3, fp, 18f ) ), new Color( 0.22f, 0.17f, 0.11f, 1f ) );
 			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
 		}
 		else if ( kind == SurfaceWood )
 		{
 			AddScorchCore( root, fp, 0.26f, seed + 1, charWarm, charDark );
-			AddSplinters( root, seed + 11, fp, 7, 0.12f, 0.38f );
-			AddCracks( root, seed + 5, fp, 3, new Color( 0.08f, 0.055f, 0.03f, 1f ), 0.10f, 0.12f, 0.24f, 0.010f );
+			AddSplinters( root, seed + 11, fp, DetailCount( 7, fp, 18f ), 0.12f, 0.38f );
+			AddCracks( root, seed + 5, fp, DetailCount( 3, fp, 18f ), new Color( 0.08f, 0.055f, 0.03f, 1f ), 0.10f, 0.12f, 0.24f, 0.010f );
 			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
 		}
 		else
@@ -1516,6 +1620,8 @@ public sealed class AceImpactMark : Component
 	public string Archetype { get; set; } = "";
 	/// <summary>Normalized surface family used to build the mark (diagnostics).</summary>
 	public string SurfaceKind { get; set; } = "";
+	/// <summary>True when this mark carries a real engine decal clone (decal budget accounting).</summary>
+	public bool HasDecal { get; set; }
 	/// <summary>Age in seconds.</summary>
 	public float AgeSeconds { get; private set; }
 
@@ -1543,6 +1649,7 @@ public sealed class AceImpactMark : Component
 	protected override void OnDestroy()
 	{
 		AceImpactFx.Registry.NotifyDestroyed( SequenceId );
+		if ( HasDecal ) AceImpactFx.Registry.NotifyDecalDestroyed();
 	}
 }
 

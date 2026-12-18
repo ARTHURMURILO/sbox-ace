@@ -155,6 +155,55 @@ went +1. PASS. The non-lethal local-player suppression path and remote-flesh
 decal-only path are also checked in `AceImpactFxProbe` (self/local-player hit
 blacklisted; flesh mark primitives=0).
 
+## Overpenetration through props (verified)
+
+A 100 mm AP shell fired through a thick plain prop crate (passive armor activated on
+first hit) continues out the far side and damages ACE armor plates 6 in and 130 in
+behind it (`AceOverpenProbe` PASS, `docs/reports/logs/ace_overpen_probe.log`): the
+resolver logs three impacts (crate, near plate, far plate), all three FX events at
+their hit positions, and both plates lose health. The shot is a genuine visible
+flight (`LastShotVisibleFlight=True`, pending=1) resolved by the host at arrival.
+
+Related visual fix: when the second impact arrives within 3 ms of the first (a thin
+plate right behind the entry face), the continuation replay used to start the shell
+at the entry face and teleport it across the object in one frame, smearing the trail
+through the prop. `AceShotReplayData.Build` now starts that continuation at the
+second point, so the replay shell appears where the round actually continued.
+
+Note: the shooter is intentionally ignored by their own gun's traces
+(`BuildFiringIgnores`), so standing behind an object you shot yourself is safe by
+design, independent of penetration. Other targets on the continuation line are hit
+and damaged, as verified above.
+
+## Performance pass (full-auto)
+
+Autocannons and rotary guns expose the impact path's cost: many marks per second,
+each a decal prefab clone plus overlay primitive GameObjects, sustained at the live
+cap. Changes in `AceImpactFx` (and two small allocation fixes elsewhere):
+
+- **Full-auto coalescing:** a mark at the same spot (6 in) within 0.3 s is skipped
+  (`CoalescedCount`, `AceImpactFxResult.Coalesced`). Probe: 40 same-spot impacts
+  create 1 mark and coalesce 39.
+- **Decal budget:** at most 96 concurrent real engine decals (`MaxLiveDecals`,
+  tracked by `LiveDecals`/`SkippedDecals`); marks beyond it keep their procedural
+  overlays without a projected decal. The prefab's own `TemporaryEffect` is disabled
+  on each clone because the mark root owns the lifetime. Probe: after 200 marks
+  `liveDecals=96/96`, 103 decal spawns skipped.
+- **Caliber detail scaling:** overlay stroke/clod/pock counts scale with footprint
+  (`DetailCount`), so small rounds stay cheap. Probe: HE 155 mm builds 51 primitive
+  renderers, HE 20 mm builds 21 (counts used to be caliber-independent, so a 20 mm
+  autocannon HE impact built the full artillery detail).
+- **Cap enforcement:** `EnforceCap` is O(N) per spawn (monotonic ids, one directory
+  scan for all victims) instead of rescanning every live id per recycled mark and
+  running `Scene.GetAll` once per victim.
+- **No untracked marks:** a missing `AceImpactMark` component now fails the spawn
+  cleanly instead of leaving a mark without lifetime or cap accounting.
+- Spall resolution reuses one ignore list and visit set across fragments instead of
+  allocating them per fragment.
+
+Rough spawn timing in `AceImpactFxProbe` (informational, machine-dependent, same
+session): 20 mm kinetic mark about 554 us, 20 mm HE mark about 1643 us.
+
 ## Live verification
 
 Run from the repo root (one editor slot; leaves it warm unless `--close`):

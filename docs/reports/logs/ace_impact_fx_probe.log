@@ -1,104 +1,137 @@
 # probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceImpactFxProbe'], 'until': 'AceImpactFxProbe\\] (PASS all|FAIL)', 'wait': 1.4, 'timeout': 300.0, 'grep': 'AceImpactFxProbe|AceImpactFx|decal|Decal|error|Error|Exception|CS[0-9]|still referenced', 'all': False, 'log': 'docs/reports/logs/ace_impact_fx_probe.log', 'shot': 'docs/reports/screenshots/impact_fx_v2.png', 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=697173
-# probe-run: added ProbeRun_AceImpactFxProbe (AceImpactFxProbe) id=56f542ea-6592-4edc-8979-1da66c28c4fe
+# pid=714709
+# probe-run: added ProbeRun_AceImpactFxProbe (AceImpactFxProbe) id=9b5443b7-fee1-4b8e-ae81-aff28d27e680
 # probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 697630; play will load the modified scene
+# probe-run: relaunched editor pid 716048; play will load the modified scene
 # probe-run: play started; collecting console...
-17:32:14 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-17:32:17 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.042s)
-17:32:17 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-17:32:17 [Generic] Warn: Borealis.Vulkan: Frame 2657 took 2.7 s; at 2.0 s: frame thread outside the device for 1997 ms; Graphics reached 37487 of 37487 flushed (37487 submitted), Compute reached 2300 of 2300 flushed (2300 submitted); since the frame began 2 driver allocations and 0 frees, reserved 691 -> 728 MiB
-17:32:17 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
-17:32:18 [Generic] Info: Gave back 386 MiB of the managed heap after a scene's load (1165 MiB committed, 256 ms)
-17:32:18 [Generic] Info: game.load success facepunch.sandbox 54099ms [start=0, teardown=9, reset=351, fetch=3, install=0, assemblies=94, resources=6031, fonts=23, scene=47585]
-17:32:18 [Generic] Info: 👋 Arthur has joined the game
-17:32:26 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
-17:32:26 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-17:32:26 [Generic] Info: [AceImpactFxProbe] begin (marks scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup, display)
-17:32:26 [Generic] Warn: Borealis.Vulkan: Frame 2679 took 8.5 s; at 8.0 s: frame thread outside the device for 8007 ms; Graphics reached 37913 of 37913 flushed (37913 submitted), Compute reached 2323 of 2323 flushed (2323 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1122 -> 1122 MiB
-17:32:26 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-17:32:26 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-17:32:27 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
-17:32:27 [Generic] Info: [AceImpactFxProbe] camera pos=-160,-128,446.0369 fwd=-1,0,0 | player eye=-160,-128,446.0369 eyeFwd=-1,0,0
-17:32:27 [Generic] Info: [AceImpactFxProbe] decal capability Decal=available DecalDefinition=available ResourceLibrary=missing Surface=available
-17:32:27 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
-17:32:27 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-17:32:27 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
-17:32:27 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-17:32:27 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-17:32:27 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 0.762cm -> footprint 1.8in, metal decal scale 0.45, primitives=3, sparks=2
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 10cm -> footprint 4.2in, metal decal scale 1.05, primitives=3, sparks=5
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 15.5cm -> footprint 5.85in, metal decal scale 1.46, primitives=3, sparks=7
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 40.6cm -> footprint 9in, metal decal scale 2.25, primitives=3, sparks=10
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS archetypes AP=kinetic dart=dart heat=heat hesh=hesh ricochet=ricochet
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS HE: grass footprint 42.6in decal='/prefabs/surface/dirt-bullet-decal.prefab' primitives=49; metal procedural=True; concrete decal='/prefabs/surface/default-bullet-decal.prefab'
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS self/local-player impact blacklisted (no ring, no mark, counter incremented)
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS near-local guard: 8in suppressed, 30in prop marked with 5 sparks
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS flesh hit: decal-only blood (footprint 4.2in, primitives=0)
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS surface classifier: map roof -> concrete
-17:32:27 [Generic] Info: [AceImpactFxProbe] PASS surface classifier: Flatgrass terrain -> grass
-17:32:27 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-17:32:27 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-17:32:28 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=22 segments=50 velocity=85.4 shards=24
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-17:32:28 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=24
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-17:32:28 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-17:32:28 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-17:32:28 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-17:32:28 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-17:32:28 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-17:32:28 [Generic] Info: [AceImpactFxProbe] PASS mark follows moving prop
-17:32:28 [Generic] Info: [AceImpactFxProbe] PASS real decal follows moving prop
-17:32:28 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-17:32:28 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-17:32:28 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
-17:32:28 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
-17:32:28 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=32
-17:32:28 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-17:32:28 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-17:32:28 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-17:32:28 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-17:32:28 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
-17:32:28 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-17:32:28 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
-17:32:28 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-17:32:28 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-17:32:28 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-17:32:29 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-17:32:29 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-17:32:29 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-17:32:30 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-17:32:33 [Generic] Info: [AceImpactFxProbe] cap counts scene=12 activeScene=12 sameScene=True mine=12 of 20
-17:32:33 [Generic] Info: [AceImpactFxProbe] PASS mark cap recycles oldest marks
-17:32:33 [Generic] Info: [AceImpactFxProbe] after clear: alive=0 reported=0 sameScene=True mine=0
-17:32:34 [Generic] Info: [AceImpactFxProbe] PASS mark lifetime cleanup
-17:32:35 [Generic] Info: [AceImpactFxProbe] PASS shrapnel ballistics moved=273.2in vz 120->-300.9
-17:32:35 [Generic] Info: [AceImpactFxProbe] pass-by fragment crackPlayed=True sounds=1
-17:32:35 [Generic] Info: [AceImpactFxProbe] PASS shrapnel cap and cleanup
-17:32:35 [Generic] Info: [AceImpactFxProbe] PASS cleanup emptied marks, fragments and decal clones
-17:32:35 [Generic] Info: [AceImpactFxProbe] display decal 1: go='Decal' parent='ACE impact decal concrete' enabled=True pos=-397.1,-92.9999,421.0369 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,26,26
-17:32:35 [Generic] Info: [AceImpactFxProbe] display decal 2: go='Decal' parent='ACE impact decal metal' enabled=True pos=-397.1,-5.9999,442.0369 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,16,16
-17:32:35 [Generic] Info: [AceImpactFxProbe] display decal 3: go='Decal' parent='ACE impact decal grass' enabled=True pos=-397.1001,-252.9999,524.0369 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,3.99,3.99
-17:32:35 [Generic] Info: [AceImpactFxProbe] display decal 4: go='Decal' parent='ACE impact decal grass' enabled=True pos=-397.1001,-321.9999,421.0369 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,16,16
-17:32:35 [Generic] Info: [AceImpactFxProbe] display scene decals=13
-17:32:35 [Generic] Info: [AceImpactFxProbe] PASS all (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks=live=16 spawned=60 recycled=8 suppressed=2 cap=256 fragments=live=79 spawned=389 dropped=1 bursts=66 cap=192
-17:32:35 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
-# probe-run: marker matched (/AceImpactFxProbe\] (PASS all|FAIL)/): 17:32:35 [Generic] Info: [AceImpactFxProbe] PASS all (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks=live=16 spawned=60 recycled=; holding 1.4s
-17:32:42 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.SceneTools.CameraScreenshot: waited 1.05 ms for the GPU
-17:32:44 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+18:37:36 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+18:37:38 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.013s)
+18:37:38 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+18:37:38 [Generic] Warn: Borealis.Vulkan: Frame 3275 took 2.0 s; at 2.0 s: frame thread outside the device for 2030 ms; Graphics reached 48629 of 48629 flushed (48629 submitted), Compute reached 2917 of 2917 flushed (2917 submitted); since the frame began 0 driver allocations and 0 frees, reserved 712 -> 712 MiB
+18:37:38 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+18:37:39 [Generic] Info: Gave back 394 MiB of the managed heap after a scene's load (1187 MiB committed, 115 ms)
+18:37:39 [Generic] Info: game.load success facepunch.sandbox 38592ms [start=0, teardown=8, reset=335, fetch=3, install=0, assemblies=56, resources=6112, fonts=19, scene=32056]
+18:37:39 [Generic] Info: 👋 Arthur has joined the game
+18:37:45 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+18:37:45 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+18:37:45 [Generic] Info: [AceImpactFxProbe] begin (marks scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup, display)
+18:37:45 [Generic] Warn: Borealis.Vulkan: Frame 3339 took 6.9 s; at 4.0 s: frame thread outside the device for 4000 ms; Graphics reached 49793 of 49793 flushed (49793 submitted), Compute reached 2984 of 2984 flushed (2984 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1114 -> 1114 MiB
+18:37:46 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+18:37:46 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+18:37:46 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
+18:37:46 [Generic] Info: [AceImpactFxProbe] camera pos=224,-64,446.0323 fwd=-1,0,0 | player eye=224,-64,446.0323 eyeFwd=-1,0,0
+18:37:46 [Generic] Info: [AceImpactFxProbe] decal capability Decal=available DecalDefinition=available ResourceLibrary=missing Surface=available
+18:37:46 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS kinetic 0.762cm -> footprint 1.8in, metal decal scale 0.45, primitives=3, sparks=2
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS kinetic 10cm -> footprint 4.2in, metal decal scale 1.05, primitives=3, sparks=5
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS kinetic 15.5cm -> footprint 5.85in, metal decal scale 1.46, primitives=3, sparks=7
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS kinetic 40.6cm -> footprint 9in, metal decal scale 2.25, primitives=3, sparks=10
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS archetypes AP=kinetic dart=dart heat=heat hesh=hesh ricochet=ricochet
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS HE: grass footprint 42.6in decal='/prefabs/surface/dirt-bullet-decal.prefab' primitives=49; metal procedural=True; concrete decal='/prefabs/surface/default-bullet-decal.prefab'
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS self/local-player impact blacklisted (no ring, no mark, counter incremented)
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS near-local guard: 8in suppressed, 30in prop marked with 5 sparks
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS flesh hit: decal-only blood (footprint 4.2in, primitives=0)
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS surface classifier: map roof -> concrete
+18:37:46 [Generic] Info: [AceImpactFxProbe] PASS surface classifier: Flatgrass terrain -> grass
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+18:37:47 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+18:37:47 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+18:37:47 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=23 segments=50 velocity=85.4 shards=24
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+18:37:47 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=24
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+18:37:47 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+18:37:47 [Generic] Info: [AceImpactFxProbe] PASS mark follows moving prop
+18:37:47 [Generic] Info: [AceImpactFxProbe] PASS real decal follows moving prop
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+18:37:47 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+18:37:47 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+18:37:47 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+18:37:47 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+18:37:47 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+18:37:47 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
+18:37:47 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=32
+18:37:47 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+18:37:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+18:37:48 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+18:37:48 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+18:37:48 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+18:37:48 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+18:37:48 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+18:37:48 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+18:37:48 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+18:37:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+18:37:48 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+18:37:48 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+18:37:49 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+18:37:49 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+18:37:51 [Generic] Info: [AceImpactFxProbe] cap counts scene=12 activeScene=12 sameScene=True mine=12 of 20
+18:37:51 [Generic] Info: [AceImpactFxProbe] PASS mark cap recycles oldest marks
+18:37:52 [Generic] Info: [AceImpactFxProbe] after clear: alive=0 reported=0 sameScene=True mine=0
+18:37:53 [Generic] Info: [AceImpactFxProbe] PASS mark lifetime cleanup
+18:37:54 [Generic] Info: [AceImpactFxProbe] PASS shrapnel ballistics moved=279.5in vz 120->-309.6
+18:37:54 [Generic] Info: [AceImpactFxProbe] pass-by fragment crackPlayed=True sounds=1
+18:37:54 [Generic] Info: [AceImpactFxProbe] PASS shrapnel cap and cleanup
+18:37:54 [Generic] Info: [AceImpactFxProbe] PASS cleanup emptied marks, fragments and decal clones
+18:37:54 [Generic] Info: [AceImpactFxProbe] PASS full-auto coalescing: 40 same-spot impacts -> 1 mark, 39 coalesced
+18:37:54 [Generic] Info: [AceImpactFxProbe] PASS decal budget holds: liveDecals=96/96 skipped=103 for 200 marks
+18:37:54 [Generic] Info: [AceImpactFxProbe] PASS caliber detail scaling: HE 155mm primitives=51, HE 20mm primitives=21
+18:37:55 [Generic] Info: [AceImpactFxProbe] spawn cost (rough): kinetic20mm 300x=166.1ms (554us each); HE20mm 12x=19.7ms (1643us each)
+18:37:55 [Generic] Info: [AceImpactFxProbe] spawn cost registry: live=0 spawned=551 recycled=59 suppressed=2 cap=256
+18:37:55 [Generic] Info: [AceImpactFxProbe] display decal 1: go='Decal' parent='ACE impact decal metal' enabled=True pos=-30.1999,91.2695,326.0282 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+18:37:55 [Generic] Info: [AceImpactFxProbe] display decal 2: go='Decal' parent='ACE impact decal metal' enabled=True pos=-30.2,-102.5513,507.0636 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+18:37:55 [Generic] Info: [AceImpactFxProbe] display decal 3: go='Decal' parent='ACE impact decal metal' enabled=True pos=-30.2,-26.0624,559.0931 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+18:37:55 [Generic] Info: [AceImpactFxProbe] display decal 4: go='Decal' parent='ACE impact decal metal' enabled=True pos=-30.2,-63.9999,596.0322 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+18:37:55 [Generic] Info: [AceImpactFxProbe] display scene decals=96
+18:37:55 [Generic] Info: [AceImpactFxProbe] PASS all (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks=live=16 spawned=567 recycled=59 suppressed=2 cap=256 fragments=live=191 spawned=490 dropped=417 bursts=560 cap=192
+# probe-run: marker matched (/AceImpactFxProbe\] (PASS all|FAIL)/): 18:37:55 [Generic] Info: [AceImpactFxProbe] PASS all (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks=live=16 spawned=567 recycled; holding 1.4s
+18:37:59 [Generic] Info: The main thread waited 3.48 ms for the render thread at    at Sandbox.BorealisVulkanRenderBackend.FinishDrawing()
+   at Sandbox.CameraComponent.RenderToBitmap(Bitmap targetBitmap, Boolean renderUI)
+   at Editor.Mcp.SceneTools.CameraScreenshot(String camera, Int32 width, Int32 height, Boolean includeUi)
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at Editor.Mcp.ToolRegistry.<>c__DisplayClass22_0.<InvokeOnMainThread>b__0()
+   at Sandbox.MainThread.Queue(Action method)
+   at Editor.Mcp.ToolRegistry.InvokeOnMainThread(String name, MethodDescription method, Object[] args)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
+   at Editor.Mcp.ToolRegistry.InvokeOnMainThread(String name, MethodDescription method, Object[] args)
+   at Editor.Mcp.ToolRegistry.Invoke(String name, JsonObject arguments)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
+   at Editor.Mcp.ToolRegistry.Invoke(String name, JsonObject arguments)
+   at Editor.Mcp.ToolRegistry.Call(String name, JsonObject arguments)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
+   at Editor.Mcp.ToolRegistry.Call(String name, JsonObject arguments)
+   at Editor.Mcp.McpProtocol.<>c__DisplayClass7_0.<ToolsCall>b__0()
+   at Editor.Mcp.McpProtocol.<>c__DisplayClass2_0.<OnMainThreadAsync>b__0()
+   at Sandbox.MainThread.RunMainThreadQueues()
+   at Sandbox.MainThread.RunQueues()
+   at Sandbox.EngineLoop.RunAsyncTasks()
+   at Sandbox.EngineLoop.FrameEnd()
+   at Sandbox.EngineLoop.RunFrame(CMaterialSystem2AppSystemDict appDict, Boolean& wantsQuit)
+   at Sandbox.AppSystem.RunFrame()
+   at Sandbox.AppSystem.Run()
+   at Sandbox.Launcher.Main()
+   at Sandbox.Program.Launch()
+   at Sandbox.Program.Main()
+18:37:59 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.SceneTools.CameraScreenshot: waited 1.99 ms for the GPU
 # probe-run: play stopped
 # probe-run: removed ProbeRun_AceImpactFxProbe (Deleted 'ProbeRun_AceImpactFxProbe')
-17:32:56 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
-# probe-run: timing: total 246.9s, editor-ready 65.3s, relaunch+play-start 134.0s, setup 0.0s, wait 25.9s, ui 5.2s, stop+cleanup 16.5s
+18:38:06 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+18:38:12 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 123.9s, editor-ready 2.3s, relaunch+play-start 82.9s, setup 0.0s, wait 21.8s, ui 4.8s, stop+cleanup 12.1s
 # probe-run: RESULT OK (exit 0)

@@ -20,6 +20,7 @@
 // 60 s watchdog), so the PASS marker is logged before the display settles.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 public sealed class AceImpactFxProbe : Component
 {
@@ -613,8 +614,73 @@ public sealed class AceImpactFxProbe : Component
 		ProbePass( "cleanup emptied marks, fragments and decal clones" );
 	}
 
+	void TimeSpawnCost()
+	{
+		// Deterministic checks for the full-auto optimizations plus a rough
+		// per-impact timing line (the timing is machine-dependent; the checks are not).
+		AceImpactFx.ClearAllMarks();
+		Vector3 hitPos = _wall.WorldPosition - _camFwd * 6f;
+
+		// Coalescing: a burst landing on one spot only needs one mark.
+		Vector3 spot = hitPos + _camUp * 150f;
+		int spawnedBefore = AceImpactFx.Registry.TotalSpawned;
+		int coalescedBefore = AceImpactFx.Registry.CoalescedCount;
+		for ( int i = 0; i < 40; i++ )
+			AceImpactFx.SpawnImpactResult( Scene, spot, -_camFwd, _wall, "metal", 2f, 900f, 0, "AP", _camFwd );
+		int burstSpawned = AceImpactFx.Registry.TotalSpawned - spawnedBefore;
+		int burstCoalesced = AceImpactFx.Registry.CoalescedCount - coalescedBefore;
+		Check( burstSpawned == 1, $"same-spot burst should create one mark (created {burstSpawned})" );
+		Check( burstCoalesced == 39, $"same-spot burst should coalesce 39 (coalesced {burstCoalesced})" );
+		ProbePass( $"full-auto coalescing: 40 same-spot impacts -> {burstSpawned} mark, {burstCoalesced} coalesced" );
+
+		// Decal budget: a large spread burst must not keep more real decals alive
+		// than the budget, and must report the skipped ones.
+		AceImpactFx.ClearAllMarks();
+		int skippedBefore = AceImpactFx.Registry.SkippedDecals;
+		for ( int i = 0; i < 200; i++ )
+		{
+			Vector3 p = hitPos + _camRight * ( AceShrapnel.Hash01( i * 11 + 5 ) * 320f - 160f ) + _camUp * ( AceShrapnel.Hash01( i * 23 + 9 ) * 260f - 130f );
+			AceImpactFx.SpawnImpactResult( Scene, p, -_camFwd, _wall, "metal", 2f, 900f, 0, "AP", _camFwd );
+		}
+		Check( AceImpactFx.Registry.LiveDecals <= AceImpactFx.Registry.MaxLiveDecals, $"live decals {AceImpactFx.Registry.LiveDecals} must stay within the budget {AceImpactFx.Registry.MaxLiveDecals}" );
+		Check( AceImpactFx.Registry.SkippedDecals > skippedBefore, "marks over the decal budget should report skipped decals" );
+		Check( AceImpactFx.Registry.LiveDecals > 0, "some marks should still carry real decals" );
+		ProbePass( $"decal budget holds: liveDecals={AceImpactFx.Registry.LiveDecals}/{AceImpactFx.Registry.MaxLiveDecals} skipped={AceImpactFx.Registry.SkippedDecals - skippedBefore} for 200 marks" );
+
+		// Detail scaling: a 20mm HE mark stays cheap next to a 155mm one.
+		AceImpactFx.ClearAllMarks();
+		AceImpactFxResult he155 = AceImpactFx.SpawnImpactResult( Scene, hitPos + _camRight * 100f, -_camFwd, _wall, "grass", 15.5f, 900f, AceImpactFx.FlagDetonated, "HE", _camFwd );
+		AceImpactFxResult he20 = AceImpactFx.SpawnImpactResult( Scene, hitPos + _camRight * 140f, -_camFwd, _wall, "grass", 2f, 900f, AceImpactFx.FlagDetonated, "HE", _camFwd );
+		Check( he155.Spawned && he20.Spawned, "HE detail marks spawned" );
+		Check( he20.Primitives < he155.Primitives, $"20mm HE primitives {he20.Primitives} should be below 155mm {he155.Primitives}" );
+		ProbePass( $"caliber detail scaling: HE 155mm primitives={he155.Primitives}, HE 20mm primitives={he20.Primitives}" );
+
+		// Rough timing (informational only; same probe re-run gives comparable numbers).
+		AceImpactFx.ClearAllMarks();
+		const int kineticCount = 300;
+		Stopwatch sw = Stopwatch.StartNew();
+		for ( int i = 0; i < kineticCount; i++ )
+		{
+			Vector3 p = hitPos + _camRight * ( AceShrapnel.Hash01( i * 13 + 1 ) * 320f - 160f ) + _camUp * ( AceShrapnel.Hash01( i * 29 + 7 ) * 260f - 130f );
+			AceImpactFx.SpawnImpactResult( Scene, p, -_camFwd, _wall, "metal", 2f, 900f, 0, "AP", _camFwd );
+		}
+		double kineticSeconds = sw.Elapsed.TotalSeconds;
+		const int heCount = 12;
+		sw.Restart();
+		for ( int i = 0; i < heCount; i++ )
+		{
+			Vector3 p = hitPos + _camRight * ( AceShrapnel.Hash01( i * 17 + 3 ) * 320f - 160f ) + _camUp * ( AceShrapnel.Hash01( i * 31 + 11 ) * 260f - 130f );
+			AceImpactFx.SpawnImpactResult( Scene, p, -_camFwd, _wall, "grass", 2f, 900f, AceImpactFx.FlagDetonated, "HE", _camFwd );
+		}
+		double heSeconds = sw.Elapsed.TotalSeconds;
+		Log.Info( $"[{Marker}] spawn cost (rough): kinetic20mm {kineticCount}x={kineticSeconds * 1000.0:0.#}ms ({kineticSeconds * 1000000.0 / kineticCount:0}us each); HE20mm {heCount}x={heSeconds * 1000.0:0.#}ms ({heSeconds * 1000000.0 / heCount:0}us each)" );
+		AceImpactFx.ClearAllMarks();
+		Log.Info( $"[{Marker}] spawn cost registry: {AceImpactFx.Describe()}" );
+	}
+
 	void StartDisplay()
 	{
+		TimeSpawnCost();
 		// Three tinted service panels: grass (left), concrete (center), painted metal
 		// (right). The panels are probe scaffolding only - the real game projects the
 		// decals onto map surfaces / props; nothing here is a shipped asset.

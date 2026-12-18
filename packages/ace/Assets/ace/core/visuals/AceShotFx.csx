@@ -144,6 +144,18 @@ public sealed class AceShotReplayData
 		bool laterFx = laterEvents.Count > 0;
 		if ( !moved && !laterFx ) return null;
 
+		// A near-instant second impact (for example the far side of a thin plate
+		// right behind the entry face) would make the replay shell appear at the
+		// entry and teleport across the object in one frame, smearing its trail
+		// through the prop. Start the continuation at that point instead.
+		if ( keys.Count >= 2 && keys[1].TimeSeconds <= 0.003 )
+		{
+			double shift = keys[1].TimeSeconds;
+			keys.RemoveAt( 0 );
+			for ( int i = 0; i < keys.Count; i++ ) keys[i].TimeSeconds = Math.Max( keys[i].TimeSeconds - shift, 0.0 );
+			for ( int i = 0; i < laterEvents.Count; i++ ) laterEvents[i].TimeSeconds = Math.Max( laterEvents[i].TimeSeconds - shift, 0.0 );
+		}
+
 		AceShotReplayData data = new AceShotReplayData();
 		data.CaliberCm = caliberCm;
 		data.Tracer = tracer;
