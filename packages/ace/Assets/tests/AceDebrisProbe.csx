@@ -95,17 +95,19 @@ public sealed class AceDebrisProbe : Component
 
 		AceDebrisChunk slag = _plate.GameObject.GetComponent<AceDebrisChunk>();
 		Check( slag != null, "killed plate should carry the slag wreck component" );
-		if ( slag != null ) slag.LifetimeSeconds = 2f; // shorten for probe cleanup timing
+		if ( slag != null ) slag.LifetimeSeconds = 3f; // shorten for probe cleanup timing (2.5s phase out)
 		var renderer = _plate.GameObject.GetComponent<ModelRenderer>();
 		Check( renderer != null && renderer.Enabled, "slag wreck keeps the plate renderer visible" );
 		bool anyCollider = false;
 		foreach ( Collider collider in _plate.GameObject.GetComponentsInChildren<Collider>( true ) )
 			if ( collider != null && collider.Enabled ) anyCollider = true;
-		Check( !anyCollider, "slag wreck must be non-solid (no enabled collider)" );
+		Check( anyCollider, "slag wreck keeps its colliders so physics stays alive" );
+		Rigidbody body = _plate.GameObject.GetComponent<Rigidbody>();
+		Check( body == null || ( body.MotionEnabled && body.Gravity ), "slag wreck keeps gravity and motion" );
 
-		Log.Info( $"[AceDebrisProbe] kill: slag={( slag != null )} rendererVisible={( renderer != null && renderer.Enabled )} solid={anyCollider} outcome={result.Outcome}" );
-		if ( slag != null && renderer != null && renderer.Enabled && !anyCollider )
-			ProbePass( "kill left a non-solid, still-visible slag wreck" );
+		Log.Info( $"[AceDebrisProbe] kill: slag={( slag != null )} rendererVisible={( renderer != null && renderer.Enabled )} collider={anyCollider} gravity={( body == null || body.Gravity )} outcome={result.Outcome}" );
+		if ( slag != null && renderer != null && renderer.Enabled && anyCollider )
+			ProbePass( "kill left a visible slag wreck with physics kept" );
 		_phase = 2;
 	}
 
@@ -116,9 +118,9 @@ public sealed class AceDebrisProbe : Component
 		bool active = slag != null && slag.Enabled;
 		if ( active )
 		{
-			if ( _pollTicks > 20 )
+			if ( _pollTicks > 40 )
 			{
-				ProbeFail( "slag wreck did not hide within 6s" );
+				ProbeFail( "slag wreck did not hide within 12s" );
 				_phase = 3;
 			}
 			return;
@@ -126,7 +128,7 @@ public sealed class AceDebrisProbe : Component
 
 		var renderer = _plate.GameObject.GetComponent<ModelRenderer>();
 		Check( renderer == null || !renderer.Enabled, "slag wreck renderer hidden after lifetime" );
-		ProbePass( "slag wreck hid itself after lifetime" );
+		ProbePass( "slag wreck phased out and hid after lifetime" );
 		_phase = 3;
 	}
 

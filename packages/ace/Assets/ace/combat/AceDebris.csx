@@ -13,18 +13,38 @@ public sealed class AceDebrisChunk : Component
 	[Property, Title( "Lifetime (s)" )]
 	public float LifetimeSeconds { get; set; } = 30f;
 
+	/// <summary>Seconds of shrink-out before the wreck disappears (0 = pop).</summary>
+	[Property, Title( "Phase out (s)" )]
+	public float PhaseOutSeconds { get; set; } = 2.5f;
+
 	/// <summary>Hide the renderers at the end instead of destroying the (synced) prop.</summary>
 	[Property, Title( "Hide at end" )]
 	public bool HideAtEnd { get; set; } = true;
 
 	float _age;
+	Vector3 _startScale;
+	bool _captured;
 
 	protected override void OnUpdate()
 	{
+		if ( !_captured )
+		{
+			_startScale = GameObject.WorldScale;
+			_captured = true;
+		}
 		_age += Time.Delta;
-		if ( _age < LifetimeSeconds ) return;
+		float remaining = LifetimeSeconds - _age;
+		if ( remaining > 0f && PhaseOutSeconds > 0.01f && remaining < PhaseOutSeconds )
+		{
+			// Phase out: shrink toward nothing instead of popping off.
+			float frac = Math.Clamp( remaining / PhaseOutSeconds, 0.01f, 1f );
+			GameObject.WorldScale = _startScale * frac;
+			return;
+		}
+		if ( remaining > 0f ) return;
 		if ( HideAtEnd )
 		{
+			GameObject.WorldScale = _startScale;
 			foreach ( ModelRenderer renderer in GameObject.GetComponentsInChildren<ModelRenderer>( true ) )
 			{
 				if ( renderer != null ) renderer.Enabled = false;
@@ -81,14 +101,28 @@ public static class AceDebris
 			renderer.Tint = SlagTint;
 		}
 
+		// Keep the wreck physically alive (gravity, resting on the world) instead of
+		// freezing mid-air: the kill path disabled the colliders, so re-enable them.
+		foreach ( Collider collider in armor.GameObject.GetComponentsInChildren<Collider>( true ) )
+		{
+			if ( collider != null ) collider.Enabled = true;
+		}
+		Rigidbody body = armor.GameObject.GetComponent<Rigidbody>();
+		if ( body != null )
+		{
+			body.MotionEnabled = true;
+			body.Gravity = true;
+		}
+
 		AceDebrisChunk slag = armor.GameObject.AddComponent<AceDebrisChunk>();
 		if ( slag != null )
 		{
 			slag.LifetimeSeconds = LifetimeSeconds;
 			slag.HideAtEnd = true;
+			slag.PhaseOutSeconds = 2.5f;
 		}
 
-		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, non-solid)." );
+		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, physics kept, phases out)." );
 		return 1;
 	}
 
