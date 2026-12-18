@@ -29,9 +29,10 @@ asset.party.
   HESH, HP, …); passive RHA armor on plain props; world/map penetration; player direct-hit
   damage.
 - **Guns:** 86 guns across 16 classes from ACE's data; ACE Menu spawn with packaged models;
-  gravity + ACE quadratic drag flight built in; **visible shell travel** (impact/explosion
-  resolves when the shell arrives; the fired shot arc line stays); **tracer / traceless**
-  rounds; reload/ROF/heat; howitzer shoot → close animation; 84 mm AT4 → `rw61` fallback.
+  gravity + ACE quadratic drag flight built in; **visible shell travel** (the round's own
+  shell model flies the trajectory and impact/explosion resolves when it arrives; the
+  full-path arc line is now DebugDraw-only, off by default); **tracer / traceless**
+  rounds (tracer adds a warm glow streak); reload/ROF/heat; howitzer shoot → close animation; 84 mm AT4 → `rw61` fallback.
 - **Ammo crates:** procedural X:Y:Z **Crate Config** with ACE capacity formula, per-round
   allowed lists, 1:1 per-round loadout sliders (propellant / projectile / filler), tracer
   toggle, missile guidance/fuse; crates too small for the round now spawn with **zero
@@ -160,7 +161,7 @@ git clone https://github.com/ARTHURMURILO/sbox-ace.git
   the selection.
 - **Fire**: guns and racks are driven by **Wirebox** (e.g. wire a Button to the gun's
   `Fire` input; `Reload` tops up from the linked crate) or Pips signals. Shells fly visibly
-  and resolve on arrival; the shot arc line still shows.
+  and resolve on arrival.
 - **Armor**: **ACE Armor Properties** tool: **LMB** applies material/thickness/ductility
   to the aimed prop, **RMB** reads its settings, **R** cycles material.
 

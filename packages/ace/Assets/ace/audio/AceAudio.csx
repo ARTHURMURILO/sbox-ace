@@ -21,6 +21,18 @@ public sealed class AceAudioPlay
 	public bool Played;
 	public string Error = "";
 	public bool Ok => EventFound && Played;
+	/// <summary>Playback volume multiplier actually applied (layered gunfire: ACE distance curve).</summary>
+	public float VolumeUsed = 1f;
+	/// <summary>Pitch multiplier applied on top of the event pitch (1 = event pitch only).</summary>
+	public float PitchUsed = 1f;
+	/// <summary>Gunfire distance layer used: close/medium/far, or "single" for unlayered sounds.</summary>
+	public string Layer = "";
+	/// <summary>Planned speed-of-sound delay before playback (seconds; 0 = immediate).</summary>
+	public float DelaySeconds;
+	/// <summary>Single-file event to fall back to when the planned layer event fails to play.</summary>
+	public string FallbackEventPath = "";
+	/// <summary>Ordered fallback events tried after EventPath (first entry mirrors FallbackEventPath).</summary>
+	public string[] FallbackEventPaths;
 }
 
 public static class AceAudio
@@ -40,6 +52,16 @@ public static class AceAudio
 		"sounds/acf_other/impact/Metal/impact2.sound",
 		"sounds/acf_other/impact/Metal/impact3.sound",
 	};
+
+	// Caliber tokens with converted close/medium/far layer events (convert_sounds.py
+	// parses ACE's gunfire.lua; smoke/howitzer layers are absent/commented upstream).
+	static readonly string[] GunfireLayerTokens = new string[]
+	{
+		"7_62", "12_7", "20", "20hmg", "30", "30hmg", "40", "50", "75", "100", "120",
+	};
+	const string GunfireContentRoot = "sounds/ace_weapons/multi_sound/content/";
+	const float SoundSpeedInPerSec = 13503f; // ACE.GetDistanceTime denominator (DelayMultipler = 1)
+	const float MaxGunfireDelaySeconds = 2.5f;
 
 	/// <summary>
 	/// Upstream sound path -> asset-safe relative path (spaces/parentheses/other
@@ -126,10 +148,64 @@ public static class AceAudio
 		return SourceToEventPath( source );
 	}
 
-	static AceAudioPlay PlayResolved( string eventPath, Vector3 position, float volume )
+	/// <summary>
+	/// Caliber token of a layered gunfire id (`ace_weapons/multi_sound/100mm_multi.mp3`
+	/// -> `100`, `20mm_hmg_multi.mp3` -> `20hmg`), or empty when the id has no layers.
+	/// </summary>
+	public static string LayerTokenForSource( string sourceRel )
+	{
+		if ( string.IsNullOrEmpty( sourceRel ) ) return "";
+		string folded = FoldSource( sourceRel );
+		const string prefix = "ace_weapons/multi_sound/";
+		if ( !folded.StartsWith( prefix, StringComparison.OrdinalIgnoreCase ) ) return "";
+		string file = folded.Substring( prefix.Length );
+		if ( file.Contains( "/" ) ) return "";
+		int dot = file.LastIndexOf( '.' );
+		if ( dot > 0 ) file = file.Substring( 0, dot );
+		if ( file.EndsWith( "_multi", StringComparison.OrdinalIgnoreCase ) )
+			file = file.Substring( 0, file.Length - "_multi".Length );
+		int mmIdx = file.IndexOf( "mm_", StringComparison.OrdinalIgnoreCase );
+		if ( mmIdx >= 0 )
+			file = file.Remove( mmIdx, 3 );
+		else if ( file.EndsWith( "mm", StringComparison.OrdinalIgnoreCase ) )
+			file = file.Substring( 0, file.Length - 2 );
+		foreach ( string token in GunfireLayerTokens )
+		{
+			if ( string.Equals( file, token, StringComparison.OrdinalIgnoreCase ) ) return token;
+		}
+		return "";
+	}
+
+	/// <summary>ACE getFireSoundDistance: main/mid/far split at propellant*40 and propellant*40*4.25 inches.</summary>
+	public static string LayerForDistance( float distanceInches, double propellantKg )
+	{
+		double prop = Math.Max( propellantKg, 50.0 );
+		double closeDist = prop * 40.0;
+		if ( distanceInches > closeDist * 4.25 ) return "far";
+		if ( distanceInches > closeDist ) return "medium";
+		return "close";
+	}
+
+	/// <summary>ACE gunfire volume curve: (1/(dist/500) * propellant/18), floored propellant 50, clamped like ACE_EmitSound.</summary>
+	public static float GunVolumeForDistance( float distanceInches, double propellantKg )
+	{
+		double prop = Math.Max( propellantKg, 50.0 );
+		double volume = ( 500.0 / Math.Max( distanceInches, 1f ) ) * prop / 18.0;
+		return (float)Math.Clamp( volume, 0.02, 1.0 );
+	}
+
+	/// <summary>ACE GetDistanceTime: speed-of-sound delay for a distance, capped for long shots.</summary>
+	public static float DelayForDistance( float distanceInches )
+	{
+		return Math.Clamp( distanceInches / SoundSpeedInPerSec, 0f, MaxGunfireDelaySeconds );
+	}
+
+	static AceAudioPlay PlayResolved( string eventPath, Vector3 position, float volume, float pitch = 1f )
 	{
 		var result = new AceAudioPlay();
 		result.EventPath = eventPath ?? "";
+		result.VolumeUsed = volume;
+		result.PitchUsed = pitch;
 		if ( string.IsNullOrEmpty( result.EventPath ) )
 		{
 			result.Error = "empty event path";
@@ -144,6 +220,10 @@ public static class AceAudio
 			if ( result.Played )
 			{
 				result.EventFound = true;
+				if ( pitch != 1f )
+				{
+					try { handle.Pitch = pitch; } catch { }
+				}
 			}
 			else
 			{
@@ -157,21 +237,93 @@ public static class AceAudio
 		return result;
 	}
 
-	/// <summary>Plays a gun's ACE fire sound at the muzzle. Returns the full lookup/play outcome.</summary>
-	public static AceAudioPlay PlayGunShot( string gunId, Vector3 position )
+	/// <summary>
+	/// Plans (does not play) a gun's ACE layered fire sound for one listener: picks the
+	/// close/medium/far layer event by distance and propellant, applies ACE's volume
+	/// curve, and records the speed-of-sound delay. Callers queue the plan and play it
+	/// with <see cref="PlayPlanned"/> when the delay elapses. Unlayered guns plan their
+	/// single-file event at volume 1 (engine attenuation handles distance there).
+	/// </summary>
+	public static AceAudioPlay PlanGunShot( string gunId, Vector3 position, Vector3 listenerPosition, double propellantKg )
 	{
 		List<string> sources = GunSoundSources( gunId );
-		AceAudioPlay firstFailure = null;
-		for ( int i = 0; i < sources.Count; i++ )
+		string primary = sources.Count > 0 ? sources[0] : "";
+
+		// Layering follows ACE: only the gun's own (primary) sound id selects the
+		// distance layer. Unlayered primaries (howitzer, smoke, flare, custom)
+		// keep their single file; later chain entries are play-time fallbacks only.
+		string token = LayerTokenForSource( primary );
+
+		float distance = ( listenerPosition - position ).Length;
+		var plan = new AceAudioPlay();
+		plan.RequestedSource = primary;
+		plan.DelaySeconds = DelayForDistance( distance );
+		if ( !string.IsNullOrEmpty( token ) )
 		{
-			string source = sources[i];
-			AceAudioPlay attempt = PlayResolved( SourceToEventPath( source ), position, 1.0f );
-			attempt.RequestedSource = source;
-			if ( i > 0 ) attempt.FallbackFrom = sources[0];
-			if ( attempt.Ok ) return attempt;
-			if ( firstFailure == null ) firstFailure = attempt;
+			plan.Layer = LayerForDistance( distance, propellantKg );
+			plan.EventPath = GunfireContentRoot + token + "/" + plan.Layer + ".sound";
+			plan.VolumeUsed = GunVolumeForDistance( distance, propellantKg );
+			plan.PitchUsed = 1f; // per-layer pitch lives in the layer event itself
+			plan.FallbackEventPath = SourceToEventPath( primary );
+			plan.FallbackEventPaths = new string[] { plan.FallbackEventPath };
+			plan.EventFound = true; // planned; Played is set by PlayPlanned
+			return plan;
 		}
-		return firstFailure ?? PlayResolved( "", position, 1.0f );
+
+		plan.Layer = "single";
+		plan.EventPath = SourceToEventPath( primary );
+		plan.VolumeUsed = 1f;
+		var chain = new List<string>();
+		for ( int i = 1; i < sources.Count; i++ )
+		{
+			string ev = SourceToEventPath( sources[i] );
+			if ( !string.Equals( ev, plan.EventPath, StringComparison.Ordinal ) && !chain.Contains( ev ) )
+				chain.Add( ev );
+		}
+		plan.FallbackEventPaths = chain.Count > 0 ? chain.ToArray() : null;
+		plan.FallbackEventPath = chain.Count > 0 ? chain[0] : "";
+		plan.EventFound = true; // planned; Played is set by PlayPlanned
+		return plan;
+	}
+
+	/// <summary>Plays a previously planned gunshot; walks the fallback chain when the planned event fails.</summary>
+	public static AceAudioPlay PlayPlanned( AceAudioPlay plan, Vector3 position )
+	{
+		if ( plan == null ) return PlayResolved( "", position, 1f );
+		AceAudioPlay result = PlayResolved( plan.EventPath, position, plan.VolumeUsed, plan.PitchUsed );
+		result.RequestedSource = plan.RequestedSource;
+		result.FallbackFrom = plan.FallbackFrom;
+		result.Layer = plan.Layer;
+		result.DelaySeconds = plan.DelaySeconds;
+		result.FallbackEventPath = plan.FallbackEventPath;
+		if ( result.Ok ) return result;
+		string[] fallbacks = plan.FallbackEventPaths;
+		if ( fallbacks == null && !string.IsNullOrEmpty( plan.FallbackEventPath ) )
+			fallbacks = new string[] { plan.FallbackEventPath };
+		if ( fallbacks != null )
+		{
+			foreach ( string fallbackEvent in fallbacks )
+			{
+				if ( string.IsNullOrEmpty( fallbackEvent )
+					|| string.Equals( fallbackEvent, plan.EventPath, StringComparison.Ordinal ) )
+					continue;
+				AceAudioPlay fallback = PlayResolved( fallbackEvent, position, plan.VolumeUsed );
+				fallback.RequestedSource = plan.RequestedSource;
+				fallback.FallbackFrom = result.EventPath;
+				fallback.Layer = plan.Layer;
+				fallback.DelaySeconds = plan.DelaySeconds;
+				if ( fallback.Ok ) return fallback;
+				result = fallback;
+			}
+		}
+		return result;
+	}
+
+	/// <summary>Plays a gun's ACE fire sound at the muzzle immediately (legacy path; prefer PlanGunShot + queue).</summary>
+	public static AceAudioPlay PlayGunShot( string gunId, Vector3 position )
+	{
+		AceAudioPlay plan = PlanGunShot( gunId, position, position, 0.0 );
+		return PlayPlanned( plan, position );
 	}
 
 	/// <summary>Plays a gun's AutoSound at a position; returns null when the gun/class defines none.</summary>
@@ -210,6 +362,7 @@ public static class AceAudio
 		if ( result == null ) return "no sound";
 		string text = $"event='{result.EventPath}' source='{result.RequestedSource}'";
 		if ( !string.IsNullOrEmpty( result.FallbackFrom ) ) text += $" fallbackFrom='{result.FallbackFrom}'";
+		if ( !string.IsNullOrEmpty( result.Layer ) ) text += $" layer='{result.Layer}' vol={result.VolumeUsed:0.##} pitch={result.PitchUsed:0.##} delay={result.DelaySeconds:0.###}s";
 		text += result.Ok ? " ok=True" : $" ok=False error='{result.Error}'";
 		return text;
 	}

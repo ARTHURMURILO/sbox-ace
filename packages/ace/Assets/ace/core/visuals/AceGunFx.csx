@@ -5,6 +5,7 @@
 // one implementation. Everything degrades to no-ops when a renderer or sound
 // asset is absent; counters/last-result fields are exposed for probes.
 using System;
+using System.Collections.Generic;
 
 public sealed class AceGunFx : Component
 {
@@ -20,6 +21,16 @@ public sealed class AceGunFx : Component
 	string _autoEvent = "";
 	string _autoSource = "";
 	Vector3 _autoPosition;
+
+	// Planned gunshot sounds waiting out their speed-of-sound delay.
+	sealed class AcePendingShotSound
+	{
+		public AceAudioPlay Plan;
+		public Vector3 Position;
+		public float DelayLeft;
+	}
+	readonly List<AcePendingShotSound> _pendingSounds = new List<AcePendingShotSound>();
+	int _soundLogs;
 
 	int _fxLogs;
 	int _autoLogs;
@@ -69,6 +80,8 @@ public sealed class AceGunFx : Component
 	public bool LastShotSoundOk { get; private set; }
 	public string LastShotSoundEvent { get; private set; } = "";
 	public string LastShotSoundError { get; private set; } = "";
+	public string LastShotSoundLayer { get; private set; } = "";
+	public int ShotSoundsPlayed { get; private set; }
 	public bool LastAutoSoundOk { get; private set; }
 	public string LastAutoSoundEvent { get; private set; } = "";
 	public string LastAutoSoundError { get; private set; } = "";
@@ -154,11 +167,13 @@ public sealed class AceGunFx : Component
 			}
 		}
 
+		ProcessPendingShotSounds( Time.Delta );
+
 		UpdateSpin( Time.Delta );
 		UpdateShotClose( Time.Delta );
 	}
 
-	/// <summary>Client-side visible projectile for the last shot (same path as the host's shell).</summary>
+	/// <summary>Client-side visible projectile for the last shot (same path and shell model as the host's shell).</summary>
 	void SpawnClientProjectile()
 	{
 		if ( _gun == null || !_gun.IsValid() || Scene == null ) return;
@@ -169,7 +184,7 @@ public sealed class AceGunFx : Component
 			Scene, origin, dir,
 			_gun.LastShotSpeedInPerSec, _gun.LastShotDragCoef, _gun.LastShotGravity,
 			_gun.LastShotStepSeconds, _gun.LastShotRangeInches, _gun.LastShotMaxSubsteps,
-			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId );
+			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel );
 	}
 
 	/// <summary>Drives the RAC barrel spin (see the Spin* constants above).</summary>
@@ -279,29 +294,38 @@ public sealed class AceGunFx : Component
 			LastMuzzleFlashError = error;
 		}
 
-		AceAudioPlay sound = null;
+		// Layered distance audio: plan the ACE close/medium/far layer for this
+		// listener now, play it after the speed-of-sound delay (ProcessPendingShotSounds).
+		string shotSoundNote = "fx disabled";
 		if ( _gun.VisualFxEnabled )
-			sound = AceAudio.PlayGunShot( _gun.GunId, muzzle );
-		if ( sound != null )
 		{
-			LastShotSoundOk = sound.Ok;
-			LastShotSoundEvent = sound.EventPath;
-			LastShotSoundError = sound.Error;
+			Vector3 listener = ResolveListenerPosition( muzzle );
+			// Synced propellant so clients pick the same ACE distance layer/volume as the host.
+			double propellant = _gun.LastShotPropMass > 0f ? _gun.LastShotPropMass
+				: ( _gun.LastRoundData != null ? _gun.LastRoundData.PropMass : 0.0 );
+			AceAudioPlay plan = AceAudio.PlanGunShot( _gun.GunId, muzzle, listener, propellant );
+			LastShotSoundOk = false;
+			LastShotSoundEvent = plan.EventPath;
+			LastShotSoundError = "";
+			LastShotSoundLayer = plan.Layer;
+			EnqueueShotSound( plan, muzzle );
+			shotSoundNote = $"planned layer={plan.Layer} vol={plan.VolumeUsed:0.##} delay={plan.DelaySeconds:0.###}s event='{plan.EventPath}'";
 		}
 		else
 		{
 			LastShotSoundOk = false;
 			LastShotSoundEvent = "";
 			LastShotSoundError = "fx disabled";
+			LastShotSoundLayer = "";
 		}
 
 		_fxLogs++;
-		if ( _fxLogs <= 3 || _fxLogs % 10 == 0 || ( sound != null && !sound.Ok ) || !LastMuzzleFlashOk || !LastShootAnimOk )
+		if ( _fxLogs <= 3 || _fxLogs % 10 == 0 || !LastMuzzleFlashOk || !LastShootAnimOk )
 		{
 			AceLog.Info( $"AceGunFx '{_gun.GunId}': shot fx muzzle=({muzzle.x:0.#},{muzzle.y:0.#},{muzzle.z:0.#}) attachment={fromAttachment} "
 				+ $"shootAnim={LastShootAnimOk}" + ( animError == "" ? "" : $" (animError='{animError}')" )
 				+ $" flash={LastMuzzleFlashOk}" + ( LastMuzzleFlashOk ? $" '{LastMuzzleFlashPrefab}'" : $" (error='{LastMuzzleFlashError}')" )
-				+ $" sound={LastShotSoundOk} " + ( sound != null ? AceAudio.Describe( sound ) : "none" ) );
+				+ $" sound={shotSoundNote}" );
 		}
 
 		// Autoloader classes play their AutoSound 0.6s after firing (ACE init.lua:1172-1176).
@@ -329,6 +353,45 @@ public sealed class AceGunFx : Component
 		_autoLogs++;
 		if ( _autoLogs <= 4 || !auto.Ok )
 			AceLog.Info( $"AceGunFx '{_gun.GunId}': autosound {AceAudio.Describe( auto )} delay=0.6s" );
+	}
+
+	void EnqueueShotSound( AceAudioPlay plan, Vector3 position )
+	{
+		if ( plan == null ) return;
+		if ( _pendingSounds.Count >= 128 ) _pendingSounds.RemoveAt( 0 );
+		_pendingSounds.Add( new AcePendingShotSound { Plan = plan, Position = position, DelayLeft = plan.DelaySeconds } );
+	}
+
+	void ProcessPendingShotSounds( float dt )
+	{
+		for ( int i = _pendingSounds.Count - 1; i >= 0; i-- )
+		{
+			AcePendingShotSound pending = _pendingSounds[i];
+			pending.DelayLeft -= dt;
+			if ( pending.DelayLeft > 0f ) continue;
+			_pendingSounds.RemoveAt( i );
+			AceAudioPlay played = AceAudio.PlayPlanned( pending.Plan, pending.Position );
+			LastShotSoundOk = played.Ok;
+			LastShotSoundEvent = played.EventPath;
+			LastShotSoundError = played.Error;
+			LastShotSoundLayer = played.Layer;
+			if ( played.Ok ) ShotSoundsPlayed++;
+			_soundLogs++;
+			if ( _soundLogs <= 3 || !played.Ok )
+				AceLog.Info( $"AceGunFx '{_gun.GunId}': shot sound {AceAudio.Describe( played )}" );
+		}
+	}
+
+	Vector3 ResolveListenerPosition( Vector3 fallback )
+	{
+		try
+		{
+			var cam = Scene != null ? Scene.Camera : null;
+			if ( cam != null && cam.IsValid() && cam.GameObject != null && cam.GameObject.IsValid() )
+				return cam.GameObject.WorldPosition;
+		}
+		catch { }
+		return fallback;
 	}
 
 	Vector3 ResolveMuzzle( out bool fromAttachment )

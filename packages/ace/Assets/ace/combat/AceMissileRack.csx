@@ -323,7 +323,7 @@ public sealed class AceMissileRack : AceEntity
 		missile.FusePrimerSeconds = FusePrimerSeconds;
 		missile.FuseTimerSeconds = FuseTimerSeconds;
 		missile.ProximityDistanceInches = ProximityDistanceInches;
-		missile.DebugDraw = true;
+		// DebugDraw stays off by default (opt-in per missile); the missile model is the visual.
 
 		if ( attachGuidance )
 		{

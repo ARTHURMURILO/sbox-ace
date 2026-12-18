@@ -32,6 +32,7 @@ public sealed class AceVisualsProbe : Component
 	float _peakTemp;
 	int _ammoBeforeOverheat;
 	int _shotsBefore;
+	int _soundWaitRetries;
 
 	void Check( bool ok, string label )
 	{
@@ -289,6 +290,14 @@ public sealed class AceVisualsProbe : Component
 		if ( _testGun != null )
 		{
 			AceGunFx fx = _testGun.GetComponent<AceGunFx>();
+			// Gunshot audio is distance-delayed (speed of sound) now; poll briefly
+			// for playback instead of assuming it lands within the first 0.2s wait.
+			if ( fx != null && !fx.LastShotSoundOk && fx.ShotSoundsPlayed == 0 && _soundWaitRetries < 12 )
+			{
+				_soundWaitRetries++;
+				_wait = 0.25f;
+				return;
+			}
 			Check( fx != null && fx.ShotsFelt >= 1, "AceGunFx observed shot (ShotsFelt=" + ( fx != null ? fx.ShotsFelt : -1 ) + ")" );
 			if ( fx != null )
 			{

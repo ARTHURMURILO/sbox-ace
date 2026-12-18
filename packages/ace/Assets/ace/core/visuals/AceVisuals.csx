@@ -131,6 +131,12 @@ public static class AceVisuals
 		return null;
 	}
 
+	/// <summary>Loads an ACE model by source path (with the shared fallbacks) for one-off visuals such as in-flight shells. Null on failure.</summary>
+	public static Model TryLoadModel( string aceModelSource, out string assetPath, out string error )
+	{
+		return TryLoad( aceModelSource, out assetPath, out error );
+	}
+
 	static Model TryLoadPath( string assetPath, out string error )
 	{
 		error = "";

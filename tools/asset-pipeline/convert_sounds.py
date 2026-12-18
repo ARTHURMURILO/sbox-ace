@@ -11,7 +11,14 @@ entries point at the compiled `.vsnd` path (without the `_c` suffix). This scrip
 3. copies each source audio file from `<ace-root>/sound/<path>` to
    `<out>/sounds/<path>` (spaces/parentheses folded to `_` so asset paths stay
    shell/engine friendly);
-4. writes a matching `<out>/sounds/<stem>.sound` event next to it.
+4. writes a matching `<out>/sounds/<stem>.sound` event next to it;
+5. parses ACE's layered gunfire definitions
+   (`lua/acf/shared/sounds/gunfire.lua`: main/mid/far packages per caliber),
+   copies every package variant, and writes one random-selection layer event per
+   package (`sounds/.../content/<caliber>/<close|medium|far>.sound`) carrying the
+   layer Volume/Pitch. Runtime distance layering (AceAudio) picks the layer event;
+   these events ship with distance attenuation off because the runtime volume
+   already encodes ACE's distance/propellant curve.
 
 The `.sound` path for a source path `p` is `sounds/<p without extension>.sound`
 with the same character folding: see `AceAudio.EventPath` in
@@ -82,6 +89,81 @@ def make_event(asset_without_ext: str, volume: str, distance: int, pitch: str = 
     }
 
 
+def make_layer_event(vsnd_paths: list[str], volume: float, pitch: float) -> dict:
+    """One random-selection event for a gunfire distance layer.
+
+    Volume is ACE's per-layer volFix, defensively clamped to [0.05, 2] (ACE
+    multiplies it into the distance curve and clamps the final gain to 1 at emit
+    time; the currently shipped token layers are all Volume=1/Pitch=100, so the
+    clamps are no-ops today and only guard future ACE data).
+    Distance attenuation is off: AceAudio computes the HEARING volume/delay itself
+    per listener, exactly like ACE's client sound events.
+    """
+    ev = make_event(vsnd_paths[0][:-len(".vsnd")], "1", 20000)
+    ev["Volume"] = "%g" % max(0.05, min(2.0, volume))
+    ev["Pitch"] = "%g" % max(0.25, min(2.0, pitch / 100.0))
+    ev["Sounds"] = vsnd_paths
+    ev["AirAbsorption"] = False
+    ev["DistanceAttenuation"] = False
+    return ev
+
+
+GUNFIRE_ID_RE = re.compile(r'ACE\.DefineGunFireSound\(\s*"([^"]+)"')
+GUNFIRE_LAYER_START_RE = re.compile(r"(main|mid|far)\s*=\s*\{")
+LAYER_VOLUME_RE = re.compile(r"Volume\s*=\s*([0-9]*\.?[0-9]+)")
+LAYER_PITCH_RE = re.compile(r"Pitch\s*=\s*([0-9]*\.?[0-9]+)")
+LAYER_PACKAGE_RE = re.compile(r"Package\s*=\s*\{([^}]*)\}", re.DOTALL)
+QUOTED_RE = re.compile(r'"([^"]+)"')
+BLOCK_COMMENT_RE = re.compile(r"--\[\[.*?\]\]", re.DOTALL)
+# ACE layer name -> event directory name (matches the content/<caliber>/ folders).
+LAYER_DIRS = {"main": "close", "mid": "medium", "far": "far"}
+
+
+def parse_gunfire_layers(lua_text: str) -> list[dict]:
+    """Parse active (non-commented) ACE.DefineGunFireSound layers from gunfire.lua.
+
+    Volume/Pitch/Package are matched independently inside each layer block, so
+    field order changes in ACE data do not silently drop layers.
+    """
+    text = BLOCK_COMMENT_RE.sub("", lua_text)
+    layers: list[dict] = []
+    matches = list(GUNFIRE_ID_RE.finditer(text))
+    for i, m in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        block = text[m.end():end]
+        starts = list(GUNFIRE_LAYER_START_RE.finditer(block))
+        for j, lm in enumerate(starts):
+            seg_end = starts[j + 1].start() if j + 1 < len(starts) else len(block)
+            seg = block[lm.end():seg_end]
+            vol_m = LAYER_VOLUME_RE.search(seg)
+            pitch_m = LAYER_PITCH_RE.search(seg)
+            pkg_m = LAYER_PACKAGE_RE.search(seg)
+            if not (vol_m and pitch_m and pkg_m):
+                continue
+            packages = QUOTED_RE.findall(pkg_m.group(1))
+            if not packages:
+                continue
+            layers.append({
+                "id": m.group(1),
+                "layer": lm.group(1),
+                "volume": float(vol_m.group(1)),
+                "pitch": float(pitch_m.group(1)),
+                "packages": packages,
+            })
+    return layers
+
+
+def copy_sound(sound_root: Path, out: Path, source_rel: str) -> bool:
+    """Copy one ACE sound file into the output tree (folded). True when present."""
+    src = sound_root / source_rel
+    if not src.exists():
+        return False
+    dst = out / "sounds" / fold(source_rel)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ace-root", required=True)
@@ -134,6 +216,56 @@ def main() -> int:
         event_path.write_text(json.dumps(ev, indent=2) + "\n", encoding="utf-8")
         entries.append({"source": source_rel, "kind": kind, "asset": str(Path("sounds") / rel_folded).replace("\\", "/"), "sound": event_render + ".sound"})
 
+    # Layered gunfire: copy every package variant and write one layer event per
+    # (gunfire id, main/mid/far). The event path is normalized to
+    # <package parent>/<layer dir> so layers that reuse another layer's files
+    # (ACE 30mm HMG far reuses the medium recordings) still get their own event
+    # instead of overwriting the medium one.
+    gunfire_layers: list[dict] = []
+    layer_missing: list[str] = []
+    gunfire_lua = ace / "lua" / "acf" / "shared" / "sounds" / "gunfire.lua"
+    if gunfire_lua.exists():
+        parsed = parse_gunfire_layers(gunfire_lua.read_text(encoding="utf-8", errors="ignore"))
+        copied: set[str] = set()
+        written_events: set[str] = set()
+        for layer in parsed:
+            vsnds: list[str] = []
+            for pkg in layer["packages"]:
+                if pkg not in copied:
+                    if copy_sound(sound_root, out, pkg):
+                        copied.add(pkg)
+                    else:
+                        layer_missing.append(pkg)
+                        continue
+                folded = fold(pkg)
+                vsnd = "sounds/" + re.sub(r"\.(wav|mp3|ogg)$", ".vsnd", folded, flags=re.I)
+                if vsnd not in vsnds:
+                    vsnds.append(vsnd)
+            if not vsnds:
+                continue
+            first_dir = str(Path(fold(layer["packages"][0])).parent).replace("\\", "/")
+            parent_dir = str(Path(first_dir).parent).replace("\\", "/")
+            event_render = "sounds/" + parent_dir + "/" + LAYER_DIRS[layer["layer"]]
+            event_path = out / (event_render + ".sound")
+            if event_render + ".sound" in written_events:
+                print(f"WARN duplicate gunfire layer event {event_render}.sound "
+                      f"for {layer['id']} ({layer['layer']}); keeping first", file=sys.stderr)
+                continue
+            written_events.add(event_render + ".sound")
+            event_path.parent.mkdir(parents=True, exist_ok=True)
+            ev = make_layer_event(vsnds, layer["volume"], layer["pitch"])
+            event_path.write_text(json.dumps(ev, indent=2) + "\n", encoding="utf-8")
+            gunfire_layers.append({
+                "id": layer["id"],
+                "layer": layer["layer"],
+                "volume": layer["volume"],
+                "pitch": layer["pitch"],
+                "event": event_render + ".sound",
+                "files": len(vsnds),
+            })
+    else:
+        print(f"WARN missing gunfire definitions {gunfire_lua}", file=sys.stderr)
+
     manifest = {
         "generator": "tools/asset-pipeline/convert_sounds.py",
         "ace_root": str(ace),
@@ -141,11 +273,16 @@ def main() -> int:
         "count": len(entries),
         "missing": missing,
         "entries": entries,
+        "gunfire_layers": gunfire_layers,
+        "gunfire_layer_missing": sorted(set(layer_missing)),
     }
     if args.manifest:
         Path(args.manifest).parent.mkdir(parents=True, exist_ok=True)
         Path(args.manifest).write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    layer_files = sum(l["files"] for l in gunfire_layers)
     print(f"converted {len(entries)} sounds ({len(missing)} referenced but absent in ACE: {', '.join(missing)})")
+    print(f"gunfire layers: {len(gunfire_layers)} events, {layer_files} variant files "
+          f"({len(set(layer_missing))} referenced but absent in ACE)")
     return 0
 
 

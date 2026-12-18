@@ -119,8 +119,9 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Max impacts" )]
 	public int MaxImpacts { get; set; } = 8;
 
+	/// <summary>Opt-in debug overlay: draws the full gray/yellow shot arc at fire time. Off by default (ACE shows only the shell model).</summary>
 	[Property, Title( "Debug draw" )]
-	public bool DebugDraw { get; set; } = true;
+	public bool DebugDraw { get; set; }
 
 	[Property, Title( "Muzzle offset" )]
 	public Vector3 MuzzleOffset { get; set; } = new Vector3( 60f, 0f, 0f );
@@ -234,6 +235,8 @@ public sealed class AceGun : AceEntity
 	[Sync] public int LastShotMaxSubsteps { get; set; }
 	[Sync] public float LastShotCaliberCm { get; set; }
 	[Sync] public bool LastShotTracer { get; set; }
+	[Sync] public string LastShotModel { get; set; } = "";
+	[Sync] public float LastShotPropMass { get; set; }
 
 	/// <summary>Pending in-flight shells on the host, resolved in arrival order.</summary>
 	sealed class AcePendingShot
@@ -536,7 +539,7 @@ public sealed class AceGun : AceEntity
 				ResolveFlight( pending.Origin, pending.Direction, pending.Round, pending.RoundType, resolved, false );
 				LastResolvedShot = resolved;
 				LastResolvedAt = Time.NowDouble;
-				AceLog.Info( $"AceGun '{GunId}': {pending.RoundType} shell arrived after {pending.FlightSeconds:0.###}s — outcome={resolved.Outcome} impacts={resolved.Impacts.Count} end={resolved.EndPosition}" );
+				AceLog.Info( $"AceGun '{GunId}': {pending.RoundType} shell arrived after {pending.FlightSeconds:0.###}s - outcome={resolved.Outcome} impacts={resolved.Impacts.Count} end={resolved.EndPosition}" );
 				NotifyChanged( "shot-impact" );
 			}
 		}
@@ -784,6 +787,8 @@ public sealed class AceGun : AceEntity
 		result.Outcome = "miss";
 		LastShotVisibleFlight = false;
 		LastShotTracer = TracerEnabled || round.Tracer > 0.0;
+		LastShotModel = "";
+		LastShotPropMass = (float)round.PropMass;
 		NotifyChanged( "fired" );
 
 		// ACE heat per shot: ((0.2 + propMass)^1.05 * 150000) / sqrt(mass) / 743.2
@@ -810,8 +815,8 @@ public sealed class AceGun : AceEntity
 
 		// Visible shell flight (ACE Menu guns): the shell travels the real ballistic
 		// trajectory and the hit resolves when it arrives. The arc line is drawn now
-		// (same gray flight / yellow hit overlay as the synchronous resolver), and the
-		// synchronous resolver runs at arrival without redrawing it.
+		// only when DebugDraw is on (opt-in), and the synchronous resolver runs at
+		// arrival without redrawing it.
 		if ( ProjectileTravel && FlightMode && TryScheduleVisibleFlight( origin, direction, round, result ) )
 		{
 			MaybeStartAutoReload();
@@ -919,6 +924,8 @@ public sealed class AceGun : AceEntity
 		LastShotMaxSubsteps = maxSteps;
 		LastShotCaliberCm = (float)round.Caliber;
 		LastShotTracer = TracerEnabled || round.Tracer > 0.0;
+		AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( RoundType );
+		LastShotModel = spec != null ? spec.Model : "";
 
 		var pending = new AcePendingShot();
 		pending.ResolveAt = Time.NowDouble + flightSeconds;
@@ -933,8 +940,8 @@ public sealed class AceGun : AceEntity
 		result.EndPosition = hitAnything ? hitPoint : last;
 		result.FlightTimeSeconds = flightSeconds;
 
-		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId );
-		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight — flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
+		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel );
+		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
 		return true;
 	}
 
