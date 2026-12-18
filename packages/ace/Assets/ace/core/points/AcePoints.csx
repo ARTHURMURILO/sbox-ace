@@ -382,7 +382,9 @@ public static class AcePoints
 		round.MaxPen = maxPen;
 		round.FrArea = roundData.FrArea;
 		round.BlastMass = roundData.FillerMass;
-		round.SlugCaliber = 0.0;
+		// HEAT-family pricing uses the shaped-charge jet area when the converter
+		// provides it (ACE.Points.PostPenParts); PreviewRound passes it the same way.
+		round.SlugCaliber = roundData.SlugCaliber;
 		round.Guidance = "";
 		return round;
 	}
@@ -495,8 +497,11 @@ public static class AcePoints
 		if ( contraption != null ) return ComputeForContraption( contraption );
 
 		var solo = new AcePointsBreakdown();
-		solo.Total = PointsForPart( part );
-		solo.Armor = solo.Total;
+		foreach ( var armor in part.GetComponents<AceArmor>() )
+			if ( armor != null ) solo.Armor += ArmorPointsFor( armor );
+		foreach ( var gun in part.GetComponents<AceGun>() )
+			if ( gun != null ) solo.Firepower += GunPointsFor( gun );
+		solo.Total = solo.Armor + solo.Firepower;
 		solo.OverPointsLimit = solo.Total > solo.PointsLimit;
 		var rootBody = part.GetComponent<Rigidbody>();
 		solo.MassKg = rootBody != null ? EffectiveMass( rootBody ) : 0.0;

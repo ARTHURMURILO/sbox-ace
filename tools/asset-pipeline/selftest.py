@@ -71,6 +71,35 @@ def test_vmt() -> None:
     check("\\" in params["$basetexture"], "VMT keeps literal backslashes")
 
 
+def test_validate_output() -> None:
+    """The conversion manifest is read, cross-checked and fails cleanly when absent."""
+    import json
+    import subprocess
+    import tempfile
+
+    tool = Path(__file__).resolve().parent / "validate_output.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        assets = root / "assets"
+        assets.mkdir()
+        manifest = root / "manifest.json"
+        manifest.write_text(json.dumps({"model_reports": [{
+            "source": "models/x.mdl", "vmdl": "models/x.vmdl",
+            "meshes": [], "missing_materials": [], "error": None,
+        }]}), encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(tool), "--assets", str(assets), "--manifest", str(manifest)],
+            capture_output=True, text=True,
+        )
+        check(proc.returncode == 1 and "missing vmdl models/x.vmdl" in proc.stdout,
+              "validate_output reports a manifest-declared missing VMDL")
+        proc = subprocess.run(
+            [sys.executable, str(tool), "--assets", str(assets), "--manifest", str(root / "absent.json")],
+            capture_output=True, text=True,
+        )
+        check(proc.returncode == 2, "validate_output exits 2 for a missing manifest")
+
+
 def test_animations(ace: Path) -> None:
     """Task-27: Source clips decode and carry the expected autocannon motion."""
     p = ace / "models/autocannon/autocannon_20mm.mdl"
@@ -131,6 +160,7 @@ def main() -> int:
     args = ap.parse_args()
     ace = Path(args.ace_root).resolve()
     test_vmt()
+    test_validate_output()
     test_model(ace, "models/munitions/shell_casing.mdl", 228)
     test_animations(ace)
     test_model(ace, "models/autocannon/autocannon_20mm.mdl", 1906)

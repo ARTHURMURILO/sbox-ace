@@ -55,9 +55,10 @@ public sealed class AceShotReplay : Component
 	public static AceShotReplay Spawn( Scene scene, AceShotReplayData data )
 	{
 		if ( scene == null || !scene.IsValid || data == null || data.Keys == null || data.Keys.Count == 0 ) return null;
+		GameObject root = null;
 		try
 		{
-			GameObject root = scene.CreateObject( true );
+			root = scene.CreateObject( true );
 			if ( root == null ) return null;
 			root.Name = "ACE Shot Replay " + ( string.IsNullOrEmpty( data.Label ) ? "shell" : data.Label );
 			root.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
@@ -75,6 +76,7 @@ public sealed class AceShotReplay : Component
 		}
 		catch ( Exception ex )
 		{
+			if ( root != null && root.IsValid() ) root.Destroy();
 			AceLog.Warning( "AceShotReplay: spawn failed: " + ex.Message );
 			return null;
 		}

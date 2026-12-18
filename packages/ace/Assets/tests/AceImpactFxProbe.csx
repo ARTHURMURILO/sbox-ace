@@ -59,7 +59,7 @@ public sealed class AceImpactFxProbe : Component
 	Vector3 _fragStartVel;
 	AceShrapnelFragment _passByFragment;
 	bool _passBySeen;
-	int _savedMarkCap = 256;
+	int _savedMarkCap = -1;
 	int _recycledBefore;
 	readonly List<GameObject> _capMarks = new List<GameObject>();
 
@@ -485,6 +485,7 @@ public sealed class AceImpactFxProbe : Component
 		Check( AceImpactFx.Registry.Recycled > _recycledBefore, "oldest marks should be recycled at the cap" );
 		ProbePass( "mark cap recycles oldest marks" );
 		AceImpactFx.Registry.MaxLive = _savedMarkCap;
+		_savedMarkCap = -1;
 		AceImpactFx.ClearAllMarks();
 		Next();
 		Wait( 0.4 );
@@ -747,7 +748,7 @@ public sealed class AceImpactFxProbe : Component
 			Finish();
 			return;
 		}
-		Log.Info( $"[{Marker}] PASS all (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks={AceImpactFx.Describe()} fragments={AceShrapnel.Describe()}" );
+		Log.Info( $"[{Marker}] PASS (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks={AceImpactFx.Describe()} fragments={AceShrapnel.Describe()}" );
 		_phase = 12;
 	}
 
@@ -832,7 +833,8 @@ public sealed class AceImpactFxProbe : Component
 	{
 		if ( _finished ) return;
 		_finished = true;
-		if ( _failures == 0 ) Log.Info( $"[{Marker}] PASS all (marks scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup)" );
+		if ( _savedMarkCap >= 0 ) AceImpactFx.Registry.MaxLive = _savedMarkCap;
+		if ( _failures == 0 ) Log.Info( $"[{Marker}] PASS (marks scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup)" );
 		else Log.Error( $"[{Marker}] FAIL ({_failures} failed check(s))" );
 	}
 }

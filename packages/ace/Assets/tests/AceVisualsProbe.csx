@@ -57,7 +57,7 @@ public sealed class AceVisualsProbe : Component
 		{
 			_failures = 1;
 			_phase = 99;
-			AceLog.Info( "AceVisualsProbe: FAIL — not host" );
+			AceLog.Info( "AceVisualsProbe: FAIL (not host)" );
 			return;
 		}
 		AceLog.Info( "AceVisualsProbe: begin" );
@@ -464,7 +464,7 @@ public sealed class AceVisualsProbe : Component
 		if ( _failures == 0 )
 			AceLog.Info( "AceVisualsProbe: PASS — visuals, audio, fx, heat, reload and fallbacks verified live" );
 		else
-			AceLog.Info( "AceVisualsProbe: FAIL — " + _failures + " check(s) failed" );
+			AceLog.Info( "AceVisualsProbe: FAIL (" + _failures + " check(s) failed)" );
 		_phase = 99;
 	}
 }

@@ -27,6 +27,7 @@ public sealed class AceSelfShotProbe : Component
 	bool _finished;
 	double _shotAt;
 	double _holdUntil = 0.0;
+	double _expectedFlight;
 
 	Player _player;
 	GameObject _gunGo;
@@ -162,11 +163,17 @@ public sealed class AceSelfShotProbe : Component
 		bool fired = _gun.TryFireFrom( _origin, _dir, out AceGunFireResult result, out string error );
 		Log.Info( $"[{Marker}] self-shot fire: ok={fired} error='{error}' pending={_gun.PendingShotCount} outcome={( result != null ? result.Outcome : "null" )}" );
 		if ( !fired ) { ProbeFail( "self-shot did not fire: " + error ); Finish(); return; }
+		_expectedFlight = result != null ? result.FlightTimeSeconds : 0.0;
 		NextPhase( 2 );
 	}
 
 	void Inspect()
 	{
+		// Wait for the shell to resolve (slow visible flight) instead of a fixed
+		// 2 s window that can inspect a still-pending shot on a loaded editor.
+		bool pending = _gun != null && _gun.IsValid() && _gun.PendingShotCount > 0;
+		double elapsed = Time.NowDouble - _shotAt;
+		if ( pending && elapsed < _expectedFlight + 6.0 ) return;
 		if ( _phaseTime < 2.0f ) return;
 		Player localNow = null;
 		try { localNow = Player.FindLocalPlayer(); } catch { }

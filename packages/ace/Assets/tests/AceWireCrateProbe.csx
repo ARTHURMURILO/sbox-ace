@@ -263,6 +263,6 @@ public sealed class AceWireCrateProbe : Component
 		if ( _failures.Count == 0 )
 			AceLog.Info( "AceWireCrateProbe: PASS — crate Active gating, outputs, fresh vs magazine reload, auto-swap verified live" );
 		else
-			AceLog.Info( "AceWireCrateProbe: FAIL — " + _failures.Count + " check(s) failed" );
+			AceLog.Info( "AceWireCrateProbe: FAIL (" + _failures.Count + " check(s) failed)" );
 	}
 }

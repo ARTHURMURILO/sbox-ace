@@ -41,6 +41,8 @@ public sealed class AceBallisticsFxProbe : Component
 	double _heFireTime;
 	int _serialBeforeHe;
 	int _marksBeforeHe;
+	int _marksBeforeAp;
+	int _fragsBeforeAp;
 	int _replayImpacts;
 	bool _sawReplay;
 	bool _sawSpallShards;
@@ -108,6 +110,10 @@ public sealed class AceBallisticsFxProbe : Component
 		_plate2 = CreatePlate( "AceFxProbe_Plate2", new Vector3( ShotDist + SecondPlateGap, LaneY, Altitude ), new Vector3( 2f, 300f, 300f ) );
 		if ( _plate1 == null || _plate2 == null ) { ProbeFail( "could not create AP plates" ); CleanupAndFinish(); return; }
 		_plate2HealthBefore = _plate2.Health;
+		// Baseline before this probe's AP shot: the scene may already carry marks
+		// or shards from startup self-tests, so absolute counts would pass vacuously.
+		_marksBeforeAp = AceImpactFxBridge.LiveMarkCount();
+		_fragsBeforeAp = AceImpactFxBridge.LiveFragmentCount();
 
 		_fireTime = Time.NowDouble;
 		bool fired = _gun.TryFireFrom( new Vector3( 0f, LaneY, Altitude ), new Vector3( 1f, 0f, 0f ), out AceGunFireResult result, out string error );
@@ -156,7 +162,7 @@ public sealed class AceBallisticsFxProbe : Component
 		AceShotReplay replay = FindReplay();
 		_sawReplay = replay != null;
 		Check( replay != null, "AceShotReplay spawned for the continuing shell" );
-		_sawSpallShards = AceImpactFxBridge.LiveFragmentCount() > 0;
+		_sawSpallShards = AceImpactFxBridge.LiveFragmentCount() > _fragsBeforeAp;
 		Check( _sawSpallShards, "spall/explosion shrapnel shards live at arrival (count=" + AceImpactFxBridge.LiveFragmentCount() + ")" );
 
 		Log.Info( $"[AceBallisticsFxProbe] AP arrival after {arrival:0.###}s: outcome={res.Outcome} impacts={res.Impacts.Count} events={res.FxEvents.Count} plate2={_plate2.Health:0.#} totalFlight={res.FlightTimeSeconds:0.###}s replay={( replay != null )} marks={AceImpactFxBridge.LiveMarkCount()} shards={AceImpactFxBridge.LiveFragmentCount()} dataLen={_gun.LastImpactFxData.Length}" );
@@ -181,7 +187,7 @@ public sealed class AceBallisticsFxProbe : Component
 
 		Check( _sawReplay, "replay was observed flying the continuation" );
 		Check( _replayImpacts >= 1, "replay spawned the second impact's FX (impactsSpawned=" + _replayImpacts + ")" );
-		Check( marks >= 2, "caliber-scaled impact marks live for both plate hits (marks=" + marks + ")" );
+		Check( marks >= _marksBeforeAp + 2, "caliber-scaled impact marks live for both plate hits (marks " + _marksBeforeAp + " -> " + marks + ")" );
 		Log.Info( $"[AceBallisticsFxProbe] replay FX: replayGone={replayGone} impactsSpawned={_replayImpacts} marks={marks} marksNow={marks}" );
 		_phase = 3;
 		_phaseWait = 0f;

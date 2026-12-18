@@ -1261,7 +1261,7 @@ public sealed class AceGun : AceEntity
 				}
 
 				float worldMaxDig = GroundMaxDigInches( speedInPerSec, curProjMass, curLimitVel, curPenArea );
-				if ( RoundPenetratesWorld() )
+				if ( RoundPenetratesWorld( roundType, isHeatFamily, heatStage ) )
 				{
 					if ( TryPenetrateWorld( hit, dir, worldMaxDig, ignored, out float worldThickness, out Vector3 worldExit ) )
 					{
@@ -1901,13 +1901,12 @@ public sealed class AceGun : AceEntity
 	/// Rounds whose upstream worldimpact calls ACE_PenetrateGround (AP family, APHE,
 	/// HVAP, HP, and the HEAT-family slug stage); HE/HESH/cluster detonate or stop.
 	/// </summary>
-	bool RoundPenetratesWorld()
+	bool RoundPenetratesWorld( string t, bool heatFamily, int stage )
 	{
-		string t = RoundType;
 		if ( t == AceDamageRoundTypes.AP || t == AceDamageRoundTypes.APDS || t == AceDamageRoundTypes.APFSDS
 			|| t == AceDamageRoundTypes.APHE || t == AceDamageRoundTypes.HVAP || t == AceDamageRoundTypes.HP )
 			return true;
-		return isHeatFamily && heatStage >= 1;
+		return heatFamily && stage >= 1;
 	}
 
 	/// <summary>ACE_PenetrateGround MaxDig: ((Energy.Penetration / PenArea) * KEtoRHA / GroundtoRHA) / 25.4 inches.</summary>

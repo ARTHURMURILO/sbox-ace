@@ -92,16 +92,41 @@ def main() -> int:
     ap.add_argument("--fbx-materials", action="store_true", help="verify FBX material names with assimp (slow)")
     args = ap.parse_args()
     assets = Path(args.assets).resolve()
-    data = json.loads(Path(args.manifest).read_text())
+    try:
+        data = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"validate_output: cannot read manifest {args.manifest}: {exc}", file=sys.stderr)
+        return 2
     errors = []
     warnings = []
     checked_vmdl = checked_vmat = 0
     referenced_vmat = {}
     checked_smd = 0
+
+    # Cross-check the conversion manifest: it names the VMDL/mesh outputs that
+    # s1convert produced and any per-model problems, instead of being an unused
+    # required argument.
+    manifest_vmdl = set()
+    for rep in data.get("model_reports", []):
+        vmdl_rel = rep.get("vmdl")
+        if vmdl_rel:
+            manifest_vmdl.add(vmdl_rel)
+            if not (assets / vmdl_rel).exists():
+                errors.append(f"manifest: missing vmdl {vmdl_rel} (source {rep.get('source')})")
+        for mesh in rep.get("meshes", []):
+            if not (assets / mesh).exists():
+                errors.append(f"manifest: missing mesh {mesh} for {vmdl_rel or rep.get('source')}")
+        if rep.get("error"):
+            errors.append(f"manifest: {rep.get('source')} failed: {rep['error']}")
+        for mat in rep.get("missing_materials", []):
+            warnings.append(f"manifest: {vmdl_rel or rep.get('source')} missing material {mat}")
+
     vmdl_files = sorted(assets.rglob("*.vmdl"))
     for vmdl in vmdl_files:
         checked_vmdl += 1
         rel_vmdl = vmdl.relative_to(assets).as_posix()
+        if manifest_vmdl and rel_vmdl not in manifest_vmdl:
+            warnings.append(f"{rel_vmdl}: not listed in the conversion manifest")
         text = vmdl.read_text(encoding="utf-8", errors="replace")
         meshes, remaps, attachment_bones = parse_vmdl(text)
         remap_from = {a for a, _ in remaps}

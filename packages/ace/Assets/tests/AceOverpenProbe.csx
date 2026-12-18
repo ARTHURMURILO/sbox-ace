@@ -111,13 +111,15 @@ public sealed class AceOverpenProbe : Component
 		_gun.MaxImpacts = 64;
 
 		// Thick plain prop crate (no pre-made armor): 40 in thick along the shot.
+		// S&box is X-forward: Rotation.LookAt(fwd) maps the box's local X (its thin
+		// axis) onto the shot direction, so the 20 in half-thickness below is real.
 		Vector3 cratePos = origin + fwd * 700f;
-		_crate = CreateBox( "AceOverpen_Crate", cratePos, new Vector3( 40f, 90f, 90f ), Rotation.Identity, true );
+		_crate = CreateBox( "AceOverpen_Crate", cratePos, new Vector3( 40f, 90f, 90f ), Rotation.LookAt( fwd ), true );
 		if ( _crate == null ) { ProbeFail( "could not create crate" ); Finish(); return; }
 
 		// Plates 6 in behind the crate's far face and 130 in behind it.
-		_plateNear = CreatePlate( "AceOverpen_PlateNear", cratePos + fwd * ( 20f + 6f ), new Vector3( 2f, 140f, 140f ) );
-		_plateFar = CreatePlate( "AceOverpen_PlateFar", cratePos + fwd * ( 20f + 130f ), new Vector3( 2f, 140f, 140f ) );
+		_plateNear = CreatePlate( "AceOverpen_PlateNear", cratePos + fwd * ( 20f + 6f ), new Vector3( 2f, 140f, 140f ), fwd );
+		_plateFar = CreatePlate( "AceOverpen_PlateFar", cratePos + fwd * ( 20f + 130f ), new Vector3( 2f, 140f, 140f ), fwd );
 		if ( _plateNear == null || _plateFar == null ) { ProbeFail( "could not create plates" ); Finish(); return; }
 		_nearHealthBefore = _plateNear.Health;
 		_farHealthBefore = _plateFar.Health;
@@ -214,9 +216,10 @@ public sealed class AceOverpenProbe : Component
 		return go;
 	}
 
-	AceArmor CreatePlate( string name, Vector3 pos, Vector3 size )
+	AceArmor CreatePlate( string name, Vector3 pos, Vector3 size, Vector3 shotDir )
 	{
-		GameObject go = CreateBox( name, pos, size, Rotation.Identity, true );
+		// Thin axis (local X) faces the shot so the shell crosses only `size.x`.
+		GameObject go = CreateBox( name, pos, size, Rotation.LookAt( shotDir ), true );
 		if ( go == null ) return null;
 		Rigidbody body = go.GetComponent<Rigidbody>();
 		if ( body != null ) body.MassOverride = 2000f;

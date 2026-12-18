@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Export a machine-readable runtime recipe from style_data.json.
 
-    python3 tools/impact-drafts/export_recipe.py
+    python3 tools/impact-drafts/export_recipe.py [--out PATH]
 
-Writes docs/reports/drafts/impact/impact_recipe.json. This is the handoff artifact for
+Writes docs/reports/drafts/impact/impact_recipe.json by default. This is the handoff artifact for
 the in-engine implementer: archetype parts/sizes, surface base-decal + palette tables,
 preview decal canvas sizes and the mapping to engine decal prefabs. It does not touch
 runtime code. Regenerate it after editing style_data.json or the mapping constants below.
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -79,7 +80,12 @@ POCK_SURFACE_MUL = {"flatgrass": 1.0, "dirt": 1.0, "concrete": 1.28, "painted_me
 HE_FIXED_POCKS_HERO = [[17.5, 7.0, 1.25], [-16.5, 10.5, 1.05], [10.0, -14.0, 1.0], [-11.5, -13.0, 0.95], [19.5, -3.5, 0.9]]
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, default=OUT, help="output JSON path (default: %(default)s)")
+    args = ap.parse_args(argv)
+    out_path = args.out
+
     style = json.loads((ROOT / "style_data.json").read_text())
     out = {
         "version": 1,
@@ -143,9 +149,9 @@ def main():
             "palette": surf["palette"],
             "chips": surf.get("chips", []),
         }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2) + "\n")
-    print("wrote", OUT, "(%d archetypes, %d surfaces)" % (len(out["archetypes"]), len(out["surfaces"])))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=2) + "\n")
+    print("wrote", out_path, "(%d archetypes, %d surfaces)" % (len(out["archetypes"]), len(out["surfaces"])))
 
 
 if __name__ == "__main__":

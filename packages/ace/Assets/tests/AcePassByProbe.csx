@@ -121,7 +121,7 @@ public sealed class AcePassByProbe : Component
 
 		int sounds = tracker.SoundsPlayed;
 		tracker.Step( middle, end, 18000f, caliberCm, false );
-		Check( tracker.SoundsPlayed == sounds, $"{caliberCm:0.#} cm: crack is one-shot per projectile" );
+		Check( sounds > 0 && tracker.SoundsPlayed == sounds, $"{caliberCm:0.#} cm: crack is one-shot per projectile (played {sounds})" );
 		Log.Info( "[AcePassByProbe] " + tracker.Describe() );
 		return tracker.LastCrackVolume;
 	}
@@ -153,7 +153,7 @@ public sealed class AcePassByProbe : Component
 
 		int sounds = tracker.SoundsPlayed;
 		tracker.Step( end, end + new Vector3( -200f, 0f, -800f ), 18000f, 10f, false );
-		Check( tracker.SoundsPlayed == sounds, "10 cm shell: whistle is one-shot per shell" );
+		Check( sounds > 0 && tracker.SoundsPlayed == sounds, $"10 cm shell: whistle is one-shot per shell (played {sounds})" );
 
 		var climbing = new AcePassByTracker();
 		climbing.Step( eye + new Vector3( 1000f, 0f, 3200f ), eye + new Vector3( 1000f, 0f, 4000f ), 18000f, 10f, false );

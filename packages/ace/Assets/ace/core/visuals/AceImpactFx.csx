@@ -245,6 +245,15 @@ public sealed class AceImpactMarkRegistry
 	/// <summary>Destroys every live mark in the scene (probe cleanup / task end).</summary>
 	public void Clear( Scene scene )
 	{
+		// Marks created earlier in this frame are not in Scene.GetAll yet (see
+		// EnforceCap), so the directory scan below cannot reach them. Put every live
+		// id in the destroy-request list first: each mark's own update destroys it on
+		// the next tick and NotifyDestroyed keeps the request list exact.
+		for ( int i = 0; i < Alive.Count; i++ )
+		{
+			int id = Alive[i];
+			if ( _destroyRequested.Add( id ) ) DestroyRequested.Add( id );
+		}
 		if ( scene != null && scene.IsValid )
 		{
 			List<AceImpactMark> marks = new List<AceImpactMark>();
@@ -258,8 +267,6 @@ public sealed class AceImpactMarkRegistry
 			}
 		}
 		Alive.Clear();
-		DestroyRequested.Clear();
-		_destroyRequested.Clear();
 		for ( int i = 0; i < _recentTimes.Length; i++ ) _recentTimes[i] = -1e9;
 	}
 }

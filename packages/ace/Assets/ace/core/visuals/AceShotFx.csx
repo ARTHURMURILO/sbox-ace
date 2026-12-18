@@ -231,10 +231,14 @@ public sealed class AceShotReplayData
 			if ( keyCount < 0 || keyCount > 512 || eventCount < 0 || eventCount > 512 ) return null;
 			for ( int i = 1; i < lines.Length; i++ )
 			{
+				// The header counts are authoritative: stop at them so a corrupt or
+				// hostile payload cannot append unbounded keys/events.
+				if ( data.Keys.Count >= keyCount && data.Events.Count >= eventCount ) break;
 				if ( string.IsNullOrEmpty( lines[i] ) ) continue;
 				string[] f = lines[i].Split( '|' );
 				if ( f[0] == "k" && f.Length >= 5 )
 				{
+					if ( data.Keys.Count >= keyCount ) continue;
 					AceShotReplayKey key = new AceShotReplayKey();
 					key.TimeSeconds = ParseDouble( f[1] );
 					key.Position = new Vector3( ParseFloat( f[2] ), ParseFloat( f[3] ), ParseFloat( f[4] ) );
@@ -242,6 +246,7 @@ public sealed class AceShotReplayData
 				}
 				else if ( f[0] == "e" && f.Length >= 11 )
 				{
+					if ( data.Events.Count >= eventCount ) continue;
 					AceShotFxEvent ev = new AceShotFxEvent();
 					ev.TimeSeconds = ParseDouble( f[1] );
 					ev.Position = new Vector3( ParseFloat( f[2] ), ParseFloat( f[3] ), ParseFloat( f[4] ) );

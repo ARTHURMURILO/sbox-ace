@@ -87,9 +87,10 @@ public sealed class AceProjectileVisual : Component
 		if ( scene == null || !scene.IsValid ) return null;
 		Vector3 dir = direction.Normal;
 		if ( dir.LengthSquared < 0.0001f ) return null;
+		GameObject root = null;
 		try
 		{
-			GameObject root = scene.CreateObject( true );
+			root = scene.CreateObject( true );
 			if ( root == null ) return null;
 			root.Name = "ACE Projectile " + ( string.IsNullOrEmpty( label ) ? "shell" : label );
 			root.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
@@ -108,6 +109,7 @@ public sealed class AceProjectileVisual : Component
 		}
 		catch ( Exception ex )
 		{
+			if ( root != null && root.IsValid() ) root.Destroy();
 			AceLog.Warning( $"AceProjectileVisual: spawn failed for '{label}': {ex.Message}" );
 			return null;
 		}

@@ -442,6 +442,12 @@ public sealed class AceModelBallisticsProbe : Component
 	void Finish()
 	{
 		_phase = 90;
+		for ( int i = 0; i < _created.Count; i++ )
+		{
+			GameObject go = _created[i];
+			if ( go != null && go.IsValid() ) go.Destroy();
+		}
+		_created.Clear();
 		if ( _failures == 0 )
 			Log.Info( "[AceModelBallisticsProbe] PASS (howitzer close sequencing, tool flight drop, low-velocity drop, arcing shot)" );
 		else

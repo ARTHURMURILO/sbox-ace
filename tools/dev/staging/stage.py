@@ -116,12 +116,14 @@ def workshop_roots() -> list[Path]:
 
 
 def resolve_workshop(source: dict) -> Path:
+    wanted = str(source["id"])
     if source.get("root"):
         root = Path(source["root"]).expanduser()
         if not root.is_absolute():
             root = REPO_ROOT / root
-        return root
-    wanted = str(source["id"])
+        # `root` is the directory that contains the addon id folders (same
+        # convention as $SBOX_WORKSHOP), not the addon folder itself.
+        return root / wanted
     for base in workshop_roots():
         candidate = base / wanted
         if candidate.is_dir():
@@ -174,6 +176,10 @@ def collect_workshop(source: dict) -> list[tuple[str, Path]]:
                     break
             if not ok:
                 return False
+        elif rel.startswith("scenes/"):
+            # Without an explicit include list, workshop template scenes would
+            # collide with every other addon's scenes/ folder (README contract).
+            return False
         if exclude and matches_any(rel, exclude):
             return False
         return True
