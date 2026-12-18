@@ -891,8 +891,9 @@ public static class AceImpactFx
 		}
 		else if ( kind == SurfaceMetal || kind == SurfaceProp )
 		{
-			// Painted/armored metal: soot blast patch + chipped paint + bare steel flecks.
-			AddScorchCore( root, fp, 0.55f, seed + 1, new Color( 0.085f, 0.085f, 0.09f, 1f ), new Color( 0.025f, 0.025f, 0.03f, 1f ) );
+			// Painted/armored metal: a single medium-grey soot patch (no large black
+			// outer ring; user review) + chipped paint, cracks and shrapnel pocks.
+			AddSootPatch( root, fp, 0.37f, seed + 1, new Color( 0.085f, 0.085f, 0.09f, 1f ) );
 			AddEjecta( root, seed + 11, fp, 8, 0.25f, 0.56f, new Color( 0.055f, 0.055f, 0.06f, 1f ), 0.16f );
 			AddPaintChips( root, seed + 23, fp, 16, 0.12f, 0.50f );
 			AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.04f, 1f ), 0.12f, 0.12f, 0.24f, 0.008f );
@@ -1117,6 +1118,19 @@ public static class AceImpactFx
 		float h3 = AceShrapnel.Hash01( seed + 3 );
 		CreateDisc( root, "char", 0.05f, w * ( 0.9f + 0.2f * h1 ), w * ( 0.82f + 0.22f * h2 ), ( h1 - 0.5f ) * w * 0.14f, ( h2 - 0.5f ) * w * 0.14f, dark );
 		CreateDisc( root, "char warm", 0.075f, w * 0.68f * ( 0.9f + 0.2f * h2 ), w * 0.68f * ( 0.85f + 0.2f * h3 ), ( h2 - 0.5f ) * w * 0.18f, ( h1 - 0.5f ) * w * 0.18f, warm );
+	}
+
+	/// <summary>
+	/// A single soot patch in the surface's smoke colour, with no darker outer ring.
+	/// Used for HE direct hits on painted/armored metal and generic props where the
+	/// big black ring read as a flat painted circle on crates.
+	/// </summary>
+	static void AddSootPatch( GameObject root, float fp, float frac, int seed, Color color )
+	{
+		float w = Math.Max( fp * frac, 0.6f );
+		float h1 = AceShrapnel.Hash01( seed + 1 );
+		float h2 = AceShrapnel.Hash01( seed + 2 );
+		CreateDisc( root, "soot", 0.05f, w * ( 0.9f + 0.2f * h1 ), w * ( 0.84f + 0.2f * h2 ), ( h1 - 0.5f ) * w * 0.12f, ( h2 - 0.5f ) * w * 0.12f, color );
 	}
 
 	static void AddHotRim( GameObject root, float fp, float frac, Color color, float lifetime )

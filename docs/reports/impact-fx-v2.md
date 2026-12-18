@@ -29,6 +29,13 @@ surfaces and props.
 - HE/HESH/ricochet on armor/metal skip the hole-bearing metal decal; HE is a blast
   mark with no central penetration hole everywhere. Player/remote-flesh hits get a
   flesh decal only (no ring, hole, cracks or primitives).
+- HE direct hits on painted/armored metal and generic props now draw a single
+  medium-grey soot patch (about 0.37 x footprint diameter) instead of the earlier
+  near-black outer disc (0.55 x footprint) around a smaller grey disc. Playtest
+  feedback: the old two-disc layer read as a large black ring on wooden crates. The
+  ejecta streaks, paint chips, cracks, pocks and hot rim are unchanged. (The crates
+  in that test classify as prop/metal rather than wood; wood-material detection on
+  generic crates is a separate follow-up.)
 - First-impact FX ownership moved to the **host resolver** for visible-flight shots;
   local player hits and near-local non-world hits are suppressed (self-shot bug fix).
 - Decal clones are parented under the mark root, so they follow moving props and are
@@ -168,7 +175,7 @@ tools/dev/probe-run packages/ace --probe AceSelfShotProbe \
 
 Results (2026-12-18):
 
-- **AceImpactFxProbe PASS all** 17:05:58 (`ace_impact_fx_probe.log`): kinetic sizes
+- **AceImpactFxProbe PASS all** 17:32:35 (`ace_impact_fx_probe.log`): kinetic sizes
   1.8/4.2/5.85/9 in with metal decal scales 0.45/1.05/1.46/2.25; archetype mapping
   AP=kinetic, APFSDS=dart, HEAT=heat, HESH=hesh, ricochet=ricochet; HE 155 mm grass
   footprint 42.6 in with dirt decal and 49 primitives, metal procedural=True, concrete
