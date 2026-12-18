@@ -16,7 +16,7 @@ Legend: ✅ works, 🟡 partial, ❌ not here yet.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Armor and ballistics | ✅ | ACE penetration, ricochet, spall and HE math; RHA armor on plain props; world penetration; player hits. |
+| Armor and ballistics | ✅ | ACE penetration, ricochet, spall and HE math; RHA armor on plain props; world penetration; player hits, including HE blast and fragment damage to players (ACE squishy math through stock Player.OnDamage). |
 | Guns | ✅ | 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds, reload / ROF / heat, howitzer shoot and close animation. |
 | Ammo crates | ✅ | Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. |
 | Missile racks | ✅ | 27 missile specs, crate-fed loading and launch. Missiles are mostly untested. |
@@ -41,6 +41,7 @@ The full subsystem matrix and gap list is in [docs/parity-status.md](docs/parity
 
 - Shots resolve at first impact: multi-plate penetration, APHE fuse travel and HEAT slug flight happen when the shell arrives, not as separate animations.
 - Client shell visuals are predicted from synced data. Two-client HUD and tracer sync are not verified yet.
+- HE blasts and fragments hurt players through ACE's squishy math and stock Player.OnDamage (health, flat armour, PvP, godmode, spawn protection, death and knockback). Spall fragments still do not damage players.
 - A few missile rack models fall back to a cube.
 - Some guns have wrong animations or texture/model mistakes.
 - Some effects, sounds and animations are placeholders and explosions are still an approximation of ACE's (ACE's own explosion particles are Source `.pcf` files that cannot be converted).

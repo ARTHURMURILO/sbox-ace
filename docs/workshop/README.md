@@ -22,12 +22,12 @@ python3 tools/dev/publish/prep_release.py
 
 That writes `release/ace/` (gitignored) with only what the addon needs at runtime:
 
-- `Assets/ace/**` - runtime scripts, UI and SCSS (77 `.csx` scripts scanned).
+- `Assets/ace/**` - runtime scripts, UI and SCSS (78 `.csx` scripts scanned).
 - `Assets/sounds/**` - all sounds.
 - `Assets/models/**` - 198 `.vmdl` + 202 `.fbx` (+ `.meta`) referenced by runtime code and data tables.
 - `Assets/materials/**` - 96 `.vmat` + 138 `.png` (+ `.meta`) those models use.
 
-Totals (after the layered gunfire sounds landed): 2,172 asset files (including .meta sidecars), 211.6 MB, plus a clean `Assets/scenes/testing_scene.scene` (only the Map object, no probes). Excluded: 2,052 assets (281.4 MB of unreferenced models/materials), all of `Assets/tests/`, and the probe objects from the dev scene. The script re-verifies the closure after building: every model reference resolves, every FBX / VMAT / texture dependency is present, the release scene has no test components, the two UI stylesheets are present, and no test or `_c` cache ends up in the release.
+Totals (after the layered gunfire sounds and player HE work landed): 2,172 asset files (including .meta sidecars), 211.6 MB, plus a clean `Assets/scenes/testing_scene.scene` (only the Map object, no probes). Excluded: 2,054 assets (281.4 MB of unreferenced models/materials), all of `Assets/tests/`, and the probe objects from the dev scene. The script re-verifies the closure after building: every model reference resolves, every FBX / VMAT / texture dependency is present, the release scene has no test components, the two UI stylesheets are present, and no test or `_c` cache ends up in the release.
 
 `release/RELEASE-MANIFEST.txt` records the totals. `release/publish-rules.txt` is generated for reference only; the release flow does not use it. It exists because the publisher was tested on the dev project first, and that test showed why the dev project cannot be published as-is: the Workshop Publisher always includes every `.csx` script (tests included) and the configured startup scene, and it ignores exclusion rules. The release project avoids all of that by not containing those files.
 
@@ -35,7 +35,7 @@ The release project is an addon targeting Sandbox (`facepunch.sandbox`) with the
 
 **Why the SCSS rule matters:** the Workshop Publisher stages compiled assets (`*.vmdl_c`, `*.vmat_c`, `*.vtex_c`, `*.vsnd_c`, `*.sound_c`, `*.scene_c`, model thumbnails, scripts) and compiled game content, but it does not auto-include loose `.scss` files. Without the `Resources: "ace/ui/*.scss"` rule the two UI stylesheets are missing from the staged list, and the ACE Menu and HUD would load their stylesheet paths but get nothing, which is the "one letter per line" unstyled UI on a clean install. With the rule, both `ace/ui/ace_ui.scss` and `ace/ui/ace_hud.scss` ship.
 
-**Expected size in the Files tab:** the publisher uploads compiled outputs, not the source tree. The v0.1.0 upload staged **751 files / 49.29 MB**. After the layered gunfire sounds (290 unique variant recordings compiled to about 12.5 MB), the next update should stage **roughly 1,080 files and about 62 MB** (plus the generated `metadata.json`): 77 `.csx`, 2 `.scss`, 198 `.vmdl_c` plus 198 model thumbnails, 96 `.vmat_c` plus 130 `.vtex_c`, the single-file and layer `.sound_c` events with their `.vsnd_c` variants, and 1 `.scene_c`. The `ace` folder should still read about 872 KB. The dev project, for comparison, stages far more and includes the tests.
+**Expected size in the Files tab:** the publisher uploads compiled outputs, not the source tree. The v0.1.0 upload staged **751 files / 49.29 MB**. After the layered gunfire sounds (290 unique variant recordings compiled to about 12.5 MB), the next update should stage **roughly 1,080 files and about 62 MB** (plus the generated `metadata.json`): 78 `.csx`, 2 `.scss`, 198 `.vmdl_c` plus 198 model thumbnails, 96 `.vmat_c` plus 130 `.vtex_c`, the single-file and layer `.sound_c` events with their `.vsnd_c` variants, and 1 `.scene_c`. The `ace` folder should still read about 880 KB. The dev project, for comparison, stages far more and includes the tests.
 
 ## First upload: step by step
 

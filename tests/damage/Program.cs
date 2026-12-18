@@ -30,6 +30,7 @@ public static class Program
 		Run("round_reference", () => TestRoundReference(root));
 		Run("spall", () => TestSpall(root));
 		Run("he_metrics", () => TestHeMetrics(root));
+		Run("squishy_player", () => TestSquishyPlayer(root));
 		Run("ammo_capacity", () => TestAmmoCapacity(root));
 		Run("missile_flight", () => TestMissileFlight(root));
 		Run("missile_fuse", () => TestMissileFuse(root));
@@ -1348,5 +1349,40 @@ public static class Program
 			CheckNumber(metrics.FragArea, N(expected, "frag_area"), id + ".frag_area");
 		}
 		Check(count > 0, "he_metrics_cases.json has no cases");
+	}
+
+	// ACE_SquishyDamage golden cases (sv_acfbase.lua) plus the player HE target
+	// area helper. The port passes bodyArmorMm = 0 and lets stock Player.OnDamage
+	// subtract flat Player.Armour; the fixture target is a non-player squishy for
+	// exactly that reason.
+	static void TestSquishyPlayer(string root)
+	{
+		JsonElement data = Load(root, "squishy_cases.json");
+		int count = 0;
+		foreach (JsonElement c in data.GetProperty("cases").EnumerateArray())
+		{
+			count++;
+			string id = S(c, "id");
+			JsonElement input = c.GetProperty("inputs");
+			JsonElement expected = c.GetProperty("expected");
+			JsonElement energyElement = input.GetProperty("energy");
+			AceDamageKineticEnergy energy = new AceDamageKineticEnergy(
+				N(energyElement, "kinetic"), N(energyElement, "momentum"), N(energyElement, "penetration"));
+			AceDamageSquishyResult result = AceDamageSquishy.Compute(
+				energy, N(input, "fr_area_cm2"), (int)N(input, "region"), N(input, "mass_kg"), N(input, "max_health"), 0.0);
+			CheckNumber(result.Damage, N(expected, "damage"), id + ".damage");
+			CheckNumber(result.DummyArmorMm, N(expected, "dummy_armor_mm"), id + ".dummy_armor_mm");
+			Check(result.PenetrationFraction >= 0.0 && result.PenetrationFraction <= 1.0, id + ".fraction in [0,1]");
+			CheckNumber(result.EnergyAbsorbedKj, result.PenetrationFraction * energy.Kinetic, id + ".absorbed = fraction * kinetic");
+			Check(result.FleshThicknessMm > 0.0, id + ".flesh thickness > 0");
+		}
+		Check(count > 0, "squishy_cases.json has no cases");
+
+		// Player HE target area: ACE_Activate OBB face sum for the controller's
+		// capsule width (2*16in) and standing/ducked heights (72/36in).
+		CheckNumber(AceDamageSquishy.BoxFaceAreaCm2(32.0, 32.0, 72.0), 36326.4, "player standing area cm2");
+		CheckNumber(AceDamageSquishy.BoxFaceAreaCm2(32.0, 32.0, 36.0), 21465.6, "player ducked area cm2");
+		Check(AceDamageSquishy.BoxFaceAreaCm2(0.0, 32.0, 72.0) == 0.0, "zero width area");
+		Check(AceDamageSquishy.Compute(null, 10.0, 0, 90.0, 100.0, 0.0).Damage == 0.0, "null energy is zero damage");
 	}
 }

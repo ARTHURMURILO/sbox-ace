@@ -20,6 +20,8 @@ public sealed class AcePendingExplosion
 	public double FragMassKg;
 	public double BlastPenMul;
 	public GameObject Source;
+	public GameObject Attacker;
+	public GameObject Weapon;
 	public string Label;
 }
 
@@ -92,8 +94,12 @@ public sealed class AceCombatSystem : GameObjectSystem
 		return before;
 	}
 
-	/// <summary>Queue an ACE.HE detonation (executed by ProcessExplosions, FIFO).</summary>
-	public void EnqueueExplosion( Vector3 position, double fillerMassKg, double fragMassKg, double blastPenMul, GameObject source, string label )
+	/// <summary>
+	/// Queue an ACE.HE detonation (executed by ProcessExplosions, FIFO). source is
+	/// the entity to ignore (explosive/prop/ammo) and the fallback weapon; attacker
+	/// and weapon are the player/gun blame carried to Player.OnDamage.
+	/// </summary>
+	public void EnqueueExplosion( Vector3 position, double fillerMassKg, double fragMassKg, double blastPenMul, GameObject source, GameObject attacker, GameObject weapon, string label )
 	{
 		AcePendingExplosion pending = new AcePendingExplosion();
 		pending.Position = position;
@@ -101,6 +107,8 @@ public sealed class AceCombatSystem : GameObjectSystem
 		pending.FragMassKg = fragMassKg;
 		pending.BlastPenMul = blastPenMul;
 		pending.Source = source;
+		pending.Attacker = attacker;
+		pending.Weapon = weapon;
 		pending.Label = label ?? "";
 		_pending.Add( pending );
 	}
@@ -120,7 +128,7 @@ public sealed class AceCombatSystem : GameObjectSystem
 			_pending.RemoveAt( 0 );
 			processed++;
 			ExplosionsProcessed++;
-			AceCombatEffects.DetonateHe( Scene, this, next.Position, next.FillerMassKg, next.FragMassKg, next.BlastPenMul, next.Source, next.Label );
+			AceCombatEffects.DetonateHe( Scene, this, next.Position, next.FillerMassKg, next.FragMassKg, next.BlastPenMul, next.Source, next.Attacker, next.Weapon, next.Label );
 		}
 		if ( _pending.Count > 0 )
 			AceLog.Warning( $"AceCombatSystem: explosion queue cap reached, {_pending.Count} detonation(s) deferred/dropped this pump." );

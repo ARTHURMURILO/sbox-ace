@@ -236,7 +236,7 @@ public sealed class AceInternalComponent : AceEntity
 					(float)((rng.NextUnit() * 2.0 - 1.0) * _worldSize.y * 0.4),
 					(float)((rng.NextUnit() * 2.0 - 1.0) * _worldSize.z * 0.4) );
 				Vector3 popPos = GameObject.WorldPosition + offset;
-				combat.EnqueueExplosion( popPos, popFiller, popFrag, 1.0, GameObject, "Ammo cook-off pop" );
+				combat.EnqueueExplosion( popPos, popFiller, popFrag, 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, "Ammo cook-off pop" );
 				combat.ProcessExplosions();
 				AceLog.Info( $"AceInternalComponent '{GameObject.Name}': cook-off pop {_cookoffPopIndex}/{_cookoffSchedule.PopCount} filler={popFiller:0.###}kg at {popPos}." );
 			}
@@ -255,7 +255,7 @@ public sealed class AceInternalComponent : AceEntity
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		if ( combat != null )
 		{
-			combat.EnqueueExplosion( GameObject.WorldPosition, CookoffFillerKg * 0.4, CookoffFragKg * 0.4, 1.0, GameObject, "Ammo cook-off finale" );
+			combat.EnqueueExplosion( GameObject.WorldPosition, CookoffFillerKg * 0.4, CookoffFragKg * 0.4, 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, "Ammo cook-off finale" );
 			combat.ProcessExplosions();
 		}
 		AceLog.Info( $"AceInternalComponent '{GameObject.Name}': cook-off finale (scale 0.4) after {_cookoffPopIndex} pops." );

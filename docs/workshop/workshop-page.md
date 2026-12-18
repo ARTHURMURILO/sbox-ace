@@ -44,7 +44,7 @@ This is an unofficial, fan-made port of ACE (Armored Combat Extended) for Garry'
 All models, textures, sounds and gameplay ideas come from ACE by Mr Marty and the ACE Project Team (MIT license). This project only brings them to S&box. It is not affiliated with or endorsed by the ACE Project Team or Facepunch Studios.
 
 WHAT WORKS RIGHT NOW
-- Armor and ballistics: ACE penetration, ricochet, spall and HE math; 13 of 23 round types (AP, APHE, HE, HEAT, HESH, APFSDS, HVAP, HP and more); RHA armor on plain props; world penetration; player hits.
+- Armor and ballistics: ACE penetration, ricochet, spall and HE math; 13 of 23 round types (AP, APHE, HE, HEAT, HESH, APFSDS, HVAP, HP and more); RHA armor on plain props; world penetration; player hits, including HE blast and fragment damage to players.
 - Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds, reload / ROF / heat, howitzer shoot and close animation.
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
@@ -59,6 +59,7 @@ NOT HERE YET
 - Missing ACE Menu sections (Explosives, Mobility, Sensors, Tools, Crew, Extras, Options), the 3D model preview and radar / RWR HUD.
 - Server config, permissions and legality are partial.
 - Some effects, sounds and animations are placeholders.
+- Spall fragments still do not hurt players (HE blast and fragments do).
 - No E2 / Starfall support (use native Pips + Wirebox).
 
 HOW TO USE

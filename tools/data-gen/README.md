@@ -57,6 +57,7 @@ records the ACE commit and whether the checkout was dirty in each fixture's `met
 - `tests/fixtures/damage/rounds_reference.json` — round metadata/spec fields.
 - `tests/fixtures/damage/spall_cases.json` — spall parameter math.
 - `tests/fixtures/damage/he_metrics_cases.json` — `ACE_HE` initial metrics.
+- `tests/fixtures/damage/squishy_cases.json`: `ACE_SquishyDamage` damage and dummy armor for player/HE targets.
 
 `generate_csx_data.py` emits `AceDamageConstants.csx`, `AceArmorMaterialData.csx`
 and `AceDamageRoundSpecData.csx` under `packages/ace/Assets/ace/damage/`.

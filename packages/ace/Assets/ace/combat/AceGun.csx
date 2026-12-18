@@ -992,6 +992,11 @@ public sealed class AceGun : AceEntity
 	void ResolveFlight( Vector3 origin, Vector3 direction, AceDamageRoundData round, string roundType, AceGunFireResult result, bool drawArc = true )
 	{
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
+		// HE shells queued by this gun blame the gun owner for player blast/fragment
+		// damage (PvP, self-damage, kill credit); unowned test guns fall back to the
+		// local player exactly like direct player hits.
+		Player shotOwner = ResolveOwnerPlayer();
+		GameObject shotAttackerGo = shotOwner != null && shotOwner.IsValid() ? shotOwner.GameObject : null;
 		Vector3 dir = direction.Normal;
 		Vector3 pos = origin;
 		float speedInPerSec = (float)(round.MuzzleVel * 39.37);
@@ -1083,7 +1088,7 @@ public sealed class AceGun : AceEntity
 						result.Outcome = "fuse-detonated";
 						result.EndPosition = detPos;
 						if ( combat != null )
-							combat.EnqueueExplosion( detPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "APHE fuse" );
+							combat.EnqueueExplosion( detPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "APHE fuse" );
 						AceLog.Info( $"AceGun '{GunId}': APHE fuse detonated at {detPos}." );
 						break;
 					}
@@ -1123,7 +1128,7 @@ public sealed class AceGun : AceEntity
 				result.EndPosition = hitPos;
 				AceLog.Info( $"AceGun '{GunId}': trace started solid at {hitPos}; shot stopped." );
 				if ( roundType == AceDamageRoundTypes.HE && combat != null )
-					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "HE shell" );
+					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
 				break;
 			}
 
@@ -1165,9 +1170,9 @@ public sealed class AceGun : AceEntity
 
 				// Preserve existing round side effects that fire on a non-armor impact.
 				if ( roundType == AceDamageRoundTypes.HE && combat != null )
-					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "HE shell" );
+					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
 				else if ( isHeatFamily && heatStage == 0 && combat != null )
-					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1 );
+					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
 
 				result.EndPosition = hitPos;
 				result.Outcome = killed ? "kill" : ( tookDamage ? "hit-player" : "blocked" );
@@ -1194,7 +1199,7 @@ public sealed class AceGun : AceEntity
 					result.EndPosition = hitPos;
 					AceLog.Info( $"AceGun '{GunId}': HE detonation on world surface at {hitPos} (filler={round.FillerMass:0.###}kg)." );
 					if ( combat != null )
-						combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "HE shell" );
+						combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
 					break;
 				}
 				if ( isHeatFamily && heatStage == 0 )
@@ -1202,7 +1207,7 @@ public sealed class AceGun : AceEntity
 					// HEAT-family carrier impact on world: ACE detonates then runs the
 					// slug into ground; this slice still stops the carrier at the surface.
 					if ( combat != null )
-						EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1 );
+						EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
 					result.Outcome = "detonated";
 					result.EndPosition = hitPos;
 					AceLog.Info( $"AceGun '{GunId}': {roundType} carrier detonated on world surface at {hitPos}; slug stop at surface." );
@@ -1241,11 +1246,11 @@ public sealed class AceGun : AceEntity
 				AceLog.Info( $"AceGun '{GunId}': hit non-ACE {(hitGo != null && hitGo.IsValid() ? hitGo.Name : "?")} at {hitPos}; shot stopped." );
 				if ( isHeatFamily && heatStage == 0 && combat != null )
 				{
-					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1 );
+					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
 					result.Outcome = "detonated";
 				}
 				if ( roundType == AceDamageRoundTypes.HE && combat != null )
-					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "HE shell" );
+					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
 				else if ( !(isHeatFamily && heatStage == 0) )
 				{
 					// Crit-ent direct hit: shell damages the internal component and continues
@@ -1281,7 +1286,7 @@ public sealed class AceGun : AceEntity
 			{
 				float carrierSpeed = speedInPerSec;
 				if ( combat != null )
-					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1 );
+					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
 				curProjMass = round.SlugMass;
 				curPenArea = round.SlugPenArea;
 				curCaliber = round.SlugCaliber;
@@ -1451,7 +1456,7 @@ public sealed class AceGun : AceEntity
 			{
 				float slug1Speed = speedInPerSec;
 				if ( combat != null )
-					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 2 );
+					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 2, shotAttackerGo, GameObject );
 				curProjMass = round.SlugMass2;
 				curPenArea = round.SlugPenArea2;
 				curCaliber = round.SlugCaliber2;
@@ -1476,7 +1481,7 @@ public sealed class AceGun : AceEntity
 				result.EndPosition = hitPos;
 				record.Note = (record.Note.Length > 0 ? record.Note + "; " : "") + "HE detonation (ACE_HE loop)";
 				if ( combat != null )
-					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "HE shell" );
+					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
 				AceLog.Info( $"AceGun '{GunId}': HE detonation at {hitPos} (filler={round.FillerMass:0.###}kg)." );
 				break;
 			}
@@ -1506,7 +1511,7 @@ public sealed class AceGun : AceEntity
 			{
 				// ACE APHE detonates on endflight after its fuse; timing is a placeholder.
 				record.Note = (record.Note.Length > 0 ? record.Note + "; " : "") + "APHE detonation on stop (fuse not simulated)";
-				combat.EnqueueExplosion( hitPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, "APHE shell" );
+				combat.EnqueueExplosion( hitPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "APHE shell" );
 			}
 			break;
 		}
@@ -1561,7 +1566,7 @@ public sealed class AceGun : AceEntity
 		}
 	}
 
-	static void EnqueueHeatDetonation( AceCombatSystem combat, AceDamageRoundData round, Vector3 pos, int stage )
+	static void EnqueueHeatDetonation( AceCombatSystem combat, AceDamageRoundData round, Vector3 pos, int stage, GameObject attacker, GameObject weapon )
 	{
 		double filler = round.BoomFillerMass;
 		if ( round.Type == AceDamageRoundTypes.THEAT || round.Type == AceDamageRoundTypes.THEATFS )
@@ -1570,7 +1575,7 @@ public sealed class AceGun : AceEntity
 				? round.BoomFillerMass * (1.0 - round.HEAllocation)
 				: round.BoomFillerMass * round.HEAllocation;
 		}
-		combat.EnqueueExplosion( pos, filler, round.CasingMass, 1.0, null, round.Type + " stage" + stage );
+		combat.EnqueueExplosion( pos, filler, round.CasingMass, 1.0, null, attacker, weapon, round.Type + " stage" + stage );
 	}
 
 	static double SlugBudgetInches( AceDamageRoundData round, string roundType, int stage, float carrierSpeedInPerSec )
@@ -1736,6 +1741,8 @@ public sealed class AceGun : AceEntity
 	/// fracture fraction over flesh 5*MassRatio after ribcage/skull/limb armor, plus
 	/// fraction * Energy.Kinetic). Body armor is left to stock Player.OnDamage's
 	/// flat Player.Armour subtraction (BodyArmorMm = 0) to avoid double mitigation.
+	/// The math itself lives in AceDamageSquishy so HE blast/fragment hits on
+	/// players use the identical mapping.
 	/// </summary>
 	static double ComputeSquishyDamage( Player player, AceDamageKineticEnergy energy, double penArea, int region )
 	{
@@ -1743,45 +1750,9 @@ public sealed class AceGun : AceEntity
 		double mass = 90.0;
 		if ( player.Controller != null && player.Controller.IsValid() && player.Controller.BodyMass > 0f )
 			mass = player.Controller.BodyMass;
-		double massRatio = mass / 90.0;
-		double fleshThickness = 5.0 * massRatio;
 		double maxHealth = player.MaxHealth > 0f ? player.MaxHealth : 100.0;
-		double bodyArmor = 0.0; // Player.OnDamage subtracts flat Player.Armour.
-
-		double boneArmor = 2.0 * massRatio + bodyArmor;
-		double multiplier = 1.0;
-		double cap = double.MaxValue;
-		if ( region == 1 )
-		{
-			boneArmor = 3.6 * massRatio + bodyArmor;
-			multiplier = 2.5;
-		}
-		else if ( region == 2 )
-		{
-			boneArmor = bodyArmor;
-			multiplier = 0.5;
-			cap = maxHealth * 0.2;
-		}
-		else if ( region == 3 )
-		{
-			boneArmor = bodyArmor;
-			multiplier = 0.7;
-			cap = maxHealth * 0.3;
-		}
-
-		double penetration = energy.Penetration;
-		double fraction = 0.0;
-		if ( penetration > boneArmor && fleshThickness > 0.0001 )
-			fraction = Math.Min( ( penetration - boneArmor ) / fleshThickness, 1.0 );
-
-		double frArea = Math.Max( penArea, 0.0001 );
-		double caliber = 20.0 * Math.Sqrt( Math.Pow( frArea, 1.0 / AceDamageConstants.PenAreaMod ) / Math.PI );
-		double baseDamage = caliber * ( 4.0 + 0.1 * caliber );
-		double damage = fraction * baseDamage * multiplier;
-		if ( cap < double.MaxValue && damage > cap ) damage = cap;
-		damage += fraction * energy.Kinetic;
-		if ( double.IsNaN( damage ) || double.IsInfinity( damage ) || damage < 0.0 ) return 0.0;
-		return damage;
+		// BodyArmorMm = 0: Player.OnDamage subtracts flat Player.Armour (no double dip).
+		return AceDamageSquishy.Compute( energy, penArea, region, mass, maxHealth, 0.0 ).Damage;
 	}
 
 	/// <summary>

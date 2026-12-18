@@ -1009,6 +1009,105 @@ write_fixture("he_metrics_cases.json", {
 }, false)
 
 -- ---------------------------------------------------------------------------
+-- ACE_SquishyDamage math (players/NPCs in HE and direct player hits)
+-- ---------------------------------------------------------------------------
+-- Runs the real ACE_SquishyDamage from sv_acfbase.lua against a fake squishy
+-- target. The fake target is not a "player" (IsPlayer -> false), so ACE's
+-- BodyArmor = 3*(1+Armor/100) thickness is 0; the S&box port deliberately
+-- passes bodyArmorMm = 0 because stock Player.OnDamage applies flat
+-- Player.Armour, and supplies body armor through that system instead.
+-- ACE_SquishyDamage ends with ACE.CalcDamage against a dummy RHA target
+-- (BoneArmor + FleshThickness) purely for HitRes.Loss; that call is stubbed to
+-- capture the dummy armor and avoid engine material/RNG dependencies.
+
+local squishy_cases = json.array({})
+
+local function add_squishy_case(id, region_name, region, bone, mass, max_health, kinetic, penetration, fr_area, round_type)
+	local ent = {
+		__lastDamage = nil,
+		__takeDamageCalls = 0,
+	}
+	function ent:GetPhysicsObject()
+		return { GetMass = function() return mass end }
+	end
+	function ent:GetMaxHealth() return max_health end
+	function ent:IsPlayer() return false end
+	function ent:TakeDamage(amount, inflictor, attacker)
+		self.__takeDamageCalls = self.__takeDamageCalls + 1
+		self.__lastDamage = amount
+	end
+
+	local energy = { Kinetic = kinetic, Momentum = 0, Penetration = penetration }
+	local dummy = {}
+	ACE.CalcDamage = function(target, en, fa, angle, typ)
+		dummy.armor = target.ACF.Armour
+		dummy.frArea = fa
+		dummy.angle = angle
+		dummy.type = typ
+		return { Damage = 0, Overkill = 0, Loss = 0, Kill = false }
+	end
+	local ok, err = pcall(ACE_SquishyDamage, ent, energy, fr_area, 0, nil, bone, nil, round_type)
+	ACE.CalcDamage = nil
+	if not ok then error("squishy case " .. id .. ": " .. tostring(err), 0) end
+	assert(ent.__takeDamageCalls == 1, "squishy case " .. id .. ": TakeDamage not called once")
+	assert(dummy.armor ~= nil, "squishy case " .. id .. ": ACE.CalcDamage dummy target not captured")
+
+	squishy_cases[#squishy_cases + 1] = {
+		id = "squishy/" .. id,
+		inputs = {
+			region_name = region_name,
+			region = region,
+			bone = bone,
+			mass_kg = mass,
+			max_health = max_health,
+			energy = { kinetic = kinetic, momentum = 0, penetration = penetration },
+			fr_area_cm2 = fr_area,
+			round_type = round_type,
+		},
+		expected = {
+			damage = ent.__lastDamage,
+			dummy_armor_mm = dummy.armor,
+		},
+	}
+end
+
+-- Torso (ACE Bone 0): low / partial / full penetration, blast-like and frag-like.
+add_squishy_case("torso_below_armor", "torso", 0, 0, 90, 100, 0, 1.0, 1, "AP")
+add_squishy_case("torso_partial", "torso", 0, 0, 90, 100, 0, 4.5, 10, "AP")
+add_squishy_case("torso_full_kinetic", "torso", 0, 0, 90, 100, 5.0, 100, 50, "AP")
+add_squishy_case("torso_body_bone2", "torso", 0, 2, 90, 100, 0, 4.5, 10, "AP")
+add_squishy_case("torso_body_bone3", "torso", 0, 3, 90, 100, 0, 4.5, 10, "AP")
+add_squishy_case("torso_blast_like", "torso", 0, 0, 90, 100, 0, 3300, 120, "HE")
+add_squishy_case("torso_frag_like", "torso", 0, 0, 90, 100, 64, 302, 100, "Frag")
+add_squishy_case("torso_high_health", "torso", 0, 0, 90, 200, 0, 100, 50, "AP")
+add_squishy_case("torso_light_target", "torso", 0, 0, 45, 100, 0, 1.25, 5, "AP")
+add_squishy_case("torso_heavy_target", "torso", 0, 0, 180, 100, 0, 2.3, 5, "AP")
+add_squishy_case("torso_tiny_fr_area", "torso", 0, 0, 90, 100, 0.01, 10, 0.001, "AP")
+
+-- Head (ACE Bone 1): skull armor and the x2.5 multiplier.
+add_squishy_case("head_partial", "head", 1, 1, 180, 100, 0, 12.2, 30, "HE")
+add_squishy_case("head_full_kinetic", "head", 1, 1, 90, 100, 2.0, 50, 20, "AP")
+add_squishy_case("head_below_skull", "head", 1, 1, 90, 100, 0, 3.0, 20, "AP")
+
+-- Arm (ACE Bone 4): no bone armor, x0.5 and MaxHealth*0.2 cap before kinetic.
+add_squishy_case("arm_cap", "arm", 2, 4, 90, 100, 0, 300, 100, "AP")
+add_squishy_case("arm_cap_with_kinetic", "arm", 2, 4, 90, 100, 8.0, 300, 100, "Frag")
+add_squishy_case("arm_partial", "arm", 2, 4, 45, 100, 0, 1.25, 5, "Frag")
+
+-- Leg (ACE Bone 6): x0.7 and MaxHealth*0.3 cap before kinetic.
+add_squishy_case("leg_cap", "leg", 3, 6, 90, 60, 0, 300, 100, "AP")
+add_squishy_case("leg_cap_with_kinetic", "leg", 3, 6, 90, 60, 3.0, 300, 100, "Frag")
+add_squishy_case("leg_partial", "leg", 3, 6, 180, 100, 0, 9.0, 20, "AP")
+
+write_fixture("squishy_cases.json", {
+	meta = make_meta({
+		description = "ACE_SquishyDamage damage amount and dummy-target armor (BoneArmor + FleshThickness) captured from the unmodified sv_acfbase.lua function for a non-player squishy target (BodyArmor 0).",
+		notes = "The S&box mapping delegates Player.Armour to stock Player.OnDamage and calls AceDamageSquishy with bodyArmorMm = 0. Region values are port regions: 0 torso, 1 head, 2 arm, 3 leg; the bone input records the upstream ACE Bone used (0 body, 1 head, 4 arm, 6 leg).",
+	}),
+	cases = squishy_cases,
+}, false)
+
+-- ---------------------------------------------------------------------------
 -- Round conversions: BASE/AP/HE/APHE
 -- ---------------------------------------------------------------------------
 

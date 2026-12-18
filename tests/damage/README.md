@@ -32,9 +32,11 @@ assembly. A pass prints family summaries and exits 0; any mismatch exits 1.
 | `rounds_reference.json` | round metadata/spec fields observable on conversion | 3 |
 | `spall_cases.json` | `ACE_Spall` pure parameter math across materials/KE/caliber/SpallMult | 166 |
 | `he_metrics_cases.json` | `ACE_HE` initial metrics | 21 |
+| `squishy_cases.json` | `ACE_SquishyDamage` damage and dummy-target armor for torso/head/arm/leg, masses, health caps and blast/frag-like energies | 21 |
 
-Total: **58,979 checks** across constants, materials, math, armor, hits, rounds,
-spall and HE metrics (see `docs/reports/damage.md` for the latest run).
+Total: **66,093 checks** across constants, materials, math, armor, hits, rounds,
+spall, HE metrics and squishy player damage (see `docs/reports/player-he.md` for
+the latest run).
 
 ## What is compared
 
@@ -48,6 +50,10 @@ spall and HE metrics (see `docs/reports/damage.md` for the latest run).
 - Full-pipeline impacts: Damage/Overkill/Loss, Kill, Ricochet/RicochetSelected,
   ricochet count, post health/armour, PostPenetration contract fields, effect
   flags and RNG draws.
+- Squishy targets: `ACE_SquishyDamage` TakeDamage amount plus the dummy RHA target
+  armor (BoneArmor + FleshThickness) that feeds the HE power-loss accounting. The
+  fixture target is a non-player squishy because the S&box mapping passes
+  bodyArmorMm = 0 and lets stock `Player.OnDamage` subtract flat `Player.Armour`.
 
 ## Notes
 

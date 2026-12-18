@@ -303,7 +303,7 @@ public sealed class AceMissile : AceEntity
 		{
 			// Carrier boom + slug direct hit (mirrors AceGun HEAT flow; THEAT second slug when the first fails is not simulated for warheads yet).
 			if ( combat != null )
-				combat.EnqueueExplosion( pos - dir * 3f, round.BoomFillerMass, round.CasingMass, 1.0, GameObject, MissileId + " warhead boom" );
+				combat.EnqueueExplosion( pos - dir * 3f, round.BoomFillerMass, round.CasingMass, 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, MissileId + " warhead boom" );
 
 			AceArmor armor = hitGo != null && hitGo.IsValid() ? hitGo.GetComponentInParent<AceArmor>( true ) : null;
 			if ( armor != null && !armor.IsDestroyed )
@@ -331,7 +331,7 @@ public sealed class AceMissile : AceEntity
 		else if ( round.FillerMass > 0.0 )
 		{
 			if ( combat != null )
-				combat.EnqueueExplosion( pos, round.FillerMass, Math.Max( round.ProjMass - round.FillerMass, 0.0 ), 1.0, GameObject, MissileId + " warhead" );
+				combat.EnqueueExplosion( pos, round.FillerMass, Math.Max( round.ProjMass - round.FillerMass, 0.0 ), 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, MissileId + " warhead" );
 		}
 		else
 		{

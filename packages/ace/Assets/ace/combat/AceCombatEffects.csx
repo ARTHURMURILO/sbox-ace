@@ -11,6 +11,13 @@
 //   unmodified props also take blast, fragment and spall damage. The ACE_HE
 //   blast-penetration precheck and timer-delayed crit-ent retry still apply only to
 //   ACE crit ents (ammo/fuel/guns), which have no runtime equivalents yet.
+// - Players are ACE "Squishy" targets (ACE_HE includes them in the same HE loop):
+//   target area is ACE_Activate's OBB box face sum from the PlayerController's
+//   radius/current height, and each of the blast and fragment calls goes through
+//   the shared ACE_SquishyDamage port (AceDamageSquishy) into Player.OnDamage.
+//   Blast/fragment energy therefore maps to stock health, flat Player.Armour,
+//   PvP, godmode, spawn protection, death, knockback and the Vitals HUD. As in
+//   ACE, a direct hit on a player and the resulting HE detonation both apply.
 // - Each target is damaged at most once per detonation (ACE removes hit targets
 //   from FRTargets the same way). HE blast + Frag calls both apply, as in ACE.
 // - Perf caps: max 8 LoopKill rescan iterations, 64 spall fragment traces and
@@ -24,6 +31,8 @@ public sealed class AceHeTarget
 {
 	public AceArmor Armor;
 	public AceInternalComponent Internal;
+	public Player Player;
+	public double AreaCm2;
 	public Vector3 Center;
 	public Vector3 Vec;
 	public double Dist;
@@ -48,9 +57,10 @@ public static class AceCombatEffects
 
 	/// <summary>
 	/// Executes one ACE.HE detonation against AceArmor parts and returns how many
-	/// targets were damaged. Called by AceCombatSystem.ProcessExplosions.
+	/// targets were damaged (props/components plus players). Called by
+	/// AceCombatSystem.ProcessExplosions and AceExplosive.
 	/// </summary>
-	public static int DetonateHe( Scene scene, AceCombatSystem combat, Vector3 hitPos, double fillerMassKg, double fragMassKg, double blastPenMul, GameObject sourceIgnore, string label )
+	public static int DetonateHe( Scene scene, AceCombatSystem combat, Vector3 hitPos, double fillerMassKg, double fragMassKg, double blastPenMul, GameObject sourceIgnore, GameObject attacker, GameObject weapon, string label )
 	{
 		if ( scene == null || !scene.IsValid ) return 0;
 		if ( fillerMassKg <= 0.0 || fragMassKg <= 0.0 ) return 0;
@@ -61,6 +71,13 @@ public static class AceCombatEffects
 		double fragVel = metrics.FragVelocity;
 		double maxSphere = 4.0 * Math.PI * Math.Pow( radius * 2.54, 2.0 );
 		double fragRadius = radius * AceDamageConstants.HEFragRadiusMul;
+
+		// Blame for player hits: explicit attacker (gun owner / thrown source) wins;
+		// otherwise resolve the Ownable on the exploding source. Player.OnDamage's
+		// DamageBlame then handles PvP, self-damage (attacker == victim is allowed)
+		// and kill credit; an unowned/world explosion has no attacker.
+		GameObject attackerGo = attacker != null && attacker.IsValid() ? attacker : ResolveOwnerObject( sourceIgnore );
+		GameObject weaponGo = weapon != null && weapon.IsValid() ? weapon : ( sourceIgnore != null && sourceIgnore.IsValid() ? sourceIgnore : null );
 
 		// Presentation only (never affects damage): clone the mounted Sandbox
 		// explosion prefab (damage/sound components disabled) and play an ACE
@@ -86,6 +103,7 @@ public static class AceCombatEffects
 
 		HashSet<Guid> damaged = new HashSet<Guid>();
 		int totalDamaged = 0;
+		int playersDamaged = 0;
 		bool loopKill = true;
 		int iteration = 0;
 
@@ -107,11 +125,12 @@ public static class AceCombatEffects
 			{
 				AceArmor armor = target.Armor;
 				AceInternalComponent internalComp = target.Internal;
+				Player player = target.Player;
 				double feathering = Math.Pow( 1.0 - Math.Min( 1.0, target.Dist / radius ), AceDamageConstants.HEFeatherExp );
 				double frFeathering = Math.Pow( 1.0 - Math.Min( 1.0, target.Dist / radius / AceDamageConstants.HEFragRadiusMul ), AceDamageConstants.HEFeatherExp );
 				double areaFraction = target.Area / totalArea;
 				double powerFraction = power * areaFraction;
-				double targetAreaCm2 = armor != null ? armor.DerivedAreaCm2 : internalComp.DerivedAreaCm2;
+				double targetAreaCm2 = target.AreaCm2;
 				double areaAdjusted = (targetAreaCm2 / AceDamageConstants.Threshold) * feathering;
 				double frAreaAdjusted = (targetAreaCm2 / AceDamageConstants.Threshold) * frFeathering;
 				if ( frAreaAdjusted <= 0.0 ) continue;
@@ -119,6 +138,46 @@ public static class AceCombatEffects
 				double fragHit = metrics.Fragments * areaFraction;
 				if ( fragVel > 0.0 )
 					fragVel = Math.Max( fragVel - ((target.Dist / fragVel) * fragVel * fragVel * Math.Pow( metrics.FragWeightKg, 0.33 ) * AceDamageConstants.HEFragDragFactor) / AceDamageConstants.DragDiv, 0.0 );
+
+				if ( player != null )
+				{
+					if ( player.GameObject == null || !player.GameObject.IsValid() ) continue;
+					double bodyMassKg = 90.0;
+					if ( player.Controller != null && player.Controller.IsValid() && player.Controller.BodyMass > 0f )
+						bodyMassKg = player.Controller.BodyMass;
+					double maxHealth = player.MaxHealth > 0f ? player.MaxHealth : 100.0;
+
+					// ACE_HE calls ACE_Damage twice on a player with Bone = 0 (torso):
+					// first the blast ("HE"), then the fragments ("Frag"). Blast energy
+					// has Kinetic 0, so its damage is all base penetration damage;
+					// fragment energy is ACE.Kinetic(FragVel, FragWeight * FragHit, 1500).
+					// Names are player-prefixed: Breen rejects an inner local that shadows an
+					// enclosing-scope local (the armor path below declares blastEnergy).
+					double playerBlastPenetration = Math.Pow( powerFraction, AceDamageConstants.HEBlastPen ) * areaAdjusted;
+					AceDamageKineticEnergy playerBlastEnergy = new AceDamageKineticEnergy( 0.0, 0.0, playerBlastPenetration );
+					AceDamageSquishyResult playerBlast = AceDamageSquishy.Compute( playerBlastEnergy, areaAdjusted, AceDamageSquishy.RegionTorso, bodyMassKg, maxHealth, 0.0 );
+					bool anyApplied = false;
+					bool blastAccepted = ApplyPlayerHeDamage( player, target, playerBlast.Damage, AceDamageRoundTypes.HE, hitPos, attackerGo, weaponGo, label );
+					if ( blastAccepted )
+					{
+						anyApplied = true;
+						// ACE takes BlastRes.Loss from SquishyDamage's dummy RHA calc against
+						// BoneArmor + FleshThickness, so a surviving player still absorbs
+						// blast power. A blocked target (godmode/PvP/spawn protection) spends
+						// nothing, matching canDamagePlayer's early return in upstream.
+						powerSpent += powerFraction * SquishyDummyLoss( playerBlast.DummyArmorMm, playerBlastEnergy, areaAdjusted, AceDamageRoundTypes.HE, combat ) / 2.0;
+					}
+
+					if ( player.IsValid() && player.GameObject != null && player.GameObject.IsValid() && player.Health >= 1f )
+					{
+						AceDamageKineticEnergy playerFragEnergy = AceDamageMath.Kinetic( fragVel, metrics.FragWeightKg * fragHit, 1500.0 );
+						AceDamageSquishyResult playerFrag = AceDamageSquishy.Compute( playerFragEnergy, metrics.FragArea * fragHit, AceDamageSquishy.RegionTorso, bodyMassKg, maxHealth, 0.0 );
+						bool fragAccepted = ApplyPlayerHeDamage( player, target, playerFrag.Damage, AceDamageRoundTypes.Frag, hitPos, attackerGo, weaponGo, label );
+						if ( fragAccepted ) anyApplied = true;
+					}
+					if ( anyApplied ) playersDamaged++;
+					continue;
+				}
 
 				AceDamageKineticEnergy blastEnergy = new AceDamageKineticEnergy( 0.0, 0.0,
 					Math.Pow( powerFraction, AceDamageConstants.HEBlastPen ) * areaAdjusted );
@@ -174,8 +233,8 @@ public static class AceCombatEffects
 			power = Math.Max( power - powerSpent, 0.0 );
 		}
 
-		AceLog.Info( $"AceCombatEffects HE[{label}]: filler={fillerMassKg:0.###}kg frag={fragMassKg:0.###}kg blastPenMul={blastPenMul:0.###} radius={radius:0.#}in damaged={totalDamaged} iterations={iteration}" );
-		return totalDamaged;
+		AceLog.Info( $"AceCombatEffects HE[{label}]: filler={fillerMassKg:0.###}kg frag={fragMassKg:0.###}kg blastPenMul={blastPenMul:0.###} radius={radius:0.#}in damaged={totalDamaged} playersDamaged={playersDamaged} attacker='{ObjectName( attackerGo )}' iterations={iteration}" );
+		return totalDamaged + playersDamaged;
 	}
 
 	static List<AceHeTarget> CollectHeTargets( Scene scene, Vector3 hitPos, double fragRadius, GameObject sourceIgnore, HashSet<Guid> damaged, double maxSphere )
@@ -198,6 +257,7 @@ public static class AceCombatEffects
 
 			AceHeTarget target = new AceHeTarget();
 			target.Armor = armor;
+			target.AreaCm2 = armor.DerivedAreaCm2;
 			target.Center = center;
 			target.Dist = dist;
 			target.Vec = dist > 0.001 ? (center - hitPos).Normal : Vector3.Up;
@@ -205,6 +265,41 @@ public static class AceCombatEffects
 			target.Area = Math.Min( armor.DerivedAreaCm2 / sphere, 0.5 ) * maxSphere * AceDamageConstants.HEFragRadiusMul;
 			targets.Add( target );
 			damaged.Add( armor.EntityId );
+		}
+
+		// Players are ACE "Squishy" targets in the same ACE_HE target list. They get
+		// no AceArmor / passive armor; the HE loop computes blast and fragment damage
+		// with the shared AceDamageSquishy math and hands it to Player.OnDamage.
+		// Target area mirrors ACE_Activate's player OBB fallback: the controller's
+		// capsule width and current height (standing 32 x 32 x 72in) as a box face sum.
+		foreach ( Player player in scene.GetAllComponents<Player>() )
+		{
+			if ( player == null || !player.IsValid() || !player.Enabled ) continue;
+			if ( player.Health < 1f ) continue;
+			GameObject go = player.GameObject;
+			if ( go == null || !go.IsValid() ) continue;
+			if ( damaged.Contains( go.Id ) ) continue;
+			if ( sourceIgnore != null && sourceIgnore.IsValid() && ( go == sourceIgnore || go == sourceIgnore.Root || go.Root == sourceIgnore ) ) continue;
+
+			double areaCm2 = PlayerTargetAreaCm2( player, out float widthIn, out float heightIn );
+			if ( areaCm2 <= 0.0 ) continue;
+
+			Vector3 origin = go.WorldPosition;
+			double dist = ( origin - hitPos ).Length;
+			if ( dist > fragRadius ) continue;
+			Vector3 bodyCenter = origin + Vector3.Up * ( heightIn * 0.5f );
+			if ( !HasLineOfSightToPlayer( scene, hitPos, player, origin, bodyCenter, widthIn, heightIn, sourceIgnore ) ) continue;
+
+			AceHeTarget target = new AceHeTarget();
+			target.Player = player;
+			target.AreaCm2 = areaCm2;
+			target.Center = bodyCenter;
+			target.Dist = dist;
+			target.Vec = dist > 0.001 ? ( origin - hitPos ).Normal : Vector3.Up;
+			double sphere = Math.Max( 4.0 * Math.PI * Math.Pow( dist * 2.54, 2.0 ), 1.0 );
+			target.Area = Math.Min( areaCm2 / sphere, 0.5 ) * maxSphere * AceDamageConstants.HEFragRadiusMul;
+			targets.Add( target );
+			damaged.Add( go.Id );
 		}
 
 		// Plain rigidbody props: passive ACE activation on first blast contact. Props
@@ -235,6 +330,7 @@ public static class AceCombatEffects
 
 			AceHeTarget target = new AceHeTarget();
 			target.Armor = armor;
+			target.AreaCm2 = armor.DerivedAreaCm2;
 			target.Center = center;
 			target.Dist = dist;
 			target.Vec = dist > 0.001 ? ( center - hitPos ).Normal : Vector3.Up;
@@ -263,6 +359,7 @@ public static class AceCombatEffects
 
 			AceHeTarget target = new AceHeTarget();
 			target.Internal = internalComp;
+			target.AreaCm2 = internalComp.DerivedAreaCm2;
 			target.Center = center;
 			target.Dist = dist;
 			target.Vec = dist > 0.001 ? (center - hitPos).Normal : Vector3.Up;
@@ -272,6 +369,186 @@ public static class AceCombatEffects
 			damaged.Add( internalComp.EntityId );
 		}
 		return targets;
+	}
+
+	// ------------------------------------------------------------------ Player HE targets
+
+	/// <summary>
+	/// Player target area in cm^2 for HE area sharing. Mirrors ACE_Activate's OBB
+	/// fallback for a player: the PlayerController capsule width (2 * BodyRadius)
+	/// and current height (standing 72in, ducked 36in), box face sum * 6.45.
+	/// Falls back to the 32 x 32 x 72in GMod player hull when the controller is missing.
+	/// </summary>
+	static double PlayerTargetAreaCm2( Player player, out float widthIn, out float heightIn )
+	{
+		widthIn = 32f;
+		heightIn = 72f;
+		if ( player != null && player.IsValid() && player.Controller != null && player.Controller.IsValid() )
+		{
+			float radius = player.Controller.BodyRadius;
+			float height = player.Controller.CurrentHeight;
+			if ( height <= 0f ) height = player.Controller.BodyHeight;
+			if ( radius > 0f && height > 0f )
+			{
+				widthIn = radius * 2f;
+				heightIn = height;
+			}
+		}
+		return AceDamageSquishy.BoxFaceAreaCm2( widthIn, widthIn, heightIn );
+	}
+
+	/// <summary>
+	/// ACE_HE player LOS: trace from the blast to the target center, then to the
+	/// nearest body point / eyes / feet (upstream's NearestPoint + eyes + center
+	/// fallback) so a player whose center is hidden but who is exposed still counts.
+	/// </summary>
+	static bool HasLineOfSightToPlayer( Scene scene, Vector3 from, Player player, Vector3 origin, Vector3 bodyCenter, float widthIn, float heightIn, GameObject sourceIgnore )
+	{
+		if ( scene == null || !scene.IsValid || player == null || !player.IsValid() ) return false;
+
+		// Blast inside or touching the player's box: direct LOS (ACE's Hitat == Hitpos
+		// fallback to TargetPos).
+		Vector3 nearest = NearestPointOnPlayerBox( from, origin, widthIn, heightIn );
+		if ( ( from - nearest ).LengthSquared < 4f ) return true;
+
+		Vector3 eye = bodyCenter;
+		if ( player.Controller != null && player.Controller.IsValid() )
+			eye = player.EyeTransform.Position;
+		Vector3 feet = origin + Vector3.Up * 8f;
+		Vector3[] samples = new Vector3[] { bodyCenter, eye, feet, nearest };
+		for ( int i = 0; i < samples.Length - 1; i++ )
+		{
+			for ( int j = i + 1; j < samples.Length; j++ )
+			{
+				if ( ( samples[j] - from ).LengthSquared < ( samples[i] - from ).LengthSquared )
+				{
+					Vector3 swap = samples[i];
+					samples[i] = samples[j];
+					samples[j] = swap;
+				}
+			}
+		}
+		for ( int k = 0; k < samples.Length; k++ )
+		{
+			Vector3 dir = samples[k] - from;
+			if ( dir.LengthSquared < 0.0001f ) return true;
+			if ( RayHitsPlayer( scene, from, samples[k] + dir.Normal * 100f, player, sourceIgnore ) ) return true;
+		}
+		return false;
+	}
+
+	static Vector3 NearestPointOnPlayerBox( Vector3 point, Vector3 origin, float widthIn, float heightIn )
+	{
+		float half = widthIn * 0.5f;
+		return new Vector3(
+			Math.Clamp( point.x, origin.x - half, origin.x + half ),
+			Math.Clamp( point.y, origin.y - half, origin.y + half ),
+			Math.Clamp( point.z, origin.z, origin.z + heightIn ) );
+	}
+
+	static bool RayHitsPlayer( Scene scene, Vector3 from, Vector3 to, Player player, GameObject sourceIgnore )
+	{
+		var trace = scene.Trace.Ray( from, to ).UseHitPosition( true );
+		if ( sourceIgnore != null && sourceIgnore.IsValid() )
+			trace = trace.IgnoreGameObjectHierarchy( sourceIgnore );
+		SceneTraceResult hit = trace.Run();
+		if ( !hit.Hit ) return false;
+		return ResolvePlayer( hit.GameObject ) == player;
+	}
+
+	static Player ResolvePlayer( GameObject hitGo )
+	{
+		if ( hitGo == null || !hitGo.IsValid() ) return null;
+		return hitGo.GetComponentInParent<Player>( true );
+	}
+
+	/// <summary>
+	/// Applies one ACE_HE player damage call (blast then fragments) through
+	/// Player.OnDamage. DamageInfo carries the blast Origin for stock explosion
+	/// knockback, Explosion damage tag, attacker/weapon for PvP blame and kill
+	/// credit, and a blast impulse for ragdoll push. Returns true when the player
+	/// actually took damage (health/armour changed or died); godmode, spawn
+	/// protection and PvP-blocked calls return false.
+	/// </summary>
+	static bool ApplyPlayerHeDamage( Player player, AceHeTarget target, double rawDamage, string type, Vector3 blastPos, GameObject attackerGo, GameObject weaponGo, string label )
+	{
+		if ( player == null || !player.IsValid() ) return false;
+		GameObject playerGo = player.GameObject;
+		if ( playerGo == null || !playerGo.IsValid() ) return false;
+
+		string playerName = playerGo.Name;
+		float healthBefore = player.Health;
+		float armourBefore = player.Armour;
+		if ( rawDamage < 1.0 )
+		{
+			AceLog.Info( $"AceCombatEffects [{label}] HE {type} on player '{playerName}': rawDamage={rawDamage:0.###} below 1.0 threshold, skipped (health={healthBefore:0.#})." );
+			return false;
+		}
+
+		double bodyMassKg = 90.0;
+		if ( player.Controller != null && player.Controller.IsValid() && player.Controller.BodyMass > 0f )
+			bodyMassKg = player.Controller.BodyMass;
+		Vector3 offset = target.Center - blastPos;
+		Vector3 away = offset.LengthSquared > 0.001f ? offset.Normal : Vector3.Up;
+		Vector3 pushDir = ( away + Vector3.Up ).Normal;
+		if ( pushDir.LengthSquared < 0.001f ) pushDir = Vector3.Up;
+		// Same 300..900 in/s falloff stock Player.OnDamage uses for live explosion
+		// knockback (MathX.Remap(length, 0, 512, 900, 300, clamp)); the ragdoll
+		// path reads this Impulse for its death push.
+		float offsetLength = offset.Length;
+		float strength = offsetLength >= 512f ? 300f : 900f + ( 300f - 900f ) * ( offsetLength / 512f );
+
+		DamageInfo dmg = new DamageInfo( (float)rawDamage, attackerGo, weaponGo );
+		dmg.Position = target.Center;
+		dmg.Origin = blastPos;
+		dmg.Tags.Add( DamageTags.Explosion );
+		dmg.Impulse = pushDir * (float)( strength * bodyMassKg );
+		player.OnDamage( dmg );
+
+		bool victimValid = player != null && player.IsValid();
+		float healthAfter = victimValid ? player.Health : 0f;
+		float armourAfter = victimValid ? player.Armour : 0f;
+		bool killed = !victimValid || healthAfter < 1f;
+		bool accepted = killed || healthAfter < healthBefore - 0.001f || armourAfter < armourBefore - 0.001f;
+		AceLog.Info( $"AceCombatEffects [{label}] HE {type} on player '{playerName}': rawDamage={rawDamage:0.#} attacker='{ObjectName( attackerGo )}' weapon='{ObjectName( weaponGo )}' health={healthBefore:0.#}->{healthAfter:0.#} armour={armourBefore:0.#}->{armourAfter:0.#} accepted={accepted} killed={killed}." );
+		return accepted;
+	}
+
+	/// <summary>
+	/// ACE_SquishyDamage ends with ACE.CalcDamage(dummy Target{ACF.Armour = BoneArmor +
+	/// FleshThickness}, Energy, FrArea, 0, Type) purely to obtain HitRes.Loss for
+	/// the HE loop's power accounting. RHA ignores health/ductility and consumes the
+	/// same two RNG draws as the other resolver calls.
+	/// </summary>
+	static double SquishyDummyLoss( double dummyArmorMm, AceDamageKineticEnergy energy, double frArea, string roundType, AceCombatSystem combat )
+	{
+		if ( energy == null ) return 0.0;
+		AceDamageRandom rng = combat != null && combat.Random != null ? combat.Random : new AceDamageRandom();
+		AceArmorResolveResult hit = AceDamageResolver.CalcDamage(
+			AceArmorMaterialDatabase.Get( "RHA" ), dummyArmorMm, 0.0, 0.0, 0.0,
+			energy, frArea, 0.0, roundType, rng,
+			combat != null ? combat.EraExplosionsThisTick : 0 );
+		return hit != null ? hit.Loss : 0.0;
+	}
+
+	/// <summary>
+	/// Resolves the owning player's GameObject from an Ownable on the source
+	/// hierarchy. Used for HE blame (PvP block, self-damage, kill credit). Returns
+	/// null for unowned/world explosions.
+	/// </summary>
+	public static GameObject ResolveOwnerObject( GameObject source )
+	{
+		if ( source == null || !source.IsValid() ) return null;
+		Ownable ownable = source.GetComponentInParent<Ownable>( true );
+		if ( ownable == null || ownable.Owner == null ) return null;
+		Player player = Player.FindForConnection( ownable.Owner );
+		return player != null && player.IsValid() ? player.GameObject : null;
+	}
+
+	static string ObjectName( GameObject go )
+	{
+		if ( go == null || !go.IsValid() ) return "none";
+		return go.Name;
 	}
 
 	static bool HasLineOfSightInternal( Scene scene, Vector3 from, Vector3 center, AceInternalComponent target, GameObject sourceIgnore )

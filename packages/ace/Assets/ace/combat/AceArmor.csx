@@ -423,7 +423,7 @@ public sealed class AceArmor : AceEntity
 	{
 		if ( combat == null || hit == null ) return;
 		if ( !hit.ExplosionRequested || hit.ExplosionThrottled ) return;
-		combat.EnqueueExplosion( position, hit.ExplosionFillerMassKg, hit.ExplosionFragMassKg, hit.ExplosionBlastPenMul, GameObject, label );
+		combat.EnqueueExplosion( position, hit.ExplosionFillerMassKg, hit.ExplosionFragMassKg, hit.ExplosionBlastPenMul, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, label );
 	}
 
 	static bool RelClose( double a, double b )

@@ -7,15 +7,25 @@ reference is the read-only `../ArmoredCombatExtended` checkout (465 Lua files, ~
 
 ## Where we are
 
-Offline suites are green after the 2026-12-16 changes:
+Offline suites are green after the 2026-12-18 changes:
 
-- damage golden suite **65,988 checks / 0 failures**
+- damage golden suite **66,093 checks / 0 failures** (includes 21 ACE_SquishyDamage cases for player HE/direct damage)
 - gun-data golden suite **5,168 checks / 0 failures** (86 guns, 16 classes)
 - points golden suite **200 checks / 0 failures** (149 cases, 19 skipped)
 - Lua fixture verification and asset-pipeline self-test **PASS**
 
 Newest live proofs (S&box `26.12.15b`):
 
+- **Player HE blast/fragment damage** (2026-12-18 12:16, engine `26.12.18`):
+  `AcePlayerHeProbe` PASS on the dev project (far blast ignored, fragment-only
+  hit 100 -> 40.8 with blast raw damage 0, lethal blast 4521.5 killed the
+  player, attacker resolved to `Arthur` via Ownable self-damage) and
+  `AceExplosiveProbe` PASS after the explosion call-signature change; startup
+  `AceCombatProbe` and `AceContraptionSelfTest` PASS in the same sessions.
+  Offline `ACE_SquishyDamage` golden family added (21 cases, 66,093 total).
+  Details: `docs/reports/player-he.md`; transcripts:
+  `docs/reports/logs/ace_player_he_probe.log`,
+  `docs/reports/logs/ace_explosive_probe.log`.
 - **Pass 3 — UI/reload/wire feedback round** (2026-12-16 19:28):
   `AceWireCrateProbe` PASS (crate `Active` gating, gun/crate wire outputs,
   fresh-load vs magazine-swap reload, last-shot auto reload), `AceWireGunProbe`
@@ -65,9 +75,9 @@ offline/live on samples, most content not packaged; **missing** = not implemente
 | Subsystem | GMod ACE source | S&box state | Main remaining gap |
 |---|---|---|---|
 | Core: world/entities/tags/toolkit/contraption graph/spawner/points | `lua/cfw/extensions/ace_sv.lua`, `sv_contraption.lua`, `sh_ace_points_model.lua` | **live** (`AceEntity/World/Tags/ContraptionGraph/Spawner/Points`; `ace_combat_dupe` PASS) | points: 19 model cases skipped, engines/crew/charges price 0; no permission/legality modes |
-| Armor + ballistics math | 9 `shared/armor/*`, `sh_ace_functions.lua`, `sv_acfdamage.lua` | **live**, 65,988 golden checks; passive RHA armor on plain props; world/map penetration; player direct-hit squishy damage | 13 of 23 round types converted (missing CAP, CHE, CHEAT, CHF, FLR, GLATGM, GLATGM-HE, HEFS, Refill, SM); no NPC/Vehicle targets; HE blast/spall does not damage players; HEAT ground-pen test |
+| Armor + ballistics math | 9 `shared/armor/*`, `sh_ace_functions.lua`, `sv_acfdamage.lua` | **live**, 66,093 golden checks; passive RHA armor on plain props; world/map penetration; player direct-hit squishy damage; **HE blast and fragment damage to players** (ACE_HE player targets use ACE_SquishyDamage math through Player.OnDamage; `AcePlayerHeProbe` PASS; see `docs/reports/player-he.md`) | 13 of 23 round types converted (missing CAP, CHE, CHEAT, CHF, FLR, GLATGM, GLATGM-HE, HEFS, Refill, SM); no NPC/Vehicle targets; spall fragments still do not damage players; HEAT ground-pen test |
 | Gun data | `shared/guns/*` | **live** (86 guns, 16 classes golden) | 1 referenced model path missing even in ACE (`w_rocket_launcher.mdl`); 84mmAT4 now maps to packaged `rw61` fallback |
-| Gun runtime | `acf_gun/init.lua` (1,260 lines) | **partial live** (`AceGun`, `AceCombatEffects`, muzzle/flight probes; ACE Menu applies ROF/reload/heat feel and linked-crate ammo/loadout; first load base only vs `MagReload` swap after fired magazine, auto reload on last shot, `MagazineSpent` state; **direct-feed MG/cannon auto-loads next round from linked crate after each shot (no Reload wire needed when linked); tool-spawned gun/crate loadout lengths clamped to the weapon max**; unload; wire Fire/Reload/Unload; passive armor on plain props, world/map penetration, player direct-hit damage; **ACE Menu guns fly with gravity + ACE quadratic drag by default (FlightMode on in ApplyGunFeel: 8 ms steps, artillery 300k in / 52 s, others 80k in / 6.4 s; world penetration also in flight; howitzer shoot -> close sequencing and load-end rest pose)**; **ACE Menu shots now fly visibly with travel time (`AceProjectileVisual`; first-impact resolution deferred until the shell arrives; arc line now DebugDraw-only (off by default); ACE class dispersion cone applied by the ACE Menu tool; client visuals predicted from synced `LastShot*`; tracer/traceless Crate Config toggle with ACE tracer cavity length)**) | no loader stamina; animation playback/sounds/casings only partial; resolution is at first impact (multi-plate penetration/APHE fuse/HEAT slug flight apply on arrival, not separately animated); client visuals are predictive (no network object per shot); tracer colour does not follow crate colour; arcing needs the gun prop tilted; no traverse/crew; direct-feed `AceGun` ready rounds not 1:1 with upstream current-shot counter; no player blast/spall damage |
+| Gun runtime | `acf_gun/init.lua` (1,260 lines) | **partial live** (`AceGun`, `AceCombatEffects`, muzzle/flight probes; ACE Menu applies ROF/reload/heat feel and linked-crate ammo/loadout; first load base only vs `MagReload` swap after fired magazine, auto reload on last shot, `MagazineSpent` state; **direct-feed MG/cannon auto-loads next round from linked crate after each shot (no Reload wire needed when linked); tool-spawned gun/crate loadout lengths clamped to the weapon max**; unload; wire Fire/Reload/Unload; passive armor on plain props, world/map penetration, player direct-hit damage and HE blast/fragment damage; **ACE Menu guns fly with gravity + ACE quadratic drag by default (FlightMode on in ApplyGunFeel: 8 ms steps, artillery 300k in / 52 s, others 80k in / 6.4 s; world penetration also in flight; howitzer shoot -> close sequencing and load-end rest pose)**; **ACE Menu shots now fly visibly with travel time (`AceProjectileVisual`; first-impact resolution deferred until the shell arrives; arc line now DebugDraw-only (off by default); ACE class dispersion cone applied by the ACE Menu tool; client visuals predicted from synced `LastShot*`; tracer/traceless Crate Config toggle with ACE tracer cavity length)**) | no loader stamina; animation playback/sounds/casings only partial; resolution is at first impact (multi-plate penetration/APHE fuse/HEAT slug flight apply on arrival, not separately animated); client visuals are predictive (no network object per shot); tracer colour does not follow crate colour; arcing needs the gun prop tilted; no traverse/crew; direct-feed `AceGun` ready rounds not 1:1 with upstream current-shot counter; spall fragments still do not damage players |
 | Player weapons (SWEPs) | 41 `lua/weapons/weapon_ace_*` | **missing 0/41** | all firearms, launchers, deployables, mine detector, torch, ammo menus |
 | Ammo crates | `acf_ammo` (1,091 lines), 43 crate defs | **partial live** (`AceAmmoCrate`, procedural Crate Config X:Y:Z + capacity formula, Category→Caliber + 1:1 per-round clamped loadout + Tracer enabled, `ACE.AmmoBlacklist` rounds, linking/unlinking, bulk transfer + loadout adoption; **crates too small for the round still spawn with Capacity/AmmoCount 0 (ACE behaviour) instead of being refused**; `WireAceAmmoCrate` Active/Munitions/Capacity/RoundType/WeaponId/Entity; scaled crate model visual) | one-round round-robin loading, refill area effect, legacy crate rows still used by probes, no bespoke rcube art; two-client Active sync unverified |
 | Missiles / racks / guidance | 13 missile files, 27 specs, 16 guidance/7 fuse types, `acf_rack` | **partial live** (27 specs, Dumb + IR seeker, contact/timed/radio/optical fuses, rack wire; rack spawned empty with capacity/default rack, crate-fed load/launch, allowed rounds, guidance/fuse from crate) | 14/16 guidance types, 3 fuse modes; rack has no mountpoints/multi-launch sequencing/dual-link; no flare/countermeasure entity; motor smoke placeholder |

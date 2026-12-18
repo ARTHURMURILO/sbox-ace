@@ -271,7 +271,7 @@ public sealed class AceExplosive : AceEntity
 		AceLog.Info( $"AceExplosive '{GameObject.Name}' ({Mode}/{ExplosiveId}) detonated [{label}] filler={FillerMassKg:0.###}kg frag={FragMassKg:0.###}kg at {pos}." );
 		if ( combat != null )
 		{
-			AceCombatEffects.DetonateHe( Scene, combat, pos, FillerMassKg, FragMassKg, 1.0, GameObject, Mode + " " + label );
+			AceCombatEffects.DetonateHe( Scene, combat, pos, FillerMassKg, FragMassKg, 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, Mode + " " + label );
 			combat.ProcessExplosions();
 		}
 	}
