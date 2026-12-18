@@ -508,9 +508,10 @@ public sealed class AceArmor : AceEntity
 		if ( !Networking.IsHost ) return;
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		AceDamageRandom rng = combat != null && combat.Random != null ? combat.Random : new AceDamageRandom();
-		// Colliders are already disabled by the kill path, so the prop is non-solid:
-		// keep it visible as a dark slag wreck for the ACE debris lifetime. Small or
-		// ERA parts (no wreck) stay as the old invisible, dupe/sync-safe husk.
+		// The kill path disabled the colliders; AceDebris re-enables them and wakes
+		// the body so the wreck falls to the ground, then freezes and disables them
+		// before it phases out. Small or ERA parts (no wreck) stay as the old
+		// invisible, dupe/sync-safe husk.
 		int slags = AceDebris.SpawnSlagForArmor( this, LastHitDirection, rng );
 		if ( slags == 0 )
 		{
@@ -521,7 +522,7 @@ public sealed class AceArmor : AceEntity
 				if ( childRenderer != null ) childRenderer.Enabled = false;
 			}
 		}
-		AceLog.Info( $"AceArmor '{GameObject.Name}': {cause} slag wrecks={slags} (non-solid wreck; explosion particles carry the flying debris)." );
+		AceLog.Info( $"AceArmor '{GameObject.Name}': {cause} slag wrecks={slags} (wreck falls and phases out; explosion particles carry the flying debris)." );
 	}
 
 	void PlayShatterSound()

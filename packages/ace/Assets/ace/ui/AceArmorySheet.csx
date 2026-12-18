@@ -69,6 +69,7 @@ public sealed class AceArmorySheet : Panel
 	Label _crateCost;
 	Panel _crateNoteBox;
 	Label _crateNote;
+	Label _crateAimNote;
 	Label _loadoutSummary;
 	Panel _tracerToggle;
 	IconPanel _tracerToggleIcon;
@@ -143,6 +144,14 @@ public sealed class AceArmorySheet : Panel
 				float y = MathF.Max( 0f, ( _selectScrollIndex - 2 ) * 23f );
 				_selectScrollList.ScrollTo( new Vector2( 0f, y ) );
 			}
+		}
+
+		// Cheap live hint: crate mode aimed at an existing crate updates in place.
+		if ( _crateAimNote != null && _crateAimNote.IsValid() && _tool != null )
+		{
+			string aimNote = _tool.AimedCrateSummary;
+			if ( _crateAimNote.Text != aimNote ) _crateAimNote.Text = aimNote;
+			_crateAimNote.SetClass( "hidden", string.IsNullOrEmpty( aimNote ) );
 		}
 	}
 
@@ -729,6 +738,7 @@ public sealed class AceArmorySheet : Panel
 		_crateCost = null;
 		_crateNoteBox = null;
 		_crateNote = null;
+		_crateAimNote = null;
 		_loadoutSummary = null;
 		_tracerToggle = null;
 		_tracerToggleIcon = null;
@@ -987,6 +997,9 @@ public sealed class AceArmorySheet : Panel
 		string weaponName = AceInfo.WeaponDisplayName( weaponId );
 
 		AddIdentity( "ammo", "inventory_2", "Crate Config", "Round " + round + " · " + weaponName, "" );
+
+		_crateAimNote = AddLabel( _detailPane, "detail-note", "" );
+		_crateAimNote.SetClass( "hidden", true );
 
 		// Capacity warning/error banner sits above the crate dimensions so a
 		// too-small crate is obvious before the user starts dragging sliders

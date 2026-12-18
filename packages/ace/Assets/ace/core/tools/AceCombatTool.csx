@@ -104,7 +104,26 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 
 	public override string Description => "Spawn ACE guns, ammo crates and missile racks. RMB selects and links a crate to a weapon (hold E while linking to unlink); R clears the selection. Drive wired guns/racks/crates with Wirebox inputs.";
 
-	public override string PrimaryAction => SpawnKind == 2 ? "Spawn crate" : SpawnKind == 3 ? "Spawn rack" : "Spawn gun";
+	public override string PrimaryAction =>
+		SpawnKind == 2 ? ( AimedCrate != null ? "Update crate" : "Spawn crate" )
+		: SpawnKind == 3 ? "Spawn rack"
+		: "Spawn gun";
+
+	/// <summary>The crate currently under the crosshair (null when none).</summary>
+	public AceAmmoCrate AimedCrate => _aimedCrate != null && _aimedCrate.IsValid() ? _aimedCrate : null;
+
+	/// <summary>Short Crate Config hint when the tool would update a placed crate instead of spawning.</summary>
+	public string AimedCrateSummary
+	{
+		get
+		{
+			AceAmmoCrate crate = AimedCrate;
+			if ( crate == null ) return "";
+			string gun = string.IsNullOrEmpty( crate.GunId ) ? "unconfigured" : crate.GunId;
+			string round = string.IsNullOrEmpty( crate.RoundType ) ? "?" : crate.RoundType;
+			return "Aiming at a placed crate (" + gun + "/" + round + "): left click updates it in place.";
+		}
+	}
 
 	public override string SecondaryAction => "Select / link (hold E to unlink)";
 
@@ -225,8 +244,14 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		if ( IsProxy || !_aim.IsValid() ) return;
 
 		ClearLinkSelection();
-		var tx = Placement( _aim, SpawnKind );
 		AceAmmoLoadout loadout = CurrentLoadout();
+		if ( SpawnKind == 2 && AimedCrate != null )
+		{
+			UpdateCrate( AimedCrate.GameObject, CrateWeaponId, RoundType, loadout.Serialize(), CrateGuidance, CrateFuse );
+			ShootEffects( _aim );
+			return;
+		}
+		var tx = Placement( _aim, SpawnKind );
 		Spawn( tx, SpawnKind, GunId, MissileId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse );
 		ShootEffects( _aim );
 	}
@@ -463,6 +488,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		GameObject root = null;
 		AceSpawnResult result = null;
 		string visualSummary = "";
+		string undoLabel = "";
 
 		if ( kind == 1 )
 		{
@@ -472,6 +498,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				AceLog.Warning( $"AceCombatTool: unknown gun '{gunId}'" );
 				return;
 			}
+			undoLabel = "ACE Gun " + data.Id;
 			// A gun spawn must not inherit out-of-range Crate Config lengths (e.g. 100 mm
 			// 30/60 cm sliders on a 7.62 mm MG with a 13 cm case). Clamp to the gun's max
 			// round length so ROF/muzzle velocity/heat are computed from a valid round.
@@ -525,6 +552,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				AceLog.Warning( $"AceCombatTool: round '{roundType}' not allowed for crate weapon '{crateWeaponId}'" );
 				return;
 			}
+			undoLabel = "Ammo box " + ( crateWeaponId ?? "?" ) + " " + ( roundType ?? "AP" );
 			loadout.ClampLengths( AceInfo.MaxTotalLengthForWeapon( crateWeaponId ) );
 			root = AceSpawner.NewRoot( "ACE Ammo Crate " + ( crateWeaponId ?? "?" ) + " " + ( roundType ?? "AP" ), tx.Position, tx.Rotation );
 			AceVisualBuild crateVisual = AceVisuals.BuildScalableCrateVisual( root, lx, wy, hz );
@@ -548,6 +576,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				AceLog.Warning( $"AceCombatTool: unknown missile '{missileId}'" );
 				return;
 			}
+			undoLabel = "Missile Rack " + spec.Id;
 			AceRackDef rackDef = AceRackDatabase.Find( spec.DefaultRack );
 			root = AceSpawner.NewRoot( "ACE Missile Rack " + spec.Id, tx.Position, tx.Rotation );
 			AceVisualBuild rackVisual = AceVisuals.BuildRackVisual( root, rackDef, spec );
@@ -580,8 +609,66 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		}
 
 		Track( root );
-		AddUndoObject( root, Name );
+		AddUndoObject( root, string.IsNullOrEmpty( undoLabel ) ? Name : undoLabel );
 		AceLog.Info( $"AceCombatTool: spawned '{root.Name}' category={result.Category} id={result.SpawnId} owner={( Rpc.Caller == null ? "null" : "caller" )} visual=[{visualSummary}]" );
+		FirePostToolAction( ToolInput.Primary );
+	}
+
+	/// <summary>
+	/// In-place crate reconfiguration (upstream acemenu LeftClick on an acf_ammo with
+	/// CanUpdate). Host-only; mirrors the Spawn RPC pattern and keeps the existing
+	/// crate entity, model and dimensions.
+	/// </summary>
+	[Rpc.Host( NetFlags.OwnerOnly )]
+	void UpdateCrate( GameObject crateGo, string crateWeaponId, string roundType, string loadoutText, string guidance, string fuse )
+	{
+		if ( !FireToolAction( ToolInput.Primary ) ) return;
+		if ( crateGo == null || !crateGo.IsValid() )
+		{
+			AceLog.Warning( "AceCombatTool: crate update needs a valid crate object" );
+			return;
+		}
+		AceAmmoCrate crate = crateGo.GetComponentInParent<AceAmmoCrate>( true );
+		if ( crate == null || !crate.IsValid() )
+		{
+			AceLog.Warning( "AceCombatTool: aimed object is not an ACE ammo crate" );
+			return;
+		}
+		if ( Rpc.Caller != null && !AceToolkit.CanEdit( crate.GameObject, Rpc.Caller ) )
+		{
+			AceLog.Warning( "AceCombatTool: crate update denied (no access)" );
+			return;
+		}
+
+		if ( !AceInfo.IsWeaponRoundAllowed( crateWeaponId, roundType ) )
+		{
+			AceLog.Warning( $"AceCombatTool: round '{roundType}' not allowed for crate weapon '{crateWeaponId}'" );
+			return;
+		}
+		AceDamageGunDefinition definition = AceInfo.DefinitionForWeapon( crateWeaponId );
+		if ( definition == null )
+		{
+			AceLog.Warning( $"AceCombatTool: unknown gun or missile '{crateWeaponId}' for crate update" );
+			return;
+		}
+
+		AceAmmoLoadout loadout = AceAmmoLoadout.Parse( loadoutText );
+		loadout.ClampLengths( AceInfo.MaxTotalLengthForWeapon( crateWeaponId ) );
+		AceDamageRoundData round = AceDamageRoundConverter.Convert( roundType, definition, loadout.ToInput() );
+		if ( round == null )
+		{
+			AceLog.Warning( $"AceCombatTool: round conversion failed for '{roundType}' ({crateWeaponId})" );
+			return;
+		}
+
+		string message;
+		bool updated = crate.UpdateConfiguration( crateWeaponId, roundType, definition, round, loadout, guidance, fuse, out message );
+		if ( !updated )
+		{
+			AceLog.Warning( "AceCombatTool: crate update failed: " + message );
+			return;
+		}
+		AceLog.Info( $"AceCombatTool: {message} [{crateWeaponId}/{roundType}]" );
 		FirePostToolAction( ToolInput.Primary );
 	}
 

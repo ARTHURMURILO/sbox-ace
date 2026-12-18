@@ -67,8 +67,25 @@ public sealed class AceInternalComponent : AceEntity
 	[Property, Title( "Auto-ignite on destroy" )]
 	public bool AutoIgniteOnDestroy { get; set; } = true;
 
+	/// <summary>Cook-off config hint: the source weapon is a machine gun (ACE IsMachineGunAmmo).</summary>
+	[Property, Title( "Cook-off machine gun" )]
+	public bool CookoffMachineGun { get; set; }
+
+	/// <summary>Cook-off config hint: the source weapon is a missile launcher (ACE IsMissileAmmo).</summary>
+	[Property, Title( "Cook-off missile" )]
+	public bool CookoffMissile { get; set; }
+
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
+
+	/// <summary>True while the timed cook-off pop sequence is running (host only).</summary>
+	public bool IsCookoffActive => _cookoffActive;
+
+	/// <summary>True after the cook-off finale explosion has run (host only).</summary>
+	public bool CookoffCompleted { get; private set; }
+
+	/// <summary>Pops executed so far in the current cook-off sequence (host only, for probes/HUD).</summary>
+	public int CookoffPops => _cookoffPopIndex;
 
 	Vector3 _worldSize;
 	float _burnTimeLeft;
@@ -202,7 +219,7 @@ public sealed class AceInternalComponent : AceEntity
 		AceDamageRandom rng = combat != null && combat.Random != null ? combat.Random : new AceDamageRandom();
 
 		AceAmmoCookoffConfig cfg = AceInternalDamageModel.ComputeCookoffConfig(
-			CookoffRoundVolume, CookoffAmmoCount, CookoffCapacity, severityFrac, false, false );
+			CookoffRoundVolume, CookoffAmmoCount, CookoffCapacity, severityFrac, CookoffMachineGun, CookoffMissile );
 		int popCount = cfg.MinRounds;
 		if ( cfg.MaxRounds > cfg.MinRounds )
 			popCount += (int)Math.Floor( rng.NextUnit() * (cfg.MaxRounds - cfg.MinRounds + 1) );
@@ -252,6 +269,7 @@ public sealed class AceInternalComponent : AceEntity
 	void ExecuteFinale()
 	{
 		_cookoffActive = false;
+		CookoffCompleted = true;
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		if ( combat != null )
 		{

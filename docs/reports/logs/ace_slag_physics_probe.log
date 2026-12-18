@@ -1,0 +1,238 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceSlagPhysicsProbe'], 'until': 'AceSlagPhysicsProbe\\] RESULT (PASS|FAIL)', 'wait': None, 'timeout': 600.0, 'grep': 'AceSlagPhysicsProbe', 'all': False, 'log': 'docs/reports/logs/ace_slag_physics_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': True, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=617177
+# probe-run: added ProbeRun_AceSlagPhysicsProbe (AceSlagPhysicsProbe) id=c7065df1-9cf8-4814-b4fb-d6b888e43b19
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 618462; play will load the modified scene
+# probe-run: play started; collecting console...
+14:10:35 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+14:10:37 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.014s)
+14:10:37 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+14:10:37 [Generic] Warn: Borealis.Vulkan: Frame 3209 took 1.8 s; at 1.0 s: frame thread outside the device for 1010 ms; Graphics reached 47261 of 47261 flushed (47261 submitted), Compute reached 2881 of 2881 flushed (2881 submitted); since the frame began 0 driver allocations and 0 frees, reserved 733 -> 733 MiB
+14:10:37 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+14:10:37 [Generic] Info: Gave back 378 MiB of the managed heap after a scene's load (1217 MiB committed, 129 ms)
+14:10:38 [Generic] Info: game.load success facepunch.sandbox 39347ms [start=0, teardown=8, reset=395, fetch=4, install=0, assemblies=63, resources=6209, fonts=22, scene=32643]
+14:10:38 [Generic] Info: 👋 Arthur has joined the game
+14:10:45 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+14:10:45 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+14:10:45 [Generic] Info: [AceSlagPhysicsProbe] begin (slag wreck physics: ground kill, mid-air kill, stack leftover, frozen prop)
+14:10:45 [Generic] Warn: Borealis.Vulkan: Frame 3231 took 7.5 s; at 4.0 s: frame thread outside the device for 4000 ms; Graphics reached 47688 of 47688 flushed (47688 submitted), Compute reached 2904 of 2904 flushed (2904 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1092 -> 1092 MiB
+14:10:45 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+14:10:45 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+14:10:45 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerA: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+14:10:45 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagContainerA' model=True size=(281.4,97.9,112.3) pos=(0,0,8300) mass=2200 armor=6.235 health=1
+14:10:45 [Generic] Info: [AceSlagPhysicsProbe] ok setup ground + gun + container A
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+14:10:46 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+14:10:46 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+14:10:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+14:10:46 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=23 segments=50 velocity=85.4 shards=24
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+14:10:46 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=24
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+14:10:46 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+14:10:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.64 pitch=1 delay=0.161s ok=True
+14:10:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.64 pitch=1 delay=0.161s ok=True
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+14:10:46 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+14:10:46 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+14:10:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.64 pitch=1 delay=0.161s ok=True
+14:10:47 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+14:10:47 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+14:10:47 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+14:10:47 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+14:10:47 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+14:10:47 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=32
+14:10:47 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+14:10:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:47 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+14:10:47 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+14:10:47 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+14:10:47 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+14:10:47 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+14:10:47 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+14:10:47 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+14:10:47 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+14:10:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:47 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+14:10:47 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] A settled at (2.8,2.9,8000) tick=9
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] cap summary: bodySleepingSet=True bodyMotionSet=True bodyGravitySet=True bodySleepSet=True flagsGet=True flagsSet=True
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] trace through 'A': hit=True object='AceSlagContainerA'
+14:10:48 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] A settled at (2.8,2.9,8000) tick=4
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] A moved 0in during the 1s capability window (physics must still collide)
+14:10:48 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=998
+14:10:48 [Generic] Info: [ACE] AceArmor 'AceSlagContainerA': KILLED by AP damage=81.631.
+14:10:48 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagContainerA' (radius=140.7in, renderers=1, physics kept, phases out).
+14:10:48 [Generic] Info: [ACE] AceArmor 'AceSlagContainerA': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+14:10:48 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=5.3 shards=24
+14:10:48 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagContainerA' mat=RHA angle=0.5 damage=81.631 overkill=146.807 loss=0.021 kill=True ricochet=False continue=True health=1 armour=3.1mm
+14:10:48 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] shot 'A' fired=True error='' outcome=penetrated impacts=1
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] begin track 'A' at (2.8,2.9,8000) colliders=1 shapes=10 compMotion=True compGravity=True
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] trace through 'A': hit=True object='AceSlagContainerA'
+14:10:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,2.9,8000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.18 delay=0.578s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerA' frame=1 pos=(2.77,2.94,8000.04) dz=0
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerA' frame=2 pos=(2.77,2.94,8000.04) dz=0
+14:10:48 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerA' frame=3 pos=(2.77,2.94,8000.04) dz=0
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerA' frame=4 pos=(2.77,2.94,8000.04) dz=0
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerA' frame=5 pos=(2.77,2.94,8000.04) dz=0
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerA' frame=6 pos=(2.77,2.94,8000.04) dz=0
+14:10:49 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] A t=0.2s pos=(2.8,2.9,8000) dz=0 vel=(-0,0,-0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] A t=0.4s pos=(2.8,2.9,8000) dz=0 vel=(-0,0,-0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:49 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.18 pitch=1 delay=0.578s ok=True
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] A t=0.6s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] A t=0.8s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:49 [Generic] Info: [AceSlagPhysicsProbe] A t=1.0s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] A t=1.2s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] A t=1.4s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] A t=1.6s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] A t=1.8s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] A t=2.0s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] ok A: resting container stayed put after the kill (no upward float, no freeze)
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerB: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+14:10:50 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagContainerB' model=True size=(281.4,97.9,112.3) pos=(0,1200,8700) mass=2200 armor=6.235 health=1
+14:10:51 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=997
+14:10:51 [Generic] Info: [ACE] AceArmor 'AceSlagContainerB': KILLED by AP damage=81.631.
+14:10:51 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagContainerB' (radius=140.7in, renderers=1, physics kept, phases out).
+14:10:51 [Generic] Info: [ACE] AceArmor 'AceSlagContainerB': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+14:10:51 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=5.3 shards=24
+14:10:51 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagContainerB' mat=RHA angle=0 damage=81.631 overkill=146.807 loss=0.021 kill=True ricochet=False continue=True health=1 armour=3.1mm
+14:10:51 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] shot 'B' fired=True error='' outcome=penetrated impacts=1
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] begin track 'B' at (0,1200,8625) colliders=1 shapes=10 compMotion=True compGravity=True
+14:10:51 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,1200,8631.9) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.17 delay=0.623s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerB' frame=1 pos=(0,1200,8623.41) dz=-1.591
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerB' frame=2 pos=(0,1200,8618.5) dz=-4.912
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerB' frame=3 pos=(0,1200,8614.3) dz=-4.194
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerB' frame=4 pos=(0,1200,8610.08) dz=-4.221
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerB' frame=5 pos=(0,1200,8605.67) dz=-4.415
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagContainerB' frame=6 pos=(0,1200,8601.23) dz=-4.443
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] B t=0.2s pos=(0,1200,8545.2) dz=-79.77 vel=(0,0,-520.5) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:51 [Generic] Info: [AceSlagPhysicsProbe] B t=0.4s pos=(0,1200,8419.4) dz=-125.85 vel=(0,0,-685.7) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:52 [Generic] Info: [AceSlagPhysicsProbe] B t=0.6s pos=(0,1200,8266) dz=-153.43 vel=(0,0,-849.6) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:52 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.17 pitch=1 delay=0.623s ok=True
+14:10:52 [Generic] Info: [AceSlagPhysicsProbe] B t=0.8s pos=(0,1200,8068.9) dz=-197.06 vel=(0,0,-1028.3) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:52 [Generic] Info: [AceSlagPhysicsProbe] B t=1.0s pos=(3.2,1196.7,8013) dz=-55.86 vel=(1.3,-2.6,103.4) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:52 [Generic] Info: [AceSlagPhysicsProbe] B t=1.2s pos=(5.9,1194.2,8019.2) dz=6.16 vel=(6.7,-6,-30.8) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:52 [Generic] Info: [AceSlagPhysicsProbe] B t=1.4s pos=(6,1197.2,8001.5) dz=-17.67 vel=(52.2,-12.7,-131.2) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] B t=1.6s pos=(6.3,1198.2,8000) dz=-1.49 vel=(-0.1,0.3,0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] B t=1.8s pos=(6.3,1198.2,8000) dz=-0 vel=(0,-0,-0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] B t=2.0s pos=(6.3,1198.2,8000) dz=0 vel=(0,-0,-0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] B summary: fell=625in maxUpStep=0 finalZ=8000
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] ok B: mid-air wreck fell under gravity without freezing
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackBottom: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagStackBottom' model=True size=(281.4,97.9,112.3) pos=(0,2400,8001) mass=2200 armor=6.235 health=1
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackTop: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagStackTop' model=True size=(281.4,97.9,112.3) pos=(0,2400,8143.3) mass=2200 armor=6.235 health=1
+14:10:53 [Generic] Info: [AceSlagPhysicsProbe] stack spawned, waiting to settle
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] stack settled: bottomZ=8000 topZ=8112.1
+14:10:58 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=996
+14:10:58 [Generic] Info: [ACE] AceArmor 'AceSlagStackBottom': KILLED by AP damage=81.631.
+14:10:58 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagStackBottom' (radius=140.7in, renderers=1, physics kept, phases out).
+14:10:58 [Generic] Info: [ACE] AceArmor 'AceSlagStackBottom': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+14:10:58 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=5.3 shards=24
+14:10:58 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagStackBottom' mat=RHA angle=0 damage=81.631 overkill=146.807 loss=0.021 kill=True ricochet=False continue=True health=1 armour=3.1mm
+14:10:58 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] shot 'stack bottom' fired=True error='' outcome=penetrated impacts=1
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] begin track 'C-bottom' at (0.1,2400,8000) colliders=1 shapes=10 compMotion=True compGravity=True
+14:10:58 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,2400,8000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.17 delay=0.591s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagStackBottom' frame=1 pos=(0.09,2400.02,8000.03) dz=0
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagStackBottom' frame=2 pos=(0.09,2400.02,8000.03) dz=0
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagStackBottom' frame=3 pos=(0.09,2400.02,8000.03) dz=0
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagStackBottom' frame=4 pos=(0.09,2400.02,8000.04) dz=0.001
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagStackBottom' frame=5 pos=(0.09,2400.02,8000.04) dz=0
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagStackBottom' frame=6 pos=(0.09,2400.02,8000.04) dz=0
+14:10:58 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.2s pos=(0.1,2400,8000) dz=0 vel=(-0,0,-0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:59 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.4s pos=(0.1,2400,8000) dz=-0 vel=(-0,0,-0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:59 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.17 pitch=1 delay=0.591s ok=True
+14:10:59 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.6s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:59 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.8s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:59 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.0s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:10:59 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.2s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:00 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.4s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:00 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.6s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:00 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.8s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:00 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.0s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:00 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.2s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:01 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.4s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=2200 colliders=1 scaleZ=1
+14:11:01 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.6s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=False bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.925
+14:11:01 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.8s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=False bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.841
+14:11:01 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.0s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.756
+14:11:01 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.2s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.676
+14:11:02 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.4s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.592
+14:11:02 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.6s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.508
+14:11:02 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.8s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.428
+14:11:02 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.0s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.343
+14:11:02 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.2s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.263
+14:11:03 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.4s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.179
+14:11:03 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.6s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.094
+14:11:03 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.8s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=0.01
+14:11:03 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=5.0s pos=(0.1,2400,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=False gravity=False compMotion=False compGravity=False shapes=0 mass=0 colliders=0 scaleZ=1
+14:11:03 [Generic] Info: [AceSlagPhysicsProbe] bottom wreck hidden: chunkActive=False tick=25 topZ=8000
+14:11:05 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+14:11:06 [Generic] Info: [AceSlagPhysicsProbe] after hide: topZ=8000 topDrop=112.11 topRise=0 restZ=8112.3 bottomShapes=0 bottomColliders=0
+14:11:06 [Generic] Info: [AceSlagPhysicsProbe] ok C: wreck phased out non-solid and the top container fell
+14:11:06 [Generic] Info: [AceSlagPhysicsProbe] AceSlagFrozen: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+14:11:06 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagFrozen' model=True size=(281.4,97.9,112.3) pos=(0,-1200,8600) mass=2200 armor=6.235 health=1
+14:11:07 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=995
+14:11:07 [Generic] Info: [ACE] AceArmor 'AceSlagFrozen': KILLED by AP damage=81.631.
+14:11:07 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagFrozen' (radius=140.7in, renderers=1, physics kept, phases out).
+14:11:07 [Generic] Info: [ACE] AceArmor 'AceSlagFrozen': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+14:11:07 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=5.3 shards=24
+14:11:07 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagFrozen' mat=RHA angle=0 damage=81.631 overkill=146.807 loss=0.021 kill=True ricochet=False continue=True health=1 armour=3.1mm
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] shot 'frozen' fired=True error='' outcome=penetrated impacts=1
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] begin track 'D' at (0,-1200,8531.9) colliders=1 shapes=10 compMotion=True compGravity=True
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] D after kill: compMotion=True compGravity=True pbMotion=True pbGravity=True pbSleep=False mass=129396.2 shapes=10 colliders=1
+14:11:07 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,-1200,8533) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.16 delay=0.629s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagFrozen' frame=1 pos=(0,-1200,8531.79) dz=-0.15
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagFrozen' frame=2 pos=(0,-1200,8531.56) dz=-0.223
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagFrozen' frame=3 pos=(0,-1200,8531.27) dz=-0.295
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagFrozen' frame=4 pos=(0,-1200,8530.82) dz=-0.45
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagFrozen' frame=5 pos=(0,-1200,8530.33) dz=-0.486
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagFrozen' frame=6 pos=(0,-1200,8529.66) dz=-0.674
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] D t=0.2s pos=(0,-1200,8513.9) dz=-18.04 vel=(0,0,-187) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] D t=0.4s pos=(0,-1200,8458) dz=-55.88 vel=(0,0,-357) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:07 [Generic] Info: [AceSlagPhysicsProbe] D t=0.6s pos=(0,-1200,8370.1) dz=-87.89 vel=(0,0,-527) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:08 [Generic] Info: [AceSlagPhysicsProbe] D t=0.8s pos=(0,-1200,8248.2) dz=-121.89 vel=(0,0,-697) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:08 [Generic] Info: [AceSlagPhysicsProbe] D t=1.0s pos=(0,-1200,8082.7) dz=-165.56 vel=(0,0,-884) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:08 [Generic] Info: [AceSlagPhysicsProbe] D t=1.2s pos=(1.2,-1199.7,8007.5) dz=-75.14 vel=(1,17.7,50.7) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:08 [Generic] Info: [AceSlagPhysicsProbe] D t=1.4s pos=(3.1,-1197.3,8004.8) dz=-2.73 vel=(23.9,3.1,-73.6) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:08 [Generic] Info: [AceSlagPhysicsProbe] D t=1.6s pos=(3.2,-1196.8,8000) dz=-4.77 vel=(0,0,0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] D t=1.8s pos=(3.2,-1196.8,8000) dz=-0 vel=(-0,0,0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] D t=2.0s pos=(3.2,-1196.8,8000) dz=0 vel=(0,0,0) sleep=True bodyMotion=True gravity=True compMotion=True compGravity=True shapes=10 mass=129396.2 colliders=1 scaleZ=1
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] ok D: killed frozen prop became mobile and fell
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] AceSlagSameTick: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagSameTick' model=True size=(281.4,97.9,112.3) pos=(0,-2400,8700) mass=2200 armor=6.235 health=1
+14:11:09 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=994
+14:11:09 [Generic] Info: [ACE] AceArmor 'AceSlagSameTick': KILLED by AP damage=81.631.
+14:11:09 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagSameTick' (radius=140.7in, renderers=1, physics kept, phases out).
+14:11:09 [Generic] Info: [ACE] AceArmor 'AceSlagSameTick': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+14:11:09 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=10.6 shards=24
+14:11:09 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagSameTick' mat=RHA angle=0 damage=81.631 overkill=143.691 loss=0.042 kill=True ricochet=False continue=True health=1 armour=6.2mm
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] shot 'E same-tick' fired=True error='' outcome=penetrated impacts=1
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] begin track 'E' at (0,-2400,8700) colliders=1 shapes=10 compMotion=True compGravity=True
+14:11:09 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,-2400,8700) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=far vol=0.15 delay=0.666s event='sounds/ace_weapons/multi_sound/content/100/far.sound'
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagSameTick' frame=1 pos=(0,-2400,8700) dz=0
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagSameTick' frame=2 pos=(-65.99,-2421.35,8752.27) dz=52.272
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagSameTick' frame=3 pos=(-136.99,-2444.33,8808.52) dz=56.251
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagSameTick' frame=4 pos=(-136.99,-2444.33,8808.52) dz=0
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagSameTick' frame=5 pos=(-136.99,-2444.33,8808.52) dz=0
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] fast 'AceSlagSameTick' frame=6 pos=(-136.99,-2444.33,8808.52) dz=0
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] E t=0.2s pos=(-137,-2444.3,8808.5) dz=108.52 vel=(0,0,0) sleep=False bodyMotion=True gravity=True compMotion=True compGravity=True shapes=0 mass=0 colliders=0 scaleZ=1
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] E summary: maxUpStep=108.52 sawFall=False sleepAir=False motionOff=False finalZ=8808.5
+14:11:09 [Generic] Info: [AceSlagPhysicsProbe] RESULT PASS (no upward float, no mid-air freeze, no invisible solid wreck, frozen prop falls)
+# probe-run: marker matched (/AceSlagPhysicsProbe\] RESULT (PASS|FAIL)/): 14:11:09 [Generic] Info: [AceSlagPhysicsProbe] RESULT PASS (no upward float, no mid-air freeze, no invisible solid wreck, frozen prop falls); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceSlagPhysicsProbe (Deleted 'ProbeRun_AceSlagPhysicsProbe')
+14:11:25 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 130.7s, editor-ready 2.2s, relaunch+play-start 76.9s, setup 0.0s, wait 38.4s, ui 1.9s, stop+cleanup 11.2s
+# probe-run: RESULT OK (exit 0)

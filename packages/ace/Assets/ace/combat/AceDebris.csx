@@ -1,7 +1,7 @@
 // Kill wreck ("slag") presentation. ACE GMod replaces a killed prop with ONE
 // same-model ace_debris body (30 s lifetime, parent velocity + impulse). This port
-// keeps the killed prop itself as the wreck: its colliders are already disabled by
-// the kill path, so the slag is the same model, non-solid, tinted dark and hidden
+// keeps the killed prop itself as the wreck (dupe/sync safety): the same model is
+// tinted dark, its physics body is woken so it falls and settles, and it is hidden
 // again after the ACE debris lifetime. Flying debris is left to the explosion
 // prefab's particles instead of spawning cube chunks (the old divergence).
 using System;
@@ -24,6 +24,7 @@ public sealed class AceDebrisChunk : Component
 	float _age;
 	Vector3 _startScale;
 	bool _captured;
+	bool _physicsFrozen;
 
 	protected override void OnUpdate()
 	{
@@ -36,7 +37,11 @@ public sealed class AceDebrisChunk : Component
 		float remaining = LifetimeSeconds - _age;
 		if ( remaining > 0f && PhaseOutSeconds > 0.01f && remaining < PhaseOutSeconds )
 		{
-			// Phase out: shrink toward nothing instead of popping off.
+			// Phase out: stop being solid and stop simulating BEFORE shrinking. Scaling
+			// a live physics body rebuilds its shapes every frame (mass and velocity go
+			// wild) and a scaled-down solid can still hold other props up, so freeze the
+			// wreck first and let the shrink be purely visual.
+			FreezeWreckPhysics();
 			float frac = Math.Clamp( remaining / PhaseOutSeconds, 0.01f, 1f );
 			GameObject.WorldScale = _startScale * frac;
 			return;
@@ -44,6 +49,9 @@ public sealed class AceDebrisChunk : Component
 		if ( remaining > 0f ) return;
 		if ( HideAtEnd )
 		{
+			// Restore scale only after physics is gone, otherwise the collider pops back
+			// to full size and anything resting on the wreck gets lifted.
+			FreezeWreckPhysics();
 			GameObject.WorldScale = _startScale;
 			foreach ( ModelRenderer renderer in GameObject.GetComponentsInChildren<ModelRenderer>( true ) )
 			{
@@ -53,6 +61,30 @@ public sealed class AceDebrisChunk : Component
 			return;
 		}
 		GameObject.Destroy();
+	}
+
+	/// <summary>
+	/// Takes the wreck out of the physics world for the rest of its life: colliders off
+	/// (no invisible solid leftover, nothing resting on a ghost) and the body frozen so
+	/// the phase-out scale cannot rebuild shapes or fling it.
+	/// </summary>
+	void FreezeWreckPhysics()
+	{
+		if ( _physicsFrozen ) return;
+		_physicsFrozen = true;
+
+		// Freeze the body first (it still has shapes), then take the colliders away.
+		Rigidbody body = AceDebris.FindBody( GameObject );
+		if ( body != null )
+		{
+			body.MotionEnabled = false;
+			body.Gravity = false;
+		}
+
+		foreach ( Collider collider in GameObject.GetComponentsInChildren<Collider>( true ) )
+		{
+			if ( collider != null ) collider.Enabled = false;
+		}
 	}
 }
 
@@ -68,9 +100,9 @@ public static class AceDebris
 	public static readonly Color SlagTint = new Color( 0.22f, 0.2f, 0.18f, 1f );
 
 	/// <summary>
-	/// Turns a killed armor part into a non-solid slag wreck (same model, dark tint,
-	/// ACE debris lifetime) and returns 1 when a wreck was made, 0 otherwise.
-	/// ERA (explosive-material) parts never leave a wreck (ACE rule).
+	/// Turns a killed armor part into a dark slag wreck (same model, ACE debris
+	/// lifetime, physics woken so it falls) and returns 1 when a wreck was made, 0
+	/// otherwise. ERA (explosive-material) parts never leave a wreck (ACE rule).
 	/// </summary>
 	public static int SpawnSlagForArmor( AceArmor armor, Vector3 hitDirection, AceDamageRandom rng )
 	{
@@ -107,11 +139,29 @@ public static class AceDebris
 		{
 			if ( collider != null ) collider.Enabled = true;
 		}
-		Rigidbody body = armor.GameObject.GetComponent<Rigidbody>();
+		Rigidbody body = FindBody( armor.GameObject );
 		if ( body != null )
 		{
 			body.MotionEnabled = true;
 			body.Gravity = true;
+			try
+			{
+				// The component flags alone can leave the actual body keyframed (mass 0,
+				// shapes present, asleep), which makes the wreck hang in mid-air. These
+				// direct setters were verified to execute in a Breen script module in the
+				// dev editor; the try/catch is a guard for future engine API changes.
+				if ( body.PhysicsBody.IsValid() )
+				{
+					body.PhysicsBody.MotionEnabled = true;
+					body.PhysicsBody.GravityEnabled = true;
+					body.PhysicsBody.Sleeping = false;
+					body.Sleeping = false;
+				}
+			}
+			catch ( Exception ex )
+			{
+				AceLog.Warning( $"AceDebris: could not wake wreck body for '{armor.GameObject.Name}': {ex.Message}" );
+			}
 		}
 
 		AceDebrisChunk slag = armor.GameObject.AddComponent<AceDebrisChunk>();
@@ -124,6 +174,20 @@ public static class AceDebris
 
 		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, physics kept, phases out)." );
 		return 1;
+	}
+
+	/// <summary>
+	/// The physics body that owns a wreck: the prop root normally, but a component or
+	/// child hierarchy can put the Rigidbody above or below the armor object.
+	/// </summary>
+	public static Rigidbody FindBody( GameObject go )
+	{
+		if ( go == null || !go.IsValid() ) return null;
+		Rigidbody body = go.GetComponent<Rigidbody>();
+		if ( body != null ) return body;
+		body = go.GetComponentInParent<Rigidbody>( true );
+		if ( body != null ) return body;
+		return go.GetComponentInChildren<Rigidbody>( true );
 	}
 
 	static Vector3 GetWorldSize( GameObject go )

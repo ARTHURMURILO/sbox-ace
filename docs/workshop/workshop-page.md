@@ -23,6 +23,21 @@ Both use the ACE Workshop icon with the red UNOFFICIAL pill and the amber EARLY 
 - **Addon types:** pick whatever Sandbox offers that fits (Tools, Weapons, Building), or leave empty if the list is not shown.
 - **Change log:** the v0.1.0 text below.
 
+## Change log (v0.2 update, next upload)
+
+```
+v0.2.0 - Combat feedback and polish update
+- Bullet holes scaled by shell caliber, impact sparks, visible red-hot spall and explosion shrapnel.
+- Penetrating shells keep flying after punching armor or world objects, leaving marks on every plate they pass through.
+- Short tracer light and glow halo behind flying shells.
+- Sonic crack and incoming-shell whistle when rounds pass near you, with a lesser crack for shrapnel.
+- Ammo crates now cook off when destroyed, and can be reconfigured in place with the ACE Menu tool (weapon, round, loadout) without replacing the crate.
+- Fixed: slagged props no longer float up or freeze in mid-air.
+- Fixed: undo toasts now name the gun, ammo box or missile rack instead of "Undo ACE Menu".
+- Raised penetration and spall limits: up to 64 impacts per shot, 128 spall fragments with 250 segments each.
+- Still early alpha: no vehicles, no infantry weapons, some round and guidance types missing.
+```
+
 ## Change log (first upload)
 
 ```
@@ -44,13 +59,14 @@ This is an unofficial, fan-made port of ACE (Armored Combat Extended) for Garry'
 All models, textures, sounds and gameplay ideas come from ACE by Mr Marty and the ACE Project Team (MIT license). This project only brings them to S&box. It is not affiliated with or endorsed by the ACE Project Team or Facepunch Studios.
 
 WHAT WORKS RIGHT NOW
-- Armor and ballistics: ACE penetration, ricochet, spall and HE math; 13 of 23 round types (AP, APHE, HE, HEAT, HESH, APFSDS, HVAP, HP and more); RHA armor on plain props; world penetration; player hits, including HE blast and fragment damage to players.
-- Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds, reload / ROF / heat, howitzer shoot and close animation.
-- Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE.
+- Armor and ballistics: ACE penetration, ricochet, spall and HE math; 13 of 23 round types (AP, APHE, HE, HEAT, HESH, APFSDS, HVAP, HP and more); RHA armor on plain props; world penetration; player hits, including HE blast and fragment damage to players. Caliber-scaled impact marks with sparks, visible red-hot spall and explosion shrapnel.
+- Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds with a short tracer light and glow halo, reload / ROF / heat, howitzer shoot and close animation. A penetrating shell keeps flying to later plates as a visual continuation after its first impact.
+- Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
 - ACE Menu and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
 - Wirebox (BETA) inputs and outputs, Pips signals, AD3 dupe support.
-- Explosives with timed cook-off, internal damage and debris.
+- Explosives with timed cook-off, internal damage and debris; slagged props fall, settle and phase out.
+- Sonic-crack and incoming-shell pass-by audio near the listener, including a lesser crack for shrapnel.
 
 NOT HERE YET
 - No vehicles or mobility: no engines, gearboxes, fuel, wheels, tracks or crew seats.
@@ -71,8 +87,9 @@ HOW TO USE
 6. ACE Armor Properties: LMB applies armor material, thickness and ductility to the aimed prop, RMB reads its settings, R cycles material.
 
 KNOWN LIMITS
-- Shots resolve at first impact: multi-plate penetration, APHE fuse travel and HEAT slug flight happen when the shell arrives, not as separate animations.
-- Client shell visuals are predicted from synced data. Two-client HUD and tracer sync are not verified yet.
+- Shots resolve at first impact: multi-plate penetration, APHE fuse travel and HEAT slug flight are applied when the shell arrives. The shell's continuation to later plates and their impact marks are replayed afterward as a visual catch-up.
+- Client shell visuals are predicted from synced data. Continuation replay sync and two-client HUD/tracer sync are not verified yet.
+- Impact marks are procedural scorch/hole discs, not textured decals; marks and shrapnel are local-only visuals.
 - A few missile rack models fall back to a cube.
 - Expect bugs, missing content and rough edges. This is an early build.
 

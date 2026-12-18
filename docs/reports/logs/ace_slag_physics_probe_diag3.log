@@ -1,0 +1,329 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceSlagPhysicsProbe'], 'until': 'AceSlagPhysicsProbe\\] RESULT (PASS|FAIL)', 'wait': None, 'timeout': 600.0, 'grep': 'AceSlagPhysicsProbe', 'all': False, 'log': 'docs/reports/logs/ace_slag_physics_probe_diag3.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': True, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=586531
+# probe-run: added ProbeRun_AceSlagPhysicsProbe (AceSlagPhysicsProbe) id=58b30d71-e9d3-43a6-9e45-0a6034bb9f5f
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 587823; play will load the modified scene
+# probe-run: play started; collecting console...
+13:16:06 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+13:16:07 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.011s)
+13:16:07 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+13:16:07 [Generic] Warn: Borealis.Vulkan: Frame 1803 took 1.6 s; at 1.0 s: frame thread outside the device for 1005 ms; Graphics reached 24453 of 24453 flushed (24453 submitted), Compute reached 1478 of 1478 flushed (1478 submitted); since the frame began 0 driver allocations and 0 frees, reserved 750 -> 750 MiB
+13:16:07 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+13:16:08 [Generic] Info: Gave back 378 MiB of the managed heap after a scene's load (1207 MiB committed, 106 ms)
+13:16:08 [Generic] Info: game.load success facepunch.sandbox 38824ms [start=0, teardown=8, reset=381, fetch=3, install=0, assemblies=83, resources=5378, fonts=20, scene=32948]
+13:16:08 [Generic] Info: 👋 Arthur has joined the game
+13:16:14 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+13:16:14 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+13:16:14 [Generic] Info: [AceSlagPhysicsProbe] begin (slag wreck physics: ground kill, mid-air kill, stack leftover, frozen prop)
+13:16:14 [Generic] Warn: Borealis.Vulkan: Frame 1817 took 6.2 s; at 4.0 s: frame thread outside the device for 3999 ms; Graphics reached 24735 of 24735 flushed (24735 submitted), Compute reached 1493 of 1493 flushed (1493 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1212 -> 1212 MiB
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1233 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].ContraptionCreated
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1233 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].ContraptionRemoved
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1239 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].ContraptionMerged
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1239 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].ContraptionSplit
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1245 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].PartAdded
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1245 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].PartRemoved
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1226 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].EntityAdded
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1226 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].EntityRemoved
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method104 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method106 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method108 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method110 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method112 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method104 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method106 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method139 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method141 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method108 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method110 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method143 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:15 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method112 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].disposables[].action.entry.action.Locals[].Value
+13:16:22 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+13:16:22 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+13:16:22 [engine/ResourceSystem] Warn: Error loading resource file "models/rust_props/shipping_containers/shipping_container_900_a.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+13:16:22 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerA: model candidate 'models/rust_props/shipping_containers/shipping_container_900_a.vmdl' ok=False
+13:16:22 [engine/ResourceSystem] Warn: Error loading resource file "models/dev/shippingcontainer/shipping_container_closed_dev.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+13:16:22 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerA: model candidate 'models/dev/shippingcontainer/shipping_container_closed_dev.vmdl' ok=False
+13:16:23 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerA: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+13:16:23 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagContainerA' model=True size=(281.4,97.9,112.3) pos=(0,0,8300) frozen=False mass=2200 armor=6.235 health=1
+13:16:23 [Generic] Info: [AceSlagPhysicsProbe] ok setup ground + gun + container A
+13:16:23 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1: test contraption created count 0, expected 1
+13:16:23 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1: test part-added count 0, expected 4
+13:16:23 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1 cycle: created callbacks 0, expected 1
+13:16:23 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1 cycle: part-added callbacks 0, expected 4
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+13:16:23 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+13:16:23 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+13:16:23 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:23 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.158s ok=True
+13:16:23 [Generic] Warn: Borealis.Vulkan: Frame 1819 took 8.5 s; at 8.0 s: frame thread outside the device for 8019 ms; Graphics reached 24762 of 24762 flushed (24763 submitted), Compute reached 1495 of 1495 flushed (1495 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1253 -> 1253 MiB; image 2 acquired 8019 ms ago, given back, not submitted for yet
+13:16:23 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1 cycle: unexpected topology callbacks
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+13:16:23 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=21 segments=50 velocity=85.4 shards=24
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:16:23 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=24
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+13:16:23 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+13:16:23 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:23 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.158s ok=True
+13:16:23 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1 link disable: removing one side of a cycle must not split or emit callbacks
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+13:16:23 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+13:16:23 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+13:16:23 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.158s ok=True
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1 isolate: test part-removed callbacks 0, expected 1
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 1 isolate: created callbacks 0, expected 1
+13:16:24 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+13:16:24 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+13:16:24 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+13:16:24 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+13:16:24 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+13:16:24 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=32
+13:16:24 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+13:16:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:24 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+13:16:24 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+13:16:24 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+13:16:24 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+13:16:24 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (non-solid wreck; explosion particles carry the flying debris).
+13:16:24 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+13:16:24 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+13:16:24 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+13:16:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:24 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 2 split: split callbacks 0, expected 1
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 2 split: created callbacks 0, expected 1 (new contraption)
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 2 split: part-added callbacks 0, expected 2
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 2 split: part-removed callbacks 0, expected 2
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 2 split: split callback original count 0, expected 3
+13:16:24 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 2 split: split callback new count 0, expected 2
+13:16:24 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3: created callbacks 0, expected 2
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3: part-added callbacks 0, expected 5
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] A settled at (2.8,2.9,8000) vel=0.01 tick=9
+13:16:25 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=998
+13:16:25 [Generic] Info: [ACE] AceArmor 'AceSlagContainerA': KILLED by AP damage=81.631.
+13:16:25 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagContainerA' (radius=140.7in, renderers=1, physics kept, phases out).
+13:16:25 [Generic] Info: [ACE] AceArmor 'AceSlagContainerA': APKill slag wrecks=1 (non-solid wreck; explosion particles carry the flying debris).
+13:16:25 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=5.3 shards=24
+13:16:25 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagContainerA' mat=RHA angle=0.5 damage=81.631 overkill=146.807 loss=0.021 kill=True ricochet=False continue=True health=1 armour=3.1mm
+13:16:25 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] shot 'A' fired=True error='' outcome=penetrated impacts=1
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] begin track 'AceSlagContainerA' at (2.8,2.9,8000) motion=True gravity=True sleeping=False
+13:16:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,2.9,8000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.18 delay=0.575s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3 merge: merged callbacks 0, expected 1
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3 merge: created callbacks 0, expected 2 (no new contraption on merge)
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3 merge: part-added callbacks 0, expected 7 (2 moved parts)
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3 merge: absorbed count 0, expected 2
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 3 merge: survivor count in callback was 0, expected 5 (all moved parts already added)
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] A t=0.2s pos=(2.8,2.9,8000) dz=0 vel=(-0,0,-0) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:25 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] A t=0.4s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.18 pitch=1 delay=0.575s ok=True
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] A t=0.6s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 4 weld: created callbacks 0, expected 1
+13:16:25 [Generic] Warn: [ACE] AceContraptionSelfTest: FAIL scenario 4 weld: part-added callbacks 0, expected 2
+13:16:25 [Generic] Info: [AceSlagPhysicsProbe] A t=0.8s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:26 [Generic] Error: [ACE] AceContraptionSelfTest: FAILED with 23 failed check(s)
+    at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+    at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+    at System.Reflection.MethodInvoker.InvokeImpl(Object obj, Object arg1, Object arg2, Object arg3, Object arg4)
+13:16:26 [Generic] Info: [AceSlagPhysicsProbe] A t=1.0s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:26 [Generic] Info: [AceSlagPhysicsProbe] A t=1.2s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:26 [Generic] Info: [AceSlagPhysicsProbe] A t=1.4s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:26 [Generic] Info: [AceSlagPhysicsProbe] A t=1.6s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:26 [Generic] Info: [AceSlagPhysicsProbe] A t=1.8s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:27 [Generic] Info: [AceSlagPhysicsProbe] A t=2.0s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:27 [Generic] Info: [AceSlagPhysicsProbe] A t=2.2s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:27 [Generic] Info: [AceSlagPhysicsProbe] A t=2.4s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:27 [Generic] Info: [AceSlagPhysicsProbe] A t=2.6s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:27 [Generic] Info: [AceSlagPhysicsProbe] A t=2.8s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:28 [Generic] Info: [AceSlagPhysicsProbe] A t=3.0s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:28 [Generic] Info: [AceSlagPhysicsProbe] A t=3.2s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:28 [Generic] Info: [AceSlagPhysicsProbe] A t=3.4s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:28 [Generic] Info: [AceSlagPhysicsProbe] A t=3.6s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:28 [Generic] Info: [AceSlagPhysicsProbe] A t=3.8s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] A t=4.0s pos=(2.8,2.9,8000) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] ok A: resting container stayed put after the kill (no upward float, no freeze)
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerB: model candidate 'models/rust_props/shipping_containers/shipping_container_900_a.vmdl' ok=False
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerB: model candidate 'models/dev/shippingcontainer/shipping_container_closed_dev.vmdl' ok=False
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] AceSlagContainerB: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagContainerB' model=True size=(281.4,97.9,112.3) pos=(0,1500,8700) frozen=False mass=2200 armor=6.235 health=1
+13:16:29 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=997
+13:16:29 [Generic] Info: [ACE] AceArmor 'AceSlagContainerB': KILLED by AP damage=81.631.
+13:16:29 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagContainerB' (radius=140.7in, renderers=1, physics kept, phases out).
+13:16:29 [Generic] Info: [ACE] AceArmor 'AceSlagContainerB': APKill slag wrecks=1 (non-solid wreck; explosion particles carry the flying debris).
+13:16:29 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=10.6 shards=24
+13:16:29 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagContainerB' mat=RHA angle=0 damage=81.631 overkill=143.691 loss=0.042 kill=True ricochet=False continue=True health=1 armour=6.2mm
+13:16:29 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] shot 'B' fired=True error='' outcome=penetrated impacts=1
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] begin track 'AceSlagContainerB' at (0,1500,8700) motion=True gravity=True sleeping=False
+13:16:29 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,1500,8700) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.16 delay=0.628s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] B t=0.2s pos=(-137,1455.7,8808.5) dz=108.52 vel=(0,0,0) sleep=False motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] B t=0.4s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=False motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] B t=0.6s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:29 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.16 pitch=1 delay=0.628s ok=True
+13:16:29 [Generic] Info: [AceSlagPhysicsProbe] B t=0.8s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:30 [Generic] Info: [AceSlagPhysicsProbe] B t=1.0s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:30 [Generic] Info: [AceSlagPhysicsProbe] B t=1.2s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:30 [Generic] Info: [AceSlagPhysicsProbe] B t=1.4s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:30 [Generic] Info: [AceSlagPhysicsProbe] B t=1.6s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:31 [Generic] Info: [AceSlagPhysicsProbe] B t=1.8s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:31 [Generic] Info: [AceSlagPhysicsProbe] B t=2.0s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:31 [Generic] Info: [AceSlagPhysicsProbe] B t=2.2s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:31 [Generic] Info: [AceSlagPhysicsProbe] B t=2.4s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:31 [Generic] Info: [AceSlagPhysicsProbe] B t=2.6s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:32 [Generic] Info: [AceSlagPhysicsProbe] B t=2.8s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:32 [Generic] Info: [AceSlagPhysicsProbe] B t=3.0s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:32 [Generic] Info: [AceSlagPhysicsProbe] B t=3.2s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:32 [Generic] Info: [AceSlagPhysicsProbe] B t=3.4s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:32 [Generic] Info: [AceSlagPhysicsProbe] B t=3.6s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] B t=3.8s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] B t=4.0s pos=(-137,1455.7,8808.5) dz=0 vel=(0,0,0) sleep=True motion=True gravity=True shapes=0 mass=0 bodyEnabled=True colliders=0 scaleZ=1
+13:16:33 [Generic] Warn: [AceSlagPhysicsProbe] FAIL B did not fall after being killed in mid-air
+13:16:33 [Generic] Warn: [AceSlagPhysicsProbe] FAIL B popped up by 108.52in after the kill
+13:16:33 [Generic] Warn: [AceSlagPhysicsProbe] FAIL B slept in mid-air after the kill (frozen)
+13:16:33 [Generic] Warn: [AceSlagPhysicsProbe] FAIL B only fell 0in in 4.0s
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] B summary: fell=0in maxUpStep=108.52 finalZ=8808.5
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackBottom: model candidate 'models/rust_props/shipping_containers/shipping_container_900_a.vmdl' ok=False
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackBottom: model candidate 'models/dev/shippingcontainer/shipping_container_closed_dev.vmdl' ok=False
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackBottom: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagStackBottom' model=True size=(281.4,97.9,112.3) pos=(0,3000,8057.1) frozen=False mass=2200 armor=6.235 health=1
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackTop: model candidate 'models/rust_props/shipping_containers/shipping_container_900_a.vmdl' ok=False
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackTop: model candidate 'models/dev/shippingcontainer/shipping_container_closed_dev.vmdl' ok=False
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] AceSlagStackTop: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagStackTop' model=True size=(281.4,97.9,112.3) pos=(0,3000,8209.4) frozen=False mass=2200 armor=6.235 health=1
+13:16:33 [Generic] Info: [AceSlagPhysicsProbe] stack spawned, waiting to settle
+13:16:38 [Generic] Info: [AceSlagPhysicsProbe] stack settled: bottomZ=3490.4 topZ=3076.9
+13:16:38 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=996
+13:16:38 [Generic] Info: [ACE] AceArmor 'AceSlagStackBottom': KILLED by AP damage=81.631.
+13:16:38 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceSlagStackBottom' (radius=140.7in, renderers=1, physics kept, phases out).
+13:16:38 [Generic] Info: [ACE] AceArmor 'AceSlagStackBottom': APKill slag wrecks=1 (non-solid wreck; explosion particles carry the flying debris).
+13:16:38 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=5.3 shards=24
+13:16:38 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceSlagStackBottom' mat=RHA angle=0.2 damage=81.631 overkill=146.807 loss=0.021 kill=True ricochet=False continue=True health=1 armour=3.1mm
+13:16:38 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+13:16:38 [Generic] Info: [AceSlagPhysicsProbe] shot 'stack bottom' fired=True error='' outcome=penetrated impacts=1
+13:16:38 [Generic] Info: [AceSlagPhysicsProbe] begin track 'AceSlagStackBottom' at (0,3227.2,3460.9) motion=True gravity=True sleeping=False
+13:16:38 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,3227.3,3490.4) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.32 delay=0.325s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:16:38 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.2s pos=(-0,3260.1,2930.7) dz=-530.2 vel=(-0.4,223.2,-2841.2) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:38 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.32 pitch=1 delay=0.325s ok=True
+13:16:38 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.4s pos=(-0.1,3299.1,2328.8) dz=-601.97 vel=(-0.4,221.3,-3002.5) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:38 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.6s pos=(-0.1,3339.7,1729.6) dz=-599.19 vel=(-0.4,219.5,-3147.9) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:39 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=0.8s pos=(-0.2,3386.2,1065.7) dz=-663.89 vel=(-0.4,217.8,-3292.1) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:39 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.0s pos=(-0.3,3436,368.7) dz=-697.01 vel=(-0.4,215.8,-3449.5) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:39 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.2s pos=(4.2,3401.5,57.4) dz=-311.3 vel=(-75.9,-547.2,262.3) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:39 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.4s pos=(2.1,3351.4,63.8) dz=6.41 vel=(-63.3,-500.1,167.2) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:40 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.6s pos=(-29.4,3300.9,120) dz=56.21 vel=(-62.8,-495.7,-20.4) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:40 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=1.8s pos=(-51.8,3202.2,184.8) dz=64.82 vel=(24.6,-376.9,113.2) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:40 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.0s pos=(-28.4,3095.7,183.6) dz=-1.2 vel=(20.6,-434.7,-208.5) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:40 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.2s pos=(-14.3,2991.6,142.4) dz=-41.21 vel=(-90,-386.3,-135.4) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:40 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.4s pos=(-59.2,2900.7,121.7) dz=-20.75 vel=(16.4,-397.2,-106.9) sleep=False motion=True gravity=True shapes=10 mass=2200 bodyEnabled=True colliders=1 scaleZ=1
+13:16:41 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.6s pos=(-72.1,2819.3,88.3) dz=-33.34 vel=(-41.5,-312.6,-140.9) sleep=False motion=True gravity=True shapes=10 mass=102828.7 bodyEnabled=True colliders=1 scaleZ=0.926
+13:16:41 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=2.8s pos=(-84.3,2767,41.3) dz=-46.99 vel=(-39,-145.8,13.3) sleep=False motion=True gravity=True shapes=10 mass=77190.9 bodyEnabled=True colliders=1 scaleZ=0.842
+13:16:41 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.0s pos=(-89.4,2743.6,36.4) dz=-4.94 vel=(-2,-28.5,31.6) sleep=False motion=True gravity=True shapes=10 mass=56214.2 bodyEnabled=True colliders=1 scaleZ=0.757
+13:16:41 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.2s pos=(-89.9,2739.6,32.2) dz=-4.14 vel=(1.8,-2.7,15.8) sleep=False motion=True gravity=True shapes=10 mass=40216 bodyEnabled=True colliders=1 scaleZ=0.677
+13:16:41 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.4s pos=(-90.2,2740.1,28.3) dz=-3.9 vel=(-3.8,-8.1,-20.3) sleep=False motion=True gravity=True shapes=10 mass=26972.4 bodyEnabled=True colliders=1 scaleZ=0.593
+13:16:42 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.6s pos=(-90.1,2740,24.8) dz=-3.51 vel=(-2,0.5,-27.3) sleep=False motion=True gravity=True shapes=10 mass=17461.4 bodyEnabled=True colliders=1 scaleZ=0.513
+13:16:42 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=3.8s pos=(-90.8,2740,20.3) dz=-4.51 vel=(-4.9,-0,-36.1) sleep=False motion=True gravity=True shapes=10 mass=10179.3 bodyEnabled=True colliders=1 scaleZ=0.428
+13:16:42 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.0s pos=(-90.7,2740.1,16.4) dz=-3.97 vel=(-0.1,1.2,5.3) sleep=False motion=True gravity=True shapes=10 mass=5475.9 bodyEnabled=True colliders=1 scaleZ=0.348
+13:16:42 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.2s pos=(-90.9,2740.1,12.2) dz=-4.16 vel=(2.5,-0.2,2.1) sleep=False motion=True gravity=True shapes=10 mass=2381.8 bodyEnabled=True colliders=1 scaleZ=0.264
+13:16:42 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.4s pos=(-90.6,2740.2,8.4) dz=-3.84 vel=(3,1.1,-4.7) sleep=False motion=True gravity=True shapes=10 mass=806.5 bodyEnabled=True colliders=1 scaleZ=0.184
+13:16:43 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.6s pos=(-90.7,2740.4,4.5) dz=-3.89 vel=(0.2,2.6,1.4) sleep=False motion=True gravity=True shapes=10 mass=145.7 bodyEnabled=True colliders=1 scaleZ=0.104
+13:16:43 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=4.8s pos=(-90.8,2740.4,0.6) dz=-3.88 vel=(-0.8,-0.4,-26) sleep=False motion=True gravity=True shapes=10 mass=1 bodyEnabled=True colliders=1 scaleZ=0.02
+13:16:43 [Generic] Info: [AceSlagPhysicsProbe] C-bottom t=5.0s pos=(-96.2,2742,20.5) dz=19.88 vel=(-17,5.2,40.2) sleep=False motion=True gravity=True shapes=10 mass=129396.2 bodyEnabled=True colliders=1 scaleZ=1
+13:16:43 [Generic] Info: [AceSlagPhysicsProbe] bottom wreck hidden: chunkActive=False tick=25 topZ=92.4
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] after hide: topZ=143.1 topDrop=-50.68 bottomShapes=10 bottomColliders=1 topMotion=True
+13:16:46 [Generic] Warn: [AceSlagPhysicsProbe] FAIL hidden wreck left 1 enabled collider(s) (invisible solid leftover)
+13:16:46 [Generic] Warn: [AceSlagPhysicsProbe] FAIL top container did not fall after the wreck hid (drop=-50.68in, still resting on the invisible wreck)
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] AceSlagFrozen: model candidate 'models/rust_props/shipping_containers/shipping_container_900_a.vmdl' ok=False
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] AceSlagFrozen: model candidate 'models/dev/shippingcontainer/shipping_container_closed_dev.vmdl' ok=False
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] AceSlagFrozen: model candidate 'models/sbox/warehouse/shipping_container/shipping_container_01.vmdl' ok=True
+13:16:46 [Generic] Warn: [ACE] AceArmor 'AceSlagFrozen': no usable rigidbody mass; armour not derived.
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] container 'AceSlagFrozen' model=True size=(281.4,97.9,112.3) pos=(0,4500,8600) frozen=True mass=0 armor=0 health=1
+13:16:46 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=995
+13:16:46 [Generic] Warn: [ACE] AceArmor 'AceSlagFrozen': no usable rigidbody mass; armour not derived.
+13:16:46 [Generic] Warn: [ACE] AceGun '100mmC': armor on 'AceSlagFrozen' rejected hit (armor not initialized).
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] shot 'frozen' fired=True error='' outcome=blocked impacts=0
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] begin track 'AceSlagFrozen' at (0,4500,8600) motion=False gravity=False sleeping=False
+13:16:46 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(-1500,4500,8600) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=far vol=0.15 delay=0.682s event='sounds/ace_weapons/multi_sound/content/100/far.sound'
+13:16:46 [Generic] Warn: [ACE] AceArmor 'AceSlagFrozen': no usable rigidbody mass; armour not derived.
+13:16:46 [Generic] Info: [AceSlagPhysicsProbe] D t=0.2s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=False motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:47 [Generic] Info: [AceSlagPhysicsProbe] D t=0.4s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=False motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:47 [Generic] Info: [AceSlagPhysicsProbe] D t=0.6s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:47 [Generic] Info: [AceSlagPhysicsProbe] D t=0.8s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:47 [Generic] Info: [AceSlagPhysicsProbe] D t=1.0s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:47 [Generic] Info: [AceSlagPhysicsProbe] D t=1.2s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:48 [Generic] Info: [AceSlagPhysicsProbe] D t=1.4s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:48 [Generic] Info: [AceSlagPhysicsProbe] D t=1.6s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:48 [Generic] Info: [AceSlagPhysicsProbe] D t=1.8s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:48 [Generic] Info: [AceSlagPhysicsProbe] D t=2.0s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:48 [Generic] Info: [AceSlagPhysicsProbe] D t=2.2s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:49 [Generic] Info: [AceSlagPhysicsProbe] D t=2.4s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:49 [Generic] Info: [AceSlagPhysicsProbe] D t=2.6s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:49 [Generic] Info: [AceSlagPhysicsProbe] D t=2.8s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:49 [Generic] Info: [AceSlagPhysicsProbe] D t=3.0s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:49 [Generic] Info: [AceSlagPhysicsProbe] D t=3.2s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:50 [Generic] Info: [AceSlagPhysicsProbe] D t=3.4s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:50 [Generic] Info: [AceSlagPhysicsProbe] D t=3.6s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:50 [Generic] Info: [AceSlagPhysicsProbe] D t=3.8s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:50 [Generic] Info: [AceSlagPhysicsProbe] D t=4.0s pos=(0,4500,8600) dz=0 vel=(0,0,0) sleep=True motion=False gravity=False shapes=10 mass=0 bodyEnabled=True colliders=1 scaleZ=1
+13:16:50 [Generic] Warn: [AceSlagPhysicsProbe] FAIL D (killed frozen prop) did not fall after the kill
+13:16:50 [Generic] Warn: [AceSlagPhysicsProbe] FAIL D stayed motion-disabled after the kill
+13:16:50 [Generic] Warn: [AceSlagPhysicsProbe] FAIL D stayed gravity-less after the kill
+13:16:50 [Generic] Warn: [AceSlagPhysicsProbe] FAIL D slept in mid-air after the kill
+13:16:50 [Generic] Error: [AceSlagPhysicsProbe] RESULT FAIL (10 failed check(s))
+    at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+    at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+    at System.Reflection.MethodInvoker.InvokeImpl(Object obj, Object arg1, Object arg2, Object arg3, Object arg4)
+# probe-run: marker matched (/AceSlagPhysicsProbe\] RESULT (PASS|FAIL)/): 13:16:50 [Generic] Error: [AceSlagPhysicsProbe] RESULT FAIL (10 failed check(s)) [FAILURE MARKER]; holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceSlagPhysicsProbe (Deleted 'ProbeRun_AceSlagPhysicsProbe')
+13:17:05 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 218.0s, editor-ready 80.3s, relaunch+play-start 76.4s, setup 0.0s, wait 48.0s, ui 1.9s, stop+cleanup 11.5s
+# probe-run: RESULT FAILED (exit 1)

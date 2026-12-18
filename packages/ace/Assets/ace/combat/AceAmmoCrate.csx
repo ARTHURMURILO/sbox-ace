@@ -35,10 +35,10 @@ public sealed class AceAmmoCrate : AceEntity
 	[Property, Title( "Crate type" )]
 	public string CrateId { get; set; } = "AmmoMedium";
 
-	[Property, Title( "Configured gun" )]
+	[Property, Sync, Title( "Configured gun" )]
 	public string GunId { get; set; } = "";
 
-	[Property, Title( "Configured round type" )]
+	[Property, Sync, Title( "Configured round type" )]
 	public string RoundType { get; set; } = "";
 
 	// Procedural (ACE Crate Config) dimensions in Source inches. Zero means
@@ -107,10 +107,27 @@ public sealed class AceAmmoCrate : AceEntity
 	/// <summary>True when the last Configure() computation used two-piece storage (ACE RoF penalty applies upstream).</summary>
 	public bool IsTwoPiece { get; private set; }
 
+	// Behind-armor target (health + cook-off) attached on Configure. Kept as a
+	// non-serialized reference: dupes rebuild it through GetComponent lazily.
+	AceInternalComponent _internal;
+	bool _removalRequested;
+	double _removeAt = -1.0;
+
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
 
 	public AceAmmoCrateDef Definition => AceAmmoCrateDatabase.Find( CrateId );
+
+	/// <summary>The crate's internal ammo component (health/cook-off), or null when none is attached.</summary>
+	public AceInternalComponent InternalComponent
+	{
+		get
+		{
+			if ( _internal != null && _internal.IsValid() ) return _internal;
+			_internal = GetComponent<AceInternalComponent>();
+			return _internal;
+		}
+	}
 
 	/// <summary>True when this crate uses procedural X:Y:Z dimensions instead of a legacy crate id.</summary>
 	public bool IsScalable => LengthIn > 0f && WidthIn > 0f && HeightIn > 0f;
@@ -249,11 +266,167 @@ public sealed class AceAmmoCrate : AceEntity
 		}
 
 		AmmoCount = Capacity;
+		SyncInternal( gunDef, round );
 		AceTags.Mark( GameObject );
 		NotifyChanged( "crate-configured" );
 		if ( Capacity <= 0 )
 			AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': too small for {RoundType} ({GunId}) at {lengthIn:0.#}x{widthIn:0.#}x{heightIn:0.#}in — capacity 0, spawning empty (ACE behaviour)." );
 		return true;
+	}
+
+	/// <summary>
+	/// Attaches/configures the crate's AceInternalComponent from the ACE acf_ammo
+	/// formulas: health = (volume_cm3 / ACE.Threshold) / 20, cook-off blast mass
+	/// from the round's boom filler (propellant for AP rounds), fragment mass from
+	/// the casing, round volume and live stock. Host-side setup.
+	/// </summary>
+	void SyncInternal( AceDamageGunDefinition gunDef, AceDamageRoundData round )
+	{
+		AceInternalComponent internalComp = InternalComponent;
+		if ( internalComp == null )
+		{
+			internalComp = GameObject.AddComponent<AceInternalComponent>();
+			_internal = internalComp;
+		}
+		if ( internalComp == null ) return;
+
+		// ACE ACF_Activate: Volume is the physics box in cm3 (Source in^3 * 16.38)
+		// and ammo crates get 1/20 of the prop health.
+		double volumeCm3 = EffectiveLengthIn * EffectiveWidthIn * EffectiveHeightIn * 16.38;
+		double maxHealth = Math.Max( ( volumeCm3 / AceDamageConstants.Threshold ) / 20.0, 1.0 );
+		// Health 0 with a fresh component (OnStart has not run yet) means "full",
+		// not "empty": keep the crate stocked or OnUpdate would trim all rounds.
+		double healthFrac = internalComp.MaxHealth > 0f && internalComp.Health > 0.0
+			? Math.Clamp( internalComp.Health / internalComp.MaxHealth, 0.0, 1.0 )
+			: 1.0;
+
+		internalComp.ComponentType = "Ammo";
+		internalComp.MaxHealth = (float)maxHealth;
+		internalComp.Health = internalComp.IsDestroyed ? 0.0 : maxHealth * healthFrac;
+		internalComp.DamageMultiplier = 1f;
+
+		if ( round != null )
+		{
+			// ACE_GetAmmoCookoffBlastMass: BoomFillerMass, else FillerMass; AP
+			// propellant contributes too (ACE.APAmmoDetonateFactor * PBase/HEPower).
+			double blast = round.BoomFillerMass > 0.0 ? round.BoomFillerMass : round.FillerMass;
+			if ( blast <= 0.0 )
+				blast = round.PropMass * 2.0 * ( AceDamageConstants.PBase / AceDamageConstants.HEPower );
+			// ACE.GetAmmoCookoffStorageScale default for ammo (0.55).
+			internalComp.CookoffFillerKg = (float)Math.Max( blast * 0.55, 0.0 );
+			internalComp.CookoffFragKg = (float)Math.Max( round.CasingMass, 0.05 );
+			internalComp.CookoffRoundVolume = (float)Math.Max( round.RoundVolume, 1.0 );
+		}
+		if ( RoundType == "Refill" )
+		{
+			// ACE removes a damaged Refill crate instead of cooking it off.
+			internalComp.CookoffFillerKg = 0f;
+			internalComp.CookoffFragKg = 0f;
+		}
+
+		internalComp.CookoffMachineGun = gunDef != null && gunDef.ClassType == "MG";
+		internalComp.CookoffMissile = gunDef != null && gunDef.ClassType == "missile";
+		SyncStock();
+		internalComp.RecalculateFromPhysics();
+	}
+
+	/// <summary>Mirrors the live stock into the cook-off config (ACE reads ent.Ammo/Capacity at cook-off start).</summary>
+	void SyncStock()
+	{
+		AceInternalComponent internalComp = InternalComponent;
+		if ( internalComp == null ) return;
+		internalComp.CookoffAmmoCount = Math.Max( AmmoCount, 0 );
+		internalComp.CookoffCapacity = Math.Max( Capacity, 1 );
+	}
+
+	/// <summary>
+	/// In-place reconfiguration of a placed crate (upstream acf_ammo ENT:Update via
+	/// the ACE Menu). Keeps the entity, model and dimensions, preserves the ammo
+	/// fraction (floored against the new capacity), and unlinks guns/racks that can
+	/// no longer use the crate. Refill is refused, as upstream. Host only.
+	/// </summary>
+	public bool UpdateConfiguration( string gunId, string roundType, AceDamageGunDefinition gunDef, AceDamageRoundData round, AceAmmoLoadout loadout, string guidanceName, string fuseName, out string message )
+	{
+		message = "";
+		if ( !Networking.IsHost ) { message = "not host"; return false; }
+		if ( roundType == "Refill" ) { message = "Refill ammo type is only available for new crates!"; return false; }
+		if ( gunDef == null || round == null ) { message = "unknown weapon or round"; return false; }
+		AceInternalComponent internalComp = InternalComponent;
+		if ( internalComp != null && internalComp.IsValid() && internalComp.IsDestroyed )
+		{
+			message = "crate is already destroyed";
+			return false;
+		}
+
+		double ammoFraction = Capacity > 0 ? Math.Clamp( AmmoCount / (double)Capacity, 0.0, 1.0 ) : 0.0;
+		string previousGun = GunId ?? "";
+		bool weaponChanged = previousGun != ( gunId ?? "" );
+
+		int unlinked = UnlinkIncompatibleWeapons( weaponChanged, roundType );
+
+		ApplyLoadout( loadout );
+		GuidanceName = string.IsNullOrEmpty( guidanceName ) ? "Dumb" : guidanceName;
+		FuseName = string.IsNullOrEmpty( fuseName ) ? "Contact" : fuseName;
+
+		if ( !Configure( gunId, roundType, gunDef, round ) )
+		{
+			message = "configure failed";
+			return false;
+		}
+
+		AmmoCount = Math.Clamp( (int)Math.Floor( Capacity * ammoFraction ), 0, Capacity );
+		SyncStock();
+		NotifyChanged( "crate-updated" );
+
+		message = "Ammo crate updated" + ( unlinked > 0 ? $" ({unlinked} linked weapon(s) unlinked)" : "" );
+		AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': updated to {GunId}/{RoundType} capacity={Capacity} ammo={AmmoCount} (kept fraction {ammoFraction:0.###}), unlinked={unlinked}." );
+		return true;
+	}
+
+	int UnlinkIncompatibleWeapons( bool weaponChanged, string newRound )
+	{
+		int unlinked = 0;
+		if ( Scene == null || !Scene.IsValid ) return 0;
+
+		foreach ( AceGun gun in Scene.GetAllComponents<AceGun>() )
+		{
+			if ( gun == null || !gun.IsValid() || !IsLinkedToThis( gun.LinkedStore ) ) continue;
+			bool incompatible = weaponChanged || !AceInfo.IsWeaponRoundAllowed( gun.GunId, newRound );
+			if ( incompatible )
+			{
+				gun.LinkedStore = null;
+				unlinked++;
+				AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': unlinked gun '{gun.GunId}' ({( weaponChanged ? "crate weapon changed" : "round not allowed" )})." );
+			}
+			else
+			{
+				gun.RoundType = newRound;
+			}
+		}
+
+		foreach ( AceMissileRack rack in Scene.GetAllComponents<AceMissileRack>() )
+		{
+			if ( rack == null || !rack.IsValid() || !IsLinkedToThis( rack.LinkedStore ) ) continue;
+			AceMissileSpec spec = AceMissileDatabase.Find( rack.MissileId );
+			bool incompatible = weaponChanged || ( spec != null && !AceInfo.IsMissileRoundAllowed( spec, newRound ) );
+			if ( incompatible )
+			{
+				rack.LinkedStore = null;
+				unlinked++;
+				AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': unlinked rack '{rack.MissileId}' ({( weaponChanged ? "crate weapon changed" : "round not allowed" )})." );
+			}
+			else
+			{
+				rack.WarheadRoundType = newRound;
+			}
+		}
+		return unlinked;
+	}
+
+	bool IsLinkedToThis( GameObject linked )
+	{
+		if ( linked == null || !linked.IsValid() ) return false;
+		return linked == GameObject || linked.Root == GameObject.Root;
 	}
 
 	/// <summary>Host-only draw of up to want rounds. Taken is set even when 0.</summary>
@@ -266,6 +439,7 @@ public sealed class AceAmmoCrate : AceEntity
 		taken = Math.Min( want, AmmoCount );
 		if ( taken <= 0 ) return false;
 		AmmoCount -= taken;
+		SyncStock();
 		NotifyChanged( "ammo-drawn" );
 		return true;
 	}
@@ -276,7 +450,59 @@ public sealed class AceAmmoCrate : AceEntity
 		if ( !Networking.IsHost ) return false;
 		if ( amount <= 0 ) return false;
 		AmmoCount = Math.Min( AmmoCount + amount, Capacity );
+		SyncStock();
 		NotifyChanged( "ammo-stowed" );
 		return true;
+	}
+
+	/// <summary>
+	/// Host-side crate lifecycle: mirror ACE's damaged-crate stock loss, then
+	/// remove the crate once its cook-off ends (ACE removes the crate after the
+	/// finale; it stays present during the pops). Refill crates are removed on
+	/// destruction instead of cooking off.
+	/// </summary>
+	protected override void OnUpdate()
+	{
+		if ( !Networking.IsHost ) return;
+		AceInternalComponent internalComp = InternalComponent;
+		if ( internalComp == null || !internalComp.IsValid() ) return;
+
+		if ( _removalRequested )
+		{
+			if ( _removeAt >= 0.0 && Time.NowDouble >= _removeAt )
+			{
+				_removalRequested = false;
+				_removeAt = -1.0;
+				if ( GameObject.IsValid() ) GameObject.Destroy();
+			}
+			return;
+		}
+
+		if ( internalComp.IsDestroyed )
+		{
+			if ( RoundType == "Refill" || internalComp.CookoffCompleted )
+				RequestRemoval( 0.1 );
+			else if ( !internalComp.IsCookoffActive )
+				RequestRemoval( 0.5 );
+			return;
+		}
+
+		// ACE acf_ammo: small hits trim the stock to the remaining health fraction.
+		if ( RoundType != "Refill" && internalComp.MaxHealth > 0f && internalComp.Health < internalComp.MaxHealth )
+		{
+			int stock = (int)Math.Ceiling( Capacity * Math.Clamp( internalComp.Health / internalComp.MaxHealth, 0.0, 1.0 ) );
+			if ( stock < AmmoCount )
+			{
+				AmmoCount = Math.Max( stock, 0 );
+				SyncStock();
+				NotifyChanged( "crate-damaged" );
+			}
+		}
+	}
+
+	void RequestRemoval( double delay )
+	{
+		_removalRequested = true;
+		_removeAt = Time.NowDouble + delay;
 	}
 }
