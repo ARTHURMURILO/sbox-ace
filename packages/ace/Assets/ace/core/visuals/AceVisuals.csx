@@ -495,14 +495,14 @@ public static class AceVisuals
 				fx.Enabled = true;
 				if ( scale > 0.01f && MathF.Abs( scale - 1f ) > 0.01f )
 				{
-					try { fx.WorldScale = Vector3.One * Math.Clamp( scale, 0.5f, 2.5f ); } catch { }
+					try { fx.WorldScale = Vector3.One * Math.Clamp( scale, 0.5f, 4.0f ); } catch { }
 				}
 				try
 				{
 					PointLight light = fx.AddComponent<PointLight>();
 					if ( light != null )
 					{
-						light.Radius = 900f * Math.Clamp( scale, 0.5f, 2.5f );
+						light.Radius = Math.Clamp( 900f * Math.Clamp( scale, 0.5f, 4f ), 400f, 3000f );
 						light.LightColor = new Color( 1f, 0.62f, 0.28f );
 						light.Intensity = 5f;
 					}

@@ -41,6 +41,9 @@ public static class AceCombatEffects
 	/// <summary>Max trace segments per fragment (ACE depth budget defaults to 250).</summary>
 	public const int MaxSegmentsPerFragment = 16;
 
+	/// <summary>Visual-only explosion size multiplier (user tuning: explosions read too small).</summary>
+	public const float ExplosionVisualScale = 1.6f;
+
 	// ------------------------------------------------------------------ ACE_HE
 
 	/// <summary>
@@ -66,7 +69,7 @@ public static class AceCombatEffects
 		{
 			try
 			{
-				float fxScale = (float)Math.Clamp( Math.Pow( Math.Max( fillerMassKg, 0.01 ) * 12.0, 0.16 ), 0.75, 2.2 );
+				float fxScale = (float)Math.Clamp( Math.Pow( Math.Max( fillerMassKg, 0.01 ) * 12.0, 0.16 ), 0.75, 2.2 ) * ExplosionVisualScale;
 				string fxPrefab, fxError;
 				bool fxOk = AceVisuals.SpawnExplosion( hitPos, fxScale, out fxPrefab, out fxError );
 				int variant = (int)( Math.Abs( hitPos.x * 3.1f + hitPos.y * 5.3f + hitPos.z * 7.7f ) ) % 4;
