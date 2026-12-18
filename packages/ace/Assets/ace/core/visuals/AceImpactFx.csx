@@ -1,18 +1,25 @@
-// Caliber-scaled impact marks (bullet holes) plus impact sparks for armor, props,
-// world surfaces and players.
+// Material- and round-aware impact FX: real engine impact decals selected by
+// surface family, layered with procedural scorch, ejecta, chips, cracks, spall
+// and shrapnel pocks. HE is a blast site (no clean penetration hole); kinetic
+// and APFSDS are tight; HEAT is a shaped-charge jet with spall; HESH is a broad
+// cracked scab; ricochet is an elongated scrape; player hits are small blood
+// marks only, and local-player/self hits are blacklisted (no mark at all).
 //
 // Presentation only: every mark is a local, unsaved, non-networked GameObject
 // ([NotNetworked]|[NotSaved], NetworkMode.Never), never a network object, and the
 // helper never edits scene saves. The caller decides whether to call it on the host,
 // on visual clients or both: it is safe from either side and never throws.
 //
-// Real engine decals: the engine ships impact decals under decals/impact/<surface>/
-// (see DecalPathFor). Script modules cannot reliably load GameResources through
-// ResourceLibrary (the repo's AceAudio notes ResourceLibrary is not available to
-// scripts), so this helper draws a procedural mark instead: a flattened scorch disc
-// plus a darker hole disc, oriented to the surface normal, tinted per surface kind.
-// If a real DecalDefinition path is proven to work later, only BuildMark needs to
-// change: the public API stays identical.
+// Real decals: the engine ships impact decal prefabs under prefabs/surface/
+// (dirt/default(concrete)/metal/wood/flesh/...). Earlier attempts to load a
+// DecalDefinition through ResourceLibrary failed; cloning the surface decal
+// prefab DOES work from script and gives real projected PBR/height decals whose
+// colour and normal response inherit the hit surface. Decal prefabs have local
+// +X pointing INTO the surface (Rotation.LookAt(-normal)); the prefab's own
+// TemporaryEffect is kept from firing early and the Decal LifeTime is set to the
+// mark lifetime, so the cloned decal lives and dies with its AceImpactMark root.
+// If a clone fails (or the archetype wants no decal, e.g. HE on painted metal),
+// the mark still gets a procedural surface-tinted base + overlays.
 //
 // Marks are capped (MaxLiveMarks) and recycled oldest-first, and each has a finite
 // lifetime, so sustained machine gun fire cannot leak objects. Sparks reuse
@@ -23,29 +30,42 @@
 // (the documented static-readonly-object pattern).
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 /// <summary>Outcome of one impact FX spawn (logging/probe diagnostics).</summary>
 public sealed class AceImpactFxResult
 {
 	/// <summary>True when the mark object was created (sparks alone do not count).</summary>
 	public bool Spawned;
-	/// <summary>True when a real engine Decal component carries the mark.</summary>
+	/// <summary>True when the mark was deliberately suppressed (self/local player hit).</summary>
+	public bool Suppressed;
+	/// <summary>Why the mark was suppressed ("self-player"); empty otherwise.</summary>
+	public string SuppressedReason = "";
+	/// <summary>True when a real engine Decal component carries the mark's base layer.</summary>
 	public bool UsedRealDecal;
-	/// <summary>Which implementation produced the mark ("procedural" for now).</summary>
+	/// <summary>"engine-decal-prefab+procedural", "procedural-fallback" or "procedural".</summary>
 	public string DecalSource = "";
-	/// <summary>Visual style picked from flags/speed: "detonation", "ap-dart", "ricochet", "penetration" or "standard".</summary>
+	/// <summary>Normalized archetype: kinetic, dart, he, heat, hesh, ricochet (or flesh).</summary>
+	public string Archetype = "";
+	/// <summary>Alias of Archetype kept for the probe/readers that used Style.</summary>
 	public string Style = "";
-	/// <summary>Normalized surface category actually used.</summary>
+	/// <summary>Normalized surface family actually used (grass, dirt, concrete, metal, wood, flesh, ...).</summary>
 	public string SurfaceKind = "";
-	/// <summary>Engine decal asset path mapped from the surface kind (for future use).</summary>
+	/// <summary>Real decal prefab cloned for the base layer (empty when none was used).</summary>
+	public string DecalPrefab = "";
+	/// <summary>Legacy engine decal asset path mapped from the surface kind.</summary>
 	public string DecalPath = "";
-	/// <summary>Mark diameter in inches (caliber scaled).</summary>
+	/// <summary>Target footprint diameter in inches for this archetype and surface.</summary>
 	public float DiameterInches;
-	/// <summary>Actual rendered disc diameter in inches (should match DiameterInches).</summary>
+	/// <summary>Actual rendered base diameter in inches (decal scale x natural size, or procedural footprint).</summary>
 	public float VisualDiameterInches;
+	/// <summary>Decal component scale applied (0 when no decal was used).</summary>
+	public float DecalScale;
+	/// <summary>Procedural primitive renderers built under the mark root (excludes the projected decal).</summary>
+	public int Primitives;
 	/// <summary>Sparks spawned with the mark.</summary>
 	public int Sparks;
-	/// <summary>The mark root object (null on failure); parented to the hit object when not world.</summary>
+	/// <summary>The mark root object (null on failure/suppression); parented to the hit object when not world.</summary>
 	public GameObject Mark;
 	/// <summary>Non-fatal error text (empty on success).</summary>
 	public string Error = "";
@@ -53,8 +73,10 @@ public sealed class AceImpactFxResult
 	/// <summary>One-line summary for logs.</summary>
 	public string Describe()
 	{
-		return "spawned=" + Spawned + " decal=" + UsedRealDecal + " source='" + DecalSource + "' kind='" + SurfaceKind
-			+ "' diameter=" + DiameterInches.ToString( "0.##" ) + "in sparks=" + Sparks
+		return "spawned=" + Spawned + ( Suppressed ? " suppressed='" + SuppressedReason + "'" : "" ) + " archetype='" + Archetype
+			+ "' decal=" + UsedRealDecal + " source='" + DecalSource + "' kind='" + SurfaceKind
+			+ "' diameter=" + DiameterInches.ToString( "0.##" ) + "in visual=" + VisualDiameterInches.ToString( "0.##" )
+			+ "in decalScale=" + DecalScale.ToString( "0.##" ) + " sparks=" + Sparks + " primitives=" + Primitives
 			+ " mark='" + ( Mark != null && Mark.IsValid() ? Mark.Name : "none" ) + "'"
 			+ ( string.IsNullOrEmpty( Error ) ? "" : " error='" + Error + "'" );
 	}
@@ -79,6 +101,8 @@ public sealed class AceImpactMarkRegistry
 	public int TotalSpawned;
 	/// <summary>Marks recycled (destroyed) to stay under the cap.</summary>
 	public int Recycled;
+	/// <summary>Marks suppressed before creation (self/local player blacklist).</summary>
+	public int SuppressedCount;
 	/// <summary>Monotonic spawn order, stored on each mark to find the oldest.</summary>
 	public int NextSequence;
 	/// <summary>Ids handed out and not yet notified as destroyed (integers only).</summary>
@@ -174,8 +198,10 @@ public sealed class AceImpactMarkRegistry
 }
 
 /// <summary>
-/// Static impact FX API: caliber-scaled marks and sparks. Local-only visuals, safe
-/// on host and clients, bounded and transient.
+/// Static impact FX API: real surface decals plus material- and round-aware
+/// procedural overlays (HE blast sites, kinetic punctures, HEAT jets, HESH
+/// scabs, ricochet scrapes, shrapnel pocks). Local-only visuals, safe on host
+/// and clients, bounded and transient.
 /// </summary>
 public static class AceImpactFx
 {
@@ -198,12 +224,30 @@ public static class AceImpactFx
 	public const int MaxLiveMarks = 256;
 	/// <summary>Default mark lifetime, seconds (long enough to read, short enough to recycle).</summary>
 	public const float DefaultMarkLifetimeSeconds = 90f;
-	/// <summary>Caliber (cm) to mark diameter (in) factor; clamp keeps 7.62 mm readable and 406 mm capped.</summary>
-	public const float MarkDiameterFactor = 1.0f;
-	/// <summary>Smallest mark diameter, inches.</summary>
-	public const float MinMarkDiameterInches = 1.2f;
-	/// <summary>Largest mark diameter, inches.</summary>
-	public const float MaxMarkDiameterInches = 22f;
+
+	// Archetype names.
+	public const string ArchetypeKinetic = "kinetic";
+	public const string ArchetypeDart = "dart";
+	public const string ArchetypeHE = "he";
+	public const string ArchetypeHeat = "heat";
+	public const string ArchetypeHesh = "hesh";
+	public const string ArchetypeRicochet = "ricochet";
+	public const string ArchetypeFlesh = "flesh";
+
+	// Canonical surface kinds.
+	public const string SurfaceMetal = "metal";
+	public const string SurfaceConcrete = "concrete";
+	public const string SurfaceGrass = "grass";
+	public const string SurfaceDirt = "dirt";
+	public const string SurfaceWood = "wood";
+	public const string SurfaceFlesh = "flesh";
+	public const string SurfacePlastic = "plastic";
+	public const string SurfaceGlass = "glass";
+	public const string SurfaceFabric = "fabric";
+	public const string SurfaceCeramic = "ceramic";
+	public const string SurfaceCardboard = "cardboard";
+	public const string SurfacePlaster = "plaster";
+	public const string SurfaceProp = "prop";
 
 	/// <summary>Shared cap/counters (static readonly holder, see file header).</summary>
 	public static readonly AceImpactMarkRegistry Registry = new AceImpactMarkRegistry();
@@ -224,62 +268,85 @@ public static class AceImpactFx
 	public static string Describe()
 	{
 		return "live=" + Registry.AliveCount() + " spawned=" + Registry.TotalSpawned
-			+ " recycled=" + Registry.Recycled + " cap=" + Registry.MaxLive;
+			+ " recycled=" + Registry.Recycled + " suppressed=" + Registry.SuppressedCount + " cap=" + Registry.MaxLive;
 	}
 
-	/// <summary>Mark diameter in inches for a shell caliber in cm (grows with caliber).</summary>
+	/// <summary>Kinetic footprint in inches for a caliber (legacy helper; see FootprintDiameterInches).</summary>
 	public static float MarkDiameterInches( float caliberCm )
 	{
-		float caliber = caliberCm > 0.01f ? caliberCm : 0.762f;
-		return Math.Clamp( caliber * MarkDiameterFactor, MinMarkDiameterInches, MaxMarkDiameterInches );
-	}
-
-	/// <summary>Sparks to spawn for an impact: few for small arms, more for cannon and kills.</summary>
-	public static int SparkCountFor( float caliberCm, int flags )
-	{
-		float caliber = caliberCm > 0.01f ? caliberCm : 0.762f;
-		int count = 2 + (int)Math.Clamp( caliber * 0.35f, 0f, 8f );
-		if ( ( flags & FlagKill ) != 0 ) count += 4;
-		if ( ( flags & FlagPenetrating ) != 0 ) count += 2;
-		if ( ( flags & FlagDetonated ) != 0 ) count -= 2;
-		return Math.Clamp( count, 0, 14 );
+		return FootprintDiameterInches( ArchetypeKinetic, caliberCm );
 	}
 
 	/// <summary>
-	/// Visual style from the flags and impact speed. The caller does not pass a round
-	/// type, so this is the honest mapping: chemical detonations (HE/HEAT) carry
-	/// FlagDetonated, ricochets carry FlagRicochet, AP darts are recognized by their very
-	/// high speed with FlagPenetrating, other penetrations by FlagPenetrating.
+	/// Target footprint diameter in inches for one archetype. Kinetic/APFSDS are
+	/// deliberately tight (small punctures, not big rings); HE/HESH are blast/crater
+	/// sized; HEAT is a compact jet; ricochet is a scrape length.
 	/// </summary>
+	public static float FootprintDiameterInches( string archetype, float caliberCm )
+	{
+		float c = Math.Clamp( caliberCm > 0.01f ? caliberCm : 0.762f, 0.3f, 50f );
+		string a = string.IsNullOrEmpty( archetype ) ? ArchetypeKinetic : archetype;
+		switch ( a )
+		{
+			case ArchetypeHE: return Math.Clamp( 10f + c * 2.1f, 12f, 52f );     // 7.62mm 12in, 100mm 31in, 155mm 42.6in, 406mm 52in
+			case ArchetypeHesh: return Math.Clamp( 6f + c * 2.0f, 9f, 38f );     // 7.62mm 9in, 100mm 26in, 155mm 37in
+			case ArchetypeHeat: return Math.Clamp( 4f + c * 1.2f, 6f, 18f );     // 7.62mm 6in, 100mm 16in, 155mm 18in
+			case ArchetypeDart: return Math.Clamp( 0.7f + c * 0.24f, 1.2f, 4.8f ); // 7.62mm 1.2in, 100mm 3.1in, 155mm 4.4in
+			case ArchetypeRicochet: return Math.Clamp( 6f + c * 1.3f, 8f, 30f ); // scrape length: 100mm 19in, 155mm 26in
+			default: return Math.Clamp( 1.2f + c * 0.30f, 1.8f, 9f );            // 7.62mm 1.8in, 100mm 4.2in, 155mm 5.85in, 406mm 9in
+		}
+	}
+
+	/// <summary>
+	/// Archetype from the explicit round type when available, otherwise inferred from
+	/// resolver flags/speed (legacy callers). HE/HEAT/HESH get their own shapes; APFSDS,
+	/// APDS and HVAP are darts; everything else kinetic.
+	/// </summary>
+	public static string ArchetypeFor( string roundType, int flags, float speedInPerSec )
+	{
+		string rt = string.IsNullOrEmpty( roundType ) ? "" : roundType.Trim().ToUpperInvariant();
+		if ( ( flags & FlagRicochet ) != 0 ) return ArchetypeRicochet;
+		if ( rt == "HESH" ) return ArchetypeHesh;
+		if ( rt == "HE" ) return ArchetypeHE;
+		if ( rt == "HEAT" || rt == "HEATFS" || rt == "THEAT" || rt == "THEATFS" ) return ArchetypeHeat;
+		if ( rt == "APFSDS" || rt == "APDS" || rt == "HVAP" ) return ArchetypeDart;
+		if ( ( flags & FlagDetonated ) != 0 ) return ArchetypeHE;
+		if ( rt == "AP" || rt == "APHE" || rt == "HP" || rt == "FL" ) return ArchetypeKinetic;
+		// No explicit round type: legacy inference from flags and speed.
+		if ( speedInPerSec >= 40000f && ( flags & FlagPenetrating ) != 0 ) return ArchetypeDart;
+		return ArchetypeKinetic;
+	}
+
+	/// <summary>Legacy style name: maps flags/speed to the nearest archetype.</summary>
 	public static string StyleFor( int flags, float speedInPerSec )
 	{
-		if ( ( flags & FlagDetonated ) != 0 ) return "detonation";
-		if ( ( flags & FlagRicochet ) != 0 ) return "ricochet";
-		if ( speedInPerSec >= 40000f && ( flags & FlagPenetrating ) != 0 ) return "ap-dart";
-		if ( ( flags & FlagPenetrating ) != 0 ) return "penetration";
-		return "standard";
+		return ArchetypeFor( "", flags, speedInPerSec );
 	}
 
-	/// <summary>Normalized surface category from a free-form string ("metal", "world", ...).</summary>
+	/// <summary>
+	/// Normalizes free-form surface strings to canonical material families. Accepts
+	/// the old category names ("world", "player", "prop") as aliases; "world" is
+	/// concrete (the map/default surface), terrain/dirt/soil is dirt, and grass is
+	/// kept distinct so its green fringe can be layered on the dirt decal.
+	/// </summary>
 	public static string NormalizeSurfaceKind( string surfaceKind )
 	{
-		if ( string.IsNullOrEmpty( surfaceKind ) ) return "metal";
-		string kind = surfaceKind.Trim();
-		if ( Matches( kind, "metal" ) || Matches( kind, "armor" ) || Matches( kind, "steel" ) || Matches( kind, "iron" ) || Matches( kind, "gunmetal" ) ) return "metal";
-		if ( Matches( kind, "world" ) || Matches( kind, "concrete" ) || Matches( kind, "terrain" ) || Matches( kind, "ground" ) || Matches( kind, "stone" ) || Matches( kind, "rock" ) || Matches( kind, "plaster" ) ) return "world";
-		if ( Matches( kind, "wood" ) || Matches( kind, "timber" ) ) return "wood";
-		if ( Matches( kind, "dirt" ) || Matches( kind, "sand" ) || Matches( kind, "mud" ) ) return "dirt";
-		if ( Matches( kind, "player" ) || Matches( kind, "flesh" ) || Matches( kind, "npc" ) || Matches( kind, "ragdoll" ) ) return "player";
-		if ( Matches( kind, "plastic" ) ) return "plastic";
-		if ( Matches( kind, "glass" ) ) return "glass";
-		if ( Matches( kind, "fabric" ) || Matches( kind, "cloth" ) ) return "fabric";
-		if ( Matches( kind, "ceramic" ) ) return "ceramic";
-		return "prop";
-	}
-
-	static bool Matches( string value, string token )
-	{
-		return string.Equals( value, token, StringComparison.OrdinalIgnoreCase );
+		if ( string.IsNullOrEmpty( surfaceKind ) ) return SurfaceMetal;
+		string kind = surfaceKind.Trim().ToLowerInvariant();
+		if ( kind == SurfaceProp || kind == "other" ) return SurfaceProp;
+		if ( kind.Contains( "grass" ) ) return SurfaceGrass;
+		if ( kind.Contains( "dirt" ) || kind.Contains( "soil" ) || kind.Contains( "sand" ) || kind.Contains( "mud" ) || kind.Contains( "earth" ) || kind.Contains( "terrain" ) || kind.Contains( "ground" ) ) return SurfaceDirt;
+		if ( kind == "world" || kind.Contains( "concrete" ) || kind.Contains( "stone" ) || kind.Contains( "rock" ) || kind.Contains( "cement" ) || kind.Contains( "pavement" ) ) return SurfaceConcrete;
+		if ( kind.Contains( "metal" ) || kind.Contains( "steel" ) || kind.Contains( "iron" ) || kind.Contains( "armor" ) || kind.Contains( "armour" ) || kind.Contains( "gunmetal" ) ) return SurfaceMetal;
+		if ( kind.Contains( "wood" ) || kind.Contains( "timber" ) ) return SurfaceWood;
+		if ( kind.Contains( "player" ) || kind.Contains( "flesh" ) || kind.Contains( "npc" ) || kind.Contains( "ragdoll" ) || kind.Contains( "body" ) ) return SurfaceFlesh;
+		if ( kind.Contains( "plastic" ) ) return SurfacePlastic;
+		if ( kind.Contains( "glass" ) ) return SurfaceGlass;
+		if ( kind.Contains( "fabric" ) || kind.Contains( "cloth" ) ) return SurfaceFabric;
+		if ( kind.Contains( "ceramic" ) ) return SurfaceCeramic;
+		if ( kind.Contains( "cardboard" ) || kind.Contains( "paper" ) ) return SurfaceCardboard;
+		if ( kind.Contains( "plaster" ) ) return SurfacePlaster;
+		return SurfaceProp;
 	}
 
 	/// <summary>Maps an AceImpactKinds-style int (0 metal, 1 world, 2 player, 3 prop) to a surface kind string.</summary>
@@ -294,41 +361,104 @@ public static class AceImpactFx
 		}
 	}
 
-	/// <summary>Engine decal asset path for a surface kind (used if real decals become script-loadable).</summary>
+	/// <summary>Engine decal prefab for a normalized surface family (empty when none).</summary>
+	public static string DecalPrefabFor( string surfaceKind )
+	{
+		switch ( NormalizeSurfaceKind( surfaceKind ) )
+		{
+			case SurfaceGrass:
+			case SurfaceDirt: return "/prefabs/surface/dirt-bullet-decal.prefab";
+			case SurfaceConcrete: return "/prefabs/surface/default-bullet-decal.prefab";
+			case SurfaceWood: return "/prefabs/surface/wood_bullet-decal.prefab";
+			case SurfaceFlesh: return "/prefabs/surface/flesh_bullet-decal.prefab";
+			case SurfacePlastic: return "/prefabs/surface/plastic_bullet-decal.prefab";
+			case SurfaceGlass: return "/prefabs/surface/glass_bullet-decal.prefab";
+			case SurfaceFabric: return "/prefabs/surface/fabric_bullet-decal.prefab";
+			case SurfaceCeramic: return "/prefabs/surface/ceramic-bullet-decal.prefab";
+			case SurfaceCardboard: return "/prefabs/surface/cardboard-bullet-decal.prefab";
+			case SurfacePlaster: return "/prefabs/surface/plaster-bullet-decal.prefab";
+			case SurfaceMetal:
+			case SurfaceProp:
+			default: return "/prefabs/surface/metal_bullet-decal.prefab";
+		}
+	}
+
+	/// <summary>Natural world width/height in inches of the decal definition used by a surface family.</summary>
+	public static float DecalNaturalSizeInches( string surfaceKind )
+	{
+		switch ( NormalizeSurfaceKind( surfaceKind ) )
+		{
+			case SurfaceGrass:
+			case SurfaceDirt: return 8f;
+			case SurfaceConcrete: return 6f;
+			case SurfaceMetal:
+			case SurfaceProp: return 4f;
+			case SurfaceWood: return 6f;
+			// flesh prefab picks randomly among 2/3/6in definitions; 2 is the nominal
+			// scale reference and TryAddDecal reports the real WorldBounds face size.
+			case SurfaceFlesh: return 2f;
+			case SurfacePlastic: return 3f;
+			case SurfaceGlass: return 8f;
+			case SurfaceFabric: return 4f;
+			case SurfaceCeramic: return 8f;
+			// cardboard-bullet-decal uses the 6in plaster definitions.
+			case SurfaceCardboard: return 6f;
+			case SurfacePlaster: return 6f;
+			default: return 6f;
+		}
+	}
+
+	/// <summary>Engine decal asset path mapped from a surface kind (legacy/readability helper).</summary>
 	public static string DecalPathFor( string surfaceKind )
 	{
 		switch ( NormalizeSurfaceKind( surfaceKind ) )
 		{
-			case "world": return "decals/impact/concrete/decal_impact_concrete_01.decal";
-			case "wood": return "decals/impact/wood/decal_impact_wood_01.decal";
-			case "dirt": return "decals/impact/dirt/decal_impact_dirt_01.decal";
-			case "player": return "decals/impact/flesh/decal_impact_flesh_01.decal";
-			case "plastic": return "decals/impact/plastic/decal_impact_plastic_01.decal";
-			case "glass": return "decals/impact/glass/decal_impact_glass_01.decal";
-			case "fabric": return "decals/impact/fabric/decal_impact_fabric_01.decal";
-			case "ceramic": return "decals/impact/ceramic/decal_impact_ceramic_01.decal";
+			case SurfaceGrass:
+			case SurfaceDirt: return "decals/impact/dirt/decal_impact_dirt_01.decal";
+			case SurfaceConcrete: return "decals/impact/concrete/decal_impact_concrete_01.decal";
+			case SurfaceWood: return "decals/impact/wood/decal_impact_wood_01.decal";
+			case SurfaceFlesh: return "decals/impact/flesh/decal_impact_flesh_01.decal";
+			case SurfacePlastic: return "decals/impact/plastic/decal_impact_plastic_01.decal";
+			case SurfaceGlass: return "decals/impact/glass/decal_impact_glass_01.decal";
+			case SurfaceFabric: return "decals/impact/fabric/decal_impact_fabric_01.decal";
+			case SurfaceCeramic: return "decals/impact/ceramic/decal_impact_ceramic_01.decal";
 			default: return "decals/impact/metal/decal_impact_metal_01.decal";
 		}
 	}
 
-	/// <summary>True when a surface kind must not be parented (world geometry stays in the world).</summary>
-	public static bool IsWorldKind( string surfaceKind )
+	/// <summary>Legacy helper: true for the raw "world" category (never parented).</summary>
+	public static bool IsWorldKind( string rawSurfaceKind )
 	{
-		string kind = NormalizeSurfaceKind( surfaceKind );
-		return kind == "world";
+		if ( string.IsNullOrEmpty( rawSurfaceKind ) ) return false;
+		return string.Equals( rawSurfaceKind.Trim(), "world", StringComparison.OrdinalIgnoreCase );
+	}
+
+	/// <summary>Sparks to spawn for an impact: few for small arms, more for cannon and kills.</summary>
+	public static int SparkCountFor( float caliberCm, int flags )
+	{
+		float caliber = caliberCm > 0.01f ? caliberCm : 0.762f;
+		int count = 2 + (int)Math.Clamp( caliber * 0.35f, 0f, 8f );
+		if ( ( flags & FlagKill ) != 0 ) count += 4;
+		if ( ( flags & FlagPenetrating ) != 0 ) count += 2;
+		if ( ( flags & FlagDetonated ) != 0 ) count -= 2;
+		return Math.Clamp( count, 0, 14 );
 	}
 
 	/// <summary>
 	/// Spawns one impact mark (and sparks) and returns true when the mark was created.
-	/// surfaceKind selects the decal/mark look ("metal", "world", "wood", "dirt",
-	/// "player", "prop", ...); flags uses FlagPenetrating / FlagKill / FlagDetonated /
-	/// FlagRicochet / FlagContinued. hitGo is the object hit (the mark is parented to it
-	/// so it follows moving props, except for world surfaces). caliberCm scales the
-	/// mark, speedInPerSec scales the spark speed. Safe on host and clients; never throws.
+	/// Legacy 8-arg signature: roundType stays empty (archetype inferred from flags and
+	/// speed) and direction is zero. surfaceKind is a material family or legacy category
+	/// ("metal", "world", "player", "prop", "grass", "dirt", "concrete", ...).
 	/// </summary>
 	public static bool SpawnImpact( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, string surfaceKind, float caliberCm, float speedInPerSec, int flags )
 	{
-		return SpawnImpactResult( scene, position, normal, hitGo, surfaceKind, caliberCm, speedInPerSec, flags ).Spawned;
+		return SpawnImpactResult( scene, position, normal, hitGo, surfaceKind, caliberCm, speedInPerSec, flags, "", Vector3.Zero ).Spawned;
+	}
+
+	/// <summary>Round- and direction-aware overload (used by the gun/visual pipeline).</summary>
+	public static bool SpawnImpact( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, string surfaceKind, float caliberCm, float speedInPerSec, int flags, string roundType, Vector3 direction, bool selfHit = false )
+	{
+		return SpawnImpactResult( scene, position, normal, hitGo, surfaceKind, caliberCm, speedInPerSec, flags, roundType, direction, selfHit ).Spawned;
 	}
 
 	/// <summary>Int-kind convenience overload: kind is 0 metal, 1 world, 2 player, 3 prop (AceImpactKinds).</summary>
@@ -337,14 +467,53 @@ public static class AceImpactFx
 		return SpawnImpact( scene, position, normal, hitGo, SurfaceKindName( kind ), caliberCm, speedInPerSec, flags );
 	}
 
-	/// <summary>Same as SpawnImpact but returns the full result for logging/probes.</summary>
+	/// <summary>Legacy 8-arg result overload.</summary>
 	public static AceImpactFxResult SpawnImpactResult( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, string surfaceKind, float caliberCm, float speedInPerSec, int flags )
 	{
+		return SpawnImpactResult( scene, position, normal, hitGo, surfaceKind, caliberCm, speedInPerSec, flags, "", Vector3.Zero );
+	}
+
+	/// <summary>
+	/// Full impact entry point. roundType is the explicit ACE round type when known
+	/// ("HE", "APFSDS", "HEAT", "HESH", ...); direction is the incoming projectile
+	/// direction in world space (used to orient ricochet scrapes). Safe on host and
+	/// clients, never throws.
+	/// </summary>
+	public static AceImpactFxResult SpawnImpactResult( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, string surfaceKind, float caliberCm, float speedInPerSec, int flags, string roundType, Vector3 direction, bool selfHit = false )
+	{
 		AceImpactFxResult result = new AceImpactFxResult();
-		result.SurfaceKind = NormalizeSurfaceKind( surfaceKind );
-		result.DiameterInches = MarkDiameterInches( caliberCm );
+		string rawSurface = string.IsNullOrEmpty( surfaceKind ) ? "" : surfaceKind.Trim();
+		result.SurfaceKind = NormalizeSurfaceKind( rawSurface );
+		result.Archetype = ArchetypeFor( roundType, flags, speedInPerSec );
+		result.Style = result.Archetype;
 		result.DecalPath = DecalPathFor( result.SurfaceKind );
 		result.DecalSource = "procedural";
+		float caliber = caliberCm > 0.01f ? caliberCm : 0.762f;
+
+		// --- Player handling: local/self hits are blacklisted; other players get a
+		// small blood decal only (never a scorch disc, hole, ring or cracks).
+		Player victim = null;
+		try { if ( hitGo != null && hitGo.IsValid() ) victim = hitGo.GetComponentInParent<Player>( true ); } catch { }
+		Player localPlayer = null;
+		try { localPlayer = Player.FindLocalPlayer(); } catch { }
+		bool victimIsLocal = victim != null && localPlayer != null && localPlayer.IsValid() && victim.IsValid()
+			&& ( victim == localPlayer || ( victim.GameObject != null && localPlayer.GameObject != null && victim.GameObject == localPlayer.GameObject ) );
+		// selfHit is captured by the host resolver before damage is applied, so a
+		// lethal self-shot is still suppressed after the player/ragdoll state changes.
+		if ( victimIsLocal || selfHit )
+		{
+			result.Suppressed = true;
+			result.SuppressedReason = "self-player";
+			Registry.SuppressedCount++;
+			return result;
+		}
+		bool flesh = victim != null || result.SurfaceKind == SurfaceFlesh;
+		if ( flesh )
+		{
+			result.Archetype = ArchetypeFlesh;
+			result.Style = ArchetypeFlesh;
+		}
+
 		if ( scene == null || !scene.IsValid )
 		{
 			result.Error = "no scene";
@@ -354,7 +523,55 @@ public static class AceImpactFx
 		Vector3 n = normal;
 		if ( n.LengthSquared < 0.0001f ) n = Vector3.Up;
 		else n = n.Normal;
-		bool world = IsWorldKind( result.SurfaceKind ) || ( flags & FlagWorld ) != 0;
+		Vector3 dir = direction;
+		// A world hit must never be parented; the bridge passes hitGo=null for World
+		// ticks, and the raw legacy "world" category keeps the old unparented path.
+		bool world = hitGo == null || ( flags & FlagWorld ) != 0 || string.Equals( rawSurface, "world", StringComparison.OrdinalIgnoreCase );
+
+		// Near-local-player safety blacklist: a non-world mark landing on an object
+		// right in front of the local camera (12in) is the player's own body/ragdoll
+		// in a client-side race - never paint a ring over the camera. Kept tight so
+		// normal props/crates/plates within arm's reach still get marks and sparks.
+		// The host resolver suppresses genuine local-player hits via SelfHit and the
+		// visual skips first-impact FX on the host entirely.
+		if ( !flesh && !world )
+		{
+			Vector3 eye = Vector3.Zero;
+			bool haveEye = false;
+			try
+			{
+				if ( localPlayer != null && localPlayer.IsValid() && localPlayer.GameObject != null )
+				{
+					eye = localPlayer.EyeTransform.Position;
+					haveEye = true;
+				}
+				else
+				{
+					CameraComponent cam = scene.Camera;
+					if ( cam != null && cam.IsValid() && cam.GameObject != null && cam.GameObject.IsValid() )
+					{
+						eye = cam.GameObject.WorldPosition;
+						haveEye = true;
+					}
+				}
+			}
+			catch { }
+			if ( haveEye && ( position - eye ).LengthSquared < 12f * 12f )
+			{
+				result.Suppressed = true;
+				result.SuppressedReason = "near-local-player";
+				Registry.SuppressedCount++;
+				return result;
+			}
+		}
+
+		// Footprint: kinetic/dart are tight; HE/HESH are blast/crater sized; ricochet is
+		// a scrape length. Metal/wood HE and HESH on metal are intentionally procedural
+		// (no engine metal decal because those textures carry a clean hole).
+		float fp = FootprintDiameterInches( result.Archetype, caliber ) * SurfaceFootprintFactor( result.Archetype, result.SurfaceKind );
+		if ( flesh ) fp = Math.Clamp( 3f + caliber * 0.08f, 3.5f, 9f );
+		result.DiameterInches = fp;
+		int seed = SeedFor( position );
 
 		GameObject root = null;
 		try
@@ -365,7 +582,7 @@ public static class AceImpactFx
 				result.Error = "could not create mark object";
 				return result;
 			}
-			root.Name = "ACE Impact " + result.SurfaceKind;
+			root.Name = "ACE Impact " + result.Archetype + " " + result.SurfaceKind;
 			root.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
 			root.NetworkMode = NetworkMode.Never;
 
@@ -376,19 +593,81 @@ public static class AceImpactFx
 				catch ( Exception parentEx ) { result.Error = "parent failed: " + parentEx.Message; }
 			}
 			root.WorldPosition = position + n * 0.35f;
-			// S&box is X-forward: LookAt(n) puts local +X along the surface normal, which
-			// is the thin axis of the flattened discs (they face the camera).
-			root.WorldRotation = Rotation.LookAt( n );
+			// S&box is X-forward: LookAt(n) puts local +X along the surface normal (the
+			// thin axis of flattened discs). Ricochets orient local +Z along the travel
+			// tangent so the scrape runs the right way.
+			Rotation rootRot = Rotation.LookAt( n );
+			if ( result.Archetype == ArchetypeRicochet )
+			{
+				Vector3 tangent = dir - n * dir.Dot( n );
+				if ( tangent.LengthSquared > 0.001f ) rootRot = Rotation.LookAt( n, tangent.Normal );
+			}
+			root.WorldRotation = rootRot;
+			// Marks are authored in world inches; neutralise any parent prop scale so
+			// overlay offsets/sizes stay true on scaled crates, plates and models.
+			root.WorldScale = Vector3.One;
 
 			AceImpactMark lifetime = root.AddComponent<AceImpactMark>();
-			if ( lifetime != null ) lifetime.LifetimeSeconds = DefaultMarkLifetimeSeconds;
+			if ( lifetime == null )
+			{
+				// Without the mark component there is no registry id, lifetime or cap
+				// accounting: fail cleanly instead of leaking an untracked mark.
+				result.Error = "could not add mark component";
+				if ( root != null && root.IsValid() ) root.Destroy();
+				return result;
+			}
+			lifetime.LifetimeSeconds = DefaultMarkLifetimeSeconds;
+			lifetime.Archetype = result.Archetype;
+			lifetime.SurfaceKind = result.SurfaceKind;
 
-			result.Style = StyleFor( flags, speedInPerSec );
-			result.VisualDiameterInches = BuildProceduralMark( root, result.SurfaceKind, result.DiameterInches, flags, speedInPerSec );
+			if ( flesh )
+			{
+				// Small gore/blood decal only; no ring, no hole, no cracks, no hot rim.
+				float decalTarget = Math.Clamp( fp, 2.5f, 10f );
+				float decalActual = 0f;
+				bool decalOk = TryAddDecal( root, result, SurfaceFlesh, decalTarget, position, n, seed, out decalActual );
+				if ( decalOk )
+				{
+					result.VisualDiameterInches = decalActual > 0.05f ? decalActual : decalTarget;
+				}
+				else
+				{
+					result.DecalSource = "procedural-fallback";
+					AddScorchCore( root, fp, 0.62f, seed + 1, new Color( 0.26f, 0.025f, 0.025f, 1f ), new Color( 0.12f, 0.008f, 0.008f, 1f ) );
+					AddPaintChips( root, seed + 23, fp, 4, 0.10f, 0.42f );
+					result.VisualDiameterInches = fp * 0.8f;
+				}
+				result.Primitives = root.GetComponentsInChildren<ModelRenderer>( true ).Length;
+			}
+			else
+			{
+				bool wantsDecal = WantsDecal( result.Archetype, result.SurfaceKind );
+				float decalTarget = result.Archetype == ArchetypeRicochet ? Math.Clamp( fp * 0.35f, 2f, 8f ) : fp;
+				float decalActual = 0f;
+				bool decalOk = false;
+				if ( wantsDecal )
+				{
+					decalOk = TryAddDecal( root, result, result.SurfaceKind, decalTarget, position, n, seed, out decalActual );
+					if ( !decalOk )
+					{
+						result.DecalSource = "procedural-fallback";
+						AddFallbackBase( root, result.Archetype, result.SurfaceKind, fp, seed );
+					}
+				}
+				else
+				{
+					result.DecalSource = "procedural";
+				}
+				result.VisualDiameterInches = decalOk ? ( decalActual > 0.05f ? decalActual : decalTarget ) : ( result.Archetype == ArchetypeRicochet ? fp * 0.35f : fp );
+
+				BuildOverlays( root, result, flags, seed );
+				result.Primitives = root.GetComponentsInChildren<ModelRenderer>( true ).Length;
+			}
+
 			if ( lifetime != null ) lifetime.SequenceId = Registry.NextId();
-			Registry.EnforceCap( scene );
 			result.Mark = root;
 			result.Spawned = true;
+			Registry.EnforceCap( scene );
 		}
 		catch ( Exception ex )
 		{
@@ -396,115 +675,697 @@ public static class AceImpactFx
 			if ( root != null && root.IsValid() ) root.Destroy();
 			result.Mark = null;
 			result.Spawned = false;
+			return result;
 		}
 
-		try
+		// Sparks: skip for player hits (tiny blood decals should not throw sparks).
+		if ( !flesh )
 		{
-			int sparks = SparkCountFor( caliberCm, flags );
-			if ( sparks > 0 )
+			try
 			{
-				// Sparks fly back out of the surface with a slight upward bias.
-				Vector3 sparkDir = ( n + Vector3.Up * 0.35f ).Normal;
-				float sparkSpeed = Math.Clamp( 180f + speedInPerSec * 0.08f, 180f, 700f );
-				float caliber = caliberCm > 0.01f ? caliberCm : 0.762f;
-				result.Sparks = AceShrapnel.SpawnBurst( scene, position + n * 1.5f, sparkDir, sparkSpeed, 1.15f, sparks, Math.Min( caliber, 4f ), 0.14f + Math.Min( caliber * 0.004f, 0.12f ), 700f, 0.6f, true );
+				int sparks = SparkCountFor( caliber, flags );
+				if ( result.Archetype == ArchetypeRicochet ) sparks = Math.Max( sparks - 1, 0 );
+				if ( sparks > 0 )
+				{
+					// Sparks fly back out of the surface with a slight upward bias.
+					Vector3 sparkDir = ( n + Vector3.Up * 0.35f ).Normal;
+					float sparkSpeed = Math.Clamp( 180f + speedInPerSec * 0.08f, 180f, 700f );
+					result.Sparks = AceShrapnel.SpawnBurst( scene, position + n * 1.5f, sparkDir, sparkSpeed, 1.15f, sparks, Math.Min( caliber, 4f ), 0.14f + Math.Min( caliber * 0.004f, 0.12f ), 700f, 0.6f, true );
+				}
 			}
-		}
-		catch ( Exception sparkEx )
-		{
-			if ( string.IsNullOrEmpty( result.Error ) ) result.Error = "sparks failed: " + sparkEx.Message;
+			catch ( Exception sparkEx )
+			{
+				if ( string.IsNullOrEmpty( result.Error ) ) result.Error = "sparks failed: " + sparkEx.Message;
+			}
 		}
 		return result;
 	}
 
+	// ------------------------------------------------------------------ decal layer
+
 	/// <summary>
-	/// Builds the fallback mark: an irregular scorch patch (two overlapping ellipses), a
-	/// bright short-lived hot ring and a dark off-center puncture, plus radial cracks on
-	/// larger calibers. The flags/speed shape it: a detonation (HE/HEAT) burns wide with a
-	/// long orange ring, a ricochet smears into a graze streak with barely any hole, an AP
-	/// dart punches a tight deep hole with a short white-hot ring, and a plain penetration
-	/// sits in between. Deterministic per position so no two marks look identical.
-	/// Returns the rendered scorch diameter.
+	/// True when the base engine decal prefab makes sense for this archetype/surface.
+	/// Metal HE, HESH and ricochet stay procedural: the stock metal decals carry a
+	/// clean penetration hole, which is exactly what HE/HESH/ricochet must not show.
 	/// </summary>
-	static float BuildProceduralMark( GameObject root, string surfaceKind, float diameterInches, int flags, float speedInPerSec )
+	static bool WantsDecal( string archetype, string surfaceKind )
 	{
-		int seed = SeedFor( root != null && root.IsValid() ? root.WorldPosition : Vector3.Zero );
-		float h1 = AceShrapnel.Hash01( seed );
-		float h2 = AceShrapnel.Hash01( seed + 17 );
-		float h3 = AceShrapnel.Hash01( seed + 43 );
-		string style = StyleFor( flags, speedInPerSec );
-		bool detonation = style == "detonation";
-		bool ricochet = style == "ricochet";
-		bool apDart = style == "ap-dart";
-		bool penetration = style == "penetration";
-
-		// Irregular scorch: two overlapping ellipses with different offsets/aspect.
-		// Detonations burn wide, darts stay tight, ricochets smear along one axis.
-		float scorchScale = detonation ? 1.25f : ( penetration ? 0.82f : 0.92f );
-		float scorchY = diameterInches * scorchScale * ( 0.92f + 0.12f * h3 );
-		float scorchZ = diameterInches * scorchScale * ( 0.82f + 0.18f * h1 );
-		if ( ricochet )
+		if ( surfaceKind == SurfaceMetal || surfaceKind == SurfaceProp )
 		{
-			scorchY = diameterInches * 1.6f;
-			scorchZ = diameterInches * 0.45f;
+			if ( archetype == ArchetypeHE || archetype == ArchetypeHesh || archetype == ArchetypeRicochet ) return false;
 		}
-		float offsetY = ( h1 - 0.5f ) * diameterInches * 0.18f;
-		float offsetZ = ( h2 - 0.5f ) * diameterInches * 0.18f;
-		GameObject scorch = CreateDisc( root, "scorch", 0.04f, scorchY, scorchZ, offsetY, offsetZ, ScorchTint( surfaceKind ) );
-		CreateDisc( root, "scorch edge", 0.05f, diameterInches * 0.62f, diameterInches * 0.5f, -offsetY * 1.4f, -offsetZ * 1.4f, ScaleColor( ScorchTint( surfaceKind ), 0.75f ) );
+		return true;
+	}
 
-		// Bright hot ring between the scorch and the puncture: reads as molten metal
-		// around the hole for a moment instead of a solid ball.
-		float rimSize = Math.Max( diameterInches * ( detonation ? 0.8f : 0.62f ), 0.7f );
-		Color rimColor = detonation ? new Color( 1f, 0.5f, 0.12f, 1f )
-			: apDart ? new Color( 1f, 0.9f, 0.62f, 1f )
-			: new Color( 1f, 0.72f, 0.32f, 1f );
-		GameObject rim = CreateDisc( root, "hot rim", 0.08f, rimSize, rimSize, 0f, 0f, rimColor );
-		AceImpactHotRim hotRim = rim != null ? rim.AddComponent<AceImpactHotRim>() : null;
-		if ( hotRim != null )
+	/// <summary>Surface-specific footprint adjustment (HE on metal/wood reads tighter than a dirt crater).</summary>
+	static float SurfaceFootprintFactor( string archetype, string surfaceKind )
+	{
+		if ( archetype == ArchetypeHE )
 		{
-			hotRim.DiameterInches = rimSize;
-			hotRim.LifetimeSeconds = detonation ? 0.45f : ( apDart ? 0.12f : 0.22f );
+			if ( surfaceKind == SurfaceMetal || surfaceKind == SurfaceProp ) return 0.84f;
+			if ( surfaceKind == SurfaceWood ) return 0.92f;
+			if ( surfaceKind == SurfaceConcrete ) return 0.94f;
+			return 1f;
 		}
-		else if ( rim != null && rim.IsValid() )
+		if ( archetype == ArchetypeHesh )
 		{
-			rim.Destroy();
+			if ( surfaceKind == SurfaceMetal || surfaceKind == SurfaceProp ) return 0.92f;
+			if ( surfaceKind == SurfaceDirt || surfaceKind == SurfaceGrass ) return 0.86f;
+			return 1f;
 		}
+		if ( archetype == ArchetypeKinetic ) return surfaceKind == SurfaceConcrete ? 0.92f : ( surfaceKind == SurfaceDirt || surfaceKind == SurfaceGrass ? 0.95f : 1f );
+		if ( archetype == ArchetypeHeat ) return surfaceKind == SurfaceConcrete ? 1.16f : ( surfaceKind == SurfaceWood ? 1.08f : 1f );
+		return 1f;
+	}
 
-		// Off-center dark puncture in front of the ring. AP darts punch a tight deep
-		// hole, detonations a smaller ragged one, ricochets barely any.
-		// Detonations (HE/HEAT) leave a pin-sized puncture inside the wide scorch.
-		float holeSize = detonation
-			? Math.Max( diameterInches * 0.1f, 0.12f )
-			: Math.Max( diameterInches * ( penetration ? 0.32f : 0.38f ), 0.25f );
-		if ( apDart ) holeSize *= 0.7f;
-		if ( ricochet ) holeSize *= 0.25f;
-		CreateDisc( root, "hole", 0.12f, holeSize * ( 0.85f + 0.3f * h2 ), holeSize * ( 0.8f + 0.35f * h3 ), offsetY * 0.5f, offsetZ * 0.5f, HoleTint( surfaceKind ) );
-
-		// APFSDS fin indent: four short, thick slivers in a cross around the dart hole.
-		if ( apDart )
+	/// <summary>
+	/// Clones the surface's engine impact decal prefab, scales it to the target
+	/// diameter and parents it under the mark root. The prefab's Decal projects along
+	/// local +X, so Rotation.LookAt(-normal) points it into the surface. Decal.LifeTime
+	/// and its TemporaryEffect are both tied to the mark lifetime; parent destruction
+	/// (mark cap/lifetime) removes it earlier. Never throws; returns false so the
+	/// caller can build a procedural fallback.
+	/// </summary>
+	static bool TryAddDecal( GameObject root, AceImpactFxResult result, string surfaceKind, float targetInches, Vector3 position, Vector3 normal, int seed, out float actualInches )
+	{
+		actualInches = 0f;
+		string prefab = DecalPrefabFor( surfaceKind );
+		float natural = DecalNaturalSizeInches( surfaceKind );
+		if ( string.IsNullOrEmpty( prefab ) || natural <= 0.01f || targetInches <= 0.01f ) return false;
+		float scale = Math.Clamp( targetInches / natural, 0.2f, 9f );
+		GameObject fx = null;
+		try
 		{
-			for ( int i = 0; i < 4; i++ )
+			Rotation rot = Rotation.LookAt( -normal );
+			Vector3 decalPos = position - normal * 0.2f;
+			// Clone at the final world pose while disabled: the engine decal samples
+			// its pose when enabled. Parent under the mark root (world marks are
+			// unparented roots; prop marks follow the prop) so the decal moves with
+			// the mark and is destroyed with it (cap, lifetime, clear). Restore the
+			// same world pose once the parent is applied, then enable once.
+			fx = GameObject.Clone( prefab, new CloneConfig { Transform = new Transform( decalPos, rot ), StartEnabled = false } );
+			if ( fx == null || !fx.IsValid() ) return false;
+			fx.Name = "ACE impact decal " + result.SurfaceKind;
+			fx.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
+			fx.NetworkMode = NetworkMode.Never;
+			Decal decal = fx.GetComponentInChildren<Decal>( true );
+			if ( decal == null )
 			{
-				float finAngle = (float)Math.PI * 0.25f + i * (float)Math.PI * 0.5f + ( h1 - 0.5f ) * 0.3f;
-				CreateSliver( root, finAngle, diameterInches * 0.12f, diameterInches * 0.42f, Math.Max( diameterInches * 0.06f, 0.08f ), HoleTint( surfaceKind ) );
+				fx.Destroy();
+				return false;
+			}
+			decal.Scale = scale;
+			decal.LifeTime = DefaultMarkLifetimeSeconds;
+			TemporaryEffect te = fx.GetComponentInChildren<TemporaryEffect>( true );
+			if ( te != null )
+			{
+				te.DestroyAfterSeconds = DefaultMarkLifetimeSeconds + 8f;
+				te.WaitForChildEffects = false;
+			}
+			if ( root != null && root.IsValid() )
+			{
+				// Parent while disabled, then restore the same world pose through the
+				// world setters (they compensate for the root's transform) before the
+				// decal is enabled. Don't write the transform again after enabling.
+				fx.Parent = root;
+				fx.WorldPosition = decalPos;
+				fx.WorldRotation = rot;
+			}
+			fx.Enabled = true;
+
+			// Read the real projected face size: random definition picks (flesh
+			// 2/3/6in) mean nominal scale*natural can be wrong.
+			actualInches = scale * natural;
+			try
+			{
+				Vector3 bounds = decal.WorldBounds.Size;
+				float face = Math.Max( bounds.y, bounds.z );
+				if ( face > 0.1f ) actualInches = face;
+			}
+			catch { }
+
+			result.UsedRealDecal = true;
+			result.DecalPrefab = prefab;
+			result.DecalScale = scale;
+			result.DecalSource = "engine-decal-prefab+procedural";
+			return true;
+		}
+		catch ( Exception )
+		{
+			if ( fx != null && fx.IsValid() ) fx.Destroy();
+			return false;
+		}
+	}
+
+	/// <summary>Simple surface-tinted base patch when the real decal prefab could not be cloned.</summary>
+	static void AddFallbackBase( GameObject root, string archetype, string surfaceKind, float fp, int seed )
+	{
+		float h1 = AceShrapnel.Hash01( seed + 5 );
+		float h2 = AceShrapnel.Hash01( seed + 17 );
+		Color baseTint;
+		Color edgeTint;
+		Color holeTint;
+		switch ( surfaceKind )
+		{
+			case SurfaceGrass:
+			case SurfaceDirt:
+				baseTint = new Color( 0.30f, 0.22f, 0.14f, 1f ); edgeTint = new Color( 0.20f, 0.145f, 0.09f, 1f ); holeTint = new Color( 0.05f, 0.035f, 0.02f, 1f ); break;
+			case SurfaceConcrete:
+				baseTint = new Color( 0.44f, 0.42f, 0.38f, 1f ); edgeTint = new Color( 0.30f, 0.285f, 0.26f, 1f ); holeTint = new Color( 0.06f, 0.055f, 0.05f, 1f ); break;
+			case SurfaceWood:
+				baseTint = new Color( 0.34f, 0.25f, 0.14f, 1f ); edgeTint = new Color( 0.21f, 0.15f, 0.08f, 1f ); holeTint = new Color( 0.05f, 0.035f, 0.02f, 1f ); break;
+			case SurfaceMetal:
+			case SurfaceProp:
+				baseTint = new Color( 0.12f, 0.12f, 0.13f, 1f ); edgeTint = new Color( 0.07f, 0.07f, 0.08f, 1f ); holeTint = new Color( 0.02f, 0.02f, 0.02f, 1f ); break;
+			default:
+				baseTint = new Color( 0.22f, 0.22f, 0.23f, 1f ); edgeTint = new Color( 0.12f, 0.12f, 0.13f, 1f ); holeTint = new Color( 0.03f, 0.03f, 0.03f, 1f ); break;
+		}
+		bool blast = archetype == ArchetypeHE || archetype == ArchetypeHesh || archetype == ArchetypeHeat || archetype == ArchetypeRicochet;
+		float wx = Math.Max( fp * ( 0.86f + 0.1f * h1 ), 0.6f );
+		float wz = Math.Max( fp * ( 0.78f + 0.16f * h2 ), 0.6f );
+		CreateDisc( root, "base", 0.04f, wx, wz, ( h1 - 0.5f ) * fp * 0.1f, ( h2 - 0.5f ) * fp * 0.1f, baseTint );
+		CreateDisc( root, "base edge", 0.05f, wx * 0.62f, wz * 0.58f, ( h2 - 0.5f ) * fp * 0.16f, ( h1 - 0.5f ) * fp * 0.16f, edgeTint );
+		if ( !blast )
+			CreateDisc( root, "hole", 0.08f, Math.Max( fp * 0.32f, 0.3f ) * ( 0.85f + 0.3f * h2 ), Math.Max( fp * 0.32f, 0.3f ) * ( 0.8f + 0.35f * h1 ), 0f, 0f, holeTint );
+	}
+
+	// ------------------------------------------------------------------ overlays
+
+	static void BuildOverlays( GameObject root, AceImpactFxResult r, int flags, int seed )
+	{
+		float fp = r.DiameterInches;
+		string kind = r.SurfaceKind;
+		switch ( r.Archetype )
+		{
+			case ArchetypeHE: BuildHE( root, kind, fp, seed ); break;
+			case ArchetypeHesh: BuildHesh( root, kind, fp, seed ); break;
+			case ArchetypeHeat: BuildHeat( root, kind, fp, seed ); break;
+			case ArchetypeDart: BuildKinetic( root, kind, fp, seed, flags, true ); break;
+			case ArchetypeRicochet: BuildRicochet( root, kind, fp, seed ); break;
+			default: BuildKinetic( root, kind, fp, seed, flags, false ); break;
+		}
+	}
+
+	/// <summary>HE: a blast site with ejecta and shrapnel pocks, never a clean penetration hole.</summary>
+	static void BuildHE( GameObject root, string kind, float fp, int seed )
+	{
+		Color charDark = CharDarkFor( kind );
+		Color charWarm = CharWarmFor( kind );
+		if ( kind == SurfaceDirt || kind == SurfaceGrass )
+		{
+			AddScorchCore( root, fp, 0.30f, seed + 1, charWarm, charDark );
+			AddEjecta( root, seed + 11, fp, 9, 0.12f, 0.46f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.14f );
+			AddClods( root, seed + 23, fp, 13, 0.16f, 0.56f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.040f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 18 );
+			AddShrapnelPocks( root, seed + 41, fp, 6, new Color( 0.22f, 0.17f, 0.11f, 1f ) );
+			AddHotRim( root, fp, 0.26f, RimOrange(), 0.40f );
+		}
+		else if ( kind == SurfaceConcrete )
+		{
+			AddScorchCore( root, fp, 0.22f, seed + 1, new Color( 0.20f, 0.18f, 0.15f, 1f ), charDark );
+			AddCracks( root, seed + 5, fp, 8, ConcreteCrack(), 0.10f, 0.16f, 0.34f, 0.010f );
+			AddClods( root, seed + 23, fp, 13, 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
+			AddEjecta( root, seed + 11, fp, 6, 0.12f, 0.38f, new Color( 0.50f, 0.48f, 0.44f, 1f ), 0.10f );
+			AddShrapnelPocks( root, seed + 41, fp, 6, new Color( 0.20f, 0.18f, 0.15f, 1f ) );
+			AddHotRim( root, fp, 0.22f, RimOrange(), 0.38f );
+		}
+		else if ( kind == SurfaceMetal || kind == SurfaceProp )
+		{
+			// Painted/armored metal: soot blast patch + chipped paint + bare steel flecks.
+			AddScorchCore( root, fp, 0.55f, seed + 1, new Color( 0.085f, 0.085f, 0.09f, 1f ), new Color( 0.025f, 0.025f, 0.03f, 1f ) );
+			AddEjecta( root, seed + 11, fp, 8, 0.25f, 0.56f, new Color( 0.055f, 0.055f, 0.06f, 1f ), 0.16f );
+			AddPaintChips( root, seed + 23, fp, 16, 0.12f, 0.50f );
+			AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.04f, 1f ), 0.12f, 0.12f, 0.24f, 0.008f );
+			AddShrapnelPocks( root, seed + 41, fp, 5, new Color( 0.10f, 0.10f, 0.11f, 1f ) );
+			AddHotRim( root, fp, 0.26f, RimOrange(), 0.38f );
+		}
+		else if ( kind == SurfaceWood )
+		{
+			AddScorchCore( root, fp, 0.34f, seed + 1, new Color( 0.13f, 0.085f, 0.04f, 1f ), new Color( 0.045f, 0.03f, 0.018f, 1f ) );
+			AddSplinters( root, seed + 11, fp, 12, 0.16f, 0.52f );
+			AddCracks( root, seed + 5, fp, 5, new Color( 0.09f, 0.06f, 0.03f, 1f ), 0.12f, 0.12f, 0.28f, 0.012f );
+			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.16f, 0.11f, 0.06f, 1f ) );
+			AddHotRim( root, fp, 0.30f, RimOrange(), 0.36f );
+		}
+		else
+		{
+			AddScorchCore( root, fp, 0.36f, seed + 1, charWarm, charDark );
+			AddPaintChips( root, seed + 23, fp, 10, 0.12f, 0.48f );
+			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.16f, 0.16f, 0.17f, 1f ) );
+			AddHotRim( root, fp, 0.28f, RimOrange(), 0.36f );
+		}
+	}
+
+	/// <summary>HESH: broad cracked scab/crater with spall-ish center and flakes; no clean hole.</summary>
+	static void BuildHesh( GameObject root, string kind, float fp, int seed )
+	{
+		Color charDark = CharDarkFor( kind );
+		Color charWarm = CharWarmFor( kind );
+		if ( kind == SurfaceMetal || kind == SurfaceProp )
+		{
+			AddScorchCore( root, fp, 0.66f, seed + 1, new Color( 0.075f, 0.075f, 0.08f, 1f ), new Color( 0.022f, 0.022f, 0.026f, 1f ) );
+			AddScab( root, fp, 0.46f, seed + 3 );
+			AddCracks( root, seed + 5, fp, 12, new Color( 0.03f, 0.03f, 0.035f, 1f ), 0.15f, 0.16f, 0.36f, 0.016f );
+			AddRingCracks( root, seed + 7, fp, 6, 0.25f, 0.10f, 0.012f, new Color( 0.035f, 0.035f, 0.04f, 1f ) );
+			AddPaintChips( root, seed + 23, fp, 14, 0.20f, 0.56f );
+			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.10f, 0.10f, 0.11f, 1f ) );
+			AddHotRim( root, fp, 0.16f, RimOrange(), 0.22f );
+		}
+		else if ( kind == SurfaceConcrete )
+		{
+			AddScorchCore( root, fp, 0.22f, seed + 1, new Color( 0.19f, 0.17f, 0.14f, 1f ), charDark );
+			AddCracks( root, seed + 5, fp, 11, ConcreteCrack(), 0.13f, 0.16f, 0.36f, 0.012f );
+			AddRingCracks( root, seed + 7, fp, 5, 0.25f, 0.10f, 0.010f, ConcreteCrack() );
+			AddClods( root, seed + 23, fp, 12, 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
+			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.20f, 0.18f, 0.15f, 1f ) );
+			AddHotRim( root, fp, 0.20f, RimOrange(), 0.24f );
+		}
+		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
+		{
+			AddScorchCore( root, fp, 0.26f, seed + 1, charWarm, charDark );
+			AddEjecta( root, seed + 11, fp, 7, 0.12f, 0.44f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.13f );
+			AddClods( root, seed + 23, fp, 10, 0.16f, 0.52f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.038f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 12 );
+			AddShrapnelPocks( root, seed + 41, fp, 4, new Color( 0.22f, 0.17f, 0.11f, 1f ) );
+			AddHotRim( root, fp, 0.24f, RimOrange(), 0.28f );
+		}
+		else if ( kind == SurfaceWood )
+		{
+			AddScorchCore( root, fp, 0.30f, seed + 1, charWarm, charDark );
+			AddSplinters( root, seed + 11, fp, 10, 0.14f, 0.46f );
+			AddCracks( root, seed + 5, fp, 6, new Color( 0.08f, 0.055f, 0.03f, 1f ), 0.12f, 0.14f, 0.30f, 0.012f );
+			AddHotRim( root, fp, 0.24f, RimOrange(), 0.26f );
+		}
+		else
+		{
+			AddScorchCore( root, fp, 0.32f, seed + 1, charWarm, charDark );
+			AddPaintChips( root, seed + 23, fp, 11, 0.14f, 0.50f );
+			AddCracks( root, seed + 5, fp, 5, new Color( 0.05f, 0.05f, 0.05f, 1f ), 0.12f, 0.14f, 0.28f, 0.010f );
+			AddHotRim( root, fp, 0.24f, RimOrange(), 0.26f );
+		}
+	}
+
+	/// <summary>HEAT: compact shaped-charge jet hole with a bright spall star and soot; not a crater.</summary>
+	static void BuildHeat( GameObject root, string kind, float fp, int seed )
+	{
+		Color charDark = CharDarkFor( kind );
+		Color charWarm = CharWarmFor( kind );
+		if ( kind == SurfaceMetal || kind == SurfaceProp )
+		{
+			AddScorchCore( root, fp, 0.18f, seed + 1, new Color( 0.10f, 0.10f, 0.11f, 1f ), new Color( 0.025f, 0.025f, 0.03f, 1f ) );
+			AddSpallStar( root, seed + 7, fp, 9, 0.12f, 0.34f );
+			AddPaintChips( root, seed + 23, fp, 9, 0.10f, 0.40f );
+			AddCracks( root, seed + 5, fp, 4, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.12f, 0.24f, 0.010f );
+			AddShrapnelPocks( root, seed + 41, fp, 3, new Color( 0.10f, 0.10f, 0.11f, 1f ) );
+			AddHotRim( root, fp, 0.34f, RimHot(), 0.18f );
+		}
+		else if ( kind == SurfaceConcrete )
+		{
+			AddScorchCore( root, fp, 0.20f, seed + 1, new Color( 0.19f, 0.17f, 0.14f, 1f ), charDark );
+			AddCracks( root, seed + 5, fp, 6, ConcreteCrack(), 0.10f, 0.14f, 0.30f, 0.010f );
+			AddClods( root, seed + 23, fp, 8, 0.14f, 0.44f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.032f );
+			AddShrapnelPocks( root, seed + 41, fp, 3, new Color( 0.20f, 0.18f, 0.15f, 1f ) );
+			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
+		}
+		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
+		{
+			AddScorchCore( root, fp, 0.22f, seed + 1, charWarm, charDark );
+			AddEjecta( root, seed + 11, fp, 6, 0.12f, 0.40f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.12f );
+			AddClods( root, seed + 23, fp, 8, 0.14f, 0.42f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.012f, 0.032f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 8 );
+			AddShrapnelPocks( root, seed + 41, fp, 3, new Color( 0.22f, 0.17f, 0.11f, 1f ) );
+			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
+		}
+		else if ( kind == SurfaceWood )
+		{
+			AddScorchCore( root, fp, 0.26f, seed + 1, charWarm, charDark );
+			AddSplinters( root, seed + 11, fp, 7, 0.12f, 0.38f );
+			AddCracks( root, seed + 5, fp, 3, new Color( 0.08f, 0.055f, 0.03f, 1f ), 0.10f, 0.12f, 0.24f, 0.010f );
+			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
+		}
+		else
+		{
+			AddScorchCore( root, fp, 0.24f, seed + 1, charWarm, charDark );
+			AddPaintChips( root, seed + 23, fp, 8, 0.10f, 0.40f );
+			AddHotRim( root, fp, 0.28f, RimHot(), 0.16f );
+		}
+	}
+
+	/// <summary>Kinetic / APFSDS: tight puncture; APFSDS gets fin slivers, AP a tiny bright lip and occasional stress cracks.</summary>
+	static void BuildKinetic( GameObject root, string kind, float fp, int seed, int flags, bool dart )
+	{
+		Color charDark = CharDarkFor( kind );
+		Color charWarm = CharWarmFor( kind );
+		bool hardHit = ( flags & FlagPenetrating ) != 0 || ( flags & FlagKill ) != 0;
+		if ( kind == SurfaceMetal || kind == SurfaceProp )
+		{
+			if ( dart )
+			{
+				AddFinSlivers( root, seed + 7, fp );
+				AddHotRim( root, fp, 0.62f, RimHot(), 0.12f );
+				AddPaintChips( root, seed + 23, fp, 2, 0.14f, 0.28f );
+				if ( ( flags & FlagKill ) != 0 ) AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.10f, 0.22f, 0.008f );
+			}
+			else
+			{
+				if ( hardHit )
+				{
+					AddHotRim( root, fp, 0.52f, RimHot(), 0.14f );
+					AddLipSlivers( root, seed + 7, fp );
+				}
+				if ( ( flags & FlagKill ) != 0 ) AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.10f, 0.20f, 0.008f );
+				if ( !hardHit ) AddPaintChips( root, seed + 23, fp, 3, 0.12f, 0.28f );
 			}
 		}
-
-		// Radial cracking for anything bigger than a rifle round.
-		if ( diameterInches >= 2f )
+		else if ( kind == SurfaceConcrete )
 		{
-			int cracks = ( detonation ? 6 : 3 ) + ( seed % 4 );
-			for ( int i = 0; i < cracks; i++ )
-				CreateCrack( root, seed + i * 31, i, cracks, diameterInches, ScaleColor( ScorchTint( surfaceKind ), 0.6f ) );
+			int cracks = dart ? 3 : ( hardHit ? 5 : 3 );
+			AddCracks( root, seed + 5, fp, cracks, ConcreteCrack(), 0.10f, 0.12f, 0.26f, 0.011f );
+			AddClods( root, seed + 23, fp, 3, 0.14f, 0.34f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.010f, 0.026f );
+			AddHotRim( root, fp, dart ? 0.55f : 0.46f, RimHot(), 0.12f );
 		}
-
-		if ( scorch == null ) return 0f;
-		// Report the actual rendered diameter (world scale times the sphere's local size)
-		// so the probe checks the visual, not just the requested value.
-		Vector3 sphereSize = Model.Sphere.Bounds.Size;
-		return scorch.WorldScale.y * Math.Max( sphereSize.y, 0.0001f );
+		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
+		{
+			AddScorchCore( root, fp, 0.26f, seed + 1, charWarm, charDark );
+			AddEjecta( root, seed + 11, fp, 3, 0.12f, 0.32f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.10f );
+			AddClods( root, seed + 23, fp, 4, 0.12f, 0.36f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.010f, 0.028f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 5 );
+			AddHotRim( root, fp, 0.36f, RimOrange(), 0.10f );
+		}
+		else if ( kind == SurfaceWood )
+		{
+			AddScorchCore( root, fp, 0.28f, seed + 1, charWarm, charDark );
+			AddSplinters( root, seed + 11, fp, 4, 0.12f, 0.34f );
+			AddHotRim( root, fp, 0.36f, RimHot(), 0.11f );
+		}
+		else
+		{
+			AddScorchCore( root, fp, 0.30f, seed + 1, charWarm, charDark );
+			AddPaintChips( root, seed + 23, fp, 4, 0.10f, 0.32f );
+			AddHotRim( root, fp, 0.36f, RimHot(), 0.11f );
+		}
 	}
+
+	/// <summary>Ricochet: elongated scrape along the travel tangent (root local +Z), exposed material, no hole.</summary>
+	static void BuildRicochet( GameObject root, string kind, float fp, int seed )
+	{
+		Color charDark = CharDarkFor( kind );
+		Color charWarm = CharWarmFor( kind );
+		if ( kind == SurfaceMetal || kind == SurfaceProp )
+		{
+			AddScorchCore( root, fp, 0.22f, seed + 1, new Color( 0.08f, 0.08f, 0.09f, 1f ), new Color( 0.03f, 0.03f, 0.035f, 1f ) );
+			AddScrape( root, seed + 7, fp, 5, new Color( 0.55f, 0.54f, 0.50f, 1f ), new Color( 0.12f, 0.12f, 0.13f, 1f ) );
+			AddPaintChips( root, seed + 23, fp, 5, 0.05f, 0.22f );
+			AddCracks( root, seed + 5, fp, 2, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.08f, 0.10f, 0.20f, 0.008f );
+		}
+		else if ( kind == SurfaceConcrete )
+		{
+			AddScorchCore( root, fp, 0.18f, seed + 1, new Color( 0.18f, 0.16f, 0.13f, 1f ), charDark );
+			AddScrape( root, seed + 7, fp, 5, new Color( 0.54f, 0.52f, 0.48f, 1f ), new Color( 0.16f, 0.15f, 0.13f, 1f ) );
+			AddCracks( root, seed + 5, fp, 4, ConcreteCrack(), 0.08f, 0.12f, 0.25f, 0.010f );
+			AddClods( root, seed + 23, fp, 4, 0.12f, 0.42f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.010f, 0.028f );
+		}
+		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
+		{
+			AddScorchCore( root, fp, 0.22f, seed + 1, charWarm, charDark );
+			AddScrape( root, seed + 7, fp, 5, new Color( 0.38f, 0.28f, 0.18f, 1f ), new Color( 0.12f, 0.09f, 0.055f, 1f ) );
+			AddClods( root, seed + 23, fp, 5, 0.10f, 0.42f, new Color( 0.34f, 0.25f, 0.18f, 1f ), 0.012f, 0.032f );
+			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, 6 );
+		}
+		else if ( kind == SurfaceWood )
+		{
+			AddScorchCore( root, fp, 0.18f, seed + 1, charWarm, charDark );
+			AddSplinters( root, seed + 11, fp, 4, 0.10f, 0.34f );
+			AddScrape( root, seed + 7, fp, 3, new Color( 0.48f, 0.36f, 0.22f, 1f ), new Color( 0.14f, 0.10f, 0.055f, 1f ) );
+		}
+		else
+		{
+			AddScorchCore( root, fp, 0.20f, seed + 1, charWarm, charDark );
+			AddScrape( root, seed + 7, fp, 4, new Color( 0.42f, 0.42f, 0.42f, 1f ), new Color( 0.12f, 0.12f, 0.13f, 1f ) );
+			AddPaintChips( root, seed + 23, fp, 4, 0.08f, 0.34f );
+		}
+		AddHotRim( root, fp, 0.12f, RimOrange(), 0.10f );
+	}
+
+	// ------------------------------------------------------------------ primitive builders
+
+	static void AddScorchCore( GameObject root, float fp, float frac, int seed, Color warm, Color dark )
+	{
+		float w = Math.Max( fp * frac, 0.6f );
+		float h1 = AceShrapnel.Hash01( seed + 1 );
+		float h2 = AceShrapnel.Hash01( seed + 2 );
+		float h3 = AceShrapnel.Hash01( seed + 3 );
+		CreateDisc( root, "char", 0.05f, w * ( 0.9f + 0.2f * h1 ), w * ( 0.82f + 0.22f * h2 ), ( h1 - 0.5f ) * w * 0.14f, ( h2 - 0.5f ) * w * 0.14f, dark );
+		CreateDisc( root, "char warm", 0.075f, w * 0.68f * ( 0.9f + 0.2f * h2 ), w * 0.68f * ( 0.85f + 0.2f * h3 ), ( h2 - 0.5f ) * w * 0.18f, ( h1 - 0.5f ) * w * 0.18f, warm );
+	}
+
+	static void AddHotRim( GameObject root, float fp, float frac, Color color, float lifetime )
+	{
+		float d = Math.Max( fp * frac, 0.45f );
+		float h1 = AceShrapnel.Hash01( (int)( fp * 97f ) + 5 );
+		float h2 = AceShrapnel.Hash01( (int)( fp * 97f ) + 9 );
+		GameObject rim = CreateDisc( root, "hot rim", 0.11f, d * ( 0.94f + 0.1f * h1 ), d * ( 0.9f + 0.12f * h2 ), 0f, 0f, color );
+		if ( rim != null )
+		{
+			AceImpactHotRim hot = rim.AddComponent<AceImpactHotRim>();
+			if ( hot != null )
+			{
+				hot.DiameterInches = d;
+				hot.LifetimeSeconds = lifetime;
+			}
+			else if ( rim.IsValid() )
+			{
+				rim.Destroy();
+			}
+		}
+	}
+
+	static void AddScab( GameObject root, float fp, float frac, int seed )
+	{
+		float w = Math.Max( fp * frac, 0.8f );
+		float h1 = AceShrapnel.Hash01( seed + 1 );
+		float h2 = AceShrapnel.Hash01( seed + 2 );
+		float h3 = AceShrapnel.Hash01( seed + 3 );
+		// Dark torn-paint/soot shoulder then a lighter torn bare-metal scab in the center.
+		CreateDisc( root, "scab shoulder", 0.105f, w * ( 0.95f + 0.12f * h1 ), w * ( 0.82f + 0.2f * h2 ), ( h1 - 0.5f ) * w * 0.12f, ( h2 - 0.5f ) * w * 0.12f, new Color( 0.12f, 0.125f, 0.13f, 1f ) );
+		CreateDisc( root, "scab mid", 0.12f, w * 0.66f * ( 0.9f + 0.2f * h2 ), w * 0.6f * ( 0.85f + 0.2f * h3 ), ( h2 - 0.5f ) * w * 0.16f, ( h1 - 0.5f ) * w * 0.16f, new Color( 0.27f, 0.28f, 0.28f, 1f ) );
+		CreateDisc( root, "scab core", 0.135f, w * 0.38f * ( 0.9f + 0.2f * h3 ), w * 0.34f * ( 0.85f + 0.2f * h1 ), ( h1 - 0.5f ) * w * 0.2f, ( h2 - 0.5f ) * w * 0.2f, new Color( 0.36f, 0.37f, 0.36f, 1f ) );
+	}
+
+	static void AddEjecta( GameObject root, int seed, float fp, int count, float rMin, float rMax, Color baseTint, float lenFrac )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 37 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 53 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 71 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.0f;
+			float r = fp * ( rMin + ( rMax - rMin ) * h2 );
+			float len = Math.Max( fp * lenFrac * ( 0.65f + 0.65f * h3 ), 0.7f );
+			float width = Math.Max( fp * 0.014f, 0.13f );
+			Vector3 dir = RadialDir( ang );
+			Vector3 pos = dir * r + new Vector3( 0.07f, 0f, 0f );
+			CreateSliverDir( root, pos, dir, len, width, 0.035f, ScaleColor( baseTint, 0.72f + 0.5f * h1 ) );
+		}
+	}
+
+	static void AddSplinters( GameObject root, int seed, float fp, int count, float rMin, float rMax )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 41 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 59 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 83 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.1f;
+			float r = fp * ( rMin + ( rMax - rMin ) * h2 );
+			float len = Math.Max( fp * 0.10f * ( 0.6f + 0.9f * h3 ), 0.8f );
+			float width = Math.Max( fp * 0.016f, 0.12f );
+			Color tint = ( i % 2 == 0 ) ? new Color( 0.52f, 0.40f, 0.24f, 1f ) : new Color( 0.22f, 0.15f, 0.08f, 1f );
+			tint = ScaleColor( tint, 0.78f + 0.45f * h1 );
+			Vector3 dir = RadialDir( ang );
+			Vector3 pos = dir * r + new Vector3( 0.075f + 0.03f * h2, 0f, 0f );
+			CreateSliverDir( root, pos, dir, len, width, 0.032f, tint );
+		}
+	}
+
+	static void AddClods( GameObject root, int seed, float fp, int count, float rMin, float rMax, Color baseTint, float sizeMinFrac, float sizeMaxFrac )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 43 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 61 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 79 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.2f;
+			float r = fp * ( rMin + ( rMax - rMin ) * h2 );
+			float size = Math.Max( fp * ( sizeMinFrac + ( sizeMaxFrac - sizeMinFrac ) * h3 ), 0.32f );
+			Color tint = ScaleColor( baseTint, 0.68f + 0.62f * h1 );
+			Vector3 pos = RadialDir( ang ) * r + new Vector3( 0.12f + size * 0.26f, 0f, 0f );
+			CreateClod( root, pos, size, tint, i, h2 );
+		}
+	}
+
+	static void AddGrassFringe( GameObject root, int seed, float fp, int count )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 47 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 67 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 89 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.25f;
+			float r = fp * ( 0.36f + 0.19f * h2 );
+			float len = Math.Max( fp * ( 0.035f + 0.045f * h3 ), 1.0f );
+			float width = Math.Max( fp * 0.011f, 0.15f );
+			int pick = i % 4;
+			Color tint = pick == 0 ? new Color( 0.20f, 0.27f, 0.10f, 1f )
+				: pick == 1 ? new Color( 0.28f, 0.34f, 0.13f, 1f )
+				: pick == 2 ? new Color( 0.34f, 0.36f, 0.16f, 1f )
+				: new Color( 0.42f, 0.38f, 0.19f, 1f );
+			tint = ScaleColor( tint, 0.78f + 0.4f * h3 );
+			float ang2 = ang + ( h1 - 0.5f ) * 0.6f;
+			Vector3 dir = RadialDir( ang2 );
+			Vector3 pos = RadialDir( ang ) * r + new Vector3( 0.10f + 0.08f * h3, 0f, 0f );
+			CreateSliverDir( root, pos, dir, len, width, 0.028f, tint );
+		}
+	}
+
+	static void AddCracks( GameObject root, int seed, float fp, int count, Color tint, float startFrac, float minLenFrac, float maxLenFrac, float widthFrac )
+	{
+		float width = Math.Max( fp * widthFrac, 0.06f );
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 37 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 53 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 71 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 0.9f;
+			float start = fp * ( startFrac + 0.08f * h2 );
+			float len = fp * ( minLenFrac + ( maxLenFrac - minLenFrac ) * h3 );
+			Vector3 dir = RadialDir( ang );
+			Vector3 pos = dir * start + new Vector3( 0.055f, 0f, 0f );
+			CreateSliverDir( root, pos, dir, len, width, 0.035f, ScaleColor( tint, 0.85f + 0.3f * h2 ) );
+			if ( i % 3 == 0 )
+			{
+				float bAng = ang + ( h2 > 0.5f ? 0.65f : -0.65f );
+				Vector3 bDir = RadialDir( bAng );
+				Vector3 bPos = dir * ( start + len * 0.55f ) + new Vector3( 0.052f, 0f, 0f );
+				CreateSliverDir( root, bPos, bDir, len * 0.45f, width * 0.8f, 0.03f, tint );
+			}
+		}
+	}
+
+	static void AddRingCracks( GameObject root, int seed, float fp, int count, float radiusFrac, float lenFrac, float widthFrac, Color tint )
+	{
+		float width = Math.Max( fp * widthFrac, 0.06f );
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 43 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 61 + 2 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 0.8f;
+			float r = fp * ( radiusFrac + 0.05f * h2 );
+			Vector3 pos = RadialDir( ang ) * r + new Vector3( 0.055f, 0f, 0f );
+			Vector3 tangent = new Vector3( 0f, -(float)Math.Sin( ang ), (float)Math.Cos( ang ) );
+			CreateSliverDir( root, pos, tangent, fp * lenFrac * ( 0.7f + 0.6f * h2 ), width, 0.032f, tint );
+		}
+	}
+
+	static void AddShrapnelPocks( GameObject root, int seed, float fp, int count, Color baseTint )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 41 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 59 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 83 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.3f;
+			float r = fp * ( 0.52f + 0.55f * h2 );
+			float size = Math.Clamp( fp * ( 0.014f + 0.022f * h3 ), 0.38f, 1.5f );
+			Color tint = ScaleColor( baseTint, 0.7f + 0.45f * h1 );
+			CreateDisc( root, "shrapnel pock", 0.055f, size * ( 0.85f + 0.3f * h2 ), size * ( 0.85f + 0.3f * h3 ), (float)Math.Cos( ang ) * r, (float)Math.Sin( ang ) * r, tint );
+		}
+	}
+
+	static void AddPaintChips( GameObject root, int seed, float fp, int count, float rMin, float rMax )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 39 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 57 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 73 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.2f;
+			float r = fp * ( rMin + ( rMax - rMin ) * h2 );
+			float size = Math.Clamp( fp * ( 0.014f + 0.026f * h3 ), 0.38f, 1.7f );
+			Color tint = i % 3 == 0 ? new Color( 0.55f, 0.54f, 0.50f, 1f )
+				: i % 3 == 1 ? new Color( 0.17f, 0.19f, 0.17f, 1f )
+				: new Color( 0.27f, 0.15f, 0.08f, 1f );
+			tint = ScaleColor( tint, 0.76f + 0.46f * h1 );
+			Vector3 dir = RadialDir( ang + ( h1 - 0.5f ) * 1.5f );
+			Vector3 pos = RadialDir( ang ) * r + new Vector3( 0.085f + 0.05f * h2, 0f, 0f );
+			CreateSliverDir( root, pos, dir, size * ( 1.15f + 0.9f * h2 ), size * 0.72f, 0.035f, tint );
+		}
+	}
+
+	static void AddSpallStar( GameObject root, int seed, float fp, int count, float startFrac, float lenFrac )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 47 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 67 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 89 + 3 );
+			float ang = ( i / (float)Math.Max( count, 1 ) ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 0.8f;
+			float start = fp * ( startFrac + 0.08f * h2 );
+			float len = Math.Max( fp * lenFrac * ( 0.55f + 0.9f * h3 ), 0.7f );
+			float width = Math.Max( fp * 0.016f, 0.11f );
+			Color tint = i % 2 == 0 ? new Color( 0.58f, 0.57f, 0.53f, 1f ) : new Color( 0.07f, 0.07f, 0.075f, 1f );
+			Vector3 dir = RadialDir( ang );
+			Vector3 pos = dir * start + new Vector3( 0.09f, 0f, 0f );
+			CreateSliverDir( root, pos, dir, len, width, 0.04f, tint );
+		}
+	}
+
+	static void AddFinSlivers( GameObject root, int seed, float fp )
+	{
+		for ( int i = 0; i < 4; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 41 + 1 );
+			float ang = (float)Math.PI * 0.25f + i * (float)Math.PI * 0.5f + ( h1 - 0.5f ) * 0.22f;
+			Vector3 dir = RadialDir( ang );
+			Vector3 pos = dir * ( fp * 0.11f ) + new Vector3( 0.10f, 0f, 0f );
+			Color tint = i % 2 == 0 ? new Color( 0.60f, 0.59f, 0.55f, 1f ) : new Color( 0.06f, 0.06f, 0.065f, 1f );
+			CreateSliverDir( root, pos, dir, Math.Max( fp * ( 0.32f + 0.14f * h1 ), 0.7f ), Math.Max( fp * 0.07f, 0.14f ), 0.045f, tint );
+		}
+	}
+
+	static void AddLipSlivers( GameObject root, int seed, float fp )
+	{
+		for ( int i = 0; i < 3; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 43 + 1 );
+			float ang = ( i / 3f ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.0f;
+			Vector3 dir = RadialDir( ang );
+			Vector3 pos = dir * ( fp * ( 0.12f + 0.08f * h1 ) ) + new Vector3( 0.085f, 0f, 0f );
+			CreateSliverDir( root, pos, dir, Math.Max( fp * ( 0.12f + 0.14f * h1 ), 0.5f ), Math.Max( fp * 0.035f, 0.11f ), 0.04f, new Color( 0.58f, 0.57f, 0.53f, 1f ) );
+		}
+	}
+
+	/// <summary>Elongated scrape slivers along root local +Z (ricochet root is oriented with local Z = travel tangent).</summary>
+	static void AddScrape( GameObject root, int seed, float fp, int count, Color light, Color dark )
+	{
+		for ( int i = 0; i < count; i++ )
+		{
+			float h1 = AceShrapnel.Hash01( seed + i * 41 + 1 );
+			float h2 = AceShrapnel.Hash01( seed + i * 59 + 2 );
+			float h3 = AceShrapnel.Hash01( seed + i * 83 + 3 );
+			float y = ( h1 - 0.5f ) * fp * 0.11f;
+			float zStart = fp * ( -0.08f + 0.16f * h2 );
+			float len = Math.Max( fp * ( 0.16f + 0.18f * h3 ), 1.0f );
+			float width = Math.Max( fp * 0.014f, 0.13f );
+			Color tint = i % 2 == 0 ? light : dark;
+			tint = ScaleColor( tint, 0.78f + 0.42f * h3 );
+			Vector3 dir = new Vector3( 0f, ( h2 - 0.5f ) * 0.18f, 1f );
+			Vector3 pos = new Vector3( 0.075f + 0.02f * ( i % 3 ), y, zStart + len * 0.5f );
+			CreateSliverDir( root, pos, dir, len, width, 0.035f, tint );
+		}
+	}
+
+	// ------------------------------------------------------------------ low-level primitives
 
 	/// <summary>Deterministic 0..INT seed from a world position (no shared RNG state).</summary>
 	static int SeedFor( Vector3 position )
@@ -517,6 +1378,43 @@ public static class AceImpactFx
 	static Color ScaleColor( Color color, float scale )
 	{
 		return new Color( color.r * scale, color.g * scale, color.b * scale, color.a );
+	}
+
+	static Vector3 RadialDir( float angle )
+	{
+		return new Vector3( 0f, (float)Math.Cos( angle ), (float)Math.Sin( angle ) );
+	}
+
+	static Color RimOrange() { return new Color( 1f, 0.48f, 0.12f, 1f ); }
+	static Color RimHot() { return new Color( 1f, 0.86f, 0.58f, 1f ); }
+	static Color ConcreteCrack() { return new Color( 0.075f, 0.07f, 0.06f, 1f ); }
+
+	static Color CharDarkFor( string kind )
+	{
+		switch ( kind )
+		{
+			case SurfaceDirt:
+			case SurfaceGrass: return new Color( 0.055f, 0.042f, 0.028f, 1f );
+			case SurfaceConcrete: return new Color( 0.07f, 0.065f, 0.06f, 1f );
+			case SurfaceWood: return new Color( 0.05f, 0.035f, 0.02f, 1f );
+			case SurfaceMetal:
+			case SurfaceProp: return new Color( 0.025f, 0.025f, 0.03f, 1f );
+			default: return new Color( 0.05f, 0.045f, 0.04f, 1f );
+		}
+	}
+
+	static Color CharWarmFor( string kind )
+	{
+		switch ( kind )
+		{
+			case SurfaceDirt:
+			case SurfaceGrass: return new Color( 0.16f, 0.105f, 0.055f, 1f );
+			case SurfaceConcrete: return new Color( 0.19f, 0.17f, 0.14f, 1f );
+			case SurfaceWood: return new Color( 0.13f, 0.085f, 0.04f, 1f );
+			case SurfaceMetal:
+			case SurfaceProp: return new Color( 0.09f, 0.09f, 0.10f, 1f );
+			default: return new Color( 0.10f, 0.09f, 0.08f, 1f );
+		}
 	}
 
 	/// <summary>Creates one flattened elliptical disc child (local +X is out of the surface).</summary>
@@ -544,27 +1442,43 @@ public static class AceImpactFx
 		return disc;
 	}
 
-	/// <summary>One thin radial crack sliver lying in the surface plane.</summary>
-	static void CreateCrack( GameObject root, int seed, int index, int total, float diameterInches, Color tint )
-	{
-		float angle = ( index / (float)Math.Max( total, 1 ) ) * (float)Math.PI * 2f + AceShrapnel.Hash01( seed ) * 0.8f;
-		float length = diameterInches * ( 0.35f + 0.3f * AceShrapnel.Hash01( seed + 5 ) );
-		CreateSliver( root, angle, length * 0.45f, length, Math.Max( diameterInches * 0.035f, 0.05f ), tint );
-	}
-
-	/// <summary>One thin sliver in the surface plane at the given polar angle.</summary>
-	static void CreateSliver( GameObject root, float angle, float radialOffset, float length, float width, Color tint )
+	/// <summary>One small chunk/clod sitting on the surface; deterministic sphere or cube.</summary>
+	static void CreateClod( GameObject root, Vector3 localPos, float size, Color tint, int index, float h )
 	{
 		if ( root == null || !root.IsValid() ) return;
-		Vector3 radial = new Vector3( 0f, (float)Math.Cos( angle ), (float)Math.Sin( angle ) );
-		GameObject sliver = new GameObject( true, "crack" );
+		GameObject clod = new GameObject( true, "clod" );
+		clod.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+		clod.NetworkMode = NetworkMode.Never;
+		clod.Parent = root;
+		clod.LocalPosition = localPos;
+		clod.LocalRotation = Rotation.Identity;
+		ModelRenderer renderer = clod.AddComponent<ModelRenderer>();
+		Model model = index % 3 == 0 ? Model.Sphere : Model.Cube;
+		if ( renderer != null )
+		{
+			renderer.Model = model;
+			renderer.Tint = tint;
+		}
+		Vector3 bounds = model.Bounds.Size;
+		if ( bounds.x <= 0.0001f || bounds.y <= 0.0001f || bounds.z <= 0.0001f ) bounds = Vector3.One;
+		clod.WorldScale = new Vector3( size * 0.55f, size * ( 0.8f + 0.5f * h ), size * ( 0.7f + 0.4f * h ) ) / bounds;
+	}
+
+	/// <summary>One thin sliver along a chosen direction in the surface plane.</summary>
+	static void CreateSliverDir( GameObject root, Vector3 localPos, Vector3 localDir, float length, float width, float thickness, Color tint )
+	{
+		if ( root == null || !root.IsValid() ) return;
+		Vector3 dir = new Vector3( 0f, localDir.y, localDir.z );
+		if ( dir.LengthSquared < 0.0001f ) dir = new Vector3( 0f, 0f, 1f );
+		dir = dir.Normal;
+		GameObject sliver = new GameObject( true, "sliver" );
 		sliver.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
 		sliver.NetworkMode = NetworkMode.Never;
 		sliver.Parent = root;
-		sliver.LocalPosition = new Vector3( 0.02f, 0f, 0f ) + radial * radialOffset;
-		// local X = radial direction in the surface plane, local Z ~ surface normal.
-		sliver.LocalRotation = Rotation.LookAt( radial, Vector3.Forward );
-
+		sliver.LocalPosition = localPos;
+		// local X of the child follows the in-plane direction; its Z (thickness) lies
+		// along the root's +X normal because Vector3.Forward is +X in root space.
+		sliver.LocalRotation = Rotation.LookAt( dir, Vector3.Forward );
 		ModelRenderer renderer = sliver.AddComponent<ModelRenderer>();
 		if ( renderer != null )
 		{
@@ -573,45 +1487,21 @@ public static class AceImpactFx
 		}
 		Vector3 cubeSize = Model.Cube.Bounds.Size;
 		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = Vector3.One;
-		sliver.WorldScale = new Vector3( length, width, 0.04f ) / cubeSize;
-	}
-
-	static Color ScorchTint( string surfaceKind )
-	{
-		switch ( surfaceKind )
-		{
-			case "world": return new Color( 0.30f, 0.28f, 0.25f, 1f );
-			case "wood": return new Color( 0.18f, 0.12f, 0.07f, 1f );
-			case "dirt": return new Color( 0.22f, 0.16f, 0.10f, 1f );
-			case "player": return new Color( 0.26f, 0.03f, 0.03f, 1f );
-			case "plastic": return new Color( 0.24f, 0.24f, 0.26f, 1f );
-			case "glass": return new Color( 0.32f, 0.34f, 0.36f, 1f );
-			case "fabric": return new Color( 0.20f, 0.18f, 0.16f, 1f );
-			case "ceramic": return new Color( 0.34f, 0.32f, 0.30f, 1f );
-			default: return new Color( 0.28f, 0.26f, 0.24f, 1f );
-		}
-	}
-
-	static Color HoleTint( string surfaceKind )
-	{
-		switch ( surfaceKind )
-		{
-			case "player": return new Color( 0.08f, 0f, 0f, 1f );
-			case "wood": return new Color( 0.03f, 0.02f, 0.01f, 1f );
-			case "dirt": return new Color( 0.05f, 0.035f, 0.02f, 1f );
-			case "glass": return new Color( 0.08f, 0.09f, 0.10f, 1f );
-			default: return new Color( 0.02f, 0.02f, 0.02f, 1f );
-		}
+		sliver.WorldScale = new Vector3( Math.Max( length, 0.05f ), Math.Max( width, 0.04f ), Math.Max( thickness, 0.025f ) ) / cubeSize;
 	}
 }
 
-/// <summary>Lifetime of one impact mark root: destroys itself (and its discs) after LifetimeSeconds.</summary>
+/// <summary>Lifetime of one impact mark root: destroys itself (and its decal/overlays) after LifetimeSeconds.</summary>
 public sealed class AceImpactMark : Component
 {
 	/// <summary>Seconds until the mark is destroyed.</summary>
 	public float LifetimeSeconds { get; set; } = AceImpactFx.DefaultMarkLifetimeSeconds;
 	/// <summary>Spawn order number; the registry recycles the lowest (oldest) first.</summary>
 	public int SequenceId { get; set; }
+	/// <summary>Archetype used to build the mark (diagnostics).</summary>
+	public string Archetype { get; set; } = "";
+	/// <summary>Normalized surface family used to build the mark (diagnostics).</summary>
+	public string SurfaceKind { get; set; } = "";
 	/// <summary>Age in seconds.</summary>
 	public float AgeSeconds { get; private set; }
 
@@ -642,7 +1532,7 @@ public sealed class AceImpactMark : Component
 	}
 }
 
-/// <summary>Short-lived hot rim on a big impact: shrinks the disc to nothing, then destroys it.</summary>
+/// <summary>Short-lived hot rim on an impact: shrinks the disc to nothing, then destroys it.</summary>
 public sealed class AceImpactHotRim : Component
 {
 	/// <summary>Starting visible diameter, inches.</summary>

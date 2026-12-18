@@ -249,6 +249,7 @@ public sealed class AceGun : AceEntity
 	[Sync] public float LastShotCaliberCm { get; set; }
 	[Sync] public bool LastShotTracer { get; set; }
 	[Sync] public string LastShotModel { get; set; } = "";
+	[Sync] public string LastShotRoundType { get; set; } = "";
 	[Sync] public float LastShotPropMass { get; set; }
 
 	// Post-first-impact replay payload (penetration continuation + later impact FX).
@@ -263,6 +264,15 @@ public sealed class AceGun : AceEntity
 	// Dispersion draws are local and cosmetic; a private instance RNG keeps them
 	// from consuming the shared damage RNG sequence.
 	readonly System.Random _spreadRandom = new System.Random();
+	// Transient context copied into each AddFx event (surface, direction, hit object,
+	// round type). AddFx is called from ResolveFlight only; fields are set per hit.
+	string _fxSurfaceKind = "metal";
+	string _fxRoundType = "";
+	Vector3 _fxDirection = Vector3.Zero;
+	GameObject _fxHitObject;
+	// True when this impact's victim is the shooter's own local player. Captured
+	// before damage is applied so a lethal self-shot is still blacklisted.
+	bool _fxSelfHit;
 	// ACE.GunInaccuracyBias default: higher values make shots more likely inaccurate.
 	const float GunInaccuracyBias = 2f;
 
@@ -979,6 +989,7 @@ public sealed class AceGun : AceEntity
 		LastShotTracer = TracerEnabled || round.Tracer > 0.0;
 		AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( RoundType );
 		LastShotModel = spec != null ? spec.Model : "";
+		LastShotRoundType = RoundType;
 
 		var pending = new AcePendingShot();
 		pending.ResolveAt = Time.NowDouble + flightSeconds;
@@ -993,7 +1004,7 @@ public sealed class AceGun : AceEntity
 		result.EndPosition = hitAnything ? hitPoint : last;
 		result.FlightTimeSeconds = flightSeconds;
 
-		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel );
+		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel, RoundType );
 		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
 		return true;
 	}
@@ -1019,6 +1030,8 @@ public sealed class AceGun : AceEntity
 		double curPenArea = round.PenArea;
 		double curCaliber = round.Caliber;
 		double curLimitVel = round.LimitVel;
+		_fxRoundType = roundType;
+		_fxSelfHit = false;
 		bool isHeatFamily = roundType == AceDamageRoundTypes.HEAT || roundType == AceDamageRoundTypes.HEATFS
 			|| roundType == AceDamageRoundTypes.THEAT || roundType == AceDamageRoundTypes.THEATFS;
 		bool isTheatFamily = roundType == AceDamageRoundTypes.THEAT || roundType == AceDamageRoundTypes.THEATFS;
@@ -1042,6 +1055,11 @@ public sealed class AceGun : AceEntity
 
 		for ( int impactIndex = 0; impactIndex < maxSteps; impactIndex++ )
 		{
+			// Defaults for impact events that are not tied to a trace hit (APHE fuse,
+			// slug expiry): metal surface, no hit object, current travel direction.
+			_fxSurfaceKind = "metal";
+			_fxHitObject = null;
+			_fxDirection = dir;
 			Vector3 segmentStart = pos;
 			Vector3 end = pos + dir * RangeInches;
 			Vector3 segDir = dir;
@@ -1151,6 +1169,10 @@ public sealed class AceGun : AceEntity
 			}
 
 			GameObject hitGo = hit.GameObject;
+			_fxHitObject = hitGo;
+			_fxSelfHit = false;
+			_fxDirection = dir;
+			_fxSurfaceKind = AceImpactFxBridge.SurfaceKindForHit( hit );
 			AceArmor armor = hitGo != null && hitGo.IsValid() ? hitGo.GetComponentInParent<AceArmor>( true ) : null;
 
 			// Players are squishy targets (ACE_SquishyDamage): never auto-armor them,
@@ -1159,6 +1181,9 @@ public sealed class AceGun : AceEntity
 			Player hitPlayer = hitGo != null && hitGo.IsValid() ? hitGo.GetComponentInParent<Player>( true ) : null;
 			if ( hitPlayer != null && hitPlayer.IsValid() )
 			{
+				// Capture self-hit ownership before OnDamage: a lethal hit can
+				// invalidate/ragdoll the local player before FX spawns.
+				_fxSelfHit = IsLocalPlayer( hitPlayer );
 				string playerName = hitPlayer.GameObject != null ? hitPlayer.GameObject.Name : "?";
 				float healthBefore = hitPlayer.Health;
 				float armourBefore = hitPlayer.Armour;
@@ -1591,6 +1616,16 @@ public sealed class AceGun : AceEntity
 		if ( result == null || result.FxEvents == null || result.FxEvents.Count == 0 || Scene == null ) return;
 		if ( visibleFlightArrival )
 		{
+			// Host: the resolver now owns the FIRST-impact FX, so it uses the exact
+			// resolved outcome (player/armor/world, killed, penetrated, ricochet,
+			// detonated) and the explicit round type instead of the visual's
+			// pre-resolution guess. Clients keep spawning the first impact locally
+			// from AceProjectileVisual (which now gets the round type too).
+			if ( Networking.IsHost && result.FxEvents.Count > 0 )
+			{
+				AceShotFxEvent first = result.FxEvents[0];
+				AceImpactFxBridge.SpawnImpact( Scene, first.Position, first.Normal, first.HitObject, first.Kind, first.SurfaceKind, first.CaliberCm, 0f, first.Flags, first.RoundType, first.Direction, first.SelfHit );
+			}
 			AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( roundType );
 			string model = spec != null ? spec.Model : "";
 			bool tracer = TracerEnabled || round.Tracer > 0.0;
@@ -1607,7 +1642,7 @@ public sealed class AceGun : AceEntity
 		for ( int i = 0; i < result.FxEvents.Count; i++ )
 		{
 			AceShotFxEvent ev = result.FxEvents[i];
-			AceImpactFxBridge.SpawnImpact( Scene, ev.Position, ev.Normal, null, ev.Kind, ev.CaliberCm, 0f, ev.Flags );
+			AceImpactFxBridge.SpawnImpact( Scene, ev.Position, ev.Normal, ev.HitObject, ev.Kind, ev.SurfaceKind, ev.CaliberCm, 0f, ev.Flags, ev.RoundType, ev.Direction, ev.SelfHit );
 		}
 	}
 
@@ -1780,6 +1815,17 @@ public sealed class AceGun : AceEntity
 		// kill attribution work; dedicated servers (no local player) return null.
 		Player local = Player.FindLocalPlayer();
 		return local != null && local.IsValid() ? local : null;
+	}
+
+	/// <summary>True when p is this client's local player (shooter and victim are the same).</summary>
+	bool IsLocalPlayer( Player p )
+	{
+		if ( p == null || !p.IsValid() ) return false;
+		Player local = null;
+		try { local = Player.FindLocalPlayer(); } catch { }
+		if ( local == null || !local.IsValid() ) return false;
+		if ( p == local ) return true;
+		return p.GameObject != null && local.GameObject != null && p.GameObject == local.GameObject;
 	}
 
 	/// <summary>
@@ -1990,16 +2036,21 @@ public sealed class AceGun : AceEntity
 	}
 
 	/// <summary>Records one resolved impact for impact FX and continuation replay.</summary>
-	static void AddFx( AceGunFireResult result, Vector3 position, Vector3 normal, int kind, int flags, double caliberCm, double timeSeconds )
+	void AddFx( AceGunFireResult result, Vector3 position, Vector3 normal, int kind, int flags, double caliberCm, double timeSeconds )
 	{
 		if ( result == null ) return;
 		AceShotFxEvent ev = new AceShotFxEvent();
 		ev.Position = position;
 		ev.Normal = normal.LengthSquared > 0.0001f ? normal.Normal : Vector3.Up;
+		ev.Direction = _fxDirection.LengthSquared > 0.0001f ? _fxDirection.Normal : Vector3.Zero;
 		ev.Kind = kind;
 		ev.Flags = flags;
 		ev.CaliberCm = (float)caliberCm;
 		ev.TimeSeconds = timeSeconds > 0.0 ? timeSeconds : 0.0;
+		ev.SurfaceKind = _fxSurfaceKind;
+		ev.RoundType = _fxRoundType;
+		ev.HitObject = _fxHitObject;
+		ev.SelfHit = _fxSelfHit;
 		result.FxEvents.Add( ev );
 	}
 

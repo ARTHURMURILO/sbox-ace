@@ -254,7 +254,7 @@ public sealed class AceShotReplay : Component
 				_nextEvent++;
 				_impactsSpawned++;
 				// Impact FX hook is filled in by the AceGun integration owner.
-				AceImpactFxBridge.SpawnImpact( Scene, ev.Position, ev.Normal, null, ev.Kind, ev.CaliberCm, 0f, ev.Flags );
+				AceImpactFxBridge.SpawnImpact( Scene, ev.Position, ev.Normal, ev.HitObject, ev.Kind, ev.SurfaceKind, ev.CaliberCm, 0f, ev.Flags, ev.RoundType, ev.Direction );
 			}
 		}
 

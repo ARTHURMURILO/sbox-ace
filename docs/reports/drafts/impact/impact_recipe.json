@@ -1,0 +1,842 @@
+{
+  "version": 1,
+  "generated_by": "tools/impact-drafts/export_recipe.py",
+  "source_of_truth": {
+    "sizes_colors_copy": "tools/impact-drafts/style_data.json",
+    "art": "tools/impact-drafts/fx_impacts.py, fx_impacts_hard.py, fx_impacts.py helpers",
+    "preview_only_surface_beds": "tools/impact-drafts/fx_surfaces.py (test scaffolding, NOT shipped)",
+    "docs": "docs/reports/drafts/impact/README.md, IMPLEMENTATION_ROADMAP.md"
+  },
+  "note_plates": "All surface beds (grass, dirt, concrete, painted metal, armor steel, wood plates) are preview scaffolding only and never ship.",
+  "note_orientation": "Engine decal prefab clones: local +X into the surface -> Rotation.LookAt(-normal). (Old procedural discs used LookAt(n); keep each layer's facing explicit.)",
+  "note_round_kind": "Current runtime infers style from flags/speed: FlagDetonated -> detonation for both HE and HEAT; ap-dart by speed >= 40000 + penetrating. Draft assumes explicit round kind; keep inference as fallback.",
+  "engine_confirmed": {
+    "decal_prefabs_clone_and_render": true,
+    "prefab_map": {
+      "grass": "dirt decal",
+      "dirt": "dirt decal",
+      "concrete": "default bullet decal",
+      "metal": "metal_bullet_decal",
+      "wood": "wood_bullet_decal",
+      "flesh": "flesh_bullet_decal"
+    },
+    "natural_decal_in": {
+      "dirt": 8.0,
+      "concrete_default": 6.0,
+      "metal": 4.0,
+      "wood": 6.0,
+      "flesh": 2.0
+    },
+    "orientation": "local +X into surface, Rotation.LookAt(-normal)"
+  },
+  "archetypes": {
+    "kinetic": {
+      "name": "KINETIC / AP",
+      "sub": "30 mm solid shot - tight puncture",
+      "hole": "yes: tight ragged dark pit, bright bare lip",
+      "sizes_in": {
+        "hole_d": 2.2,
+        "halo_d": 4.6,
+        "crack_len": 4.8
+      },
+      "caption": "2.2 in hole + 4.6 in halo",
+      "old_ring_note": "old ring 3 in",
+      "parts": [
+        "base decal (tight footprint)",
+        "soot/char soft ring",
+        "exposed chip/ring: primer->bare steel / spall->bare / pale concrete+aggregate / pale fibre / soil pock",
+        "dark ragged hole + thin bright lip + raised rim",
+        "3-4 short hairline cracks",
+        "chips/flakes/clods",
+        "tight dust/soil halo",
+        "grass tufts (grass only)"
+      ]
+    },
+    "apfsds": {
+      "name": "APFSDS DART",
+      "sub": "120 mm dart - pin hole + fin slivers",
+      "hole": "yes: pin hole + 4 fin slivers",
+      "sizes_in": {
+        "hole_d": 1.15,
+        "halo_d": 2.7,
+        "fin_len": 1.7,
+        "crack_len": 4.6
+      },
+      "caption": "1.15 in pin + 2.7 in halo + 4 fins",
+      "old_ring_note": "old ring 12 in",
+      "parts": [
+        "base decal",
+        "soot",
+        "small flake ring",
+        "pin hole 1.15 in + bright lip",
+        "4 fin slivers in a cross (bright steel on metal; soil/dust grooves on soft; fibre rays on wood)",
+        "4-6 radial hairline cracks (concrete crack star)",
+        "tiny chips",
+        "tight halo"
+      ]
+    },
+    "he155": {
+      "name": "HE 155mm",
+      "sub": "blast site - earth, rim, ejecta",
+      "hole": "no: blast site / scorched dished spall; dark center is damp soil or charred/scoured material only",
+      "sizes_in": {
+        "bowl_d": 20.5,
+        "rim_d": 26.5,
+        "depth": 2.1,
+        "rim_h": 0.82,
+        "scorch_d": 31.0,
+        "ejecta_r": 20.5,
+        "pock_r": [
+          15.0,
+          24.0
+        ],
+        "pock_count": 5
+      },
+      "caption": "blast site 2-3 ft + no central hole",
+      "old_ring_note": "old: 15.5 in grey disc",
+      "parts": [
+        "soot/scorch (hollow so raw center stays earthy)",
+        "base decal + exposed region",
+        "soil/turf (grass,dirt): bowl+rim look, torn turf fringe, sod/turf chunks, damp char-flecked core (no hole), radial soil ejecta rays + light clods/spray, flattened grass ring, 5 pocks",
+        "concrete: pale spalled dish + aggregate, radial + partial concentric cracks, soot ring + soot rays, dust, ejecta chips, pocks, pitted center (no hole)",
+        "painted/armor: soot, dished dent, ablated paint/coating -> primer/bare/heat tint, pitted dark scoured steel center (no hole), spall chips/flakes, cracks, pocks",
+        "wood: splintered scoop, pale torn fibres, charred fibrous center (no hole), grain cracks + splinters, heavy scorch, ash, pocks"
+      ]
+    },
+    "heat": {
+      "name": "HEAT",
+      "sub": "shaped-charge jet - local spall star",
+      "hole": "yes: tight clean jet hole + local spall star",
+      "sizes_in": {
+        "hole_d": 1.5,
+        "spall_d": 9.0,
+        "scorch_d": 11.0,
+        "crack_len": 9.5
+      },
+      "caption": "jet 1.5 in + spall star 9 in + no crater",
+      "old_ring_note": "",
+      "parts": [
+        "soot base (~11 in)",
+        "thermal tint ring",
+        "localized star-shaped spall (pale concrete+aggregate / raw steel+heat tint / primer+bare steel / fibre+splinters / mini soil dish+star)",
+        "shallow spall dish + raised lip",
+        "6 radial cracks",
+        "clean jet hole 1.5 in + bright thin lip + raised rim + heat tint",
+        "bright droplets/chips/flakes inside ~6 in",
+        "light soot veil"
+      ]
+    },
+    "hesh": {
+      "name": "HESH",
+      "sub": "cracked scab - spall ring, no clean hole",
+      "hole": "no clean hole: broad cracked/scabbed dish + spall ring",
+      "sizes_in": {
+        "scab_d": 18.0,
+        "spall_d": 22.0,
+        "scorch_d": 23.0,
+        "crack_len": 11.0
+      },
+      "caption": "scab 18 in + spall 22 in + no clean hole",
+      "old_ring_note": "",
+      "parts": [
+        "soot base (~23-24 in)",
+        "broad shallow scab/dish look",
+        "base decal + exposed material (cracked dry scab / pale concrete+aggregate / primer+bare steel / spall+bare+raw steel / pale fibre plates)",
+        "central rough spall/plate patch (raw steel / crushed stone / pale fibres / cracked soil), no hole",
+        "radial cracks 10-11 + 2-3 partial concentric arcs",
+        "spall ring of chips/flakes/turf chunks",
+        "soot ring + flecks",
+        "grass: torn turf rim + flattened ring; wood: splinter ring"
+      ]
+    },
+    "ricochet": {
+      "name": "RICOCHET",
+      "sub": "graze - elongated smear, exposed material",
+      "hole": "no: elongated scrape/smear with exposed material",
+      "sizes_in": {
+        "len": 11.0,
+        "width": 3.2,
+        "angle_deg": -20.0
+      },
+      "caption": "scrape 11 x 3.2 in + no hole",
+      "old_ring_note": "",
+      "parts": [
+        "soot smear along path",
+        "exposed material along furrow (paint->primer->steel + bright streak + heat tint / raw steel + streak + flakes / pale gouge + deep line + dust / soil + clods / pale fibre + char)",
+        "shallow groove + small raised edge",
+        "2-3 short cracks (concrete/wood) or none (metal)",
+        "chips/clods along both sides + exit",
+        "grass: torn/flattened blades + char flecks; wood: splinter slivers + char"
+      ]
+    },
+    "shrapnel": {
+      "name": "SHRAPNEL POCK",
+      "sub": "fragment cluster - small pocks",
+      "hole": "no central mark: cluster of small pocks, each with only a tiny pin-prick core",
+      "sizes_in": {
+        "count": 6,
+        "spread": 9.5,
+        "pock_d": 1.5
+      },
+      "caption": "pocks 0.8-1.8 in + cluster of 6",
+      "old_ring_note": "",
+      "parts": [
+        "cluster of 6 main + 2 tiny pocks (no base decal, no central mark)",
+        "per pock: tiny dark damp/char core + small surface-colored chip/dimple + 2-4 clods/splinters + small halo/dust",
+        "grass: torn tufts around pocks"
+      ]
+    }
+  },
+  "surfaces": {
+    "flatgrass": {
+      "name": "FLATGRASS",
+      "sub": "grass / dirt blend",
+      "tag": "WORLD - terrain",
+      "base_decal_prefab": "dirt_decal",
+      "base_decal_label": "dirt impact decal",
+      "base_decal_natural_in": 8.0,
+      "preview_decal_role": "soil/gravel base inside crater",
+      "preview_decal_canvas_in": {
+        "kinetic": 4.95,
+        "apfsds": 2.47,
+        "he155": 25.4,
+        "heat": 8.46,
+        "hesh": 20.9,
+        "ricochet": 10.8,
+        "shrapnel": null
+      },
+      "preview_decal_scale_x_natural": {
+        "kinetic": 0.62,
+        "apfsds": 0.31,
+        "he155": 3.17,
+        "heat": 1.06,
+        "hesh": 2.61,
+        "ricochet": 1.35,
+        "shrapnel": null
+      },
+      "palette": {
+        "earth": [
+          "#3f3222",
+          "#55432c",
+          "#6b5536",
+          "#7e6642",
+          "#927a50"
+        ],
+        "soil": [
+          "#3a2d1f",
+          "#52402a",
+          "#6a5234",
+          "#826642",
+          "#9b7d52"
+        ],
+        "grass_dark": [
+          "#263318",
+          "#31401b",
+          "#3c4c20"
+        ],
+        "grass_mid": [
+          "#4a5e27",
+          "#586d2e",
+          "#657b34",
+          "#738a3a"
+        ],
+        "grass_light": [
+          "#879943",
+          "#9aa74e",
+          "#aeb65b"
+        ],
+        "thatch": [
+          "#6f5c3a",
+          "#877245",
+          "#9f864f",
+          "#b89e60"
+        ],
+        "pebble": [
+          "#8b8170",
+          "#6e6658",
+          "#a79c86"
+        ],
+        "char": "#191510",
+        "char_warm": "#2a1d12",
+        "ash": "#b9ad98",
+        "dust": "#b9a57d",
+        "damp": "#2e2418",
+        "trampled": [
+          "#4d5c2b",
+          "#5d6d33",
+          "#746a3f"
+        ]
+      },
+      "chips": [
+        "#6c7f37",
+        "#a58a58",
+        "#6b5438",
+        "#2f2a1e"
+      ]
+    },
+    "dirt": {
+      "name": "BARE DIRT",
+      "sub": "loose soil / clods / gravel",
+      "tag": "WORLD - terrain",
+      "base_decal_prefab": "dirt_decal",
+      "base_decal_label": "dirt impact decal",
+      "base_decal_natural_in": 8.0,
+      "preview_decal_role": "soil/gravel base inside crater",
+      "preview_decal_canvas_in": {
+        "kinetic": 4.95,
+        "apfsds": 2.47,
+        "he155": 25.4,
+        "heat": 8.46,
+        "hesh": 20.9,
+        "ricochet": 10.8,
+        "shrapnel": null
+      },
+      "preview_decal_scale_x_natural": {
+        "kinetic": 0.62,
+        "apfsds": 0.31,
+        "he155": 3.17,
+        "heat": 1.06,
+        "hesh": 2.61,
+        "ricochet": 1.35,
+        "shrapnel": null
+      },
+      "palette": {
+        "earth": [
+          "#4a3724",
+          "#62492c",
+          "#7d5e38",
+          "#967447",
+          "#ac8a58"
+        ],
+        "soil": [
+          "#43311f",
+          "#5b4329",
+          "#745735",
+          "#8d6c43",
+          "#a58454"
+        ],
+        "pebble": [
+          "#918674",
+          "#746b5c",
+          "#b1a48d",
+          "#66615a"
+        ],
+        "thatch": [
+          "#8a744a",
+          "#a58a58",
+          "#bda26c"
+        ],
+        "char": "#1a1510",
+        "char_warm": "#2b1e13",
+        "ash": "#c4b69e",
+        "dust": "#c2a878",
+        "damp": "#33271a"
+      },
+      "chips": [
+        "#987347",
+        "#75583a",
+        "#c2a878",
+        "#3a2c1e"
+      ]
+    },
+    "concrete": {
+      "name": "CONCRETE",
+      "sub": "pale pavement / aggregate / pores",
+      "tag": "WORLD - map",
+      "base_decal_prefab": "default_bullet_decal",
+      "base_decal_label": "default bullet impact decal",
+      "base_decal_natural_in": 6.0,
+      "preview_decal_role": "chipped pale concrete base",
+      "preview_decal_canvas_in": {
+        "kinetic": 10.1,
+        "apfsds": 4.95,
+        "he155": 23.0,
+        "heat": 14.6,
+        "hesh": 22.3,
+        "ricochet": 12.3,
+        "shrapnel": null
+      },
+      "preview_decal_scale_x_natural": {
+        "kinetic": 1.68,
+        "apfsds": 0.83,
+        "he155": 3.83,
+        "heat": 2.43,
+        "hesh": 3.72,
+        "ricochet": 2.05,
+        "shrapnel": null
+      },
+      "palette": {
+        "base": [
+          "#6c675d",
+          "#7e786d",
+          "#8f897d",
+          "#9d978a",
+          "#aaa497"
+        ],
+        "fresh": [
+          "#a59f91",
+          "#b5ae9f",
+          "#c4bdb0"
+        ],
+        "aggregate": [
+          "#5c574e",
+          "#806f55",
+          "#4b4740",
+          "#8a7f6b",
+          "#a2947a"
+        ],
+        "dust": "#d8d1c2",
+        "crack": "#302d29",
+        "soot": "#1f1d1a",
+        "char": "#1b1916",
+        "stain": "#5d584f",
+        "damp": "#7b766b"
+      },
+      "chips": [
+        "#b3ada0",
+        "#8f8a80",
+        "#ddd7c8",
+        "#45413c"
+      ]
+    },
+    "painted_metal": {
+      "name": "PAINTED METAL",
+      "sub": "olive-drab steel prop plate",
+      "tag": "PROP - painted steel",
+      "base_decal_prefab": "metal_bullet_decal",
+      "base_decal_label": "metal_bullet_decal",
+      "base_decal_natural_in": 4.0,
+      "preview_decal_role": "greyscale soot layer in preview; color decal base in engine",
+      "preview_decal_canvas_in": {
+        "kinetic": 7.0,
+        "apfsds": 5.4,
+        "he155": 25.5,
+        "heat": 11.5,
+        "hesh": 23.0,
+        "ricochet": 12.5,
+        "shrapnel": null
+      },
+      "preview_decal_scale_x_natural": {
+        "kinetic": 1.75,
+        "apfsds": 1.35,
+        "he155": 6.38,
+        "heat": 2.88,
+        "hesh": 5.75,
+        "ricochet": 3.12,
+        "shrapnel": null
+      },
+      "palette": {
+        "paint": [
+          "#2d3721",
+          "#384328",
+          "#445030",
+          "#515d38",
+          "#5d6a40"
+        ],
+        "paint_hi": "#788254",
+        "primer": "#7c6a48",
+        "rust": [
+          "#643b22",
+          "#7e4a29",
+          "#935a33"
+        ],
+        "steel": [
+          "#565a5c",
+          "#6f7375",
+          "#8a8e90",
+          "#434648"
+        ],
+        "soot": "#1a1816",
+        "char": "#141210",
+        "heat": [
+          "#7a5c3c",
+          "#a17d4c",
+          "#6e5c47"
+        ],
+        "scratch": "#93a078",
+        "bare_hi": "#c6c9c8"
+      },
+      "chips": [
+        "#5a6740",
+        "#8a7652",
+        "#9a9e9f",
+        "#7a4a2c"
+      ]
+    },
+    "armor_steel": {
+      "name": "ARMOR STEEL",
+      "sub": "dark brushed RHA plate",
+      "tag": "PROP / ARMOR - steel",
+      "base_decal_prefab": "metal_bullet_decal",
+      "base_decal_label": "metal_bullet_decal",
+      "base_decal_natural_in": 4.0,
+      "preview_decal_role": "greyscale soot layer in preview; color decal base in engine",
+      "preview_decal_canvas_in": {
+        "kinetic": 7.2,
+        "apfsds": 5.4,
+        "he155": 26.5,
+        "heat": 11.5,
+        "hesh": 24.0,
+        "ricochet": 12.5,
+        "shrapnel": null
+      },
+      "preview_decal_scale_x_natural": {
+        "kinetic": 1.8,
+        "apfsds": 1.35,
+        "he155": 6.62,
+        "heat": 2.88,
+        "hesh": 6.0,
+        "ricochet": 3.12,
+        "shrapnel": null
+      },
+      "palette": {
+        "steel": [
+          "#181a1d",
+          "#212429",
+          "#2b2f34",
+          "#363b41",
+          "#42484e"
+        ],
+        "steel_hi": "#6d747a",
+        "bare": [
+          "#585d62",
+          "#777c81",
+          "#959a9f",
+          "#4a4f53"
+        ],
+        "spall": [
+          "#474c51",
+          "#686d72",
+          "#3a3e42",
+          "#888e93"
+        ],
+        "soot": "#111110",
+        "char": "#0c0b0a",
+        "heat": [
+          "#8a6842",
+          "#ad8854",
+          "#756350",
+          "#4e515c"
+        ],
+        "rust": [
+          "#5f3c22",
+          "#7c4e2c"
+        ],
+        "scratch": "#6f767c",
+        "bare_hi": "#c9cdce"
+      },
+      "chips": [
+        "#4e5359",
+        "#8b9196",
+        "#c9ced0",
+        "#1a1917"
+      ]
+    },
+    "wood": {
+      "name": "WOOD",
+      "sub": "crate planks / grain / knots",
+      "tag": "PROP / WORLD - timber",
+      "base_decal_prefab": "wood_bullet_decal",
+      "base_decal_label": "wood_bullet_decal",
+      "base_decal_natural_in": 6.0,
+      "preview_decal_role": "pale splinter patch base",
+      "preview_decal_canvas_in": {
+        "kinetic": 9.7,
+        "apfsds": 4.14,
+        "he155": 19.5,
+        "heat": 11.25,
+        "hesh": 22.3,
+        "ricochet": 12.1,
+        "shrapnel": null
+      },
+      "preview_decal_scale_x_natural": {
+        "kinetic": 1.62,
+        "apfsds": 0.69,
+        "he155": 3.25,
+        "heat": 1.88,
+        "hesh": 3.72,
+        "ricochet": 2.02,
+        "shrapnel": null
+      },
+      "palette": {
+        "wood": [
+          "#3c2818",
+          "#4e3420",
+          "#614229",
+          "#745132",
+          "#88603b"
+        ],
+        "wood_dark": "#281a10",
+        "grain": "#2e1e12",
+        "grain_hi": "#9a7850",
+        "fiber": [
+          "#ab8551",
+          "#bd9a63",
+          "#cdae79",
+          "#917044"
+        ],
+        "char": "#16100c",
+        "soot": "#1e1611",
+        "ash": "#a99b84",
+        "splinter": "#d8bd8f",
+        "nail": "#4c4a46",
+        "nail_hi": "#8a867d",
+        "dust": "#bfa572",
+        "char_warm": "#332318"
+      },
+      "chips": [
+        "#8b633e",
+        "#c9a36c",
+        "#3c2817",
+        "#1a130e"
+      ]
+    }
+  },
+  "he_options": {
+    "current": {
+      "label": "CURRENT",
+      "tag": "in-game today",
+      "bad": true,
+      "desc": "Flat grey scorch discs + central puncture. No soil, no rim, no ejecta, no surface adaptation. Reads as a flat sticker, not a blast site.",
+      "sizes": {
+        "scorch_d": 19.4,
+        "hole_d": 4.4
+      }
+    },
+    "A": {
+      "label": "OPTION A",
+      "tag": "RECOMMENDED",
+      "recommended": true,
+      "desc": "Earthy shallow crater, no hole. Torn turf rim, radial soil ejecta + clods, damp char-flecked core, flattened grass ring, a few shrapnel pocks.",
+      "sizes": {
+        "bowl_d": 20.5,
+        "rim_d": 26.5,
+        "depth": 2.1,
+        "rim_h": 0.82,
+        "scorch_d": 31.0,
+        "ejecta_r": 20.5,
+        "pock_r": [
+          15.0,
+          25.0
+        ],
+        "pock_count": 5
+      },
+      "mode": {
+        "crater": true,
+        "core": "damp",
+        "core_d": 6.0,
+        "ejecta_n": 15,
+        "ejecta_str": 0.95,
+        "flatten": 1.0,
+        "pocks": 5,
+        "fixed_pocks": [
+          [
+            17.5,
+            7.0,
+            1.25
+          ],
+          [
+            -16.5,
+            10.5,
+            1.05
+          ],
+          [
+            10.0,
+            -14.0,
+            1.0
+          ],
+          [
+            -11.5,
+            -13.0,
+            0.95
+          ],
+          [
+            19.5,
+            -3.5,
+            0.9
+          ]
+        ]
+      }
+    },
+    "B": {
+      "label": "OPTION B",
+      "tag": "subtler, no bowl",
+      "desc": "Subtler scorch/ejecta star, no raked crater. Blistered charred soil patch at center, radial soil rays and clods, flattened grass, no rim.",
+      "sizes": {
+        "bowl_d": 0.0,
+        "rim_d": 0.0,
+        "depth": 0.0,
+        "rim_h": 0.0,
+        "scorch_d": 31.0,
+        "ejecta_r": 19.5,
+        "pock_r": [
+          15.0,
+          24.0
+        ],
+        "pock_count": 4
+      },
+      "mode": {
+        "crater": false,
+        "core": "scorch_patch",
+        "core_d": 9.0,
+        "ejecta_n": 12,
+        "ejecta_str": 1.0,
+        "flatten": 0.45,
+        "pocks": 4
+      }
+    },
+    "C": {
+      "label": "OPTION C",
+      "tag": "wider churned patch",
+      "desc": "Wider churned-earth blast patch. Broader, shallower dish, grass flattened outward in a wide ring, more ejecta and clods, no hole.",
+      "sizes": {
+        "bowl_d": 24.5,
+        "rim_d": 30.5,
+        "depth": 1.35,
+        "rim_h": 0.5,
+        "scorch_d": 35.0,
+        "ejecta_r": 21.5,
+        "pock_r": [
+          17.0,
+          25.0
+        ],
+        "pock_count": 6
+      },
+      "mode": {
+        "crater": true,
+        "core": "damp",
+        "core_d": 8.0,
+        "ejecta_n": 20,
+        "ejecta_str": 1.2,
+        "flatten": 1.9,
+        "pocks": 6,
+        "clod_mult": 1.6
+      }
+    },
+    "D": {
+      "label": "OPTION D",
+      "tag": "crater + dark core",
+      "desc": "Soil crater with a small dark central scorch. Same earthy bowl and torn rim as A, but the damp core is a distinct soft charred patch - still no hole.",
+      "sizes": {
+        "bowl_d": 20.5,
+        "rim_d": 26.5,
+        "depth": 2.25,
+        "rim_h": 0.86,
+        "scorch_d": 30.5,
+        "ejecta_r": 20.0,
+        "pock_r": [
+          15.0,
+          24.0
+        ],
+        "pock_count": 4
+      },
+      "mode": {
+        "crater": true,
+        "core": "char_disc",
+        "core_d": 4.8,
+        "ejecta_n": 13,
+        "ejecta_str": 0.88,
+        "flatten": 0.9,
+        "pocks": 4
+      }
+    }
+  },
+  "pock_layout": {
+    "layout": [
+      [
+        0.0,
+        0.25,
+        1.18
+      ],
+      [
+        -0.66,
+        -0.5,
+        0.9
+      ],
+      [
+        0.62,
+        -0.62,
+        0.74
+      ],
+      [
+        0.8,
+        0.42,
+        1.0
+      ],
+      [
+        -0.55,
+        0.68,
+        0.7
+      ],
+      [
+        -0.92,
+        0.12,
+        0.56
+      ],
+      [
+        0.28,
+        0.95,
+        0.52
+      ]
+    ],
+    "spread_in": 9.5,
+    "base_pock_in": 1.5,
+    "surface_size_mul": {
+      "flatgrass": 1.0,
+      "dirt": 1.0,
+      "concrete": 1.28,
+      "painted_metal": 1.14,
+      "armor_steel": 1.12,
+      "wood": 1.1
+    },
+    "he_fixed_pocks_hero_in": [
+      [
+        17.5,
+        7.0,
+        1.25
+      ],
+      [
+        -16.5,
+        10.5,
+        1.05
+      ],
+      [
+        10.0,
+        -14.0,
+        1.0
+      ],
+      [
+        -11.5,
+        -13.0,
+        0.95
+      ],
+      [
+        19.5,
+        -3.5,
+        0.9
+      ]
+    ]
+  },
+  "runtime_budgets": {
+    "kinetic": "~8-15 overlays + base decal",
+    "apfsds": "~10-15 overlays + base decal",
+    "he155": "heaviest: base decal + 15-35 overlays (or 1-2 baked overlay sprites for soil/ejecta/scab)",
+    "heat": "~15-22 overlays + base decal",
+    "hesh": "base decal + 20-30 overlays (good candidate for a baked scab overlay)",
+    "ricochet": "~12-20 overlays + base decal",
+    "shrapnel": "6-8 pocks x 3-4 small parts (no base decal)",
+    "note": "Preview stroke/speck counts are art density, not a primitive budget. Use LOD: drop specks, clods, pocks, tufts first at distance."
+  },
+  "open_questions": [
+    "Explicit round-kind plumbing (HE vs HEAT vs APFSDS vs HESH vs kinetic vs ricochet vs fragments)?",
+    "Surface-family signals at the hit (tags, entity types, engine materials, caller hint)? Fallback order?",
+    "Material color sampling API/perf - can we read hit material/tint?",
+    "Overlay implementation: flattened primitives only, or custom overlay sprite/decal assets?",
+    "HE grass default: A, with B as cheap fallback? Preference among C/D?",
+    "HE on thin painted metal/wood props: keep blast scorch + dished spall/ablation (no hole) or a small penetration dent?",
+    "Performance budget: expected simultaneous marks, max primitives per mark, LOD ok?",
+    "Persistence/network: keep local-only for the new look?",
+    "Flesh/player and extra families: keep current red family skeleton or defer?",
+    "Engine decal tinting: leave shipped decal colors or tint dark/per-material?"
+  ]
+}

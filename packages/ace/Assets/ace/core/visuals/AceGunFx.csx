@@ -200,7 +200,7 @@ public sealed class AceGunFx : Component
 			Scene, origin, dir,
 			_gun.LastShotSpeedInPerSec, _gun.LastShotDragCoef, _gun.LastShotGravity,
 			_gun.LastShotStepSeconds, _gun.LastShotRangeInches, _gun.LastShotMaxSubsteps,
-			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel );
+			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel, _gun.LastShotRoundType );
 	}
 
 	/// <summary>Drives the RAC barrel spin (see the Spin* constants above).</summary>

@@ -2,6 +2,12 @@
 
 Date: 2026-12-18. Status: **live** (AceImpactFxProbe PASS in the dev project).
 
+> Superseded for impact-mark behavior by [impact-fx-v2.md](impact-fx-v2.md): the
+> flat caliber-sized scorch/hole discs described here were replaced by round- and
+> surface-aware marks built from real engine surface decal prefabs plus procedural
+> overlays, with host-resolver-owned first-impact FX and the self-shot blacklist.
+> This page remains as the v1 record (shrapnel, registry and bridge basics still apply).
+
 ## What this adds
 
 Two standalone, self-contained visual helpers wired into the combat code through

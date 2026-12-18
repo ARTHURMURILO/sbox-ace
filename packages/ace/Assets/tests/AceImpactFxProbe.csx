@@ -48,6 +48,8 @@ public sealed class AceImpactFxProbe : Component
 	// Cross-phase checks.
 	GameObject _movingMark;
 	Vector3 _movingMarkBefore;
+	Decal _movingDecal;
+	Vector3 _movingDecalBefore;
 	Vector3 _propBefore;
 	float _movingPropShift;
 	AceImpactMark _shortMark;
@@ -251,6 +253,7 @@ public sealed class AceImpactFxProbe : Component
 
 	void CheckScaling()
 	{
+		// Tight kinetic sizing: caliber-scaled footprints, decal-backed on metal.
 		float[] calibers = new float[] { 0.762f, 10f, 15.5f, 40.6f };
 		float previous = 0f;
 		for ( int index = 0; index < calibers.Length; index++ )
@@ -258,10 +261,16 @@ public sealed class AceImpactFxProbe : Component
 			float caliber = calibers[index];
 			Vector3 hitPos = _wall.WorldPosition - _camFwd * 6f + _camRight * ( -150f + index * 100f ) + _camUp * 60f;
 			AceImpactFxResult result = AceImpactFx.SpawnImpactResult( Scene, hitPos, -_camFwd, _wall, "metal", caliber, 1500f, 0 );
-			float expected = AceImpactFx.MarkDiameterInches( caliber );
+			float expected = AceImpactFx.FootprintDiameterInches( "kinetic", caliber );
 			Check( result.Spawned, $"mark for {caliber}cm not spawned: {result.Error}" );
-			Check( Math.Abs( result.DiameterInches - expected ) < 0.01f, $"diameter {result.DiameterInches} != expected {expected} for {caliber}cm" );
-			Check( index == 0 || result.DiameterInches > previous + 0.01f, $"diameter did not grow at {caliber}cm ({previous} -> {result.DiameterInches})" );
+			Check( result.Archetype == "kinetic", $"default archetype should be kinetic (got '{result.Archetype}')" );
+			Check( Math.Abs( result.DiameterInches - expected ) < 0.01f, $"footprint {result.DiameterInches} != expected {expected} for {caliber}cm" );
+			Check( index == 0 || result.DiameterInches > previous + 0.01f, $"footprint did not grow at {caliber}cm ({previous} -> {result.DiameterInches})" );
+			Check( result.DiameterInches <= 9.1f, $"kinetic footprint too wide for {caliber}cm: {result.DiameterInches:0.##}in (old ring was caliber x 1.0in)" );
+			Check( result.UsedRealDecal, $"kinetic metal should use the real metal decal (got source '{result.DecalSource}')" );
+			Check( result.DecalScale > 0f && result.DecalPrefab.Contains( "metal" ), $"metal decal scale/prefab wrong: scale={result.DecalScale} prefab='{result.DecalPrefab}'" );
+			float decalDia = result.DecalScale * AceImpactFx.DecalNaturalSizeInches( "metal" );
+			Check( Math.Abs( decalDia - result.VisualDiameterInches ) < 0.06f, $"decal scale {result.DecalScale} x 4in = {decalDia:0.##}in vs visual {result.VisualDiameterInches:0.##}in" );
 			Check( result.Sparks > 0, $"no sparks for {caliber}cm" );
 			Check( result.Mark != null && result.Mark.IsValid(), "mark object invalid" );
 			if ( result.Mark != null && result.Mark.IsValid() )
@@ -270,32 +279,103 @@ public sealed class AceImpactFxProbe : Component
 				Check( ( result.Mark.Flags & GameObjectFlags.NotNetworked ) != 0, "mark must be NotNetworked" );
 				Check( result.Mark.NetworkMode == NetworkMode.Never, "mark must be NetworkMode.Never" );
 				Check( result.Mark.Parent == _wall, "non-world mark should be parented to the hit object" );
-				// The scorch is intentionally irregular and style-shaped (0.8x-1.25x of
-				// the nominal caliber diameter), so only sanity-check the rendered size.
-				float ratio = result.DiameterInches > 0.01f ? result.VisualDiameterInches / result.DiameterInches : 0f;
-				Check( ratio >= 0.45f && ratio <= 1.35f, $"rendered disc {result.VisualDiameterInches:0.##}in (ratio {ratio:0.##}) vs {result.DiameterInches:0.##}in" );
 			}
-			ProbePass( $"caliber {caliber}cm -> mark {result.DiameterInches:0.##}in sparks={result.Sparks}" );
+			ProbePass( $"kinetic {caliber}cm -> footprint {result.DiameterInches:0.##}in, metal decal scale {result.DecalScale:0.##}, primitives={result.Primitives}, sparks={result.Sparks}" );
 			previous = result.DiameterInches;
 		}
 
 		// World surfaces must not be parented (no scene/save changes on map geometry).
 		AceImpactFxResult world = AceImpactFx.SpawnImpactResult( Scene, _wall.WorldPosition - _camFwd * 6f, -_camFwd, _wall, "world", 10f, 1500f, 0 );
 		Check( world.Spawned, "world mark not spawned" );
+		Check( world.SurfaceKind == "concrete", $"legacy 'world' should normalize to concrete (got '{world.SurfaceKind}')" );
 		if ( world.Mark != null && world.Mark.IsValid() )
 			Check( world.Mark.Parent != _wall, "world mark must not be parented to the hit object" );
 
-		// Style differentiation from flags/speed (AP, AP dart, detonation, ricochet).
+		// Archetype + material selection (explicit round type and surface family).
 		Vector3 stylePos = _wall.WorldPosition - _camFwd * 6f + _camUp * 120f;
-		AceImpactFxResult ap = AceImpactFx.SpawnImpactResult( Scene, stylePos, -_camFwd, _wall, "metal", 10f, 30000f, AceImpactFx.FlagPenetrating );
-		AceImpactFxResult dart = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 40f, -_camFwd, _wall, "metal", 10f, 60000f, AceImpactFx.FlagPenetrating );
-		AceImpactFxResult chem = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 80f, -_camFwd, _wall, "metal", 10f, 30000f, AceImpactFx.FlagDetonated );
-		AceImpactFxResult ric = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 120f, -_camFwd, _wall, "metal", 10f, 30000f, AceImpactFx.FlagRicochet );
-		Check( ap.Style == "penetration", $"AP style '{ap.Style}' should be penetration" );
-		Check( dart.Style == "ap-dart", $"fast AP style '{dart.Style}' should be ap-dart" );
-		Check( chem.Style == "detonation", $"detonation style '{chem.Style}' should be detonation" );
-		Check( ric.Style == "ricochet", $"ricochet style '{ric.Style}' should be ricochet" );
-		ProbePass( $"styles AP={ap.Style} dart={dart.Style} chem={chem.Style} ricochet={ric.Style}" );
+		Vector3 dir = ( _camFwd * 0.6f + _camRight * 0.8f ).Normal;
+		AceImpactFxResult ap = AceImpactFx.SpawnImpactResult( Scene, stylePos, -_camFwd, _wall, "metal", 10f, 30000f, AceImpactFx.FlagPenetrating, "AP", dir );
+		AceImpactFxResult dart = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 40f, -_camFwd, _wall, "metal", 10f, 60000f, AceImpactFx.FlagPenetrating, "APFSDS", dir );
+		AceImpactFxResult heat = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 80f, -_camFwd, _wall, "metal", 10f, 30000f, AceImpactFx.FlagDetonated, "HEAT", dir );
+		AceImpactFxResult hesh = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 120f, -_camFwd, _wall, "metal", 10f, 30000f, 0, "HESH", dir );
+		AceImpactFxResult ric = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 160f, -_camFwd, _wall, "metal", 10f, 30000f, AceImpactFx.FlagRicochet, "AP", dir );
+		Check( ap.Archetype == "kinetic", $"AP archetype '{ap.Archetype}' should be kinetic" );
+		Check( dart.Archetype == "dart", $"APFSDS archetype '{dart.Archetype}' should be dart" );
+		Check( heat.Archetype == "heat", $"HEAT archetype '{heat.Archetype}' should be heat" );
+		Check( hesh.Archetype == "hesh", $"HESH archetype '{hesh.Archetype}' should be hesh" );
+		Check( ric.Archetype == "ricochet", $"ricochet archetype '{ric.Archetype}' should be ricochet" );
+		Check( !hesh.UsedRealDecal && hesh.DecalSource == "procedural", "HESH on metal must not use the hole-bearing metal decal" );
+		Check( heat.UsedRealDecal && heat.DecalPrefab.Contains( "metal" ), "HEAT on metal should use the metal decal plus spall overlays" );
+		Check( ric.DecalSource == "procedural", "ricochet on metal should be a procedural scrape" );
+		Check( hesh.Primitives > 15, $"HESH scab should have many overlay primitives (got {hesh.Primitives})" );
+		ProbePass( $"archetypes AP={ap.Archetype} dart={dart.Archetype} heat={heat.Archetype} hesh={hesh.Archetype} ricochet={ric.Archetype}" );
+
+		// HE on grass: dirt decal, large blast footprint, no clean penetration hole;
+		// metal HE intentionally has no hole-bearing metal decal.
+		AceImpactFxResult heGrass = AceImpactFx.SpawnImpactResult( Scene, _camPos + _camFwd * 150f + _camRight * 140f - _camUp * 100f, -_camFwd, null, "grass", 15.5f, 1600f, AceImpactFx.FlagDetonated, "HE", dir );
+		Check( heGrass.Spawned && heGrass.Archetype == "he", $"HE on grass archetype wrong: spawned={heGrass.Spawned} archetype='{heGrass.Archetype}' error='{heGrass.Error}'" );
+		Check( heGrass.UsedRealDecal && heGrass.DecalPrefab.Contains( "dirt" ), $"HE on grass should use the dirt decal (source='{heGrass.DecalSource}' prefab='{heGrass.DecalPrefab}')" );
+		Check( heGrass.DiameterInches >= 35f && heGrass.DiameterInches <= 55f, $"155mm HE footprint {heGrass.DiameterInches:0.#}in should be blast sized" );
+		Check( heGrass.Primitives > 25, $"HE blast overlays expected (primitives={heGrass.Primitives})" );
+		AceImpactFxResult heMetal = AceImpactFx.SpawnImpactResult( Scene, _camPos + _camFwd * 150f + _camRight * 200f - _camUp * 100f, -_camFwd, _wall, "metal", 15.5f, 1600f, AceImpactFx.FlagDetonated, "HE", dir );
+		Check( heMetal.Archetype == "he" && !heMetal.UsedRealDecal && heMetal.DecalSource == "procedural", $"HE on metal must not use the hole-bearing metal decal (source='{heMetal.DecalSource}')" );
+		AceImpactFxResult heConcrete = AceImpactFx.SpawnImpactResult( Scene, _camPos + _camFwd * 150f - _camRight * 140f - _camUp * 100f, -_camFwd, null, "concrete", 15.5f, 1600f, AceImpactFx.FlagDetonated, "HE", dir );
+		Check( heConcrete.UsedRealDecal && heConcrete.DecalPrefab.Contains( "default" ), $"HE on concrete should use the default(concrete) decal (prefab='{heConcrete.DecalPrefab}')" );
+		ProbePass( $"HE: grass footprint {heGrass.DiameterInches:0.#}in decal='{heGrass.DecalPrefab}' primitives={heGrass.Primitives}; metal procedural={!heMetal.UsedRealDecal}; concrete decal='{heConcrete.DecalPrefab}'" );
+
+		// Player hits: local self-hit blacklisted; other players get a small blood decal only.
+		Player local = Player.FindLocalPlayer();
+		if ( local != null && local.IsValid() )
+		{
+			int liveBefore = AceImpactFx.LiveMarkCount();
+			int suppressedBefore = AceImpactFx.Registry.SuppressedCount;
+			Vector3 chest = local.EyeTransform.Position - Vector3.Up * 25f;
+			AceImpactFxResult selfHit = AceImpactFx.SpawnImpactResult( Scene, chest, -_camFwd, local.GameObject, "flesh", 15.5f, 0f, AceImpactFx.FlagKill, "HE", dir );
+			Check( selfHit.Suppressed, "local-player self-hit must be suppressed (no floating ring)" );
+			Check( !selfHit.Spawned && selfHit.Mark == null, "suppressed self-hit must not create a mark" );
+			Check( AceImpactFx.LiveMarkCount() == liveBefore, "suppressed self-hit must not change the live mark count" );
+			Check( AceImpactFx.Registry.SuppressedCount == suppressedBefore + 1, "suppressed self-hit must count in the blacklist counter" );
+			ProbePass( "self/local-player impact blacklisted (no ring, no mark, counter incremented)" );
+		}
+		// Near-local safety guard (12in): a non-world hit right at the camera is
+		// suppressed, but a normal prop 30in ahead still marks and sparks.
+		{
+			int nearSuppressedBefore = AceImpactFx.Registry.SuppressedCount;
+			Vector3 closePos = _camPos + _camFwd * 8f + _camUp * 5f;
+			AceImpactFxResult nearHit = AceImpactFx.SpawnImpactResult( Scene, closePos, -_camFwd, _movingProp, "metal", 10f, 1200f, 0 );
+			Check( nearHit.Suppressed && nearHit.SuppressedReason == "near-local-player", $"non-world hit 8in from local eye must be suppressed as near-local-player (suppressed={nearHit.Suppressed} reason='{nearHit.SuppressedReason}')" );
+			Check( !nearHit.Spawned && nearHit.Mark == null, "near-local suppressed hit must not create a mark" );
+			Check( AceImpactFx.Registry.SuppressedCount == nearSuppressedBefore + 1, "near-local suppression must increment the suppressed counter" );
+			Vector3 nearPos = _camPos + _camFwd * 30f + _camUp * 12f;
+			AceImpactFxResult nearProp = AceImpactFx.SpawnImpactResult( Scene, nearPos, -_camFwd, _movingProp, "metal", 10f, 1200f, 0 );
+			Check( nearProp.Spawned && !nearProp.Suppressed, $"prop 30in from local eye must still get a mark (spawned={nearProp.Spawned} suppressed={nearProp.Suppressed} reason='{nearProp.SuppressedReason}')" );
+			Check( nearProp.Sparks > 0, $"nearby prop mark should still spawn sparks (sparks={nearProp.Sparks})" );
+			Check( nearProp.UsedRealDecal, $"nearby prop mark should still use a real decal (source='{nearProp.DecalSource}')" );
+			ProbePass( $"near-local guard: 8in suppressed, 30in prop marked with {nearProp.Sparks} sparks" );
+			if ( nearProp.Mark != null && nearProp.Mark.IsValid() ) nearProp.Mark.Destroy();
+		}
+		AceImpactFxResult flesh = AceImpactFx.SpawnImpactResult( Scene, stylePos + _camRight * 200f - _camUp * 20f, -_camFwd, null, "flesh", 15.5f, 0f, AceImpactFx.FlagKill, "HE", dir );
+		Check( flesh.Spawned && flesh.Archetype == "flesh", $"remote/generic flesh hit should spawn a flesh mark (spawned={flesh.Spawned} archetype='{flesh.Archetype}')" );
+		Check( flesh.UsedRealDecal && flesh.DecalPrefab.Contains( "flesh" ), $"flesh hit should use the flesh blood decal (prefab='{flesh.DecalPrefab}' source='{flesh.DecalSource}')" );
+		Check( flesh.Primitives == 0, $"flesh hit must be decal-only (no ring/hole/cracks), primitives={flesh.Primitives}" );
+		ProbePass( $"flesh hit: decal-only blood (footprint {flesh.DiameterInches:0.#}in, primitives=0)" );
+
+		// Runtime surface classification on real map traces (roof = concrete, far terrain = grass/dirt).
+		SceneTraceResult roofHit = Scene.Trace.Ray( _camPos + _camFwd * 40f + _camUp * 10f, _camPos + _camFwd * 40f + _camUp * 10f - Vector3.Up * 500f ).UseHitPosition( true ).Run();
+		if ( roofHit.Hit )
+		{
+			string roofKind = AceImpactFxBridge.SurfaceKindForHit( roofHit );
+			Check( roofKind == "concrete", $"roof/map concrete trace should classify concrete (got '{roofKind}')" );
+			ProbePass( $"surface classifier: map roof -> {roofKind}" );
+		}
+		SceneTraceResult farHit = Scene.Trace.Ray( _camPos + _camFwd * 3000f + _camUp * 400f, _camPos + _camFwd * 3000f + _camUp * 400f - Vector3.Up * 3000f ).UseHitPosition( true ).Run();
+		if ( farHit.Hit )
+		{
+			string farKind = AceImpactFxBridge.SurfaceKindForHit( farHit );
+			Check( farKind == "grass" || farKind == "dirt", $"Flatgrass terrain should classify grass/dirt (got '{farKind}')" );
+			ProbePass( $"surface classifier: Flatgrass terrain -> {farKind}" );
+		}
+
 		Next();
 		Wait( 0.1 );
 	}
@@ -317,6 +397,16 @@ public sealed class AceImpactFxProbe : Component
 		if ( _movingMark != null && _movingMark.IsValid() )
 			Check( _movingMark.Parent == _movingProp, "prop mark should be parented to the prop" );
 		_movingMarkBefore = _movingMark != null && _movingMark.IsValid() ? _movingMark.WorldPosition : Vector3.Zero;
+		if ( _movingMark != null && _movingMark.IsValid() )
+		{
+			foreach ( Decal d in _movingMark.GetComponentsInChildren<Decal>( true ) )
+			{
+				if ( d != null && d.IsValid() ) { _movingDecal = d; break; }
+			}
+			Check( _movingDecal != null, "prop mark should carry a real decal clone" );
+		}
+		if ( _movingDecal != null && _movingDecal.IsValid() )
+			_movingDecalBefore = _movingDecal.GameObject.WorldPosition;
 		_propBefore = _movingProp.WorldPosition;
 		_movingPropShift = 45f;
 		_movingProp.WorldPosition = _propBefore + _camRight * _movingPropShift;
@@ -342,6 +432,16 @@ public sealed class AceImpactFxProbe : Component
 			Check( Math.Abs( propMoved - _movingPropShift ) < 0.5f, $"prop moved {propMoved} not {_movingPropShift}" );
 			Check( Math.Abs( moved - _movingPropShift ) < 1.0f, $"parented mark moved {moved} with prop (expected {_movingPropShift})" );
 			ProbePass( "mark follows moving prop" );
+		}
+		if ( _movingDecal == null || !_movingDecal.IsValid() )
+		{
+			ProbeFail( "moving prop decal vanished" );
+		}
+		else
+		{
+			float decalMoved = ( _movingDecal.GameObject.WorldPosition - _movingDecalBefore ).Length;
+			Check( Math.Abs( decalMoved - _movingPropShift ) < 1.0f, $"parented decal moved {decalMoved} with prop (expected {_movingPropShift})" );
+			ProbePass( "real decal follows moving prop" );
 		}
 	}
 
@@ -504,33 +604,104 @@ public sealed class AceImpactFxProbe : Component
 	{
 		Check( AceImpactFx.LiveMarkCount() == 0, "marks should be cleared" );
 		Check( AceShrapnel.LiveFragmentCount() == 0, "fragments should be cleared" );
-		ProbePass( "cleanup emptied both registries" );
+		int decals = 0;
+		foreach ( Decal d in Scene.GetAllComponents<Decal>() )
+		{
+			if ( d != null && d.IsValid() ) decals++;
+		}
+		Check( decals == 0, $"real decal clones should be destroyed with their marks (left {decals})" );
+		ProbePass( "cleanup emptied marks, fragments and decal clones" );
 	}
 
 	void StartDisplay()
 	{
-		// Fresh wall in front of the camera for the screenshot.
-		_displayWall = CreateBox( "ACEImpactProbeDisplayWall", _camPos + _camFwd * 240f, new Vector3( 6f, 520f, 330f ), Rotation.LookAt( _camFwd ), false, null );
-		if ( _displayWall == null )
+		// Three tinted service panels: grass (left), concrete (center), painted metal
+		// (right). The panels are probe scaffolding only - the real game projects the
+		// decals onto map surfaces / props; nothing here is a shipped asset.
+		Color grassTint = new Color( 0.33f, 0.38f, 0.21f, 1f );
+		Color concreteTint = new Color( 0.56f, 0.54f, 0.50f, 1f );
+		Color metalTint = new Color( 0.29f, 0.31f, 0.28f, 1f );
+		GameObject left = CreateBox( "ACEImpactDisplayGrass", _camPos + _camFwd * 240f - _camRight * 160f, new Vector3( 6f, 150f, 300f ), Rotation.LookAt( _camFwd ), false, null );
+		_displayWall = CreateBox( "ACEImpactDisplayConcrete", _camPos + _camFwd * 240f, new Vector3( 6f, 150f, 300f ), Rotation.LookAt( _camFwd ), false, null );
+		GameObject right = CreateBox( "ACEImpactDisplayMetal", _camPos + _camFwd * 240f + _camRight * 160f, new Vector3( 6f, 150f, 300f ), Rotation.LookAt( _camFwd ), false, null );
+		if ( left == null || _displayWall == null || right == null )
 		{
-			ProbeFail( "display wall not created" );
+			ProbeFail( "display panels not created" );
 			Finish();
 			return;
 		}
-		Vector3 face = _displayWall.WorldPosition - _camFwd * 4f;
-		AceImpactFx.SpawnImpact( Scene, face - _camRight * 180f, -_camFwd, _displayWall, "world", 10f, 1800f, 0 );
-		AceImpactFx.SpawnImpact( Scene, face, -_camFwd, _displayWall, "world", 15.5f, 1800f, AceImpactFx.FlagKill );
-		AceImpactFx.SpawnImpact( Scene, face + _camRight * 180f, -_camFwd, _displayWall, "world", 40.6f, 1800f, AceImpactFx.FlagDetonated );
-		AceImpactFx.SpawnImpact( Scene, face + _camUp * 80f - _camRight * 90f, -_camFwd, _displayWall, "metal", 0.762f, 1200f, 0 );
-		AceImpactFx.SpawnImpact( Scene, face + _camUp * 80f + _camRight * 90f, -_camFwd, _displayWall, "wood", 5f, 900f, 0 );
+		TintPanel( left, grassTint );
+		TintPanel( _displayWall, concreteTint );
+		TintPanel( right, metalTint );
+
+		Vector3 dir = ( _camFwd * 0.6f + _camRight * 0.8f ).Normal;
+		Vector3 lf = FaceOf( left );
+		Vector3 cf = FaceOf( _displayWall );
+		Vector3 rf = FaceOf( right );
+
+		// Left: grass / dirt terrain.
+		SpawnDisplay( lf - _camRight * 33f + _camUp * 75f, "grass", 15.5f, 1600f, 0, "HE", dir );
+		SpawnDisplay( lf + _camRight * 35f + _camUp * 78f, "grass", 10f, 1400f, 0, "AP", dir );
+		SpawnDisplay( lf - _camRight * 34f + _camUp * -25f, "grass", 10f, 1400f, AceImpactFx.FlagDetonated, "HEAT", dir );
+		SpawnDisplay( lf + _camRight * 35f + _camUp * -25f, "grass", 10f, 1400f, 0, "HESH", dir );
+		SpawnDisplay( lf + _camUp * -108f, "grass", 10f, 1400f, AceImpactFx.FlagRicochet, "AP", dir );
+
+		// Center: concrete.
+		SpawnDisplay( cf - _camRight * 35f + _camUp * 78f, "concrete", 15.5f, 1600f, 0, "HE", dir );
+		SpawnDisplay( cf + _camRight * 35f + _camUp * 78f, "concrete", 10f, 1400f, 0, "AP", dir );
+		SpawnDisplay( cf - _camRight * 35f + _camUp * -25f, "concrete", 10f, 1400f, AceImpactFx.FlagDetonated, "HEAT", dir );
+		SpawnDisplay( cf + _camRight * 35f + _camUp * -25f, "concrete", 10f, 1400f, 0, "HESH", dir );
+		SpawnDisplay( cf + _camUp * -108f, "concrete", 10f, 1400f, AceImpactFx.FlagRicochet, "AP", dir );
+
+		// Right: painted metal / armor.
+		SpawnDisplay( rf - _camRight * 38f + _camUp * 100f, "metal", 10f, 1400f, AceImpactFx.FlagPenetrating, "AP", dir );
+		SpawnDisplay( rf - _camRight * 38f + _camUp * 48f, "metal", 10f, 1400f, AceImpactFx.FlagPenetrating, "APFSDS", dir );
+		SpawnDisplay( rf - _camRight * 38f + _camUp * -4f, "metal", 10f, 1400f, AceImpactFx.FlagDetonated, "HEAT", dir );
+		SpawnDisplay( rf - _camRight * 38f + _camUp * -78f, "metal", 10f, 1400f, 0, "HESH", dir );
+		SpawnDisplay( rf + _camRight * 38f + _camUp * 82f, "metal", 15.5f, 1600f, AceImpactFx.FlagDetonated, "HE", dir );
+		SpawnDisplay( rf + _camRight * 38f + _camUp * -32f, "metal", 10f, 1400f, AceImpactFx.FlagRicochet, "AP", dir );
+
+		int decalCount = 0;
+		foreach ( Decal d in Scene.GetAllComponents<Decal>() )
+		{
+			if ( d == null || !d.IsValid() ) continue;
+			decalCount++;
+			if ( decalCount <= 4 && d.GameObject != null )
+			{
+				string par = d.GameObject.Parent != null && d.GameObject.Parent.IsValid() ? d.GameObject.Parent.Name : "none";
+				string b = "";
+				try { b = " bounds=" + d.WorldBounds.Size; } catch { }
+				Log.Info( $"[{Marker}] display decal {decalCount}: go='{d.GameObject.Name}' parent='{par}' enabled={d.Enabled} pos={d.GameObject.WorldPosition} scale={d.Scale} life={d.LifeTime}{b}" );
+			}
+		}
+		Log.Info( $"[{Marker}] display scene decals={decalCount}" );
 
 		if ( _failures > 0 )
 		{
 			Finish();
 			return;
 		}
-		Log.Info( $"[{Marker}] PASS all (marks scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks={AceImpactFx.Describe()} fragments={AceShrapnel.Describe()}" );
+		Log.Info( $"[{Marker}] PASS all (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks={AceImpactFx.Describe()} fragments={AceShrapnel.Describe()}" );
 		_phase = 12;
+	}
+
+	void TintPanel( GameObject panel, Color tint )
+	{
+		if ( panel == null || !panel.IsValid() ) return;
+		ModelRenderer renderer = panel.GetComponent<ModelRenderer>();
+		if ( renderer != null ) renderer.Tint = tint;
+	}
+
+	Vector3 FaceOf( GameObject panel )
+	{
+		return panel.WorldPosition - _camFwd * 3.1f;
+	}
+
+	void SpawnDisplay( Vector3 pos, string surfaceKind, float caliberCm, float speed, int flags, string roundType, Vector3 direction )
+	{
+		// World marks (hitGo null): unparented, like marks on map geometry.
+		AceImpactFxResult r = AceImpactFx.SpawnImpactResult( Scene, pos, -_camFwd, null, surfaceKind, caliberCm, speed, flags, roundType, direction );
+		if ( !r.Spawned ) Log.Warning( $"[{Marker}] display mark failed: {r.Describe()}" );
 	}
 
 	void TickDisplay()
@@ -568,9 +739,9 @@ public sealed class AceImpactFxProbe : Component
 		{
 			_displayImpactTimer = 0f;
 			Vector3 face = _displayWall.WorldPosition - _camFwd * 4f;
-			float hx = ( AceShrapnel.Hash01( _displayTick * 3 + 1 ) - 0.5f ) * 400f;
-			float hy = ( AceShrapnel.Hash01( _displayTick * 7 + 2 ) - 0.5f ) * 260f;
-			AceImpactFx.SpawnImpact( Scene, face + _camRight * hx + _camUp * hy, -_camFwd, _displayWall, "metal", 6f, 1400f, 0 );
+			float hx = ( AceShrapnel.Hash01( _displayTick * 3 + 1 ) - 0.5f ) * 110f;
+			float hy = ( AceShrapnel.Hash01( _displayTick * 7 + 2 ) - 0.5f ) * 240f;
+			AceImpactFx.SpawnImpact( Scene, face + _camRight * hx + _camUp * hy, -_camFwd, _displayWall, "concrete", 6f, 1400f, 0, "AP", ( _camFwd * 0.6f + _camRight * 0.8f ).Normal );
 		}
 	}
 

@@ -43,10 +43,24 @@ public sealed class AceShotFxEvent
 {
 	public Vector3 Position;
 	public Vector3 Normal = Vector3.Up;
+	/// <summary>Incoming projectile direction at this impact (ricochet scrape orientation).</summary>
+	public Vector3 Direction = Vector3.Zero;
 	public int Kind = AceImpactKinds.Metal;
 	public int Flags;
 	public float CaliberCm;
 	public double TimeSeconds;
+	/// <summary>Normalized material family from the trace (grass, dirt, concrete, metal, wood, ...).</summary>
+	public string SurfaceKind = "";
+	/// <summary>Explicit ACE round type when known ("HE", "APFSDS", "HEAT", "HESH", ...).</summary>
+	public string RoundType = "";
+	/// <summary>Host-only transient hit object (for parenting/world placement); never serialized.</summary>
+	public GameObject HitObject;
+	/// <summary>
+	/// True when the resolved impact is the shooter's own local player (host resolver
+	/// owns the first-impact FX). Never serialized: clients classify their own local
+	/// player from the hit object / proximity instead.
+	/// </summary>
+	public bool SelfHit;
 }
 
 /// <summary>One point on the post-impact replay path, time relative to the first impact.</summary>
@@ -100,6 +114,10 @@ public sealed class AceShotReplayData
 			relEvent.Flags = ev.Flags;
 			relEvent.CaliberCm = ev.CaliberCm;
 			relEvent.TimeSeconds = rel;
+			relEvent.SurfaceKind = ev.SurfaceKind;
+			relEvent.RoundType = ev.RoundType;
+			relEvent.Direction = ev.Direction;
+			relEvent.HitObject = ev.HitObject;
 			laterEvents.Add( relEvent );
 		}
 
@@ -155,6 +173,13 @@ public sealed class AceShotReplayData
 		return value.ToString( "0.####", CultureInfo.InvariantCulture );
 	}
 
+	/// <summary>Tokens in the replay payload must not contain the field separator.</summary>
+	static string SanitizeToken( string value )
+	{
+		if ( string.IsNullOrEmpty( value ) ) return "";
+		return value.Replace( '|', '_' ).Replace( '\n', '_' ).Replace( '\r', '_' ).Trim();
+	}
+
 	/// <summary>Compact invariant text payload for the gun's synced LastImpactFxData field.</summary>
 	public string Serialize()
 	{
@@ -168,7 +193,9 @@ public sealed class AceShotReplayData
 			sb.Append( "e|" ).Append( D( ev.TimeSeconds ) )
 				.Append( '|' ).Append( F( ev.Position.x ) ).Append( '|' ).Append( F( ev.Position.y ) ).Append( '|' ).Append( F( ev.Position.z ) )
 				.Append( '|' ).Append( F( ev.Normal.x ) ).Append( '|' ).Append( F( ev.Normal.y ) ).Append( '|' ).Append( F( ev.Normal.z ) )
-				.Append( '|' ).Append( ev.Kind ).Append( '|' ).Append( ev.Flags ).Append( '|' ).Append( F( ev.CaliberCm ) ).Append( '\n' );
+				.Append( '|' ).Append( ev.Kind ).Append( '|' ).Append( ev.Flags ).Append( '|' ).Append( F( ev.CaliberCm ) )
+				.Append( '|' ).Append( SanitizeToken( ev.SurfaceKind ) ).Append( '|' ).Append( SanitizeToken( ev.RoundType ) )
+				.Append( '|' ).Append( F( ev.Direction.x ) ).Append( '|' ).Append( F( ev.Direction.y ) ).Append( '|' ).Append( F( ev.Direction.z ) ).Append( '\n' );
 		}
 		return sb.ToString();
 	}
@@ -210,6 +237,13 @@ public sealed class AceShotReplayData
 					ev.Kind = (int)ParseDouble( f[8] );
 					ev.Flags = (int)ParseDouble( f[9] );
 					ev.CaliberCm = ParseFloat( f[10] );
+					// v1 optional material/round/direction tail (older payloads omit it).
+					if ( f.Length >= 16 )
+					{
+						ev.SurfaceKind = f[11];
+						ev.RoundType = f[12];
+						ev.Direction = new Vector3( ParseFloat( f[13] ), ParseFloat( f[14] ), ParseFloat( f[15] ) );
+					}
 					data.Events.Add( ev );
 				}
 			}
@@ -263,13 +297,88 @@ public static class AceImpactFxBridge
 		return "metal";
 	}
 
+	/// <summary>
+	/// Material-aware surface family for an impact: prefers the raw physics shape
+	/// material (hit.Shape.SurfaceMaterial), then the resolved Surface name
+	/// (ResourceName / base surface), then the surface audio hint, and finally the
+	/// hit kind. Players always map to flesh; ACE armor/crates/internals always map
+	/// to metal. Flatgrass terrain reports a grass/dirt surface, while the map's
+	/// roof/ground collision is default (concrete). Returns a canonical kind accepted
+	/// by AceImpactFx.NormalizeSurfaceKind.
+	/// </summary>
+	public static string SurfaceKindForHit( SceneTraceResult hit )
+	{
+		return SurfaceKindForHit( hit, ClassifyHit( hit.GameObject ) );
+	}
+
+	/// <summary>Same as SurfaceKindForHit(SceneTraceResult) with an already-classified hit kind.</summary>
+	public static string SurfaceKindForHit( SceneTraceResult hit, int kind )
+	{
+		if ( kind == AceImpactKinds.Player ) return "flesh";
+		if ( kind == AceImpactKinds.Metal ) return "metal";
+
+		string raw = "";
+		string resolved = "";
+		string baseName = "";
+		string audio = "";
+		try { if ( hit.Shape != null ) raw = Convert.ToString( hit.Shape.SurfaceMaterial ); } catch { }
+		try
+		{
+			if ( hit.Surface != null )
+			{
+				// Surface fields are StringToken (value type), not string: use
+				// Convert.ToString instead of ?? (Breen rejects ?? on non-nullables).
+				resolved = Convert.ToString( hit.Surface.ResourceName );
+				audio = Convert.ToString( hit.Surface.AudioSurface );
+				Surface baseSurface = hit.Surface.GetBaseSurface();
+				if ( baseSurface != null ) baseName = Convert.ToString( baseSurface.ResourceName );
+			}
+		}
+		catch { }
+		string all = ( raw + " " + resolved + " " + baseName + " " + audio ).ToLowerInvariant();
+
+		bool grass = all.Contains( "grass" ) || audio == "curtain" || all.Contains( "curtain" );
+		if ( grass ) return "grass";
+		if ( all.Contains( "dirt" ) || all.Contains( "soil" ) || all.Contains( "sand" ) || all.Contains( "mud" ) || all.Contains( "gravel" ) || all.Contains( "earth" ) ) return "dirt";
+		if ( all.Contains( "wood" ) || all.Contains( "timber" ) ) return "wood";
+		if ( all.Contains( "metal" ) || all.Contains( "steel" ) || all.Contains( "iron" ) ) return "metal";
+		if ( all.Contains( "glass" ) ) return "glass";
+		if ( all.Contains( "plastic" ) ) return "plastic";
+		if ( all.Contains( "fabric" ) || all.Contains( "cloth" ) ) return "fabric";
+		if ( all.Contains( "ceramic" ) ) return "ceramic";
+		if ( all.Contains( "cardboard" ) || all.Contains( "paper" ) ) return "cardboard";
+		if ( all.Contains( "plaster" ) ) return "plaster";
+		if ( all.Contains( "concrete" ) || all.Contains( "stone" ) || all.Contains( "rock" ) || all.Contains( "cement" ) || all.Contains( "pavement" ) ) return "concrete";
+
+		if ( kind == AceImpactKinds.World ) return "concrete";
+		if ( all.Contains( "default" ) ) return "metal";
+		return "metal";
+	}
+
+	/// <summary>Full impact spawn: explicit surface family, round type and incoming direction.</summary>
+	public static bool SpawnImpact( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, int kind, string surfaceKind, float caliberCm, float speedInPerSec, int flags, string roundType, Vector3 direction, bool selfHit = false )
+	{
+		if ( scene == null || !scene.IsValid ) return false;
+		try
+		{
+			GameObject parentGo = kind == AceImpactKinds.World ? null : hitGo;
+			string surface = string.IsNullOrEmpty( surfaceKind ) ? SurfaceKind( kind ) : surfaceKind;
+			return AceImpactFx.SpawnImpact( scene, position, normal, parentGo, surface, caliberCm, speedInPerSec, flags, roundType, direction, selfHit );
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( "AceImpactFxBridge.SpawnImpact failed: " + ex.Message );
+			return false;
+		}
+	}
+
 	/// <summary>One impact's decal/mark + sparks. Returns false when the FX helper is unavailable.</summary>
 	public static bool SpawnImpact( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, int kind, float caliberCm, float speedInPerSec, int flags )
 	{
 		if ( scene == null || !scene.IsValid ) return false;
 		try
 		{
-			return AceImpactFx.SpawnImpact( scene, position, normal, hitGo, kind, caliberCm, speedInPerSec, flags );
+			return SpawnImpact( scene, position, normal, hitGo, kind, SurfaceKind( kind ), caliberCm, speedInPerSec, flags, "", Vector3.Zero );
 		}
 		catch ( Exception ex )
 		{
