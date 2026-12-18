@@ -42,7 +42,7 @@ public static class AceCombatEffects
 	public const int MaxSegmentsPerFragment = 16;
 
 	/// <summary>Visual-only explosion size multiplier (user tuning: explosions read too small).</summary>
-	public const float ExplosionVisualScale = 2.88f;
+	public const float ExplosionVisualScale = 1.8f;
 
 	// ------------------------------------------------------------------ ACE_HE
 
