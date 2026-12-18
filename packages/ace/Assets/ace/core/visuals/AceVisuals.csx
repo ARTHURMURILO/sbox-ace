@@ -479,17 +479,20 @@ public static class AceVisuals
 		{
 			try
 			{
-				GameObject fx = GameObject.Clone( ExplosionPrefabs[i], new CloneConfig { Transform = tx, StartEnabled = true } );
+				// Clone disabled, strip the prefab's damage and sound, then enable: if the
+				// prefab is cloned enabled, its SoundBoxComponent can start its own
+				// (weak, close-sounding) explosion before we get to disable it.
+				GameObject fx = GameObject.Clone( ExplosionPrefabs[i], new CloneConfig { Transform = tx, StartEnabled = false } );
 				if ( fx == null || !fx.IsValid() )
 				{
 					error = "clone returned invalid object for '" + ExplosionPrefabs[i] + "'";
 					continue;
 				}
-				fx.Enabled = true;
 				RadiusDamage radius = fx.GetComponentInChildren<RadiusDamage>( true );
 				if ( radius != null ) radius.Enabled = false;
 				SoundBoxComponent soundBox = fx.GetComponentInChildren<SoundBoxComponent>( true );
 				if ( soundBox != null ) soundBox.Enabled = false;
+				fx.Enabled = true;
 				if ( scale > 0.01f && MathF.Abs( scale - 1f ) > 0.01f )
 				{
 					try { fx.WorldScale = Vector3.One * Math.Clamp( scale, 0.5f, 2.5f ); } catch { }
