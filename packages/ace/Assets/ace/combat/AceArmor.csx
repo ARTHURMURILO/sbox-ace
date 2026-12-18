@@ -508,17 +508,20 @@ public sealed class AceArmor : AceEntity
 		if ( !Networking.IsHost ) return;
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		AceDamageRandom rng = combat != null && combat.Random != null ? combat.Random : new AceDamageRandom();
-		int chunks = AceDebris.SpawnChunksForArmor( this, LastHitDirection, rng );
-		// Original plate stays as a dupe/sync-safe invisible wreck (colliders already
-		// disabled by the kill path, renderer hidden here) — ACE removes the entity
-		// and replaces it with one debris body; documented divergence.
-		ModelRenderer ownRenderer = GetComponent<ModelRenderer>();
-		if ( ownRenderer != null ) ownRenderer.Enabled = false;
-		foreach ( ModelRenderer childRenderer in GetComponentsInChildren<ModelRenderer>( true ) )
+		// Colliders are already disabled by the kill path, so the prop is non-solid:
+		// keep it visible as a dark slag wreck for the ACE debris lifetime. Small or
+		// ERA parts (no wreck) stay as the old invisible, dupe/sync-safe husk.
+		int slags = AceDebris.SpawnSlagForArmor( this, LastHitDirection, rng );
+		if ( slags == 0 )
 		{
-			if ( childRenderer != null ) childRenderer.Enabled = false;
+			ModelRenderer ownRenderer = GetComponent<ModelRenderer>();
+			if ( ownRenderer != null ) ownRenderer.Enabled = false;
+			foreach ( ModelRenderer childRenderer in GetComponentsInChildren<ModelRenderer>( true ) )
+			{
+				if ( childRenderer != null ) childRenderer.Enabled = false;
+			}
 		}
-		AceLog.Info( $"AceArmor '{GameObject.Name}': {cause} debris chunks={chunks} (plate wreck hidden, debris carries the visual)." );
+		AceLog.Info( $"AceArmor '{GameObject.Name}': {cause} slag wrecks={slags} (non-solid wreck; explosion particles carry the flying debris)." );
 	}
 
 	void PlayShatterSound()

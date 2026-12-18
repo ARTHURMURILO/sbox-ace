@@ -1,8 +1,8 @@
-// Play-mode probe for task-52 (kill debris + ceramic shatter). Add
-// AceDebrisProbe to a GameObject, play, filter console for AceDebrisProbe /
-// AceDebris / shatter. AP kill of a weakened plate spawns physical chunks with
-// forward velocity inheritance; chunks fade out after lifetime; direct huge-
-// energy hit on ceramic triggers the shatter path. Lane z=4000. OnUpdate only.
+// Play-mode probe for task-52 (kill wreck + ceramic shatter). Add AceDebrisProbe
+// to a GameObject, play, filter console for AceDebrisProbe / AceDebris / shatter.
+// AP kill of a weakened plate leaves the same prop as a non-solid, dark-tinted
+// slag wreck (ACE ace_debris parity) that hides again after its lifetime; a
+// direct huge-energy hit on ceramic triggers the shatter path. Lane z=4000.
 using System;
 using System.Collections.Generic;
 
@@ -93,44 +93,40 @@ public sealed class AceDebrisProbe : Component
 		Check( fired, "kill shot failed: " + error );
 		Check( _plate.IsDestroyed, "plate should be destroyed by the AP hit" );
 
-		int chunks = CountChunks();
-		Check( chunks >= 2, $"debris chunks spawned={chunks}, expected >=2" );
-
-		float maxForwardVel = 0f;
-		foreach ( AceDebrisChunk chunk in Scene.GetAllComponents<AceDebrisChunk>() )
-		{
-			if ( chunk == null || !chunk.GameObject.IsValid() ) continue;
-			chunk.LifetimeSeconds = 2f; // shorten for probe cleanup timing
-			Rigidbody body = chunk.GameObject.GetComponent<Rigidbody>();
-			if ( body != null && body.PhysicsBody.IsValid() )
-				maxForwardVel = Math.Max( maxForwardVel, body.PhysicsBody.Velocity.x );
-		}
-		Check( maxForwardVel > 20f, $"chunk velocity should inherit forward burst (max vx={maxForwardVel:0.#} in/s)" );
-
+		AceDebrisChunk slag = _plate.GameObject.GetComponent<AceDebrisChunk>();
+		Check( slag != null, "killed plate should carry the slag wreck component" );
+		if ( slag != null ) slag.LifetimeSeconds = 2f; // shorten for probe cleanup timing
 		var renderer = _plate.GameObject.GetComponent<ModelRenderer>();
-		Check( renderer == null || !renderer.Enabled, "killed plate renderer should be hidden (debris carries the visual)" );
+		Check( renderer != null && renderer.Enabled, "slag wreck keeps the plate renderer visible" );
+		bool anyCollider = false;
+		foreach ( Collider collider in _plate.GameObject.GetComponentsInChildren<Collider>( true ) )
+			if ( collider != null && collider.Enabled ) anyCollider = true;
+		Check( !anyCollider, "slag wreck must be non-solid (no enabled collider)" );
 
-		Log.Info( $"[AceDebrisProbe] kill: chunks={chunks} maxForwardVel={maxForwardVel:0.#}in/s outcome={result.Outcome}" );
-		if ( chunks >= 2 && maxForwardVel > 20f )
-			ProbePass( "kill spawned debris chunks with forward velocity inheritance" );
+		Log.Info( $"[AceDebrisProbe] kill: slag={( slag != null )} rendererVisible={( renderer != null && renderer.Enabled )} solid={anyCollider} outcome={result.Outcome}" );
+		if ( slag != null && renderer != null && renderer.Enabled && !anyCollider )
+			ProbePass( "kill left a non-solid, still-visible slag wreck" );
 		_phase = 2;
 	}
 
 	void PollCleanup()
 	{
 		_pollTicks++;
-		int chunks = CountChunks();
-		if ( chunks > 0 )
+		AceDebrisChunk slag = _plate.GameObject.GetComponent<AceDebrisChunk>();
+		bool active = slag != null && slag.Enabled;
+		if ( active )
 		{
 			if ( _pollTicks > 20 )
 			{
-				ProbeFail( $"debris chunks did not clean up within 6s (remaining={chunks})" );
+				ProbeFail( "slag wreck did not hide within 6s" );
 				_phase = 3;
 			}
 			return;
 		}
 
-		ProbePass( "debris chunks faded/cleaned up after lifetime" );
+		var renderer = _plate.GameObject.GetComponent<ModelRenderer>();
+		Check( renderer == null || !renderer.Enabled, "slag wreck renderer hidden after lifetime" );
+		ProbePass( "slag wreck hid itself after lifetime" );
 		_phase = 3;
 	}
 
@@ -154,9 +150,9 @@ public sealed class AceDebrisProbe : Component
 		Check( applied, "ceramic direct hit rejected: " + result.Failure );
 		Check( result.ShatterSound, "ceramic full penetration should flag ShatterSound" );
 		Check( _ceramic.IsDestroyed, "ceramic plate should be destroyed (health was 1)" );
-		int chunks = CountChunks();
-		Log.Info( $"[AceDebrisProbe] ceramic: applied={applied} shatter={result.ShatterSound} destroyed={_ceramic.IsDestroyed} chunksNow={chunks}" );
-		Check( chunks >= 2, $"ceramic kill should also spawn debris chunks (count={chunks})" );
+		AceDebrisChunk slag = _ceramic.GameObject.GetComponent<AceDebrisChunk>();
+		Log.Info( $"[AceDebrisProbe] ceramic: applied={applied} shatter={result.ShatterSound} destroyed={_ceramic.IsDestroyed} slag={( slag != null )}" );
+		Check( slag != null, "ceramic kill should also leave a slag wreck" );
 		if ( result.ShatterSound && _ceramic.IsDestroyed )
 			ProbePass( "ceramic shatter path triggered (sound attempt logged; see ACE log line)" );
 		_phase = 4;
@@ -164,28 +160,12 @@ public sealed class AceDebrisProbe : Component
 
 	void CleanupAndFinish()
 	{
-		foreach ( AceDebrisChunk chunk in Scene.GetAllComponents<AceDebrisChunk>() )
-		{
-			if ( chunk != null && chunk.GameObject.IsValid() && chunk.GameObject.Name.StartsWith( "ACE_Debris" ) )
-				chunk.GameObject.Destroy();
-		}
 		foreach ( GameObject go in _created )
 		{
 			if ( go != null && go.IsValid() ) go.Destroy();
 		}
 		_created.Clear();
 		Finish();
-	}
-
-	int CountChunks()
-	{
-		int count = 0;
-		foreach ( AceDebrisChunk chunk in Scene.GetAllComponents<AceDebrisChunk>() )
-		{
-			if ( chunk != null && chunk.GameObject.IsValid() && chunk.GameObject.Name.StartsWith( "ACE_Debris" ) )
-				count++;
-		}
-		return count;
 	}
 
 	AceArmor CreatePlate( string name, Vector3 pos, Vector3 size, string materialId )
@@ -226,7 +206,7 @@ public sealed class AceDebrisProbe : Component
 	{
 		_phase = 90;
 		if ( _failures == 0 )
-			Log.Info( "[AceDebrisProbe] PASS (kill debris chunks + velocity inheritance, lifetime cleanup, ceramic shatter, cleanup)" );
+			Log.Info( "[AceDebrisProbe] PASS (non-solid slag wreck stays visible, lifetime hide, ceramic shatter, cleanup)" );
 		else
 			Log.Error( $"[AceDebrisProbe] FAIL ({_failures} failed check(s))" );
 	}

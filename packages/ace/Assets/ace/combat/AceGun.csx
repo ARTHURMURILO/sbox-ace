@@ -119,6 +119,13 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Max impacts" )]
 	public int MaxImpacts { get; set; } = 8;
 
+	/// <summary>
+	/// Weapon dispersion cone half-angle in degrees (ACE class `spread`). The ACE Menu
+	/// tool sets it on spawn; probes and spawner guns keep 0 for deterministic shots.
+	/// </summary>
+	[Property, Title( "Inaccuracy (deg)" )]
+	public float Inaccuracy { get; set; }
+
 	/// <summary>Opt-in debug overlay: draws the full gray/yellow shot arc at fire time. Off by default (ACE shows only the shell model).</summary>
 	[Property, Title( "Debug draw" )]
 	public bool DebugDraw { get; set; }
@@ -237,6 +244,12 @@ public sealed class AceGun : AceEntity
 	[Sync] public bool LastShotTracer { get; set; }
 	[Sync] public string LastShotModel { get; set; } = "";
 	[Sync] public float LastShotPropMass { get; set; }
+
+	// Dispersion draws are local and cosmetic; a private instance RNG keeps them
+	// from consuming the shared damage RNG sequence.
+	readonly System.Random _spreadRandom = new System.Random();
+	// ACE.GunInaccuracyBias default: higher values make shots more likely inaccurate.
+	const float GunInaccuracyBias = 2f;
 
 	/// <summary>Pending in-flight shells on the host, resolved in arrival order.</summary>
 	sealed class AcePendingShot
@@ -739,6 +752,10 @@ public sealed class AceGun : AceEntity
 		}
 		if ( direction.LengthSquared < 0.0001f ) { error = "zero direction"; result.FailureReason = error; return false; }
 
+		// ACE gun dispersion (acf_gun GetInaccuracy + FireShell spread): a random
+		// point in the cone, biased so most shots land near the center.
+		if ( Inaccuracy > 0f ) direction = ApplyInaccuracy( direction, Inaccuracy );
+
 		AceDamageGunDefinition gunDef = AceCombatGunLookup.Get( GunId );
 		if ( gunDef == null ) { error = "unknown gun '" + GunId + "'"; result.FailureReason = error; return false; }
 
@@ -832,6 +849,27 @@ public sealed class AceGun : AceEntity
 
 	/// <summary>Firing ignore roots (gun root or contraption parts) for client-side projectile prediction.</summary>
 	public List<GameObject> GetFiringIgnoreRoots() => BuildFiringIgnores();
+
+	/// <summary>
+	/// ACE spread: uniform random point in the square (up, right), normalized, scaled by
+	/// tan(cone) and a biased random draw (math.random()^(1/GunInaccuracyBias)), added to
+	/// the aim direction.
+	/// </summary>
+	Vector3 ApplyInaccuracy( Vector3 direction, float coneDegrees )
+	{
+		Vector3 dir = direction.Normal;
+		Vector3 up = Vector3.Cross( dir, Vector3.Up );
+		if ( up.LengthSquared < 0.0001f ) up = Vector3.Cross( dir, Vector3.Right );
+		up = up.Normal;
+		Vector3 right = Vector3.Cross( dir, up ).Normal;
+		float coneAng = MathF.Tan( coneDegrees * MathF.PI / 180f );
+		Vector3 randUnitSquare = up * ( 2f * (float)_spreadRandom.NextDouble() - 1f )
+			+ right * ( 2f * (float)_spreadRandom.NextDouble() - 1f );
+		if ( randUnitSquare.LengthSquared < 0.0001f ) return dir;
+		float biasDraw = MathF.Pow( (float)_spreadRandom.NextDouble(), 1f / Math.Clamp( GunInaccuracyBias, 0.5f, 4f ) );
+		Vector3 spread = randUnitSquare.Normal * coneAng * biasDraw;
+		return ( dir + spread ).Normal;
+	}
 
 	/// <summary>
 	/// Predicts the first-hit flight of a round with the same stepped model/traces as the

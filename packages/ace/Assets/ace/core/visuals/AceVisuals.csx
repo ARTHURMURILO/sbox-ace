@@ -463,13 +463,18 @@ public static class AceVisuals
 
 	/// <summary>
 	/// Clones the engine medium explosion prefab at position with its damage/sound
-	/// components disabled (ACE damage and ACE audio stay authoritative). Never throws.
+	/// components disabled (ACE damage and ACE audio stay authoritative), adds a
+	/// short warm light flash and a position-derived yaw so repeated blasts differ.
+	/// ACE's own explosion is a Source .pcf particle that cannot be converted, so
+	/// this is the closest mounted approximation. Never throws.
 	/// </summary>
 	public static bool SpawnExplosion( Vector3 position, float scale, out string prefabUsed, out string error )
 	{
 		prefabUsed = "";
 		error = "";
-		var tx = new Transform( position, Rotation.Identity );
+		// Deterministic variety from the blast position (no shared mutable RNG).
+		float yaw = (float)( Math.Abs( position.x * 7.3 + position.y * 11.1 + position.z * 3.7 ) % 360.0 );
+		var tx = new Transform( position, Rotation.FromYaw( yaw ) );
 		for ( int i = 0; i < ExplosionPrefabs.Length; i++ )
 		{
 			try
@@ -488,6 +493,22 @@ public static class AceVisuals
 				if ( scale > 0.01f && MathF.Abs( scale - 1f ) > 0.01f )
 				{
 					try { fx.WorldScale = Vector3.One * Math.Clamp( scale, 0.5f, 2.5f ); } catch { }
+				}
+				try
+				{
+					PointLight light = fx.AddComponent<PointLight>();
+					if ( light != null )
+					{
+						light.Radius = 900f * Math.Clamp( scale, 0.5f, 2.5f );
+						light.LightColor = new Color( 1f, 0.62f, 0.28f );
+						light.Intensity = 5f;
+					}
+					AceExplosionFlash flash = fx.AddComponent<AceExplosionFlash>();
+					if ( flash != null ) flash.LifetimeSeconds = 0.14f;
+				}
+				catch ( Exception flashEx )
+				{
+					error = "flash skipped: " + flashEx.Message;
 				}
 				prefabUsed = ExplosionPrefabs[i];
 				return true;
@@ -509,5 +530,38 @@ public static class AceVisuals
 		if ( build.LongBarrelApplied ) text += " longbarrel=True";
 		if ( !string.IsNullOrEmpty( build.Error ) ) text += $" error='{build.Error}'";
 		return text;
+	}
+}
+
+/// <summary>
+/// Short-lived explosion light: fades a point light's intensity to zero and removes
+/// the flash object afterwards. Added next to the cloned explosion prefab.
+/// </summary>
+public sealed class AceExplosionFlash : Component
+{
+	public float LifetimeSeconds { get; set; } = 0.14f;
+	public float StartIntensity { get; set; } = 5f;
+
+	float _age;
+	PointLight _light;
+	float _peak;
+
+	protected override void OnStart()
+	{
+		_light = GetComponent<PointLight>();
+		_peak = _light != null ? _light.Intensity : StartIntensity;
+	}
+
+	protected override void OnUpdate()
+	{
+		_age += Time.Delta;
+		float frac = Math.Clamp( 1f - _age / Math.Max( LifetimeSeconds, 0.01f ), 0f, 1f );
+		if ( _light != null ) _light.Intensity = _peak * frac * frac;
+		if ( _age >= LifetimeSeconds )
+		{
+			// Remove only the flash light, not the prefab fx it was added to.
+			if ( _light != null ) _light.Destroy();
+			Destroy();
+		}
 	}
 }

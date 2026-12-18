@@ -508,6 +508,10 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 					gun.AmmoCount = 0;
 					gun.ApplyLoadout( loadout );
 					ApplyGunFeel( gun, data, longBarrel, true );
+					// ACE gun class spread: the dispersion cone applied per shot
+					// (acf_gun GetInaccuracy, degrees before GunInaccuracyScale).
+					AceGunClassData gunClass = data.GetClass();
+					gun.Inaccuracy = gunClass != null ? (float)gunClass.Spread : 0f;
 				}
 			}
 		}
