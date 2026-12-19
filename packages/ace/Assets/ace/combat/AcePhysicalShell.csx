@@ -1,6 +1,25 @@
 using System;
 using System.Collections.Generic;
 
+/// <summary>Runtime counters for the physical-shell experiment (holder object, not a mutable static).</summary>
+public sealed class AceShellStats
+{
+	public int Traces;
+	public int GroupedTraces;
+	public int Replays;
+	public int Spawned;
+	public int Active;
+
+	public void Reset()
+	{
+		Traces = 0;
+		GroupedTraces = 0;
+		Replays = 0;
+		Spawned = 0;
+		Active = 0;
+	}
+}
+
 /// <summary>
 /// Host-side physical shell for the `physical-shells` experiment: it owns the pure
 /// flight state, steps it every fixed tick, traces the segment it just flew, and on the
@@ -10,11 +29,19 @@ using System.Collections.Generic;
 ///
 /// It hands the resolver its real context (entry speed, traveled distance, elapsed time,
 /// fire-time ignores) so penetration and damage at the contact match the shell's state.
-/// No rigidbody and no networked transform yet: this is the impact-ordering test. The
-/// existing predicted shell visual is still spawned by the gun.
+/// Steps are grouped: a conservative sphere sweep over K steps proves a miss for the
+/// whole group; on a sweep hit the group is replayed step by step, so results are
+/// identical to tracing every step.
 /// </summary>
 public sealed class AcePhysicalShell : Component
 {
+	/// <summary>Shared counters read by the performance probe.</summary>
+	public static readonly AceShellStats Stats = new AceShellStats();
+
+	const int GroupSteps = 8;
+	const float GroupMarginInches = 0.5f;
+	const int MaxStepsPerTick = 512;
+
 	public GameObject GunRoot;
 	public AceDamageRoundData Round;
 	public string RoundType = "AP";
@@ -30,6 +57,8 @@ public sealed class AcePhysicalShell : Component
 
 	AceGun _gun;
 	AceProjectileFlightState _state;
+	readonly AceProjectileFlightState _saved = new AceProjectileFlightState();
+	readonly Vector3[] _groupPoints = new Vector3[GroupSteps + 1];
 	float _accum;
 	double _traveled;
 	double _elapsed;
@@ -76,6 +105,13 @@ public sealed class AcePhysicalShell : Component
 		GameObject.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
 		GameObject.NetworkMode = NetworkMode.Never;
 		_configured = true;
+		Stats.Spawned++;
+		Stats.Active++;
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( _configured ) Stats.Active--;
 	}
 
 	Vector3 CurrentPos()
@@ -94,6 +130,28 @@ public sealed class AcePhysicalShell : Component
 		return vel.LengthSquared > 0.0001f ? vel.Normal : Direction;
 	}
 
+	void SaveState()
+	{
+		_saved.PosXIn = _state.PosXIn;
+		_saved.PosYIn = _state.PosYIn;
+		_saved.PosZIn = _state.PosZIn;
+		_saved.VelXInPerSec = _state.VelXInPerSec;
+		_saved.VelYInPerSec = _state.VelYInPerSec;
+		_saved.VelZInPerSec = _state.VelZInPerSec;
+		_saved.Time = _state.Time;
+	}
+
+	void RestoreState()
+	{
+		_state.PosXIn = _saved.PosXIn;
+		_state.PosYIn = _saved.PosYIn;
+		_state.PosZIn = _saved.PosZIn;
+		_state.VelXInPerSec = _saved.VelXInPerSec;
+		_state.VelYInPerSec = _saved.VelYInPerSec;
+		_state.VelZInPerSec = _saved.VelZInPerSec;
+		_state.Time = _saved.Time;
+	}
+
 	protected override void OnFixedUpdate()
 	{
 		if ( _done || !Networking.IsHost ) return;
@@ -102,71 +160,167 @@ public sealed class AcePhysicalShell : Component
 		// A pasted/duplicated shell has no configured flight state.
 		if ( !_configured || _state == null || Round == null || gun == null || !gun.IsValid() )
 		{
-			_done = true;
-			GameObject.Destroy();
+			Stop();
 			return;
 		}
-
 		if ( _elapsed > MaxLifetimeSeconds )
 		{
-			_done = true;
-			GameObject.Destroy();
+			Stop();
 			return;
 		}
 
 		_accum += Time.Delta;
-		int guard = 0;
-		while ( _accum >= StepSeconds && !_done && guard++ < 128 )
+		int steps = 0;
+		while ( _accum >= StepSeconds && !_done && steps < MaxStepsPerTick )
 		{
+			if ( _accum >= StepSeconds * GroupSteps && TryAdvanceGroup() )
+			{
+				_accum -= StepSeconds * GroupSteps;
+				steps += GroupSteps;
+				continue;
+			}
+
 			_accum -= StepSeconds;
+			steps++;
+			AdvanceOneStep();
+		}
+	}
 
-			Vector3 prev = CurrentPos();
-			float speedBefore = CurrentVel().Length;
-			if ( speedBefore < 0.1f )
-			{
-				_done = true;
-				GameObject.Destroy();
-				return;
-			}
+	void Stop()
+	{
+		_done = true;
+		GameObject.Destroy();
+	}
 
+	/// <summary>
+	/// Conservative group advance: steps K times, proves with one sphere sweep that the
+	/// whole polyline is clear, and keeps the advanced state on a miss. On a sweep hit
+	/// it restores the state and lets the caller replay the group step by step, so the
+	/// resulting hits are identical to per-step tracing.
+	/// </summary>
+	bool TryAdvanceGroup()
+	{
+		SaveState();
+		double traveledSaved = _traveled;
+		double elapsedSaved = _elapsed;
+
+		_groupPoints[0] = CurrentPos();
+		for ( int k = 1; k <= GroupSteps; k++ )
+		{
 			_state.Step( StepSeconds, Drag, GravityInPerSec2 );
-			Vector3 next = CurrentPos();
-
-			if ( !float.IsFinite( next.x ) || !float.IsFinite( next.y ) || !float.IsFinite( next.z ) )
+			_groupPoints[k] = CurrentPos();
+			if ( !float.IsFinite( _groupPoints[k].x ) || !float.IsFinite( _groupPoints[k].y ) || !float.IsFinite( _groupPoints[k].z ) )
 			{
-				_done = true;
-				GameObject.Destroy();
-				return;
+				RestoreState();
+				_traveled = traveledSaved;
+				_elapsed = elapsedSaved;
+				return false;
 			}
-
-			float segmentLength = ( next - prev ).Length;
-			_traveled += segmentLength;
+			_traveled += ( _groupPoints[k] - _groupPoints[k - 1] ).Length;
 			_elapsed += StepSeconds;
+		}
 
-			var trace = Scene.Trace.Ray( prev, next ).UseHitPosition( true );
-			if ( Ignored != null )
-			{
-				foreach ( GameObject ignored in Ignored )
-					if ( ignored != null && ignored.IsValid() )
-						trace = trace.IgnoreGameObjectHierarchy( ignored );
-			}
+		if ( _traveled > RangeInches )
+		{
+			RestoreState();
+			_traveled = traveledSaved;
+			_elapsed = elapsedSaved;
+			return false;
+		}
 
-			SceneTraceResult hit = trace.Run();
-			if ( hit.Hit )
-			{
-				_done = true;
+		Vector3 start = _groupPoints[0];
+		Vector3 end = _groupPoints[GroupSteps];
+		if ( ( end - start ).LengthSquared < 0.000001f )
+		{
+			RestoreState();
+			_traveled = traveledSaved;
+			_elapsed = elapsedSaved;
+			return false;
+		}
+
+		float maxDeviation = 0f;
+		for ( int k = 1; k < GroupSteps; k++ )
+		{
+			float deviation = DistanceToSegment( _groupPoints[k], start, end );
+			if ( deviation > maxDeviation ) maxDeviation = deviation;
+		}
+
+		var trace = Scene.Trace.Sphere( maxDeviation + GroupMarginInches, start, end ).UseHitPosition( true );
+		if ( Ignored != null )
+		{
+			foreach ( GameObject ignored in Ignored )
+				if ( ignored != null && ignored.IsValid() )
+					trace = trace.IgnoreGameObjectHierarchy( ignored );
+		}
+
+		Stats.Traces++;
+		if ( !trace.Run().Hit )
+		{
+			Stats.GroupedTraces++;
+			return true;
+		}
+
+		// A possible hit: rewind and let the per-step path decide exactly.
+		Stats.Replays++;
+		RestoreState();
+		_traveled = traveledSaved;
+		_elapsed = elapsedSaved;
+		return false;
+	}
+
+	static float DistanceToSegment( Vector3 point, Vector3 a, Vector3 b )
+	{
+		Vector3 ab = b - a;
+		float lengthSq = ab.LengthSquared;
+		if ( lengthSq < 0.000001f ) return ( point - a ).Length;
+		float t = Math.Clamp( ( point - a ).Dot( ab ) / lengthSq, 0f, 1f );
+		return ( point - ( a + ab * t ) ).Length;
+	}
+
+	void AdvanceOneStep()
+	{
+		Vector3 prev = CurrentPos();
+		float speedBefore = CurrentVel().Length;
+		if ( speedBefore < 0.1f )
+		{
+			Stop();
+			return;
+		}
+
+		_state.Step( StepSeconds, Drag, GravityInPerSec2 );
+		Vector3 next = CurrentPos();
+
+		if ( !float.IsFinite( next.x ) || !float.IsFinite( next.y ) || !float.IsFinite( next.z ) )
+		{
+			Stop();
+			return;
+		}
+
+		float segmentLength = ( next - prev ).Length;
+		_traveled += segmentLength;
+		_elapsed += StepSeconds;
+
+		var trace = Scene.Trace.Ray( prev, next ).UseHitPosition( true );
+		if ( Ignored != null )
+		{
+			foreach ( GameObject ignored in Ignored )
+				if ( ignored != null && ignored.IsValid() )
+					trace = trace.IgnoreGameObjectHierarchy( ignored );
+		}
+
+		Stats.Traces++;
+		SceneTraceResult hit = trace.Run();
+		if ( hit.Hit )
+		{
+			AceGun gun = Gun;
+			_done = true;
+			if ( gun != null && gun.IsValid() )
 				gun.OnPhysicalShellImpact( prev, hit.HitPosition, CurrentDir(), Round, RoundType,
 					speedBefore, _traveled - segmentLength, _elapsed - StepSeconds, Ignored );
-				GameObject.Destroy();
-				return;
-			}
-
-			if ( _traveled >= RangeInches )
-			{
-				_done = true;
-				GameObject.Destroy();
-				return;
-			}
+			GameObject.Destroy();
+			return;
 		}
+
+		if ( _traveled >= RangeInches ) Stop();
 	}
 }

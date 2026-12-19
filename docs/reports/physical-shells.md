@@ -39,6 +39,39 @@ move.
 - Multiplayer: confirm the visual and the host shell stay consistent, or document the
   gap.
 
+## Performance data (2026-12-19, editor 26.12.18, host probe)
+
+`AceShellPerfProbe` spawns shells directly (no gun log spam) and reports shell traces,
+wall time to drain and the frame delta during the burst against an idle baseline.
+
+Ungrouped (first implementation):
+
+| shells | traces/shell | mean frame | baseline |
+|---|---|---|---|
+| 10 | 667 | 5.77 ms | 8.58 ms |
+| 50 | 667 | 10.56 ms | 8.58 ms |
+| 200 | 667 | 71.71 ms | 8.58 ms |
+| 500 | 519 | 155.27 ms | 8.58 ms |
+
+After conservative sweep grouping (one sphere sweep per 8 steps, exact replay on a
+possible hit):
+
+| shells | traces/shell | mean frame | baseline |
+|---|---|---|---|
+| 10 | 205 | 11.58 ms | 20.97 ms |
+| 50 | 205 | 10.81 ms | 20.97 ms |
+| 200 | 205 | 72.29 ms | 20.97 ms |
+| 500 | 155 | 157.41 ms | 20.97 ms |
+
+Conclusions:
+- Grouping cut traced rays by 3.3x but did **not** change frame time. Tracing is not the
+  bottleneck: the per-step script execution (Breen-interpreted loop) is.
+- 10 to 50 concurrent shells are cheap, 200 costs roughly 50 ms per frame and 500 roughly
+  135 ms, with shells falling behind wall time at 500.
+- The next lever is fewer interpreted operations per shell: a manager component that
+  advances all shells in one loop, coarser flight steps, or moving the step loop into a
+  single pure-model call.
+
 ## Performance mitigations to explore
 
 - Simplified shell visuals and no light or trail beyond a distance.
