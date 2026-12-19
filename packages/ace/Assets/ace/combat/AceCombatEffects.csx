@@ -425,7 +425,10 @@ public static class AceCombatEffects
 			if ( go == null || !go.IsValid() ) continue;
 			if ( sourceIgnore != null && sourceIgnore.IsValid() && go == sourceIgnore ) continue;
 			if ( damaged.Contains( internalComp.EntityId ) ) continue;
-			if ( go.GetComponent<AceArmor>() != null ) continue; // armor on this GO is the HE target
+			// Live armor on this GO is the HE target and damages the internal through
+			// its own branch. Destroyed armor must not shield the internal forever.
+			AceArmor goArmor = go.GetComponent<AceArmor>();
+			if ( goArmor != null && !goArmor.IsDestroyed ) continue;
 			if ( internalComp.DerivedAreaCm2 <= 0.0 && !internalComp.RecalculateFromPhysics() ) continue;
 			if ( internalComp.DerivedAreaCm2 <= 0.0 ) continue;
 

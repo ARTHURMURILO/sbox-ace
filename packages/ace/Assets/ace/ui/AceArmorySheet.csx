@@ -304,6 +304,32 @@ public sealed class AceArmorySheet : Panel
 		_tool.ProjLengthCm = proj;
 	}
 
+	/// <summary>Largest filler (or HP cavity) volume this weapon/round accepts for a loadout.</summary>
+	double MaxFillerVolumeFor( string weaponId, string roundType, AceAmmoLoadout loadout )
+	{
+		if ( string.IsNullOrEmpty( weaponId ) || loadout == null ) return 0.0;
+		bool cavity = roundType == AceDamageRoundTypes.HP;
+		if ( !cavity && !AceLoadoutRules.IsFillerRound( roundType ) ) return 0.0;
+		AceDamageRoundData data = AceInfo.ConvertRound( weaponId, roundType, loadout.ToInput() );
+		if ( data == null ) return 0.0;
+		return cavity ? data.MaxCavVol : data.MaxFillerVol;
+	}
+
+	/// <summary>
+	/// Keeps the same fraction of the maximum filler when the weapon changes, so a value
+	/// picked for a 30mm shell does not silently become a 30mm-sized explosion inside a
+	/// 406mm shell. Upstream ACE only clamps the value down, so a small value persisted
+	/// across calibers and every HE round felt the same.
+	/// </summary>
+	void RescaleFiller( double oldMax )
+	{
+		if ( _tool == null || oldMax <= 0.0001 ) return;
+		double newMax = MaxFillerVolumeFor( _tool.CrateWeaponId, _tool.RoundType, _tool.CurrentLoadout() );
+		if ( newMax <= 0.0001 ) return;
+		double fraction = Math.Clamp( _tool.FillerVolume / oldMax, 0.0, 1.0 );
+		_tool.FillerVolume = (float)( fraction * newMax );
+	}
+
 	void EnsureMissileAmmoConfig( AceMissileSpec spec )
 	{
 		if ( spec == null || _tool == null ) return;
@@ -491,8 +517,10 @@ public sealed class AceArmorySheet : Panel
 			return;
 		}
 		if ( _tool.CrateWeaponId == weaponId ) return;
+		double oldMaxFiller = MaxFillerVolumeFor( _tool.CrateWeaponId, _tool.RoundType, _tool.CurrentLoadout() );
 		_tool.CrateWeaponId = weaponId;
 		ClampLoadoutToWeapon();
+		RescaleFiller( oldMaxFiller );
 		AceMissileSpec missile = CratesConfiguredMissile();
 		if ( missile != null ) EnsureMissileAmmoConfig( missile );
 		AceLog.Info( $"AceArmory: crate weapon = '{weaponId}' ({AceWeaponCatalog.CategoryOf( weaponId )} {AceWeaponCatalog.FormatCaliber( AceWeaponCatalog.CaliberCmOf( weaponId ) )}) round={_tool.RoundType}" );

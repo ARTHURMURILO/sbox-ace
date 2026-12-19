@@ -492,10 +492,17 @@ public static class AceVisuals
 				if ( radius != null ) radius.Enabled = false;
 				SoundBoxComponent soundBox = fx.GetComponentInChildren<SoundBoxComponent>( true );
 				if ( soundBox != null ) soundBox.Enabled = false;
+				// Note: a root transform scale moves the emitters and lights but does not
+				// scale the particles themselves, and the particle size knobs
+				// (ParticleEffect.Scale, ParticleSpriteRenderer.Scale) are ParticleFloat
+				// curves with no script-settable operators. The blast light and emitter
+				// spread are scaled; particle size stays authored in the prefab.
+				float clampedScale = Math.Clamp( scale, 0.5f, 12.0f );
+
 				fx.Enabled = true;
 				if ( scale > 0.01f && MathF.Abs( scale - 1f ) > 0.01f )
 				{
-					try { fx.WorldScale = Vector3.One * Math.Clamp( scale, 0.5f, 12.0f ); } catch { }
+					try { fx.WorldScale = Vector3.One * clampedScale; } catch { }
 				}
 				try
 				{

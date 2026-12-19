@@ -533,7 +533,9 @@ public sealed class AceArmor : AceEntity
 		const string path = "physics/concrete/concrete_break2.wav";
 		try
 		{
-			Sound.Play( path, GameObject.WorldPosition, 1.0f );
+			// The third Sound.Play argument is a fade-in time, not a volume.
+			SoundHandle handle = Sound.Play( path, GameObject.WorldPosition );
+			if ( handle != null && handle.IsValid ) handle.Volume = 1.0f;
 			AceLog.Info( $"AceArmor '{GameObject.Name}': ceramic shatter sound played ({path})." );
 		}
 		catch ( Exception e )

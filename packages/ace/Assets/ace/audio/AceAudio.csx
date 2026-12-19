@@ -218,13 +218,16 @@ public static class AceAudio
 		}
 		try
 		{
-			// Sound.Play(string, Vector3, float) resolves the .sound event path directly and
-			// is the only sound-event entry point available to script modules here.
-			SoundHandle handle = Sound.Play( result.EventPath, position, volume );
+			// Sound.Play(string, Vector3, float) takes a fade-in time, not a volume:
+			// passing the intended volume there made close shots start silent and ramp
+			// up over a second (the "quiet and muffled beside the gun" report). Play
+			// without the fade and set the handle volume instead.
+			SoundHandle handle = Sound.Play( result.EventPath, position );
 			result.Played = handle != null && handle.IsValid;
 			if ( result.Played )
 			{
 				result.EventFound = true;
+				try { handle.Volume = Math.Clamp( volume, 0f, 1f ); } catch { }
 				if ( pitch != 1f )
 				{
 					try { handle.Pitch = pitch; } catch { }
