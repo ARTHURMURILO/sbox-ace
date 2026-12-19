@@ -2027,6 +2027,14 @@ public sealed class AceGun : AceEntity
 	List<GameObject> BuildFiringIgnores()
 	{
 		List<GameObject> ignores = new List<GameObject>();
+
+		// The shooter is never a direct shell target: standing in front of the barrel
+		// made the round "intercept" its own shooter at the muzzle (reported live
+		// 2026-12-19). This is a trace filter only; HE blast damage still applies to
+		// the shooter with no protection.
+		Player shooter = ResolveOwnerPlayer();
+		if ( shooter != null && shooter.IsValid() && shooter.GameObject != null && shooter.GameObject.IsValid() )
+			ignores.Add( shooter.GameObject );
 		AceContraptionGraph graph = Scene != null ? Scene.GetSystem<AceContraptionGraph>() : null;
 		AceContraption contraption = graph != null ? graph.GetContraption( GameObject ) : null;
 		if ( contraption != null )

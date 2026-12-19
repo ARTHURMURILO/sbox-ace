@@ -1,0 +1,43 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj', 'scene': None, 'probe': ['AceShooterSelfDamageProbe'], 'until': 'AceShooterSelfDamageProbe\\] (PASS|FAIL)', 'wait': None, 'timeout': 300.0, 'grep': 'AceShooterSelfDamageProbe|error|Error|FAIL|\\.csx', 'all': False, 'log': None, 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': True, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=1030803
+# probe-run: added ProbeRun_AceShooterSelfDamageProbe (AceShooterSelfDamageProbe) id=16150024-3169-47a5-9a4b-ea337d957e25
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 1031254; play will load the modified scene
+# probe-run: play started; collecting console...
+12:44:55 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+12:44:57 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.009s)
+12:44:57 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+12:44:57 [Generic] Warn: Borealis.Vulkan: Frame 3205 took 2.4 s; at 2.0 s: frame thread outside the device for 2000 ms; Graphics reached 47337 of 47337 flushed (47337 submitted), Compute reached 2898 of 2898 flushed (2898 submitted); since the frame began 0 driver allocations and 0 frees, reserved 748 -> 748 MiB
+12:44:57 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+12:44:58 [Generic] Info: Gave back 346 MiB of the managed heap after a scene's load (1345 MiB committed, 167 ms)
+12:44:58 [Generic] Info: game.load success facepunch.sandbox 48330ms [start=0, teardown=8, reset=294, fetch=3, install=0, assemblies=70, resources=8204, fonts=21, scene=39726]
+12:44:58 [Generic] Info: 👋 Arthur has joined the game
+12:45:04 [Generic] Info: [AceShooterSelfDamageProbe] begin (a player-held gun must be able to hurt its own shooter)
+12:45:04 [Generic] Warn: Borealis.Vulkan: Frame 3252 took 6.4 s; at 4.0 s: frame thread outside the device for 3999 ms; Graphics reached 48201 of 48201 flushed (48201 submitted), Compute reached 2947 of 2947 flushed (2947 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1103 -> 1103 MiB
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] gun parented to 'Arthur', player health raised to 200000 for the test
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] AP pre-trace: hit=True go='Arthur' pos=216,-128,421.6989 from=44,-127.9999,436.0323 to=224,-128,421.0323
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] ignore roots: count=1 [Arthur] gunRoot='Arthur' gunParent='Arthur'
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] long trace (no ignores): hit=True go='Arthur' pos=216,-128,421.6989
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] long trace (with ignores): hit=True go='Collision 0' pos=596.3871,-128.0001,390
+12:45:08 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=8
+12:45:08 [Generic] Info: [ACE] AceGun '100mmC': world/map hit 'Collision 0' at 596.3871,-128.0001,390; not penetrated (maxDig=39.35in); shot stopped.
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] AP self fire: ok=True error='' outcome='blocked' healthBefore=200000
+12:45:08 [Generic] Info: [AceShooterSelfDamageProbe] AP self result: playerValid=True health=200000 -> 200000
+12:45:09 [Generic] Info: [ACE] AceGun '100mmC': round type set to HE.
+12:45:09 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=481.8 m/s projMass=34.103kg filler=0.825kg ammoLeft=8
+12:45:09 [Generic] Info: [ACE] AceGun '100mmC': HE detonation on world surface at 101.4811,-128,382 (filler=0.825kg).
+12:45:09 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=2.6 sound=event='sounds/acf_other/explosions/ambient/medium/close/close3.sound' source='acf_other/explosions/ambient/medium/close/close3.mp3' ok=True
+12:45:09 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=2834.1in/s gravity=1200in/s2
+12:45:09 [Generic] Info: [ACE] AceCombatEffects [HE shell] HE HE on player 'Arthur': rawDamage=3711.7 attacker='Arthur' weapon='AceShooterSelfDamage_Gun' health=200000->196288.3 armour=0->0 accepted=True killed=False.
+12:45:09 [Generic] Info: [ACE] AceCombatEffects [HE shell] HE Frag on player 'Arthur': rawDamage=899 attacker='Arthur' weapon='AceShooterSelfDamage_Gun' health=196288.3->195389.3 armour=0->0 accepted=True killed=False.
+12:45:09 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=0.825kg frag=33.278kg blastPenMul=1 radius=295.6in damaged=0 playersDamaged=1 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+12:45:09 [Generic] Info: [AceShooterSelfDamageProbe] HE self fire: ok=True error='' outcome='detonated' healthBefore=200000
+12:45:10 [Generic] Info: [AceShooterSelfDamageProbe] HE self result: playerValid=True health=200000 -> 195389.3
+12:45:10 [Generic] Info: [AceShooterSelfDamageProbe] PASS (own muzzle shot does not hit the shooter, own HE blast still damages them)
+12:45:13 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
+# probe-run: marker matched (/AceShooterSelfDamageProbe\] (PASS|FAIL)/): 12:45:10 [Generic] Info: [AceShooterSelfDamageProbe] PASS (own muzzle shot does not hit the shooter, own HE blast still damages them); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceShooterSelfDamageProbe (Deleted 'ProbeRun_AceShooterSelfDamageProbe')
+12:45:29 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 220.6s, editor-ready 69.4s, relaunch+play-start 114.4s, setup 0.0s, wait 21.9s, ui 2.2s, stop+cleanup 12.8s
+# probe-run: RESULT OK (exit 0)
