@@ -1,0 +1,32 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj', 'scene': None, 'probe': ['AceShellPerfProbe'], 'until': 'AceShellPerfProbe: (PASS|FAILED)', 'wait': None, 'timeout': 300.0, 'grep': 'AceShellPerfProbe: (PASS|FAILED)|size=|baseline ', 'all': False, 'log': None, 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=1058297
+# probe-run: added ProbeRun_AceShellPerfProbe (AceShellPerfProbe) id=f13075bf-7d66-4621-95dc-b771487c4407
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 1060646; play will load the modified scene
+# probe-run: play started; collecting console...
+15:15:27 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+15:15:29 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
+15:15:29 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:15:29 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+15:15:29 [Generic] Warn: Borealis.Vulkan: Frame 2129 took 2.2 s; at 2.0 s: frame thread outside the device for 38 ms; Graphics reached 30238 of 30238 flushed (30238 submitted), Compute reached 1791 of 1791 flushed (1791 submitted); since the frame began 2 driver allocations and 0 frees, reserved 760 -> 792 MiB
+15:15:30 [Generic] Info: Gave back 346 MiB of the managed heap after a scene's load (1335 MiB committed, 130 ms)
+15:15:30 [Generic] Info: game.load success facepunch.sandbox 39462ms [start=0, teardown=8, reset=394, fetch=2, install=0, assemblies=68, resources=7511, fonts=20, scene=31455]
+15:15:30 [Generic] Info: [ACE] AceShellPerfProbe: begin (host), warming up before the baseline
+15:15:30 [Generic] Info: 👋 Arthur has joined the game
+15:15:36 [Generic] Warn: Borealis.Vulkan: Frame 2141 took 5.8 s; at 4.0 s: frame thread outside the device for 4043 ms; Graphics reached 30482 of 30482 flushed (30482 submitted), Compute reached 1804 of 1804 flushed (1804 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1129 -> 1129 MiB
+15:15:37 [Generic] Info: [ACE] AceShellPerfProbe: baseline meanDelta=264.18ms minDelta=250.48ms
+15:15:37 [Generic] Info: [ACE] AceShellPerfProbe: spawned size=10 ok=10
+15:15:38 [Generic] Info: [ACE] AceShellPerfProbe: size=10 spawned=10 traces=2050 tracesPerShell=205 drainMs=1377 drained=True meanDeltaMs=6.5 minDeltaMs=5.49 baselineMeanMs=264.18
+15:15:38 [Generic] Info: [ACE] AceShellPerfProbe: spawned size=50 ok=50
+15:15:39 [Generic] Info: [ACE] AceShellPerfProbe: size=50 spawned=50 traces=10250 tracesPerShell=205 drainMs=1337 drained=True meanDeltaMs=6.72 minDeltaMs=5.5 baselineMeanMs=264.18
+15:15:39 [Generic] Info: [ACE] AceShellPerfProbe: spawned size=200 ok=200
+15:15:41 [Generic] Info: [ACE] AceShellPerfProbe: size=200 spawned=200 traces=41000 tracesPerShell=205 drainMs=1590 drained=True meanDeltaMs=42.98 minDeltaMs=20.15 baselineMeanMs=264.18
+15:15:41 [Generic] Info: [ACE] AceShellPerfProbe: spawned size=500 ok=500
+15:15:44 [Generic] Info: [ACE] AceShellPerfProbe: size=500 spawned=500 traces=102500 tracesPerShell=205 drainMs=3127 drained=True meanDeltaMs=91.97 minDeltaMs=74.63 baselineMeanMs=264.18
+15:15:44 [Generic] Info: [ACE] AceShellPerfProbe: PASS (scaling table logged)
+# probe-run: marker matched (/AceShellPerfProbe: (PASS|FAILED)/): 15:15:44 [Generic] Info: [ACE] AceShellPerfProbe: PASS (scaling table logged); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceShellPerfProbe (Deleted 'ProbeRun_AceShellPerfProbe')
+15:15:59 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 113.6s, editor-ready 4.2s, relaunch+play-start 74.8s, setup 0.0s, wait 21.7s, ui 1.8s, stop+cleanup 11.1s
+# probe-run: RESULT OK (exit 0)

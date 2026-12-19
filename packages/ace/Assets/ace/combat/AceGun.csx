@@ -124,7 +124,7 @@ public sealed class AceGun : AceEntity
 	/// instead of the analytic pending shot. Off keeps the shipped behaviour.
 	/// </summary>
 	[Property, Title( "Physical shells (experimental)" )]
-	public bool PhysicalShells { get; set; }
+	public bool PhysicalShells { get; set; } = true; // this branch is the physical-shell experiment
 
 	[Property, Title( "Range (in)" )]
 	public float RangeInches { get; set; } = 20000f;

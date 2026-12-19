@@ -38,6 +38,11 @@ public sealed class AcePhysicalShell : Component
 	/// <summary>Shared counters read by the performance probe.</summary>
 	public static readonly AceShellStats Stats = new AceShellStats();
 
+	// Inlined from AceProjectileFlightState.Step: one Breen cross-module call per
+	// flight step dominated the shell cost. Keep this identical to the model
+	// (ACE_CalcBulletFlight, DragDiv = 40).
+	const double DragDiv = 40.0;
+
 	const int GroupSteps = 8;
 	const float GroupMarginInches = 0.5f;
 	const int MaxStepsPerTick = 512;
@@ -207,7 +212,7 @@ public sealed class AcePhysicalShell : Component
 		_groupPoints[0] = CurrentPos();
 		for ( int k = 1; k <= GroupSteps; k++ )
 		{
-			_state.Step( StepSeconds, Drag, GravityInPerSec2 );
+			StepModel();
 			_groupPoints[k] = CurrentPos();
 			if ( !float.IsFinite( _groupPoints[k].x ) || !float.IsFinite( _groupPoints[k].y ) || !float.IsFinite( _groupPoints[k].z ) )
 			{
@@ -277,6 +282,39 @@ public sealed class AcePhysicalShell : Component
 		return ( point - ( a + ab * t ) ).Length;
 	}
 
+	/// <summary>One ACE ballistics step, inlined from the pure model to avoid a cross-module call.</summary>
+	void StepModel()
+	{
+		double dt = StepSeconds;
+		double vx = _state.VelXInPerSec;
+		double vy = _state.VelYInPerSec;
+		double vz = _state.VelZInPerSec;
+		double len = Math.Sqrt( vx * vx + vy * vy + vz * vz );
+		double dragX = 0.0;
+		double dragY = 0.0;
+		double dragZ = 0.0;
+		if ( len > 0.0 && Drag > 0.0 )
+		{
+			double dragMag = Drag * len * len / DragDiv;
+			double clamped = Math.Min( dragMag * dt, len * 0.9 );
+			dragX = ( vx / len ) * clamped;
+			dragY = ( vy / len ) * clamped;
+			dragZ = ( vz / len ) * clamped;
+		}
+
+		double nextX = _state.PosXIn + vx * dt;
+		double nextY = _state.PosYIn + vy * dt;
+		double nextZ = _state.PosZIn + vz * dt;
+
+		_state.VelXInPerSec = vx - dragX;
+		_state.VelYInPerSec = vy - dragY;
+		_state.VelZInPerSec = vz - GravityInPerSec2 * dt - dragZ;
+		_state.PosXIn = nextX;
+		_state.PosYIn = nextY;
+		_state.PosZIn = nextZ;
+		_state.Time += dt;
+	}
+
 	void AdvanceOneStep()
 	{
 		Vector3 prev = CurrentPos();
@@ -287,7 +325,7 @@ public sealed class AcePhysicalShell : Component
 			return;
 		}
 
-		_state.Step( StepSeconds, Drag, GravityInPerSec2 );
+		StepModel();
 		Vector3 next = CurrentPos();
 
 		if ( !float.IsFinite( next.x ) || !float.IsFinite( next.y ) || !float.IsFinite( next.z ) )

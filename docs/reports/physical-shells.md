@@ -63,6 +63,20 @@ possible hit):
 | 200 | 205 | 72.29 ms | 20.97 ms |
 | 500 | 155 | 157.41 ms | 20.97 ms |
 
+After inlining the ACE flight step into the shell (removes one Breen cross-module call per
+step; same math, A/B probe re-passed):
+
+| shells | traces/shell | mean frame | best frame | drain |
+|---|---|---|---|---|
+| 10 | 205 | 6.5 ms | 5.49 ms | 1377 ms |
+| 50 | 205 | 6.72 ms | 5.5 ms | 1337 ms |
+| 200 | 205 | 42.98 ms | 20.15 ms | 1590 ms |
+| 500 | 205 | 91.97 ms | 74.63 ms | 3127 ms |
+
+The baseline in that run was 264 ms (the editor was hitching during the sample), so compare
+the best-frame column and the drain times rather than the mean. 500 shells now drain in
+3.1 s where the earlier build had not drained after 8 s.
+
 Conclusions:
 - Grouping cut traced rays by 3.3x but did **not** change frame time. Tracing is not the
   bottleneck: the per-step script execution (Breen-interpreted loop) is.
@@ -70,7 +84,10 @@ Conclusions:
   135 ms, with shells falling behind wall time at 500.
 - The next lever is fewer interpreted operations per shell: a manager component that
   advances all shells in one loop, coarser flight steps, or moving the step loop into a
-  single pure-model call.
+  single pure-model call. Inlining the step removed the cross-module call and improved the
+  drain time substantially, which supports that direction.
+- Frame-delta baselines are noisy in the editor (one run sampled 264 ms); the best-frame
+  column and per-shell trace counts are the reliable numbers.
 
 ## Performance mitigations to explore
 
