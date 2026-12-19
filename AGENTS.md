@@ -43,8 +43,8 @@ light tool window first, GMod ACE information flow second. Read it before touchi
 - **No mobility implementation in V1**: engines, gearboxes, fuel, wheels, tracked-vehicle
   drives and crew-seat driving are deferred. Design extension points, but do not spend V1
   time building them.
-- **Adopt, don't duplicate**: AD3, Building Tools, Datum, Wirebox, Pips and Tool Tweaks are
-  external standards. Build only ACE itself.
+- **Adopt, don't duplicate**: AD3, Building Tools, Datum, Wirebox, Wiremod Port, Pips and Tool Tweaks are
+  external standards (the two wiremods are optional and ACE supports either or both). Build only ACE itself.
 - Never modify `ArmoredCombatExtended/` (the read-only GMod reference at `../ArmoredCombatExtended`),
   the GMod installation, the user's active S&box game, or `<engine>/addons/**`.
 - **Never save a scene while play is active.** Stopping play does not undo a save; a

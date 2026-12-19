@@ -1,0 +1,88 @@
+using System;
+
+/// <summary>
+/// Wiremod Port companion for AceMissileRack. Ports: Fire (rising-edge launch),
+/// Reload (rising-edge refill to TubeCount), ReadyCount, LoadedType, Entity. Reload is
+/// companion-side because AceMissileRack has no reload API yet, same as the Wirebox
+/// companion. Host-authoritative through AceWireActions.
+/// </summary>
+public sealed class WmMissileRack : Component
+{
+	WmWirePart _part;
+	readonly WmAceVisualGuard _guard = new WmAceVisualGuard();
+
+	bool _lastFire;
+	bool _lastReload;
+
+	/// <summary>Missiles loaded by a Reload pulse (companion-side capacity model).</summary>
+	[Property, Title( "Tube count (reload loadout)" )]
+	public int TubeCount { get; set; } = 4;
+
+	WmWirePart Part
+	{
+		get
+		{
+			if ( _part == null || !_part.IsValid() ) _part = GetComponent<WmWirePart>();
+			return _part;
+		}
+	}
+
+	protected override void OnAwake()
+	{
+		var part = GetComponent<WmWirePart>();
+		if ( part != null ) part.PartKind = WmAceParts.RackKind;
+	}
+
+	protected override void OnStart()
+	{
+		var part = Part;
+		if ( part == null ) return;
+		part.PartKind = WmAceParts.RackKind;
+		_guard.Capture( GameObject, part );
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !WmWireLib.IsAuthority() ) return;
+		var part = Part;
+		if ( part == null ) return;
+		PushState( part );
+	}
+
+	protected override void OnUpdate() => _guard.Restore();
+
+	/// <summary>Called by the "acerack" part definition when an input value changes (host).</summary>
+	public void OnWireInput( string name )
+	{
+		var part = Part;
+		if ( part == null ) return;
+
+		AceMissileRack rack = GetComponent<AceMissileRack>();
+		if ( rack == null || !rack.IsValid() ) return;
+
+		if ( name == "Fire" )
+		{
+			bool on = part.InNum( "Fire" ) > 0.0;
+			if ( on && !_lastFire ) AceWireActions.LaunchRack( rack, "WmMissileRack" );
+			_lastFire = on;
+		}
+		else if ( name == "Reload" )
+		{
+			bool on = part.InNum( "Reload" ) > 0.0;
+			if ( on && !_lastReload ) AceWireActions.ReloadRack( rack, TubeCount, "WmMissileRack" );
+			_lastReload = on;
+		}
+
+		PushState( part );
+	}
+
+	void PushState( WmWirePart part )
+	{
+		AceMissileRack rack = GetComponent<AceMissileRack>();
+		if ( rack == null || !rack.IsValid() ) return;
+
+		part.SetOutput( "ReadyCount", (double)rack.LoadedCount );
+		part.SetOutput( "LoadedType", rack.MissileId ?? "" );
+		part.SetOutput( "Entity", GameObject );
+	}
+}

@@ -53,57 +53,18 @@ public sealed class WireMissileRack : WireComponent
 
 	public override void WireOnTick() => PushState();
 
-	Connection WireCaller( AceMissileRack rack )
-	{
-		var ownable = rack.GameObject.GetComponent<Ownable>();
-		Connection owner = ownable != null ? ownable.Owner : null;
-		return owner ?? Connection.Local;
-	}
-
 	void FireOnce()
 	{
-		if ( !Networking.IsHost ) return;
-
 		AceMissileRack rack = GetComponent<AceMissileRack>();
 		if ( rack == null || !rack.IsValid() ) return;
-
-		if ( !AceServerConfig.Current.GunFireEnabled || !AceServerConfig.Current.DamageEnabled )
-		{
-			AceLog.Warning( "WireMissileRack: launch denied by server config (gunfire/damage disabled)" );
-			return;
-		}
-
-		Connection caller = WireCaller( rack );
-		if ( !AceToolkit.CanEdit( rack.GameObject, caller ) )
-		{
-			AceLog.Warning( "WireMissileRack: launch denied (caller cannot edit this rack)" );
-			return;
-		}
-
-		AceMissile missile = null;
-		string error = "";
-		bool launched = rack.TryLaunch( out missile, out error );
-		AceLog.Info( $"WireMissileRack: launched={launched} error='{error}' loadedLeft={rack.LoadedCount}" );
+		AceWireActions.LaunchRack( rack, "WireMissileRack" );
 	}
 
 	void ReloadOnce()
 	{
-		if ( !Networking.IsHost ) return;
-
 		AceMissileRack rack = GetComponent<AceMissileRack>();
 		if ( rack == null || !rack.IsValid() ) return;
-
-		Connection caller = WireCaller( rack );
-		if ( !AceToolkit.CanEdit( rack.GameObject, caller ) )
-		{
-			AceLog.Warning( "WireMissileRack: reload denied (caller cannot edit this rack)" );
-			return;
-		}
-
-		int want = Math.Max( TubeCount, 0 );
-		rack.LoadedCount = want;
-		rack.NotifyChanged( "wire-reload" );
-		AceLog.Info( $"WireMissileRack: reloaded to {rack.LoadedCount} ({rack.MissileId})" );
+		AceWireActions.ReloadRack( rack, TubeCount, "WireMissileRack" );
 	}
 
 	void PushState()

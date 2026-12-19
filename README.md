@@ -21,7 +21,7 @@ Legend: ✅ works, 🟡 partial, ❌ not here yet.
 | Ammo crates | ✅ | Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates can be reconfigured in place with the tool (same crate and size, ammo fraction kept, incompatible guns unlinked) and cook off when their internal component is destroyed. |
 | Missile racks | ✅ | 27 missile specs, crate-fed loading and launch. Missiles are mostly untested. |
 | ACE Menu, Armor Properties and HUD | ✅ | ACE Menu and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state). |
-| Wiring (Wirebox, Pips) | ✅ | Wirebox (BETA) inputs and outputs, Pips signals. |
+| Wiring (Wirebox / Wiremod Port, Pips) | ✅ | Wirebox (BETA) and Wiremod Port inputs and outputs (either or both), Pips signals. |
 | AD3 dupes | ✅ | Duplicate and paste support through Advanced Duplicator 3. |
 | Explosives, cook-off and debris | ✅ | Timed cook-off and internal damage, plus ammo crate cook-off pops. A destroyed prop becomes a dark slag wreck that falls, settles under physics and phases out (colliders off before shrinking); flying debris comes from the explosion particles. |
 | Vehicles and mobility | ❌ | No engines, gearboxes, fuel, wheels, tracks or crew seats. |
@@ -33,7 +33,7 @@ Legend: ✅ works, 🟡 partial, ❌ not here yet.
 | Radar / RWR HUD | ❌ | Not implemented. |
 | Server config, permissions and legality | 🟡 | Partial. |
 | Gun spread | ✅ | ACE gun-class dispersion cone applied to ACE Menu guns (biased random spread, like ACE). |
-| E2 / Starfall | ❌ | Not supported. The Wiremod (BETA) addon used here does not have Expression 2 support yet. Use native Pips and Wirebox instead. |
+| E2 / Starfall | ❌ | Not supported by ACE (decision #2). Use native Pips and the wiremod of your choice (Wirebox BETA or Wiremod Port). |
 
 The full subsystem matrix and gap list is in [docs/parity-status.md](docs/parity-status.md). Test evidence and screenshots are in [docs/reports/](docs/reports/).
 
@@ -58,7 +58,7 @@ Expect bugs, missing content and rough edges. This is an early build.
 ### Requirements
 
 - **S&box** (official Sandbox, app `590830`). The addon is engine-side `.csx` scripts.
-- **Wirebox (BETA)** for wiring, plus the optional addons listed below.
+- **Wirebox (BETA)** or **Wiremod Port** for wiring (both optional; ACE supports either or both), plus the optional addons listed below.
 
 ### Getting started
 
@@ -75,7 +75,7 @@ git clone https://github.com/ARTHURMURILO/sbox-ace.git
 
 - **ACE Menu:** pick a gun in the tree and **LMB** to spawn it; pick a missile to spawn its rack; pick **Ammo**, then a round, to open **Crate Config** (dimensions, allowed weapon, loadout sliders, tracer toggle, missile guidance / fuse) and **LMB** to spawn the crate.
 - **Link:** with ACE Menu, **RMB** a crate or gun/rack to select it, then **RMB** the other side to link. Hold **E** while clicking the second entity to unlink, and **R** clears the selection.
-- **Fire:** guns and racks are driven by **Wirebox** (for example, wire a Button to the gun's `Fire` input; `Reload` tops up from the linked crate) or by Pips signals. Shells fly visibly and resolve on arrival.
+- **Fire:** guns and racks are driven by **Wirebox** or **Wiremod Port** (for example, wire a Button to the gun's `Fire` input; `Reload` tops up from the linked crate) or by Pips signals. Shells fly visibly and resolve on arrival.
 - **Armor:** the **ACE Armor Properties** tool. **LMB** applies material, thickness and ductility to the aimed prop, **RMB** reads its settings, and **R** cycles material.
 
 ### Multiplayer
@@ -86,7 +86,7 @@ S&box mirrors **scripts** to clients joining an editor-hosted session, but **ass
 
 - [Advanced Duplicator 3](https://steamcommunity.com/sharedfiles/filedetails/?id=3848112733): dupe and paste support.
 - [Building Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3856952480): the building toolchain standard for this project.
-- [Wirebox (BETA)](https://steamcommunity.com/sharedfiles/filedetails/?id=3845705274) by Marc: needed for wiring guns, crates, racks and explosives.
+- [Wirebox (BETA)](https://steamcommunity.com/sharedfiles/filedetails/?id=3845705274) by Marc, or [Wiremod Port](https://steamcommunity.com/sharedfiles/filedetails/?id=3856907985) by Dedlike: either one wires guns, crates, racks and explosives. If both are installed ACE wires with both and warns once.
 
 ## Development
 

@@ -16,6 +16,9 @@ public static class AceSpawner
 	/// <summary>Global (per-profile) spawn config object. Instance fields are intentionally mutable for server configuration.</summary>
 	public static readonly AceSpawnConfig Config = new AceSpawnConfig();
 
+	/// <summary>Once flags for spawner warnings; mutable state lives in the holder object (script classes reject mutable statics).</summary>
+	static readonly WiremodWarningState WiremodWarning = new WiremodWarningState();
+
 	/// <summary>True when this machine may perform spawns (host or single-player).</summary>
 	public static bool CanSpawnHost()
 	{
@@ -59,9 +62,9 @@ public static class AceSpawner
 	}
 
 	/// <summary>
-	/// Spawn a gun plus its Wirebox companion (WireAceGun + WireNode) when Wirebox is present.
+	/// Spawn a gun plus its wire companions (Wirebox WireAceGun + WireNode, Wiremod Port WmWirePart + WmAceGun) when those addons are present.
 	/// Graceful degradation: types are looked up by name via TypeLibrary (no compile-time reference
-	/// from core to Wirebox); when unavailable this logs a warning and spawns a plain gun.
+	/// from core to either wiremod); when unavailable this logs a warning and spawns a plain gun.
 	/// Adapter/node are added before NetworkSpawn so dupes/network snapshots include them.
 	/// </summary>
 	public static AceSpawnResult SpawnGunPropWithWire( GameObject root, string gunId, string roundType, float propLengthCm, float projLengthCm, float fillerVolume, int ammoCount, Connection owner )
@@ -111,23 +114,10 @@ public static class AceSpawner
 		gun.ApplyLoadout( loadout );
 		gun.AmmoCount = ammoCount;
 		gun.MaxAmmo = ammoCount;
+		if ( root.GetComponent<AceGunSignals>() == null ) root.AddComponent<AceGunSignals>();
 
 		if ( withWire )
-		{
-			var adapterType = TypeLibrary.GetType( "WireAceGun" );
-			var nodeType = TypeLibrary.GetType( "WireNode" );
-			if ( adapterType == null || nodeType == null )
-			{
-				AceLog.Warning( "AceSpawner: Wirebox adapter unavailable (WireAceGun/WireNode not found); spawning plain gun" );
-			}
-			else
-			{
-				// Dynamic creation by TypeDescription: core must not reference Wirebox types
-				// at compile time, or ACE would fail to load without Wirebox (task-41).
-				root.Components.Create( adapterType, true );
-				root.Components.Create( nodeType, true );
-			}
-		}
+			AddWireCompanions( root, "WireAceGun", "WmAceGun" );
 
 		return Spawn( root, AceSpawnCategories.Gun, owner, gun.GunId );
 	}
@@ -204,7 +194,7 @@ public static class AceSpawner
 		return SpawnAmmoCrateScalableInternal( root, lengthIn, widthIn, heightIn, weaponId, roundType, loadout, guidanceName, fuseName, owner, false );
 	}
 
-	/// <summary>Procedural crate plus Wirebox companion (WireAceAmmoCrate + WireNode) when Wirebox is present.</summary>
+	/// <summary>Procedural crate plus wire companions (Wirebox WireAceAmmoCrate + WireNode, Wiremod Port WmWirePart + WmAceAmmoCrate) when present.</summary>
 	public static AceSpawnResult SpawnAmmoCrateScalableWithWire( GameObject root, float lengthIn, float widthIn, float heightIn, string weaponId, string roundType, AceAmmoLoadout loadout, string guidanceName, string fuseName, Connection owner )
 	{
 		return SpawnAmmoCrateScalableInternal( root, lengthIn, widthIn, heightIn, weaponId, roundType, loadout, guidanceName, fuseName, owner, true );
@@ -257,19 +247,7 @@ public static class AceSpawner
 			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Ammo, SpawnId = spawnId, Owner = owner, FailureReason = "ammo crate configure failed (invalid dimensions)" };
 
 		if ( withWire )
-		{
-			var adapterType = TypeLibrary.GetType( "WireAceAmmoCrate" );
-			var nodeType = TypeLibrary.GetType( "WireNode" );
-			if ( adapterType == null || nodeType == null )
-			{
-				AceLog.Warning( "AceSpawner: Wirebox crate adapter unavailable (WireAceAmmoCrate/WireNode not found); spawning plain crate" );
-			}
-			else
-			{
-				root.Components.Create( adapterType, true );
-				root.Components.Create( nodeType, true );
-			}
-		}
+			AddWireCompanions( root, "WireAceAmmoCrate", "WmAceAmmoCrate" );
 		return Spawn( root, AceSpawnCategories.Ammo, owner, spawnId );
 	}
 
@@ -279,7 +257,7 @@ public static class AceSpawner
 		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, false );
 	}
 
-	/// <summary>Spawn a missile rack plus its Wirebox companion when Wirebox is present (graceful plain fallback).</summary>
+	/// <summary>Spawn a missile rack plus its wire companions (Wirebox WireMissileRack + WireNode, Wiremod Port WmWirePart + WmMissileRack) when present.</summary>
 	public static AceSpawnResult SpawnMissileRackPropWithWire( GameObject root, string missileId, int loadedCount, Connection owner )
 	{
 		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, true );
@@ -312,21 +290,51 @@ public static class AceSpawner
 		}
 
 		if ( withWire )
-		{
-			var adapterType = TypeLibrary.GetType( "WireMissileRack" );
-			var nodeType = TypeLibrary.GetType( "WireNode" );
-			if ( adapterType == null || nodeType == null )
-			{
-				AceLog.Warning( "AceSpawner: Wirebox rack adapter unavailable (WireMissileRack/WireNode not found); spawning plain rack" );
-			}
-			else
-			{
-				root.Components.Create( adapterType, true );
-				root.Components.Create( nodeType, true );
-			}
-		}
+			AddWireCompanions( root, "WireMissileRack", "WmMissileRack" );
 
 		return Spawn( root, AceSpawnCategories.Rack, owner, spec.Id );
+	}
+
+	/// <summary>
+	/// Adds the wire companions for one ACE device. Adapter types are resolved by name so
+	/// core never references wiremod types at compile time: Wirebox (adapter + WireNode)
+	/// and Wiremod Port (WmWirePart + the ACE driver). Both backends may be present and
+	/// are independent; each one is skipped when its addon is absent.
+	/// </summary>
+	static void AddWireCompanions( GameObject root, string wireboxAdapterName, string wiremodPortDriverName )
+	{
+		var wireboxAdapter = TypeLibrary.GetType( wireboxAdapterName );
+		var wireboxNode = TypeLibrary.GetType( "WireNode" );
+		bool hasWirebox = wireboxAdapter != null && wireboxNode != null;
+
+		var portPart = TypeLibrary.GetType( "WmWirePart" );
+		var portDriver = TypeLibrary.GetType( wiremodPortDriverName );
+		bool hasWiremodPort = portPart != null && portDriver != null;
+
+		if ( hasWirebox )
+		{
+			root.Components.Create( wireboxAdapter, true );
+			root.Components.Create( wireboxNode, true );
+		}
+
+		if ( hasWiremodPort )
+		{
+			// Part first: the driver configures it in OnAwake, before the network spawn,
+			// so the synced PartKind is part of the initial snapshot.
+			root.Components.Create( portPart, true );
+			root.Components.Create( portDriver, true );
+		}
+
+		if ( hasWirebox && hasWiremodPort ) WarnBothWiremodsOnce();
+		else if ( !hasWirebox && !hasWiremodPort )
+			AceLog.Warning( $"AceSpawner: no wire companion available for {wireboxAdapterName} (Wirebox) or {wiremodPortDriverName} (Wiremod Port); spawning unwired device" );
+	}
+
+	static void WarnBothWiremodsOnce()
+	{
+		if ( WiremodWarning.Warned ) return;
+		WiremodWarning.Warned = true;
+		AceLog.Warning( "AceSpawner: both Wirebox (BETA) and Wiremod Port are loaded; ACE wires with both. Unsubscribe one to avoid duplicate wire tools." );
 	}
 
 	/// <summary>Create a fresh, disabled, unspawned root at a world transform. Caller adds components then calls Spawn.</summary>
@@ -501,4 +509,10 @@ public static class AceSpawner
 
 		return result;
 	}
+}
+
+/// <summary>Holder for process-wide spawner warning flags.</summary>
+sealed class WiremodWarningState
+{
+	public bool Warned;
 }

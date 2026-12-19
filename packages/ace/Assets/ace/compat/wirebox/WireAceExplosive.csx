@@ -59,67 +59,25 @@ public sealed class WireAceExplosive : WireComponent
 
 	public override void WireOnTick() => PushState();
 
-	Connection WireCaller( AceExplosive explosive )
-	{
-		var ownable = explosive.GameObject.GetComponent<Ownable>();
-		Connection owner = ownable != null ? ownable.Owner : null;
-		return owner ?? Connection.Local;
-	}
-
-	bool GatesPass( AceExplosive explosive, string verb )
-	{
-		if ( !AceServerConfig.Current.DamageEnabled )
-		{
-			AceLog.Warning( $"WireAceExplosive: {verb} denied by server config (damage disabled)" );
-			return false;
-		}
-		Connection caller = WireCaller( explosive );
-		if ( !AceToolkit.CanEdit( explosive.GameObject, caller ) )
-		{
-			AceLog.Warning( $"WireAceExplosive: {verb} denied (caller cannot edit this explosive)" );
-			return false;
-		}
-		return true;
-	}
-
 	void ArmOnce()
 	{
-		if ( !Networking.IsHost ) return;
 		AceExplosive explosive = GetComponent<AceExplosive>();
 		if ( explosive == null || !explosive.IsValid() ) return;
-		if ( !GatesPass( explosive, "arm" ) ) return;
-
-		string error = "";
-		bool armed = explosive.Arm( out error );
-		AceLog.Info( $"WireAceExplosive: armed={armed} error='{error}' state={explosive.State}" );
+		AceWireActions.ArmExplosive( explosive, "WireAceExplosive" );
 	}
 
 	void DisarmOnce()
 	{
-		if ( !Networking.IsHost ) return;
 		AceExplosive explosive = GetComponent<AceExplosive>();
 		if ( explosive == null || !explosive.IsValid() ) return;
-		if ( !GatesPass( explosive, "disarm" ) ) return;
-
-		bool disarmed = explosive.Disarm();
-		AceLog.Info( $"WireAceExplosive: disarmed={disarmed} state={explosive.State}" );
+		AceWireActions.DisarmExplosive( explosive, "WireAceExplosive" );
 	}
 
 	void DetonateOnce()
 	{
-		if ( !Networking.IsHost ) return;
 		AceExplosive explosive = GetComponent<AceExplosive>();
 		if ( explosive == null || !explosive.IsValid() ) return;
-		if ( !GatesPass( explosive, "detonate" ) ) return;
-
-		if ( explosive.State == AceExplosive.StateDisarmed )
-		{
-			AceLog.Warning( "WireAceExplosive: detonate denied (disarmed; wire pulse does not bypass Disarm)" );
-			return;
-		}
-
-		bool detonated = explosive.DetonateNow();
-		AceLog.Info( $"WireAceExplosive: detonated={detonated} state={explosive.State}" );
+		AceWireActions.DetonateExplosive( explosive, "WireAceExplosive" );
 	}
 
 	void PushState()

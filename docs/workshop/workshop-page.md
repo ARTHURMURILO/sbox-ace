@@ -45,7 +45,7 @@ v0.1.0 - Early Alpha
 - First public test build of the ACE combat core port for S&box.
 - Armor and ballistics, 86 guns with visible shell travel and tracer / traceless rounds.
 - Crate Config ammo crates, missile racks, ACE Menu, ACE Armor Properties and HUD.
-- Wirebox (BETA) and AD3 support, explosives, debris.
+- Wirebox (BETA) or Wiremod Port, AD3 support, explosives, debris.
 - Known limits: no vehicles or infantry weapons; 10 round types and most missile guidance types missing; some UI sections and server config missing.
 ```
 
@@ -64,7 +64,7 @@ WHAT WORKS RIGHT NOW
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
 - ACE Menu and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
-- Wirebox (BETA) inputs and outputs, Pips signals, AD3 dupe support.
+- Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.
 - Explosives with timed cook-off, internal damage and debris; slagged props fall, settle and phase out.
 - Sonic-crack and incoming-shell pass-by audio near the listener, including a lesser crack for shrapnel.
 
@@ -76,14 +76,14 @@ NOT HERE YET
 - Server config, permissions and legality are partial.
 - Some effects, sounds and animations are placeholders.
 - Spall fragments still do not hurt players (HE blast and fragments do).
-- No E2 / Starfall support (use native Pips + Wirebox).
+- No E2 / Starfall support (use native Pips + your wiremod).
 
 HOW TO USE
 1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game; friends who subscribed get it too).
 2. Open the spawn menu (Q), go to Tools, and pick ACE Menu.
 3. Pick a gun to spawn it, a missile to spawn its rack, or Ammo > a round to open Crate Config. LMB places it.
 4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Hold E while clicking the second entity to unlink. R clears the selection.
-5. Guns and racks need a signal to fire. With Wirebox (BETA), wire a Button to the gun's Fire input; Reload refills from the linked crate.
+5. Guns and racks need a signal to fire. With Wirebox (BETA) or Wiremod Port, wire a Button to the gun's Fire input; Reload refills from the linked crate.
 6. ACE Armor Properties: LMB applies armor material, thickness and ductility to the aimed prop, RMB reads its settings, R cycles material.
 
 KNOWN LIMITS
@@ -95,6 +95,7 @@ KNOWN LIMITS
 
 SUGGESTED ADDONS
 - Wirebox (BETA): https://steamcommunity.com/sharedfiles/filedetails/?id=3845705274
+- Wiremod Port: https://steamcommunity.com/sharedfiles/filedetails/?id=3856907985
 - Advanced Duplicator 3: https://steamcommunity.com/sharedfiles/filedetails/?id=3848112733
 - Building Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3856952480
 - Datum - Precision Alignment Tool: https://steamcommunity.com/sharedfiles/filedetails/?id=3856840668
@@ -105,7 +106,7 @@ CREDITS
   https://acegmod.com
   https://steamcommunity.com/sharedfiles/filedetails/?id=3282568819
 - Workshop art: ACE Workshop icon, with UNOFFICIAL and EARLY ALPHA labels added.
-- Wirebox (BETA) by Marc, Advanced Duplicator 3, Building Tools by kekobka, Datum by Dark Prxphet.
+- Wirebox (BETA) by Marc or Wiremod Port by Dedlike, Advanced Duplicator 3, Building Tools by kekobka, Datum by Dark Prxphet.
 - S&box Sandbox by Facepunch.
 
 SOURCE, ROADMAP AND FULL STATUS

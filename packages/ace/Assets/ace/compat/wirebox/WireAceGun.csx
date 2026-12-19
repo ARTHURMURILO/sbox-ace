@@ -4,7 +4,7 @@ using System;
 /// Production Wirebox companion for AceGun (task-41, design from docs/reports/wire-spike.md).
 /// Separable compat layer: this file is the ONLY ACE file that references Wirebox types
 /// (WireComponent). If Wirebox is absent this file fails to load alone (console warning) and
-/// ACE core/combat are unaffected — nothing in ace/core references WireAceGun by type;
+/// ACE core/combat are unaffected: nothing in ace/core references WireAceGun by type;
 /// AceSpawner.SpawnGunPropWithWire looks it up by name via TypeLibrary and falls back to a
 /// plain gun. Keep it that way.
 ///
@@ -16,8 +16,9 @@ using System;
 /// upstream acf_gun: a rising edge fires immediately and holding Fire high keeps firing
 /// at the gun's fire interval (upstream `Firing` + Think loop); dropping Fire to 0 stops.
 /// Zero-interval probe guns do not repeat (a fixed tick would dump the whole supply).
-/// Pips/SignalInput surface stays intentionally minimal (spike §5.6); Wirebox ports are
-/// the contract.
+///
+/// The Pips surface lives on AceGunSignals (wiremod-independent), not here.
+/// Actions and readouts come from AceWireActions so both wiremod backends stay identical.
 /// </summary>
 public sealed class WireAceGun : WireComponent
 {
@@ -25,34 +26,6 @@ public sealed class WireAceGun : WireComponent
 	bool _lastReload;
 	bool _lastUnload;
 	bool _fireHeld;
-
-	// --- Pips surface (task-43): explicit [SignalInput] methods + [SignalOutput] properties.
-	// Stock Sandbox Pips discovery does not find custom WireComponent ports, so these are the
-	// contract for Pips wiring. Member names/ids are saved-wire names — do not rename.
-
-	[SignalInput( Id = "Fire", Default = true )]
-	public void PipsFire()
-	{
-		FireOnce();
-	}
-
-	[SignalInput( Id = "Reload" )]
-	public void PipsReload()
-	{
-		ReloadOnce();
-	}
-
-	[SignalInput( Id = "Unload" )]
-	public void PipsUnload()
-	{
-		UnloadOnce();
-	}
-
-	[Property, Sync, Hide, SignalOutput.Bool, Title( "ACE Gun Ready (Pips)" )]
-	public SignalOutput PipsReady { get; set; } = new();
-
-	[Property, Sync, Hide, SignalOutput.Analog, Title( "ACE Gun Ammo (Pips)" )]
-	public SignalOutput PipsAmmo { get; set; } = new();
 
 	public override string DeviceTitle => "ACE Gun";
 
@@ -105,129 +78,31 @@ public sealed class WireAceGun : WireComponent
 
 	public override void WireOnTick()
 	{
-		if ( _fireHeld ) TryHeldFire();
+		if ( _fireHeld ) AceWireActions.HeldFireGun( GetComponent<AceGun>(), "WireAceGun" );
 		PushState();
 	}
 
-	/// <summary>
-	/// Upstream acf_gun auto-repeats while the Fire input is held (`Firing` flag, Think
-	/// fires whenever NextFire elapsed). FireOnce runs the same host/ownership/config/
-	/// cooldown/reload/ammo gates; CanFire avoids log spam between shots.
-	/// </summary>
-	void TryHeldFire()
-	{
-		if ( !Networking.IsHost ) return;
+	void FireOnce() => AceWireActions.FireGun( GetComponent<AceGun>(), "WireAceGun" );
 
-		AceGun gun = GetComponent<AceGun>();
-		if ( gun == null || !gun.IsValid() ) return;
-		// A zero interval is the instant/probe default; repeating at fixed-tick rate
-		// would empty the whole supply in one frame, so only timed guns auto-repeat.
-		if ( gun.FireIntervalSeconds <= 0f ) return;
-		if ( !AceServerConfig.Current.GunFireEnabled || !AceServerConfig.Current.DamageEnabled ) return;
+	void ReloadOnce() => AceWireActions.ReloadGun( GetComponent<AceGun>(), "WireAceGun" );
 
-		Connection caller = WireCaller( gun );
-		if ( !AceToolkit.CanEdit( gun.GameObject, caller ) ) return;
-
-		string canFireError = "";
-		if ( !gun.CanFire( out canFireError ) ) return;
-		FireOnce();
-	}
-
-	Connection WireCaller( AceGun gun )
-	{
-		var ownable = gun.GameObject.GetComponent<Ownable>();
-		Connection owner = ownable != null ? ownable.Owner : null;
-		return owner ?? Connection.Local;
-	}
-
-	void FireOnce()
-	{
-		if ( !Networking.IsHost ) return;
-
-		AceGun gun = GetComponent<AceGun>();
-		if ( gun == null || !gun.IsValid() ) return;
-
-		if ( !AceServerConfig.Current.GunFireEnabled || !AceServerConfig.Current.DamageEnabled )
-		{
-			AceLog.Warning( "WireAceGun: fire denied by server config (gunfire/damage disabled)" );
-			return;
-		}
-
-		Connection caller = WireCaller( gun );
-		if ( !AceToolkit.CanEdit( gun.GameObject, caller ) )
-		{
-			AceLog.Warning( "WireAceGun: fire denied (caller cannot edit this gun)" );
-			return;
-		}
-
-		Vector3 muzzle = gun.GameObject.WorldPosition + gun.GameObject.WorldRotation * gun.MuzzleOffset;
-		Vector3 direction = gun.GameObject.WorldRotation.Forward;
-		AceGunFireResult result = null;
-		string error = "";
-		bool fired = AceCombatActions.TryFire( gun, muzzle, direction, gun.RoundType, caller, out result, out error );
-		AceLog.Info( $"WireAceGun: fired={fired} error='{error}' ammo={gun.AmmoCount}" );
-	}
-
-	void ReloadOnce()
-	{
-		if ( !Networking.IsHost ) return;
-
-		AceGun gun = GetComponent<AceGun>();
-		if ( gun == null || !gun.IsValid() ) return;
-
-		Connection caller = WireCaller( gun );
-		if ( !AceToolkit.CanEdit( gun.GameObject, caller ) )
-		{
-			AceLog.Warning( "WireAceGun: reload denied (caller cannot edit this gun)" );
-			return;
-		}
-
-		string error = "";
-		bool reloaded = gun.TryReload( out error );
-		AceLog.Info( $"WireAceGun: reloaded={reloaded} error='{error}' ammo={gun.AmmoCount}" );
-	}
-
-	void UnloadOnce()
-	{
-		if ( !Networking.IsHost ) return;
-
-		AceGun gun = GetComponent<AceGun>();
-		if ( gun == null || !gun.IsValid() ) return;
-
-		Connection caller = WireCaller( gun );
-		if ( !AceToolkit.CanEdit( gun.GameObject, caller ) )
-		{
-			AceLog.Warning( "WireAceGun: unload denied (caller cannot edit this gun)" );
-			return;
-		}
-
-		string error = "";
-		bool unloaded = gun.TryUnload( out error );
-		AceLog.Info( $"WireAceGun: unloaded={unloaded} error='{error}' ammo={gun.AmmoCount}" );
-	}
+	void UnloadOnce() => AceWireActions.UnloadGun( GetComponent<AceGun>(), "WireAceGun" );
 
 	void PushState()
 	{
 		AceGun gun = GetComponent<AceGun>();
 		if ( gun == null || !gun.IsValid() ) return;
 
-		string error = "";
-		bool ready = gun.CanFire( out error );
-		int totalAmmo = AceInfo.TotalAvailableAmmo( gun );
-		SetOutput( "Ready", ready ? 1.0 : 0.0 );
-		SetOutput( "AmmoCount", (double)totalAmmo );
-		SetOutput( "ShotsLeft", (double)Math.Max( gun.AmmoCount, 0 ) );
-		double rpm = AceInfo.RoundsPerMinute( gun );
-		if ( rpm <= 0.0 && gun.FireIntervalSeconds > 0f ) rpm = 60.0 / gun.FireIntervalSeconds;
-		SetOutput( "FireRate", rpm );
-		AceRoundPreview preview = AceInfo.PreviewForGun( gun );
-		SetOutput( "MuzzleWeight", preview != null && preview.Converted ? preview.ProjMassKg * 1000.0 : 0.0 );
-		SetOutput( "MuzzleVelocity", preview != null && preview.Converted ? preview.MuzzleVelMps : 0.0 );
-		SetOutput( "Heat", (double)gun.TemperatureC );
-		SetOutput( "OverHeat", gun.IsOverheated ? 1.0 : 0.0 );
-		SetOutputString( "GunId", gun.GunId ?? "" );
+		AceGunWireValues values = AceWireActions.ReadGun( gun );
+		SetOutput( "Ready", values.Ready );
+		SetOutput( "AmmoCount", values.AmmoCount );
+		SetOutput( "ShotsLeft", values.ShotsLeft );
+		SetOutput( "FireRate", values.FireRate );
+		SetOutput( "MuzzleWeight", values.MuzzleWeight );
+		SetOutput( "MuzzleVelocity", values.MuzzleVelocity );
+		SetOutput( "Heat", values.Heat );
+		SetOutput( "OverHeat", values.OverHeat );
+		SetOutputString( "GunId", values.GunId );
 		WireDeviceOut.Entity( this, "Entity", GameObject );
-		PipsReady.Emit( this, ready );
-		PipsAmmo.Emit( this, (float)totalAmmo );
 	}
 }

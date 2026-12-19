@@ -1,0 +1,51 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj', 'scene': None, 'probe': ['AceWirePipsProbe'], 'until': 'AceWirePipsProbe: (PASS|FAILED)', 'wait': None, 'timeout': 300.0, 'grep': 'AceWirePipsProbe: (PASS|FAILED)|AceGunSignals|error CS|\\.csx\\(', 'all': False, 'log': None, 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=855014
+# probe-run: added ProbeRun_AceWirePipsProbe (AceWirePipsProbe) id=b7254171-b9ab-4264-a5f2-fd6724dcd9a0
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 855833; play will load the modified scene
+# probe-run: play started; collecting console...
+01:50:54 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+01:50:56 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
+01:50:56 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+01:50:56 [Generic] Warn: Borealis.Vulkan: Frame 2566 took 1.7 s; at 1.0 s: frame thread outside the device for 1009 ms; Graphics reached 36739 of 36739 flushed (36739 submitted), Compute reached 2199 of 2199 flushed (2199 submitted); since the frame began 0 driver allocations and 0 frees, reserved 750 -> 750 MiB
+01:50:56 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+01:50:57 [Generic] Info: Gave back 330 MiB of the managed heap after a scene's load (1338 MiB committed, 136 ms)
+01:50:57 [Generic] Info: game.load success facepunch.sandbox 40837ms [start=0, teardown=10, reset=501, fetch=4, install=0, assemblies=63, resources=7536, fonts=20, scene=32700]
+01:50:57 [Generic] Warn: [ACE] AceSpawner: both Wirebox (BETA) and Wiremod Port are loaded; ACE wires with both. Unsubscribe one to avoid duplicate wire tools.
+01:50:57 [Generic] Info: [ACE] AceWirePipsProbe: begin (Pips gun lane z=6000, rack lane z=7000)
+01:50:57 [Generic] Info: 👋 Arthur has joined the game
+01:51:03 [Generic] Warn: Borealis.Vulkan: Frame 2578 took 5.9 s; at 4.0 s: frame thread outside the device for 4000 ms; Graphics reached 36985 of 36985 flushed (36985 submitted), Compute reached 2212 of 2212 flushed (2212 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1149 -> 1149 MiB
+01:51:03 [Generic] Info: [ACE] AceGun '100mmC': round type set to AP.
+01:51:03 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
+01:51:03 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+01:51:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWirePipsPlate' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+01:51:03 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+01:51:03 [Generic] Info: [ACE] AceGunSignals: fired=True error='' ammo=11
+01:51:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,6000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.25 delay=0.412s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+01:51:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.25 pitch=1 delay=0.412s ok=True
+01:51:03 [Generic] Info: [ACE] AceWirePipsProbe: pips shot plate health 1023.4 -> 941.8, ammo 12 -> 11
+01:51:03 [Generic] Info: [ACE] AceGun '100mmC': round type set to AP.
+01:51:03 [Generic] Info: [ACE] AceGunSignals: fired=False error='no ammo' ammo=0
+01:51:03 [Generic] Info: [ACE] AceGun '100mmC': reloaded to 12 rounds (AP).
+01:51:03 [Generic] Info: [ACE] AceGunSignals: reloaded=True error='' ammo=12
+01:51:03 [Generic] Info: [ACE] AceWirePipsProbe: pips fire + reload done
+01:51:03 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+01:51:03 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+01:51:03 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact (1 left on rack).
+01:51:03 [Generic] Info: [ACE] WireMissileRack: launched=True error='' loadedLeft=1
+01:51:04 [Generic] Info: [ACE] AceWirePipsProbe: rack launch loaded 2 -> 1, missiles 0 -> 1
+01:51:04 [Generic] Warn: [ACE] WireMissileRack: launch denied by server config (gunfire/damage disabled)
+01:51:04 [Generic] Info: [ACE] AceWirePipsProbe: rack denial done
+01:51:05 [Generic] Info: [ACE] AceWirePipsProbe: paste roots=3 problems=0
+01:51:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+01:51:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+01:51:05 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact (0 left on rack).
+01:51:05 [Generic] Info: [ACE] WireMissileRack: launched=True error='' loadedLeft=0
+01:51:05 [Generic] Info: [ACE] AceWirePipsProbe: pasted rack loaded 1 -> 0, missiles 1 -> 2
+01:51:05 [Generic] Info: [ACE] AceWirePipsProbe: PASS (pips fire+reload via ButtonEntity, rack wire launch, denial, AD3 rack paste re-launch, cleanup)
+# probe-run: marker matched (/AceWirePipsProbe: (PASS|FAILED)/): 01:51:05 [Generic] Info: [ACE] AceWirePipsProbe: PASS (pips fire+reload via ButtonEntity, rack wire launch, denial, AD3 rack paste re-launch, cleanup); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceWirePipsProbe (Deleted 'ProbeRun_AceWirePipsProbe')
+01:51:19 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 111.2s, editor-ready 1.9s, relaunch+play-start 82.4s, setup 0.0s, wait 13.7s, ui 2.0s, stop+cleanup 11.2s
+# probe-run: RESULT OK (exit 0)

@@ -23,7 +23,7 @@ public sealed class AceWirePipsProbe : Component
 	GameObject _gunGo, _plateGo, _pipsButtonGo, _rackGo, _rackPlateGo, _wireButtonGo;
 	AceGun _gun;
 	AceArmor _armor, _rackArmor;
-	WireAceGun _adapter;
+	AceGunSignals _signals;
 	ButtonEntity _pipsButton;
 	AceMissileRack _rack;
 	WireMissileRack _rackAdapter;
@@ -177,8 +177,8 @@ public sealed class AceWirePipsProbe : Component
 		var gunRes = AceSpawner.SpawnGunPropWithWire( _gunGo, "100mmC", "AP", 30f, 60f, 0f, 12, _owner );
 		Check( gunRes != null && gunRes.Success, "gun spawn failed: " + ( gunRes == null ? "null" : gunRes.FailureReason ) );
 		_gun = _gunGo.GetComponent<AceGun>();
-		_adapter = _gunGo.GetComponent<WireAceGun>();
-		Check( _adapter != null, "WireAceGun adapter missing" );
+		_signals = _gunGo.GetComponent<AceGunSignals>();
+		Check( _signals != null, "AceGunSignals surface missing" );
 		if ( _gun != null )
 		{
 			_gun.FireIntervalSeconds = 0f;
@@ -204,16 +204,16 @@ public sealed class AceWirePipsProbe : Component
 
 	void WirePips( string inputId )
 	{
-		if ( _pipsButton == null || _adapter == null ) return;
+		if ( _pipsButton == null || _signals == null ) return;
 		var conn = new SignalConnection();
-		conn.Target = _adapter;
+		conn.Target = _signals;
 		conn.Input = inputId;
 		_pipsButton.Pressed.Connections.Add( conn );
 	}
 
 	void PipsFireCheck()
 	{
-		Check( _pipsButton != null && _adapter != null, "pips source/adapter missing" );
+		Check( _pipsButton != null && _signals != null, "pips source/signals missing" );
 		if ( _pipsButton == null ) return;
 		WirePips( "Fire" );
 		if ( _armor != null ) _healthBefore = _armor.Health;

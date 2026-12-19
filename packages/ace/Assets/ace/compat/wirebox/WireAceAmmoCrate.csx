@@ -37,8 +37,7 @@ public sealed class WireAceAmmoCrate : WireComponent
 		if ( !Networking.IsHost ) return;
 		AceAmmoCrate crate = GetComponent<AceAmmoCrate>();
 		if ( crate == null || !crate.IsValid() ) return;
-		crate.SupplyActive = InputNumber( "Active" ) > 0.0;
-		AceLog.Info( $"WireAceAmmoCrate: active={crate.SupplyActive} ammo={crate.AmmoCount}/{crate.Capacity}" );
+		AceWireActions.SetCrateActive( crate, InputNumber( "Active" ) > 0.0, "WireAceAmmoCrate" );
 		PushState();
 	}
 

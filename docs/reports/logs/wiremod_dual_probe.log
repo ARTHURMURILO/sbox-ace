@@ -1,0 +1,54 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj', 'scene': None, 'probe': ['AceWireDualProbe'], 'until': 'AceWireDualProbe: (PASS|FAILED)', 'wait': None, 'timeout': 300.0, 'grep': 'AceWireDualProbe: (PASS|FAILED)|WmAceVisualGuard|error CS|\\.csx\\(', 'all': False, 'log': None, 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': True, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=854614
+# probe-run: added ProbeRun_AceWireDualProbe (AceWireDualProbe) id=3b8681b4-1a2a-471c-837f-486a5dfc6ae6
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 855014; play will load the modified scene
+# probe-run: play started; collecting console...
+01:48:53 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+01:48:55 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.011s)
+01:48:55 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+01:48:55 [Generic] Warn: Borealis.Vulkan: Frame 1198 took 2.0 s; at 1.0 s: frame thread outside the device for 1010 ms; Graphics reached 15149 of 15149 flushed (15149 submitted), Compute reached 866 of 866 flushed (866 submitted); since the frame began 0 driver allocations and 0 frees, reserved 805 -> 805 MiB
+01:48:55 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+01:48:55 [Generic] Info: Gave back 340 MiB of the managed heap after a scene's load (1309 MiB committed, 133 ms)
+01:48:55 [Generic] Info: game.load success facepunch.sandbox 28500ms [start=0, teardown=8, reset=416, fetch=3, install=0, assemblies=99, resources=7109, fonts=19, scene=20843]
+01:48:56 [Generic] Warn: [ACE] AceSpawner: both Wirebox (BETA) and Wiremod Port are loaded; ACE wires with both. Unsubscribe one to avoid duplicate wire tools.
+01:48:56 [Generic] Info: [ACE] AceWireDualProbe: spawned gun=AceWireDualProbeGun plate=AceWireDualProbePlate source=AceWireDualProbeSource at z=9000
+01:48:56 [Generic] Info: [ACE] AceWireDualProbe: begin (host, both wiremods staged)
+01:48:56 [Generic] Info: 👋 Arthur has joined the game
+01:49:01 [Generic] Warn: Borealis.Vulkan: Frame 1213 took 5.9 s; at 4.0 s: frame thread outside the device for 3996 ms; Graphics reached 15449 of 15449 flushed (15449 submitted), Compute reached 882 of 882 flushed (882 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1196 -> 1196 MiB
+01:49:01 [Generic] Info: [ACE] AceWireDualProbe: gun renderer model='models/dev/box.vmdl' scale=0.12,0.12,0.04 tint=0.35, 0.50, 0.30, 1.00
+01:49:01 [Generic] Info: [ACE] AceGun '100mmC': round type set to AP.
+01:49:02 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
+01:49:02 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
+01:49:02 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWireDualProbePlate' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+01:49:02 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+01:49:02 [Generic] Info: [ACE] WmAceGun: fired=True error='' ammo=11
+01:49:02 [Generic] Info: [ACE] AceWireDualProbe: linked source.Out -> gun.Fire error=''
+01:49:02 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,9000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=far vol=0.16 delay=0.635s event='sounds/ace_weapons/multi_sound/content/100/far.sound'
+01:49:02 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/far.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='far' vol=0.16 pitch=1 delay=0.635s ok=True
+01:49:02 [Generic] Info: [ACE] AceWireDualProbe: shot plate health 1023.4 -> 941.8, ammo 12 -> 11
+01:49:02 [Generic] Info: [ACE] AceGun '100mmC': unloaded 11 round(s) (AP).
+01:49:02 [Generic] Info: [ACE] WmAceGun: unloaded=True error='' ammo=0
+01:49:02 [Generic] Info: [ACE] AceGun '100mmC': reloaded to 12 rounds (AP).
+01:49:02 [Generic] Info: [ACE] WmAceGun: reloaded=True error='' ammo=12
+01:49:02 [Generic] Info: [ACE] AceWireDualProbe: unload/reload done, ammo=12/12
+01:49:02 [Generic] Info: [ACE] AceWireDualProbe: gun renderer after guard model='models/dev/box.vmdl' scale=1,1,1 tint=1.00, 1.00, 1.00, 1.00
+01:49:02 [Generic] Warn: [ACE] WmAceGun: fire denied by server config (gunfire/damage disabled)
+01:49:02 [Generic] Info: [ACE] AceWireDualProbe: gunfire-disabled denial done
+01:49:03 [Generic] Info: [ACE] AceWireDualProbe: paste roots=3 problems=0
+01:49:03 [Generic] Info: [ACE] AceGun '100mmC': round type set to AP.
+01:49:03 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
+01:49:03 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=82 shards=24
+01:49:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWireDualProbePlate' mat=RHA angle=0 damage=3.072 overkill=101.921 loss=0.32 kill=False ricochet=False continue=True health=938.7 armour=47.9mm
+01:49:03 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+01:49:03 [Generic] Info: [ACE] WmAceGun: fired=True error='' ammo=11
+01:49:03 [Generic] Info: [ACE] AceWireDualProbe: pasted shot plate health 941.8 -> 938.7, ammo 12 -> 11
+01:49:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(2060,0,9000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=far vol=0.16 delay=0.648s event='sounds/ace_weapons/multi_sound/content/100/far.sound'
+01:49:03 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/far.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='far' vol=0.16 pitch=1 delay=0.648s ok=True
+01:49:04 [Generic] Info: [ACE] AceWireDualProbe: PASS (dual companions, ports, fire, unload/reload, outputs, denial, AD3 dupe + pasted re-fire, visuals intact, cleanup)
+# probe-run: marker matched (/AceWireDualProbe: (PASS|FAILED)/): 01:49:04 [Generic] Info: [ACE] AceWireDualProbe: PASS (dual companions, ports, fire, unload/reload, outputs, denial, AD3 dupe + pasted re-fire, visuals intact, cleanup); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceWireDualProbe (Deleted 'ProbeRun_AceWireDualProbe')
+01:49:20 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 159.5s, editor-ready 57.1s, relaunch+play-start 72.9s, setup 0.0s, wait 15.9s, ui 1.9s, stop+cleanup 11.6s
+# probe-run: RESULT OK (exit 0)
