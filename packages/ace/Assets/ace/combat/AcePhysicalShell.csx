@@ -117,6 +117,7 @@ public sealed class AcePhysicalShell : Component
 	protected override void OnDestroy()
 	{
 		if ( _configured ) Stats.Active--;
+		if ( _gun != null && _gun.IsValid() ) _gun.ForgetShell( this );
 	}
 
 	Vector3 CurrentPos()

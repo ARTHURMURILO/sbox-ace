@@ -297,8 +297,28 @@ public sealed class AceGun : AceEntity
 
 	readonly List<AcePendingShot> _pendingShots = new List<AcePendingShot>();
 
-	/// <summary>Number of fired shells still travelling to their target (host).</summary>
-	public int PendingShotCount => _pendingShots.Count;
+	readonly List<AcePhysicalShell> _physicalShells = new List<AcePhysicalShell>();
+
+	/// <summary>Max concurrent physical shells before falling back to the analytic path.</summary>
+	[Property, Title( "Max physical shells" )]
+	public int MaxPhysicalShells { get; set; } = 64;
+
+	/// <summary>Number of fired shells still travelling to their target (host), both paths.</summary>
+	public int PendingShotCount
+	{
+		get
+		{
+			for ( int i = _physicalShells.Count - 1; i >= 0; i-- )
+				if ( _physicalShells[i] == null || !_physicalShells[i].IsValid() ) _physicalShells.RemoveAt( i );
+			return _pendingShots.Count + _physicalShells.Count;
+		}
+	}
+
+	/// <summary>Called by a physical shell when it is destroyed.</summary>
+	public void ForgetShell( AcePhysicalShell shell )
+	{
+		if ( shell != null ) _physicalShells.Remove( shell );
+	}
 
 	/// <summary>Result of the last shell the host resolved on arrival (diagnostic for probes/HUD).</summary>
 	public AceGunFireResult LastResolvedShot { get; private set; }
@@ -1027,7 +1047,16 @@ public sealed class AceGun : AceEntity
 					shellGo.Destroy();
 				}
 			}
-			if ( shell == null ) _pendingShots.Add( pending );
+			if ( shell != null && _physicalShells.Count < Math.Max( MaxPhysicalShells, 1 ) )
+			{
+				_physicalShells.Add( shell );
+			}
+			else
+			{
+				// At the shell cap (or creation failed): keep the analytic path.
+				if ( shell != null ) shell.GameObject.Destroy();
+				_pendingShots.Add( pending );
+			}
 		}
 		else
 		{
@@ -1039,7 +1068,7 @@ public sealed class AceGun : AceEntity
 		result.FlightTimeSeconds = flightSeconds;
 
 		bool lightShell = FireIntervalSeconds > 0f && FireIntervalSeconds < 0.09f;
-		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, new List<GameObject>( ignored ), GunId, LastShotModel, RoundType, lightShell );
+		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, new List<GameObject>( ignored ), GunId, LastShotModel, RoundType, lightShell, PhysicalShells );
 		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
 		return true;
 	}
