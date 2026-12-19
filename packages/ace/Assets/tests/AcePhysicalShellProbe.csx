@@ -13,6 +13,9 @@ public sealed class AcePhysicalShellProbe : Component
 	GameObject _gunA, _gunB, _farA, _farB, _blockA, _blockB;
 	AceGun _physical, _analytic;
 	AceArmor _farArmorA, _farArmorB, _blockArmorA, _blockArmorB;
+	AceGun _heGun, _killGun;
+	AceArmor _heArmor;
+	GameObject _hePlate, _killPlate;
 	readonly List<GameObject> _created = new List<GameObject>();
 	readonly List<string> _failures = new List<string>();
 	TimeSince _since;
@@ -93,6 +96,60 @@ public sealed class AcePhysicalShellProbe : Component
 			float farHealth = _farArmorB != null ? (float)_farArmorB.Health : 0f;
 			float blockHealth = _blockArmorB != null ? (float)_blockArmorB.Health : 0f;
 			AceLog.Info( $"AcePhysicalShellProbe: analytic far={farHealth:0.#} block={blockHealth:0.#}" );
+			_phase = 5;
+			return;
+		}
+		if ( _phase == 5 )
+		{
+			if ( _since < 0.2f ) return;
+			_since = 0f;
+			_heGun = SpawnGun( "PhysShellHeGun", 7100f, true );
+			if ( _heGun != null )
+			{
+				_heGun.RoundType = "HE";
+				_heGun.FillerVolume = 2000f;
+			}
+			_heArmor = SpawnPlate( "PhysShellHePlate", new Vector3( 6000f, 0f, 7100f ), out _hePlate );
+			FireAt( _heGun, 7100f );
+			_polls = 0;
+			_phase = 6;
+			return;
+		}
+		if ( _phase == 6 )
+		{
+			_polls++;
+			bool heDamaged = _heArmor != null && _heArmor.Health < _heArmor.MaxHealth - 0.001;
+			if ( !heDamaged && _polls < 400 ) return;
+			Check( heDamaged, "HE warhead through a physical shell should damage the plate" );
+			AceGunFireResult resolvedHe = _heGun != null ? _heGun.LastResolvedShot : null;
+			Check( resolvedHe != null && resolvedHe.Impacts.Count > 0, "HE shell should resolve at least one impact" );
+			float heHealth = _heArmor != null ? (float)_heArmor.Health : 0f;
+			AceLog.Info( $"AcePhysicalShellProbe: HE plate={heHealth:0.#}" );
+			_phase = 7;
+			return;
+		}
+		if ( _phase == 7 )
+		{
+			if ( _since < 0.2f ) return;
+			_since = 0f;
+			_killGun = SpawnGun( "PhysShellKillGun", 7600f, true );
+			SpawnPlate( "PhysShellKillPlate", new Vector3( 6000f, 0f, 7600f ), out _killPlate );
+			FireAt( _killGun, 7600f );
+			if ( _killGun != null )
+			{
+				_killGun.GameObject.Destroy();
+				_killGun = null;
+			}
+			_phase = 8;
+			return;
+		}
+		if ( _phase == 8 )
+		{
+			if ( _since < 1.0f ) return;
+			_since = 0f;
+			int active = AcePhysicalShell.Stats != null ? AcePhysicalShell.Stats.Active : 0;
+			AceLog.Info( $"AcePhysicalShellProbe: destroyed-gun case survived, active shells={active}" );
+			Check( active <= 0, $"shell should clean itself up after its gun is destroyed (active={active})" );
 			Finish();
 			_phase = 97;
 			return;
