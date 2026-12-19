@@ -539,6 +539,8 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 					// (acf_gun GetInaccuracy, degrees before GunInaccuracyScale).
 					AceGunClassData gunClass = data.GetClass();
 					gun.Inaccuracy = gunClass != null ? (float)gunClass.Spread : 0f;
+					// physical-shells branch: ACE Menu guns use the experimental shell path.
+					gun.PhysicalShells = true;
 				}
 			}
 		}

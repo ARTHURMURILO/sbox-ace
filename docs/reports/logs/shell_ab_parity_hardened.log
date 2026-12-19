@@ -1,0 +1,47 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj', 'scene': None, 'probe': ['AcePhysicalShellProbe'], 'until': 'AcePhysicalShellProbe: (PASS|FAILED)', 'wait': None, 'timeout': 300.0, 'grep': None, 'all': False, 'log': None, 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=1150092
+# probe-run: added ProbeRun_AcePhysicalShellProbe (AcePhysicalShellProbe) id=b306ceb1-5311-483b-a41f-05bd3bcc26eb
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 1151198; play will load the modified scene
+# probe-run: play started; collecting console...
+17:58:24 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+17:58:27 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.012s)
+17:58:27 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+17:58:27 [Generic] Warn: Borealis.Vulkan: Frame 1963 took 3.2 s; at 2.0 s: frame thread outside the device for 2049 ms; Graphics reached 26937 of 26937 flushed (26937 submitted), Compute reached 1618 of 1618 flushed (1618 submitted); since the frame began 0 driver allocations and 0 frees, reserved 744 -> 744 MiB
+17:58:27 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+17:58:28 [Generic] Info: Gave back 402 MiB of the managed heap after a scene's load (1330 MiB committed, 167 ms)
+17:58:28 [Generic] Info: game.load success facepunch.sandbox 56719ms [start=0, teardown=9, reset=448, fetch=4, install=0, assemblies=76, resources=8633, fonts=23, scene=47521]
+17:58:28 [Generic] Info: [ACE] AcePhysicalShellProbe: begin (host)
+17:58:29 [Generic] Info: 👋 Arthur has joined the game
+17:58:35 [Generic] Info: [ACE] AceGun '100mmC': AP shell in flight - flight=0.336s hit=True end=5997.5,0,6066.762 tracer=False cal=10cm
+17:58:35 [Generic] Info: [ACE] AcePhysicalShellProbe: fired physical=True ok=True outcome=in-flight
+17:58:35 [Generic] Warn: Borealis.Vulkan: Frame 1981 took 7.1 s; at 4.0 s: frame thread outside the device for 4012 ms; Graphics reached 27294 of 27294 flushed (27294 submitted), Compute reached 1637 of 1637 flushed (1637 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1119 -> 1119 MiB
+17:58:35 [Generic] Info: [ACE] AcePhysicalShellProbe: blocker placed behind the physical shell
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=4
+17:58:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=83.6 shards=24
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'PhysShellFar' mat=RHA angle=0.6 damage=3.048 overkill=93.776 loss=0.348 kill=False ricochet=False continue=True health=1020.4 armour=49.9mm
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+17:58:36 [Generic] Info: [ACE] AceShotReplay: start 'ACE Shot Replay AP' keys=2 events=0 duration=1.022s tracer=False cal=10cm model='models/munitions/round_100mm_shot.mdl'
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': shot continuation replay spawned=True keys=2 events=0 duration=1.022s serial=1
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': physical shell impact at 5997.5,0,6066.762 (traveled 5969.6in, 17593.8in/s) - outcome=penetrated impacts=1
+17:58:36 [Generic] Info: [ACE] AcePhysicalShellProbe: physical far=1020.4 block=1023.4
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': AP shell in flight - flight=0.336s hit=True end=5997.5,0,6766.762 tracer=False cal=10cm
+17:58:36 [Generic] Info: [ACE] AcePhysicalShellProbe: fired physical=False ok=True outcome=in-flight
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=4
+17:58:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.3 shards=24
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AnalyticShellBlock' mat=RHA angle=0 damage=3.047 overkill=99.584 loss=0.334 kill=False ricochet=False continue=True health=1020.4 armour=49.9mm
+17:58:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=72.4 shards=24
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AnalyticShellFar' mat=RHA angle=1 damage=3.048 overkill=60.439 loss=0.453 kill=False ricochet=False continue=True health=1020.4 armour=49.9mm
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+17:58:36 [Generic] Info: [ACE] AceShotReplay: start 'ACE Shot Replay AP' keys=3 events=1 duration=1.756s tracer=False cal=10cm model='models/munitions/round_100mm_shot.mdl'
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': shot continuation replay spawned=True keys=3 events=1 duration=1.756s serial=1
+17:58:36 [Generic] Info: [ACE] AceGun '100mmC': AP shell arrived after 0.336s - outcome=penetrated impacts=2 end=19937.04,0,5977.795
+17:58:36 [Generic] Info: [ACE] AcePhysicalShellProbe: analytic far=1020.4 block=1020.4
+17:58:36 [Generic] Info: [ACE] AcePhysicalShellProbe: PASS (physical shell ignores retro-placed blocker; analytic path still hits it)
+# probe-run: marker matched (/AcePhysicalShellProbe: (PASS|FAILED)/): 17:58:36 [Generic] Info: [ACE] AcePhysicalShellProbe: PASS (physical shell ignores retro-placed blocker; analytic path still hits it); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AcePhysicalShellProbe (Deleted 'ProbeRun_AcePhysicalShellProbe')
+17:58:44 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
+17:58:53 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 140.6s, editor-ready 2.5s, relaunch+play-start 106.3s, setup 0.0s, wait 16.7s, ui 2.2s, stop+cleanup 12.9s
+# probe-run: RESULT OK (exit 0)

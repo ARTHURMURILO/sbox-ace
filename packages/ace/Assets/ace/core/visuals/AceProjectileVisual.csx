@@ -59,6 +59,7 @@ public sealed class AceProjectileVisual : Component
 	ModelRenderer _renderer;
 	TrailRenderer _trail;
 	TrailRenderer _glowTrail;
+	bool _suppressPredictedImpactFx;
 	GameObject _glowGo;
 	GameObject _lightGo;
 	PointLight _light;
@@ -104,7 +105,7 @@ public sealed class AceProjectileVisual : Component
 	/// the scaled cube. Works on host and clients.
 	/// Returns null when the scene is missing or the direction is zero.
 	/// </summary>
-	public static AceProjectileVisual Spawn( Scene scene, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
+	public static AceProjectileVisual Spawn( Scene scene, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false, bool suppressPredictedImpactFx = false )
 	{
 		if ( scene == null || !scene.IsValid ) return null;
 		Vector3 dir = direction.Normal;
@@ -128,7 +129,7 @@ public sealed class AceProjectileVisual : Component
 				return null;
 			}
 			Registry.Live++;
-			visual.Setup( root, origin, dir, speedInPerSec, dragCoef, gravity, stepSeconds, rangeInches, maxSubsteps, caliberCm, tracer, ignoreRoots, label, modelPath, roundType, lightVisual );
+			visual.Setup( root, origin, dir, speedInPerSec, dragCoef, gravity, stepSeconds, rangeInches, maxSubsteps, caliberCm, tracer, ignoreRoots, label, modelPath, roundType, lightVisual, suppressPredictedImpactFx );
 			return visual;
 		}
 		catch ( Exception ex )
@@ -139,8 +140,9 @@ public sealed class AceProjectileVisual : Component
 		}
 	}
 
-	void Setup( GameObject root, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
+	void Setup( GameObject root, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false, bool suppressPredictedImpactFx = false )
 	{
+		_suppressPredictedImpactFx = suppressPredictedImpactFx;
 		_origin = origin;
 		_direction = direction.Normal;
 		_speedInPerSec = MathF.Max( speedInPerSec, 1f );
@@ -491,8 +493,10 @@ public sealed class AceProjectileVisual : Component
 			// correctly; the visual must not spawn a duplicate or race the death/
 			// ragdoll state). Clients: spawn the first impact locally from the trace,
 			// with the synced round type so HE/HEAT/HESH/dart still get the right look;
-			// later impacts come from AceShotReplay.
-			if ( !Networking.IsHost )
+			// later impacts come from AceShotReplay. With physical shells the host's
+			// resolved impact is authoritative and synced, so the predicted FX is
+			// suppressed to avoid showing an impact at the wrong place.
+			if ( !Networking.IsHost && !_suppressPredictedImpactFx )
 			{
 				int kind = AceImpactFxBridge.ClassifyHit( hit.GameObject );
 				string surfaceKind = AceImpactFxBridge.SurfaceKindForHit( hit, kind );
