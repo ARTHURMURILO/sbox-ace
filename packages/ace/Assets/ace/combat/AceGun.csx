@@ -124,7 +124,7 @@ public sealed class AceGun : AceEntity
 	/// instead of the analytic pending shot. Off keeps the shipped behaviour.
 	/// </summary>
 	[Property, Title( "Physical shells (experimental)" )]
-	public bool PhysicalShells { get; set; } = true; // this branch is the physical-shell experiment
+	public bool PhysicalShells { get; set; } // opt-in; this branch enables it from the ACE tool
 
 	[Property, Title( "Range (in)" )]
 	public float RangeInches { get; set; } = 20000f;
@@ -999,29 +999,38 @@ public sealed class AceGun : AceEntity
 		LastShotModel = spec != null ? spec.Model : "";
 		LastShotRoundType = RoundType;
 
+		var pending = new AcePendingShot();
+		pending.ResolveAt = Time.NowDouble + flightSeconds;
+		pending.FlightSeconds = flightSeconds;
+		pending.Origin = origin;
+		pending.Direction = dir;
+		pending.Round = round;
+		pending.RoundType = RoundType;
+
 		if ( PhysicalShells )
 		{
 			GameObject shellGo = Scene.CreateObject( true );
+			AcePhysicalShell shell = null;
 			if ( shellGo != null )
 			{
 				shellGo.Name = "ACE Physical Shell";
-				AcePhysicalShell shell = shellGo.AddComponent<AcePhysicalShell>();
+				shell = shellGo.AddComponent<AcePhysicalShell>();
 				if ( shell != null )
+				{
 					shell.Configure( GameObject, origin, dir, round, RoundType, (float)speedInPerSec, drag,
-						FlightGravityInPerSec2, stepSeconds, RangeInches, ignored );
+						FlightGravityInPerSec2, stepSeconds, RangeInches, new List<GameObject>( ignored ) );
+					// Artillery can be in the air much longer than a tank shot.
+					shell.MaxLifetimeSeconds = Math.Max( (float)maxSteps * stepSeconds * 1.5f, 30f );
+				}
 				else
+				{
 					shellGo.Destroy();
+				}
 			}
+			if ( shell == null ) _pendingShots.Add( pending );
 		}
 		else
 		{
-			var pending = new AcePendingShot();
-			pending.ResolveAt = Time.NowDouble + flightSeconds;
-			pending.FlightSeconds = flightSeconds;
-			pending.Origin = origin;
-			pending.Direction = dir;
-			pending.Round = round;
-			pending.RoundType = RoundType;
 			_pendingShots.Add( pending );
 		}
 
@@ -1030,7 +1039,7 @@ public sealed class AceGun : AceEntity
 		result.FlightTimeSeconds = flightSeconds;
 
 		bool lightShell = FireIntervalSeconds > 0f && FireIntervalSeconds < 0.09f;
-		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel, RoundType, lightShell );
+		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, new List<GameObject>( ignored ), GunId, LastShotModel, RoundType, lightShell );
 		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
 		return true;
 	}

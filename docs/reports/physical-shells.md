@@ -103,6 +103,25 @@ Conclusions:
 2. Code-quality reviewer: structure, state ownership, duplication with the analytic path,
    and probe quality.
 
+## Parity hardening (final QA round)
+
+Applied after the final reviews:
+- Lifetime comes from the flight budget (`maxSteps * stepSeconds * 1.5`, at least 30 s), so
+  long artillery arcs are not killed at 30 s.
+- Range is clamped before the trace in the per-step path, matching the analytic resolver.
+- The shell and the predicted visual each get their own copy of the ignore list, so the
+  resolver can no longer mutate the list the visual iterates.
+- If the shell cannot be created, the shot falls back to the analytic pending path instead
+  of being lost.
+- `PhysicalShells` defaults to off (existing probes keep the analytic path); the ACE Menu
+  tool opts guns in on this branch, so the experiment is reachable in game.
+- The inlined step uses `AceDamageConstants.DragDiv` instead of a magic 40.
+- The perf probe now asserts that every burst drains and that grouped sweeps were used.
+
+A Breen pitfall surfaced during this: a branch referencing a variable declared in the
+other branch of an `if` is reported at runtime as the generic "This syntax is not
+supported" from deferred compilation, not as a compile error.
+
 ## Review outcomes (2026-12-19)
 
 Two QA subagents reviewed the first slice. Fixed in the follow-up commit:

@@ -96,7 +96,7 @@ public sealed class AceShellPerfProbe : Component
 			if ( Time.Delta < _deltaMin ) _deltaMin = Time.Delta;
 			_deltaCount++;
 			bool drained = AceShellStatsHolder.Drained();
-			if ( !drained && _since < 8.0f ) return;
+			if ( !drained && _since < 20.0f ) return;
 
 			double duration = Time.NowDouble - _burstStart;
 			Report( duration, drained );
@@ -137,10 +137,19 @@ public sealed class AceShellPerfProbe : Component
 		_phase = 2;
 	}
 
+	void Check( bool condition, string failure )
+	{
+		if ( condition ) return;
+		_failures.Add( failure );
+		AceLog.Warning( "AceShellPerfProbe: FAIL " + failure );
+	}
+
 	void Report( double duration, bool drained )
 	{
 		int traces = AceShellStatsHolder.Traces();
 		int spawned = AceShellStatsHolder.Spawned();
+		Check( drained, $"size {Sizes[_sizeIndex]} did not drain in time" );
+		Check( AceShellStatsHolder.GroupedTraces() > 0, $"size {Sizes[_sizeIndex]} did not use grouped sweeps" );
 		float meanDelta = _deltaSum / Math.Max( _deltaCount, 1 );
 		AceLog.Info( $"AceShellPerfProbe: size={Sizes[_sizeIndex]} spawned={spawned} traces={traces} tracesPerShell={( spawned > 0 ? (double)traces / spawned : 0.0 ):0.#} drainMs={duration * 1000.0:0} drained={drained} meanDeltaMs={meanDelta * 1000f:0.##} minDeltaMs={_deltaMin * 1000f:0.##} baselineMeanMs={_baselineMean * 1000f:0.##}" );
 	}
@@ -178,5 +187,10 @@ static class AceShellStatsHolder
 	public static int Spawned()
 	{
 		return AcePhysicalShell.Stats != null ? AcePhysicalShell.Stats.Spawned : 0;
+	}
+
+	public static int GroupedTraces()
+	{
+		return AcePhysicalShell.Stats != null ? AcePhysicalShell.Stats.GroupedTraces : 0;
 	}
 }

@@ -39,9 +39,7 @@ public sealed class AcePhysicalShell : Component
 	public static readonly AceShellStats Stats = new AceShellStats();
 
 	// Inlined from AceProjectileFlightState.Step: one Breen cross-module call per
-	// flight step dominated the shell cost. Keep this identical to the model
-	// (ACE_CalcBulletFlight, DragDiv = 40).
-	const double DragDiv = 40.0;
+	// flight step dominated the shell cost. The A/B probe guards it against drift.
 
 	const int GroupSteps = 8;
 	const float GroupMarginInches = 0.5f;
@@ -63,7 +61,9 @@ public sealed class AcePhysicalShell : Component
 	AceGun _gun;
 	AceProjectileFlightState _state;
 	readonly AceProjectileFlightState _saved = new AceProjectileFlightState();
-	readonly Vector3[] _groupPoints = new Vector3[GroupSteps + 1];
+	readonly double[] _groupX = new double[GroupSteps + 1];
+	readonly double[] _groupY = new double[GroupSteps + 1];
+	readonly double[] _groupZ = new double[GroupSteps + 1];
 	float _accum;
 	double _traveled;
 	double _elapsed;
@@ -209,20 +209,31 @@ public sealed class AcePhysicalShell : Component
 		double traveledSaved = _traveled;
 		double elapsedSaved = _elapsed;
 
-		_groupPoints[0] = CurrentPos();
+		_groupX[0] = _state.PosXIn;
+		_groupY[0] = _state.PosYIn;
+		_groupZ[0] = _state.PosZIn;
 		for ( int k = 1; k <= GroupSteps; k++ )
 		{
 			StepModel();
-			_groupPoints[k] = CurrentPos();
-			if ( !float.IsFinite( _groupPoints[k].x ) || !float.IsFinite( _groupPoints[k].y ) || !float.IsFinite( _groupPoints[k].z ) )
-			{
-				RestoreState();
-				_traveled = traveledSaved;
-				_elapsed = elapsedSaved;
-				return false;
-			}
-			_traveled += ( _groupPoints[k] - _groupPoints[k - 1] ).Length;
+			_groupX[k] = _state.PosXIn;
+			_groupY[k] = _state.PosYIn;
+			_groupZ[k] = _state.PosZIn;
+			double dx = _groupX[k] - _groupX[k - 1];
+			double dy = _groupY[k] - _groupY[k - 1];
+			double dz = _groupZ[k] - _groupZ[k - 1];
+			_traveled += Math.Sqrt( dx * dx + dy * dy + dz * dz );
 			_elapsed += StepSeconds;
+		}
+
+		// Only the end point is validated: an invalid value discards the group.
+		if ( double.IsNaN( _groupX[GroupSteps] ) || double.IsInfinity( _groupX[GroupSteps] )
+			|| double.IsNaN( _groupY[GroupSteps] ) || double.IsInfinity( _groupY[GroupSteps] )
+			|| double.IsNaN( _groupZ[GroupSteps] ) || double.IsInfinity( _groupZ[GroupSteps] ) )
+		{
+			RestoreState();
+			_traveled = traveledSaved;
+			_elapsed = elapsedSaved;
+			return false;
 		}
 
 		if ( _traveled > RangeInches )
@@ -233,9 +244,17 @@ public sealed class AcePhysicalShell : Component
 			return false;
 		}
 
-		Vector3 start = _groupPoints[0];
-		Vector3 end = _groupPoints[GroupSteps];
-		if ( ( end - start ).LengthSquared < 0.000001f )
+		double ax = _groupX[0];
+		double ay = _groupY[0];
+		double az = _groupZ[0];
+		double bx = _groupX[GroupSteps];
+		double by = _groupY[GroupSteps];
+		double bz = _groupZ[GroupSteps];
+		double abx = bx - ax;
+		double aby = by - ay;
+		double abz = bz - az;
+		double lengthSq = abx * abx + aby * aby + abz * abz;
+		if ( lengthSq < 0.000001 )
 		{
 			RestoreState();
 			_traveled = traveledSaved;
@@ -243,14 +262,32 @@ public sealed class AcePhysicalShell : Component
 			return false;
 		}
 
-		float maxDeviation = 0f;
+		// Max distance from the polyline points to the chord (scalar math, no Vector3).
+		double maxDeviationSq = 0.0;
 		for ( int k = 1; k < GroupSteps; k++ )
 		{
-			float deviation = DistanceToSegment( _groupPoints[k], start, end );
-			if ( deviation > maxDeviation ) maxDeviation = deviation;
+			double px = _groupX[k] - ax;
+			double py = _groupY[k] - ay;
+			double pz = _groupZ[k] - az;
+			double t = ( px * abx + py * aby + pz * abz ) / lengthSq;
+			if ( t < 0.0 )
+			{
+				t = 0.0;
+			}
+			else if ( t > 1.0 )
+			{
+				t = 1.0;
+			}
+			double ex = px - abx * t;
+			double ey = py - aby * t;
+			double ez = pz - abz * t;
+			double devSq = ex * ex + ey * ey + ez * ez;
+			if ( devSq > maxDeviationSq ) maxDeviationSq = devSq;
 		}
 
-		var trace = Scene.Trace.Sphere( maxDeviation + GroupMarginInches, start, end ).UseHitPosition( true );
+		var trace = Scene.Trace.Sphere( (float)Math.Sqrt( maxDeviationSq ) + GroupMarginInches,
+			new Vector3( (float)ax, (float)ay, (float)az ),
+			new Vector3( (float)bx, (float)by, (float)bz ) ).UseHitPosition( true );
 		if ( Ignored != null )
 		{
 			foreach ( GameObject ignored in Ignored )
@@ -273,15 +310,6 @@ public sealed class AcePhysicalShell : Component
 		return false;
 	}
 
-	static float DistanceToSegment( Vector3 point, Vector3 a, Vector3 b )
-	{
-		Vector3 ab = b - a;
-		float lengthSq = ab.LengthSquared;
-		if ( lengthSq < 0.000001f ) return ( point - a ).Length;
-		float t = Math.Clamp( ( point - a ).Dot( ab ) / lengthSq, 0f, 1f );
-		return ( point - ( a + ab * t ) ).Length;
-	}
-
 	/// <summary>One ACE ballistics step, inlined from the pure model to avoid a cross-module call.</summary>
 	void StepModel()
 	{
@@ -295,7 +323,7 @@ public sealed class AcePhysicalShell : Component
 		double dragZ = 0.0;
 		if ( len > 0.0 && Drag > 0.0 )
 		{
-			double dragMag = Drag * len * len / DragDiv;
+			double dragMag = Drag * len * len / AceDamageConstants.DragDiv;
 			double clamped = Math.Min( dragMag * dt, len * 0.9 );
 			dragX = ( vx / len ) * clamped;
 			dragY = ( vy / len ) * clamped;
