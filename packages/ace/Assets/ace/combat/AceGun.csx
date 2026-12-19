@@ -2031,13 +2031,24 @@ public sealed class AceGun : AceEntity
 		AceContraption contraption = graph != null ? graph.GetContraption( GameObject ) : null;
 		if ( contraption != null )
 		{
-			foreach ( GameObject part in contraption.Parts ) ignores.Add( part );
+			foreach ( GameObject part in contraption.Parts )
+			{
+				if ( part == null || !part.IsValid() ) continue;
+				// Never ignore anything in the shooter's own hierarchy: the engine's
+				// hierarchy ignore would hide the player too (shooter protection).
+				if ( part.GetComponentInParent<Player>( true ) != null ) continue;
+				ignores.Add( part );
+			}
 		}
 		else
 		{
-			GameObject root = GameObject.Root;
-			if ( root != null && root.IsValid() ) ignores.Add( root );
-			else ignores.Add( GameObject );
+			// Never ignore the shooter. A held gun is parented to the player, and the
+			// engine's hierarchy ignore on the gun also hides the player (verified
+			// live), which was the shooter protection. While a player carries the
+			// gun the muzzle is ahead of the weapon, so the shell does not need the
+			// gun ignored; a standalone/world gun still ignores itself.
+			Player carrier = GameObject.GetComponentInParent<Player>( true );
+			if ( carrier == null ) ignores.Add( GameObject );
 		}
 		return ignores;
 	}

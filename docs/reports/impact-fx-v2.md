@@ -141,6 +141,10 @@ Fix (all in the runtime):
   camera); player/flesh detection is based on the hit object or `flesh` surface
   family. The guard was narrowed from 42 in after QA review so nearby props, crates
   and plates within arm's reach still get marks, sparks and decals.
+- Shooter protection removed (user request): ignore lists skip nothing in the
+  shooter's hierarchy, and the HE player target loop no longer skips the attacker.
+  `AceShooterSelfDamageProbe` PASS: AP from a player-parented gun lowered health, and
+  the player's own HE blast did too (`playersDamaged=1`, 200000 -> 195389.4).
 - Remote/other-player hits now get a **flesh decal only** (`flesh-bullet-decal`, no
   ring, hole, cracks or primitives). Local player hits are blacklisted outright.
 
@@ -170,10 +174,14 @@ at the entry face and teleport it across the object in one frame, smearing the t
 through the prop. `AceShotReplayData.Build` now starts that continuation at the
 second point, so the replay shell appears where the round actually continued.
 
-Note: the shooter is intentionally ignored by their own gun's traces
-(`BuildFiringIgnores`), so standing behind an object you shot yourself is safe by
-design, independent of penetration. Other targets on the continuation line are hit
-and damaged, as verified above.
+Note: the shooter is NOT protected from their own shots. `BuildFiringIgnores` used to
+ignore the weapon's root (the player for a held gun), and the engine's hierarchy
+ignore then hid the player as well; contraption parts under the player had the same
+effect. Nothing in the shooter's hierarchy is ignored now, and the HE target loop no
+longer skips the firing player. Self damage works for rounds and for your own HE
+(`AceShooterSelfDamageProbe` PASS): a player-carried gun's AP hit and the player's own
+HE detonation both lower their health. The impact FX for a local-player hit is still
+suppressed, so you take the damage without a ring pasted over your camera.
 
 ## Performance pass (full-auto)
 

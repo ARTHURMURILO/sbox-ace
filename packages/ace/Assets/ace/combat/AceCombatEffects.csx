@@ -324,7 +324,9 @@ public static class AceCombatEffects
 			GameObject go = player.GameObject;
 			if ( go == null || !go.IsValid() ) continue;
 			if ( damaged.Contains( go.Id ) ) continue;
-			if ( sourceIgnore != null && sourceIgnore.IsValid() && ( go == sourceIgnore || go == sourceIgnore.Root || go.Root == sourceIgnore ) ) continue;
+			// No shooter protection: the player who fired the round is a normal HE
+			// target (self damage works). Only the explosion source object itself is
+			// skipped by the armor/internal loops above.
 
 			double areaCm2 = PlayerTargetAreaCm2( player, out float widthIn, out float heightIn );
 			if ( areaCm2 <= 0.0 ) continue;
