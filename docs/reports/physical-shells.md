@@ -1,0 +1,54 @@
+# Physical shells experiment (branch `physical-shells`)
+
+Owner: Lead. Branch: `physical-shells`, cut from `stable` (`b8d1e71` + the two stable
+fixes). Purpose: test whether per-shell world objects with progressive impact resolution
+are viable in S&box, as an alternative to the frozen-path resolve-at-arrival system.
+
+## Why
+
+Today a fired shell is simulated analytically at fire time (origin, direction, arrival
+time), rendered as a client-side prediction, and resolved in one pass at arrival against
+the live scene. That pass re-traces from the muzzle, so it can hit things the shell never
+reached (a player standing in front of the barrel after the shot) and cannot express
+"what the shell reaches, in order". GMod ACE shells are real entities that trace as they
+move.
+
+## Design
+
+- **Host-side shell object** (`AcePhysicalShell : Component`) owns the same pure flight
+  state (`AceProjectileFlightState`) the resolver uses, steps it every fixed tick, traces
+  the segment it just flew, and on the first contact resolves the impact through the
+  existing gun resolver, starting from the contact point.
+- **The gun stays authoritative** for damage: the shell calls back into `AceGun` with the
+  hit context, so armour, HE, spall, penetration continuation and FX keep one code path.
+  The resolver's continuation logic still resolves the remainder of the path at that
+  moment (documented approximation), but the shell's own contact is the only entry point.
+- **Toggle** `AceGun.PhysicalShells` so the old pending-shot path and the shell path can
+  be compared on the same probe (A/B).
+- **Visual**: the existing predicted shell visual is kept for the first test so only the
+  impact ordering changes. A networked shell entity is a later decision.
+
+## Test plan
+
+- Ordering: fire past a wall, then place a target behind the muzzle; the shell must not
+  hit it retroactively.
+- Accuracy: A/B the same shot (plate downrange) with both modes; damage and impact
+  records must match.
+- Performance: spawn 1/10/50/200 shells, measure frame and fixed-update cost, and compare
+  with the pending-shot path.
+- Multiplayer: confirm the visual and the host shell stay consistent, or document the
+  gap.
+
+## Performance mitigations to explore
+
+- Simplified shell visuals and no light or trail beyond a distance.
+- Cull updates for shells far from any player, or update at a lower rate.
+- Reuse the existing projectile visual instead of a new mesh per shell.
+- Cap concurrent physical shells with a fallback to the analytic path.
+
+## QA split (requested by the user)
+
+1. Performance reviewer: find optimisations that do not change the physical shell's
+   behaviour or accuracy.
+2. Code-quality reviewer: structure, state ownership, duplication with the analytic path,
+   and probe quality.

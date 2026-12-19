@@ -119,6 +119,13 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Fire interval (s)" )]
 	public float FireIntervalSeconds { get; set; } = 0.5f;
 
+	/// <summary>
+	/// Experimental: spawn a host-side AcePhysicalShell that traces as it flies
+	/// instead of the analytic pending shot. Off keeps the shipped behaviour.
+	/// </summary>
+	[Property, Title( "Physical shells (experimental)" )]
+	public bool PhysicalShells { get; set; }
+
 	[Property, Title( "Range (in)" )]
 	public float RangeInches { get; set; } = 20000f;
 
@@ -999,7 +1006,25 @@ public sealed class AceGun : AceEntity
 		pending.Direction = dir;
 		pending.Round = round;
 		pending.RoundType = RoundType;
-		_pendingShots.Add( pending );
+
+		if ( PhysicalShells )
+		{
+			GameObject shellGo = Scene.CreateObject( true );
+			if ( shellGo != null )
+			{
+				shellGo.Name = "ACE Physical Shell";
+				AcePhysicalShell shell = shellGo.AddComponent<AcePhysicalShell>();
+				if ( shell != null )
+					shell.Configure( GameObject, origin, dir, round, RoundType, (float)speedInPerSec, drag,
+						FlightGravityInPerSec2, stepSeconds, RangeInches, ignored );
+				else
+					shellGo.Destroy();
+			}
+		}
+		else
+		{
+			_pendingShots.Add( pending );
+		}
 
 		result.Outcome = "in-flight";
 		result.EndPosition = hitAnything ? hitPoint : last;
@@ -1009,6 +1034,26 @@ public sealed class AceGun : AceEntity
 		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel, RoundType, lightShell );
 		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
 		return true;
+	}
+
+	/// <summary>
+	/// Entry point for a physical shell that reached a contact: resolves the impact
+	/// from just before the hit through the normal resolver, so armour, HE, spall and
+	/// the continuation logic stay on one code path.
+	/// </summary>
+	public void OnPhysicalShellImpact( Vector3 hitPos, Vector3 direction, AceDamageRoundData round, string roundType )
+	{
+		if ( !Networking.IsHost ) return;
+		Vector3 dir = direction.Normal;
+		var result = new AceGunFireResult();
+		result.Fired = true;
+		result.Round = round;
+		result.Outcome = "miss";
+		ResolveFlight( hitPos - dir * 0.5f, dir, round, roundType, result, false, true );
+		LastResolvedShot = result;
+		LastResolvedAt = Time.NowDouble;
+		AceLog.Info( $"AceGun '{GunId}': physical shell impact at {hitPos} - outcome={result.Outcome} impacts={result.Impacts.Count}" );
+		NotifyChanged( "shot-impact" );
 	}
 
 	/// <summary>
