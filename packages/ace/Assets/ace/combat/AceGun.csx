@@ -999,14 +999,6 @@ public sealed class AceGun : AceEntity
 		LastShotModel = spec != null ? spec.Model : "";
 		LastShotRoundType = RoundType;
 
-		var pending = new AcePendingShot();
-		pending.ResolveAt = Time.NowDouble + flightSeconds;
-		pending.FlightSeconds = flightSeconds;
-		pending.Origin = origin;
-		pending.Direction = dir;
-		pending.Round = round;
-		pending.RoundType = RoundType;
-
 		if ( PhysicalShells )
 		{
 			GameObject shellGo = Scene.CreateObject( true );
@@ -1023,6 +1015,13 @@ public sealed class AceGun : AceEntity
 		}
 		else
 		{
+			var pending = new AcePendingShot();
+			pending.ResolveAt = Time.NowDouble + flightSeconds;
+			pending.FlightSeconds = flightSeconds;
+			pending.Origin = origin;
+			pending.Direction = dir;
+			pending.Round = round;
+			pending.RoundType = RoundType;
 			_pendingShots.Add( pending );
 		}
 
@@ -1037,22 +1036,25 @@ public sealed class AceGun : AceEntity
 	}
 
 	/// <summary>
-	/// Entry point for a physical shell that reached a contact: resolves the impact
-	/// from just before the hit through the normal resolver, so armour, HE, spall and
-	/// the continuation logic stay on one code path.
+	/// Entry point for a physical shell that reached a contact. The shell hands over
+	/// the segment it just flew plus its real speed, traveled distance, elapsed time
+	/// and fire-time ignore list, so the resolver reproduces the contact with the
+	/// shell's actual state instead of starting over from the muzzle.
 	/// </summary>
-	public void OnPhysicalShellImpact( Vector3 hitPos, Vector3 direction, AceDamageRoundData round, string roundType )
+	public void OnPhysicalShellImpact( Vector3 segmentStart, Vector3 segmentEnd, Vector3 direction, AceDamageRoundData round,
+		string roundType, float entrySpeedInPerSec, double traveledBeforeInches, double elapsedSeconds, List<GameObject> ignores )
 	{
 		if ( !Networking.IsHost ) return;
-		Vector3 dir = direction.Normal;
+
 		var result = new AceGunFireResult();
 		result.Fired = true;
 		result.Round = round;
 		result.Outcome = "miss";
-		ResolveFlight( hitPos - dir * 0.5f, dir, round, roundType, result, false, true );
+		ResolveFlight( segmentStart, direction.Normal, round, roundType, result, false, true,
+			entrySpeedInPerSec, traveledBeforeInches, elapsedSeconds, ignores );
 		LastResolvedShot = result;
 		LastResolvedAt = Time.NowDouble;
-		AceLog.Info( $"AceGun '{GunId}': physical shell impact at {hitPos} - outcome={result.Outcome} impacts={result.Impacts.Count}" );
+		AceLog.Info( $"AceGun '{GunId}': physical shell impact at {segmentEnd} (traveled {traveledBeforeInches:0.#}in, {entrySpeedInPerSec:0.#}in/s) - outcome={result.Outcome} impacts={result.Impacts.Count}" );
 		NotifyChanged( "shot-impact" );
 	}
 
@@ -1062,7 +1064,9 @@ public sealed class AceGun : AceEntity
 	/// explosions. The visible-flight path runs the same resolver when the shell arrives;
 	/// drawArc=false skips redrawing the trajectory overlay already drawn at fire time.
 	/// </summary>
-	void ResolveFlight( Vector3 origin, Vector3 direction, AceDamageRoundData round, string roundType, AceGunFireResult result, bool drawArc = true, bool visibleFlightArrival = false )
+	void ResolveFlight( Vector3 origin, Vector3 direction, AceDamageRoundData round, string roundType, AceGunFireResult result,
+		bool drawArc = true, bool visibleFlightArrival = false, float entrySpeedInPerSec = 0f,
+		double traveledOffsetInches = 0.0, double elapsedSeconds = 0.0, List<GameObject> precomputedIgnores = null )
 	{
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		// HE shells queued by this gun blame the gun owner for player blast/fragment
@@ -1072,7 +1076,7 @@ public sealed class AceGun : AceEntity
 		GameObject shotAttackerGo = shotOwner != null && shotOwner.IsValid() ? shotOwner.GameObject : null;
 		Vector3 dir = direction.Normal;
 		Vector3 pos = origin;
-		float speedInPerSec = (float)(round.MuzzleVel * 39.37);
+		float speedInPerSec = entrySpeedInPerSec > 0f ? entrySpeedInPerSec : (float)(round.MuzzleVel * 39.37);
 		double curProjMass = round.ProjMass;
 		double curPenArea = round.PenArea;
 		double curCaliber = round.Caliber;
@@ -1089,7 +1093,9 @@ public sealed class AceGun : AceEntity
 		double fuseSecondsLeft = 0.0;
 		AceLog.Info( $"AceGun '{GunId}' fired {roundType}: muzzleVel={round.MuzzleVel:0.#} m/s projMass={round.ProjMass:0.###}kg filler={round.FillerMass:0.###}kg ammoLeft={AmmoCount}" );
 
-		List<GameObject> ignored = BuildFiringIgnores();
+		// A physical shell already knows its fire-time ignores; do not rebuild them
+		// from the gun's current contraption state at impact time.
+		List<GameObject> ignored = precomputedIgnores ?? BuildFiringIgnores();
 		int ricochets = 0;
 		int maxImpacts = MaxImpacts > 0 ? MaxImpacts : 64;
 
@@ -1097,7 +1103,8 @@ public sealed class AceGun : AceEntity
 		double curDragCoef = AceProjectileDrag.DragCoefFor( round );
 		AceProjectileFlightState flightState = new AceProjectileFlightState();
 		bool flightResyncVelocity = true;
-		double traveledInches = 0.0;
+		double traveledInches = traveledOffsetInches;
+		flightState.Time = elapsedSeconds;
 		int maxSteps = FlightMode ? Math.Max( FlightMaxSubsteps, 1 ) : maxImpacts;
 
 		for ( int impactIndex = 0; impactIndex < maxSteps; impactIndex++ )

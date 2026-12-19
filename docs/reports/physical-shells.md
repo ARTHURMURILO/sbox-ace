@@ -52,3 +52,32 @@ move.
    behaviour or accuracy.
 2. Code-quality reviewer: structure, state ownership, duplication with the analytic path,
    and probe quality.
+
+## Review outcomes (2026-12-19)
+
+Two QA subagents reviewed the first slice. Fixed in the follow-up commit:
+- The impact resolution now receives the shell's real flight context: entry speed,
+  traveled distance, elapsed time and the fire-time ignore list are handed to
+  `ResolveFlight`, which seeds its flight state from them instead of restarting at
+  muzzle speed from zero. Penetration and damage at the contact now use the shell's
+  actual state.
+- The magic `hitPos - dir * 0.5` backoff is gone: the shell passes the segment start it
+  came from, so the resolver reproduces the same contact.
+- Shell lifecycle guards: unconfigured/pasted shells, non-finite state, zero speed and a
+  maximum lifetime; the shell object is marked `NotSaved`/`NotNetworked` with
+  `NetworkMode.Never`.
+- The pending-shot allocation now only happens on the analytic branch.
+- The probe asserts the first resolved impact target (far plate for physical, blocker
+  for analytic) and the lane comment matches the code.
+
+Still open from the reviews (next work):
+- Extract one shared flight-advance helper used by the gun prediction, the resolver and
+  the shell (the duplication is real).
+- Dedupe host traces in physical mode (gun prediction, host visual and shell trace the
+  same path today).
+- Conservative sweep grouping (trace one capsule, replay fine rays only on hit) for an
+  estimated 4-8x fewer rays with identical results.
+- Pool shells instead of one GameObject per shot for high counts.
+- Client predicted first-impact FX can disagree with the host shell; sync or suppress it
+  when `PhysicalShells` is on.
+- The gun does not track spawned shells, and `PendingShotCount` excludes them.

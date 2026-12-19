@@ -8,6 +8,8 @@ using System.Collections.Generic;
 /// penetration and FX keep one code path). Unlike the analytic pending shot, it can
 /// only hit what it actually reaches.
 ///
+/// It hands the resolver its real context (entry speed, traveled distance, elapsed time,
+/// fire-time ignores) so penetration and damage at the contact match the shell's state.
 /// No rigidbody and no networked transform yet: this is the impact-ordering test. The
 /// existing predicted shell visual is still spawned by the gun.
 /// </summary>
@@ -17,25 +19,31 @@ public sealed class AcePhysicalShell : Component
 	public AceDamageRoundData Round;
 	public string RoundType = "AP";
 	public Vector3 Origin;
-	public Vector3 Direction = Vector3.Right;
+	public Vector3 Direction = Vector3.Forward;
 	public float MuzzleSpeedInPerSec;
 	public double Drag;
 	public float GravityInPerSec2 = 600f;
 	public float StepSeconds = 1f / 60f;
 	public float RangeInches = 20000f;
+	public float MaxLifetimeSeconds = 30f;
 	public List<GameObject> Ignored;
 
+	AceGun _gun;
 	AceProjectileFlightState _state;
 	float _accum;
 	double _traveled;
+	double _elapsed;
 	bool _done;
+	bool _configured;
 
 	AceGun Gun
 	{
 		get
 		{
+			if ( _gun != null && _gun.IsValid() ) return _gun;
 			if ( GunRoot == null || !GunRoot.IsValid() ) return null;
-			return GunRoot.GetComponent<AceGun>();
+			_gun = GunRoot.GetComponent<AceGun>();
+			return _gun;
 		}
 	}
 
@@ -44,6 +52,7 @@ public sealed class AcePhysicalShell : Component
 		float rangeInches, List<GameObject> ignored )
 	{
 		GunRoot = gunRoot;
+		_gun = gunRoot != null && gunRoot.IsValid() ? gunRoot.GetComponent<AceGun>() : null;
 		Origin = origin;
 		Direction = direction.Normal;
 		Round = round;
@@ -62,6 +71,11 @@ public sealed class AcePhysicalShell : Component
 		_state.VelXInPerSec = Direction.x * muzzleSpeedInPerSec;
 		_state.VelYInPerSec = Direction.y * muzzleSpeedInPerSec;
 		_state.VelZInPerSec = Direction.z * muzzleSpeedInPerSec;
+
+		// A shell is runtime-only: never saved with the scene and never networked.
+		GameObject.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+		GameObject.NetworkMode = NetworkMode.Never;
+		_configured = true;
 	}
 
 	Vector3 CurrentPos()
@@ -69,9 +83,14 @@ public sealed class AcePhysicalShell : Component
 		return new Vector3( (float)_state.PosXIn, (float)_state.PosYIn, (float)_state.PosZIn );
 	}
 
+	Vector3 CurrentVel()
+	{
+		return new Vector3( (float)_state.VelXInPerSec, (float)_state.VelYInPerSec, (float)_state.VelZInPerSec );
+	}
+
 	Vector3 CurrentDir()
 	{
-		Vector3 vel = new Vector3( (float)_state.VelXInPerSec, (float)_state.VelYInPerSec, (float)_state.VelZInPerSec );
+		Vector3 vel = CurrentVel();
 		return vel.LengthSquared > 0.0001f ? vel.Normal : Direction;
 	}
 
@@ -80,25 +99,49 @@ public sealed class AcePhysicalShell : Component
 		if ( _done || !Networking.IsHost ) return;
 
 		AceGun gun = Gun;
-		if ( gun == null || !gun.IsValid() ) { _done = true; GameObject.Destroy(); return; }
+		// A pasted/duplicated shell has no configured flight state.
+		if ( !_configured || _state == null || Round == null || gun == null || !gun.IsValid() )
+		{
+			_done = true;
+			GameObject.Destroy();
+			return;
+		}
+
+		if ( _elapsed > MaxLifetimeSeconds )
+		{
+			_done = true;
+			GameObject.Destroy();
+			return;
+		}
 
 		_accum += Time.Delta;
 		int guard = 0;
 		while ( _accum >= StepSeconds && !_done && guard++ < 128 )
 		{
 			_accum -= StepSeconds;
-			Vector3 prev = CurrentPos();
-			_state.Step( StepSeconds, Drag, GravityInPerSec2 );
-			Vector3 next = CurrentPos();
 
-			if ( float.IsNaN( next.x ) || float.IsNaN( next.y ) || float.IsNaN( next.z ) )
+			Vector3 prev = CurrentPos();
+			float speedBefore = CurrentVel().Length;
+			if ( speedBefore < 0.1f )
 			{
 				_done = true;
 				GameObject.Destroy();
 				return;
 			}
 
-			_traveled += ( next - prev ).Length;
+			_state.Step( StepSeconds, Drag, GravityInPerSec2 );
+			Vector3 next = CurrentPos();
+
+			if ( !float.IsFinite( next.x ) || !float.IsFinite( next.y ) || !float.IsFinite( next.z ) )
+			{
+				_done = true;
+				GameObject.Destroy();
+				return;
+			}
+
+			float segmentLength = ( next - prev ).Length;
+			_traveled += segmentLength;
+			_elapsed += StepSeconds;
 
 			var trace = Scene.Trace.Ray( prev, next ).UseHitPosition( true );
 			if ( Ignored != null )
@@ -107,11 +150,13 @@ public sealed class AcePhysicalShell : Component
 					if ( ignored != null && ignored.IsValid() )
 						trace = trace.IgnoreGameObjectHierarchy( ignored );
 			}
+
 			SceneTraceResult hit = trace.Run();
 			if ( hit.Hit )
 			{
 				_done = true;
-				gun.OnPhysicalShellImpact( hit.HitPosition, CurrentDir(), Round, RoundType );
+				gun.OnPhysicalShellImpact( prev, hit.HitPosition, CurrentDir(), Round, RoundType,
+					speedBefore, _traveled - segmentLength, _elapsed - StepSeconds, Ignored );
 				GameObject.Destroy();
 				return;
 			}

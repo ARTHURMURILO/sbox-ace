@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// not hit a blocker that is placed behind it after it has flown past, while the shipped
 /// analytic path (same shot, same blocker timing) does hit the blocker because it
 /// re-traces from the muzzle at arrival. Host only, lanes z=6100 (physical) and
-/// z=6200 (analytic).
+/// z=6800 (analytic).
 /// </summary>
 public sealed class AcePhysicalShellProbe : Component
 {
@@ -60,6 +60,9 @@ public sealed class AcePhysicalShellProbe : Component
 			if ( !farHit && _polls < 400 ) return;
 			Check( farHit, "physical shell should damage the far plate" );
 			Check( _blockArmorA != null && _blockArmorA.Health >= _blockArmorA.MaxHealth - 0.001, "physical shell must not hit a blocker placed behind it" );
+			AceGunFireResult resolvedA = _physical != null ? _physical.LastResolvedShot : null;
+			Check( resolvedA != null && resolvedA.Impacts.Count > 0 && resolvedA.Impacts[0].Target == _farA,
+				"physical shell first impact should be the far plate" );
 			float farHealth = _farArmorA != null ? (float)_farArmorA.Health : 0f;
 			float blockHealth = _blockArmorA != null ? (float)_blockArmorA.Health : 0f;
 			AceLog.Info( $"AcePhysicalShellProbe: physical far={farHealth:0.#} block={blockHealth:0.#}" );
@@ -84,6 +87,9 @@ public sealed class AcePhysicalShellProbe : Component
 			bool blockHit = _blockArmorB != null && _blockArmorB.Health < _blockArmorB.MaxHealth - 0.001;
 			if ( !blockHit && _polls < 400 ) return;
 			Check( blockHit, "analytic path is expected to hit the retro-placed blocker (documents the old behaviour)" );
+			AceGunFireResult resolvedB = _analytic != null ? _analytic.LastResolvedShot : null;
+			Check( resolvedB != null && resolvedB.Impacts.Count > 0 && resolvedB.Impacts[0].Target == _blockB,
+				"analytic first impact should be the retro-placed blocker" );
 			float farHealth = _farArmorB != null ? (float)_farArmorB.Health : 0f;
 			float blockHealth = _blockArmorB != null ? (float)_blockArmorB.Health : 0f;
 			AceLog.Info( $"AcePhysicalShellProbe: analytic far={farHealth:0.#} block={blockHealth:0.#}" );
