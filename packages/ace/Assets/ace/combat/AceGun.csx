@@ -18,6 +18,7 @@
 // resolved to their owning AceArmor through the hit hierarchy.
 using System;
 using System.Collections.Generic;
+using Sandbox.Npcs;
 
 /// <summary>One resolved armor impact during a shot.</summary>
 public sealed class AceGunImpactRecord
@@ -1004,7 +1005,8 @@ public sealed class AceGun : AceEntity
 		result.EndPosition = hitAnything ? hitPoint : last;
 		result.FlightTimeSeconds = flightSeconds;
 
-		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel, RoundType );
+		bool lightShell = FireIntervalSeconds > 0f && FireIntervalSeconds < 0.09f;
+		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, ignored, GunId, LastShotModel, RoundType, lightShell );
 		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
 		return true;
 	}
@@ -1220,6 +1222,28 @@ public sealed class AceGun : AceEntity
 				result.EndPosition = hitPos;
 				result.Outcome = killed ? "kill" : ( tookDamage ? "hit-player" : "blocked" );
 				AddFx( result, hitPos, normal, AceImpactKinds.Player, killed ? AceImpactFlags.Kill : 0, curCaliber, hitTime );
+				break;
+			}
+
+			// Engine damageables (NPCs and custom entities) are not Players: apply the
+			// same squishy-style kinetic damage through IDamageable with attacker and
+			// weapon set, so they take damage (also on penetration continuation) and
+			// their death events can credit the shooter. BaseNpc.TakeDamage is not
+			// exposed to scripts; IDamageable.OnDamage is. The attacker is resolved
+			// here because the player branch's local is scoped to that branch.
+			Player npcAttacker = ResolveOwnerPlayer();
+			GameObject npcAttackerGo = npcAttacker != null && npcAttacker.IsValid() ? npcAttacker.GameObject : null;
+			AceNpcImpactResult npcHit = AceNpcImpact.ApplyKinetic( hitGo, hitPos, origin, normal, speedInPerSec, curProjMass, curLimitVel, curPenArea, npcAttackerGo, GameObject, roundType );
+			if ( npcHit != null )
+			{
+				AceLog.Info( $"AceGun '{GunId}': hit damageable '{( hitGo != null ? hitGo.Name : "?" )}' {npcHit.Summary} attacker='{( npcAttackerGo != null ? npcAttackerGo.Name : "none" )}' killed={npcHit.Killed}." );
+				if ( roundType == AceDamageRoundTypes.HE && combat != null )
+					combat.EnqueueExplosion( hitPos - dir * 3f, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "HE shell" );
+				else if ( isHeatFamily && heatStage == 0 && combat != null )
+					EnqueueHeatDetonation( combat, round, hitPos - dir * 3f, 1, shotAttackerGo, GameObject );
+				result.EndPosition = hitPos;
+				result.Outcome = npcHit.Killed ? "kill" : ( npcHit.Damaged ? "hit-npc" : "blocked" );
+				AddFx( result, hitPos, normal, AceImpactKinds.Prop, npcHit.Killed ? AceImpactFlags.Kill : 0, curCaliber, hitTime );
 				break;
 			}
 
@@ -1467,6 +1491,7 @@ public sealed class AceGun : AceEntity
 				{
 					List<GameObject> spallIgnore = new List<GameObject>( ignored );
 					spallIgnore.Add( armor.GameObject );
+					combat.SpallAttacker = shotAttackerGo;
 					spallHits = AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, spall, spallIgnore, roundType + " penetration" );
 				}
 				record.Note = "spall traces hits=" + spallHits;
@@ -1487,6 +1512,7 @@ public sealed class AceGun : AceEntity
 					{
 						List<GameObject> heshIgnore = new List<GameObject>( ignored );
 						heshIgnore.Add( armor.GameObject );
+						combat.SpallAttacker = shotAttackerGo;
 						AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, heshSpall, heshIgnore, "HESH shockwave (approx)" );
 					}
 				}

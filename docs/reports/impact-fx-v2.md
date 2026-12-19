@@ -204,6 +204,56 @@ cap. Changes in `AceImpactFx` (and two small allocation fixes elsewhere):
 Rough spawn timing in `AceImpactFxProbe` (informational, machine-dependent, same
 session): 20 mm kinetic mark about 554 us, 20 mm HE mark about 1643 us.
 
+### High-RPM projectile visuals
+
+`AceProjectileVisual` now has a light mode for high-rate guns (fire interval under
+0.09 s, about 667 RPM and up: autocannons, rotary): one tracer streak on the root,
+no shell mesh, no glow trail and no point light. The shell/trail/light objects are
+the expensive part when dozens spawn per second, and at those rates the shell is a
+flickering blur anyway. A shared live-visual cap (`AceProjectileVisual.Registry`,
+48 concurrent, excess spawns counted as skipped) bounds a multi-gun lag machine.
+The visual also starts one frame into its flight, so it is never rendered sitting
+at the muzzle for one frame per shot, which was the muzzle flicker.
+
+Live check `AceHighRpmProbe` PASS: light visual reports `LightVisual=True`,
+`HasShellMesh=False`; cap test `live=48/48 skipped=12`; live slots return to zero
+after the visuals are destroyed.
+
+## NPC and generic damageable damage (fixed)
+
+Before this fix ACE rounds and explosions ignored engine NPCs entirely: they were
+neither Players nor AceArmor parts, so a direct hit only stopped the round and HE
+did nothing to them (and no kill credit could be attributed). NPCs are
+`Component.IDamageable` entities, so the damage path now hands hits to that API:
+
+- `ace/combat/AceNpcImpact.csx`: `ApplyKinetic` resolves `IDamageable` in the hit
+  hierarchy (Players excluded, they keep their own path), computes the same squishy
+  kinetic damage as player hits and calls `OnDamage` with a `DamageInfo` carrying
+  attacker and weapon. `ApplyExplosive` does the same for HE blast/fragment hits.
+- `AceGun` calls it for every hit (so it also works after penetration) and keeps the
+  round side effects (HE blast queue, HEAT detonation).
+- The HE target loop in `AceCombatEffects` now collects `BaseNpc` targets (distance,
+  line of sight, target area) and applies blast + fragments with attacker credit,
+  counted as `npcsDamaged`.
+- Spall fragments that hit an NPC now damage it through the same API, with the
+  spall attacker passed from the gun (`AceCombatSystem.SpallAttacker`). Players are
+  excluded from spall damage for now (unchanged PvP behavior).
+- Kill credit: the damage carries `DamageInfo.Attacker`/`Weapon`, which is what
+  `IDamageable` death events (`DeathEvent.Instigator`) and any gamemode credit
+  listener read.
+
+Script-runtime notes found while doing this: `BaseNpc.TakeDamage` and `Kill` are not
+exposed to Breen scripts (only `IDamageable.OnDamage` is), and Breen reports
+out-of-scope variables or unsupported call shapes as the generic
+"This syntax is not supported" at deferred compile time.
+
+Live check `AceNpcProbe` PASS (`docs/reports/logs/ace_npc_probe.log`): a 100 mm AP
+round on a spawned combat NPC logs `hit damageable 'combat_npc' rawDamage=5358.4
+health=100->0 attacker='Arthur' killed=True`; a direct `DetonateHe` blast near a
+second NPC logs `HE on damageable 'combat_npc': rawDamage=7146.5 attacker='Arthur'
+weapon='AceNpcProbe_Gun' health=100->0 accepted=True killed=True` with
+`npcsDamaged=1`.
+
 ## Live verification
 
 Run from the repo root (one editor slot; leaves it warm unless `--close`):

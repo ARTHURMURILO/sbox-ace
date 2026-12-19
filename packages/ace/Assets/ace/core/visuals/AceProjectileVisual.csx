@@ -14,8 +14,23 @@
 using System;
 using System.Collections.Generic;
 
+/// <summary>
+/// Live projectile visuals and their hard cap. A few high-RPM guns can otherwise
+/// flood the scene with shell/trail/light objects; skipped visuals are only cosmetic
+/// (the shot itself is resolved by the host anyway).
+/// </summary>
+public sealed class AceProjectileVisualRegistry
+{
+	public int Live;
+	public int MaxLive = 48;
+	public int Skipped;
+}
+
 public sealed class AceProjectileVisual : Component
 {
+	/// <summary>Shared live-visual cap state (static readonly holder pattern).</summary>
+	public static readonly AceProjectileVisualRegistry Registry = new AceProjectileVisualRegistry();
+
 	const float TracerColorR = 1f;
 	const float TracerColorG = 0.8f;
 	const float TracerColorB = 0.38f;
@@ -57,6 +72,7 @@ public sealed class AceProjectileVisual : Component
 	float _simTime;
 	bool _initialized;
 	bool _done;
+	bool _lightVisual;
 
 	/// <summary>True when this projectile renders a tracer trail/glow.</summary>
 	public bool Tracer { get; private set; }
@@ -76,17 +92,24 @@ public sealed class AceProjectileVisual : Component
 	/// <summary>True once the shell reached its hit/miss endpoint (diagnostic).</summary>
 	public bool Finished => _done;
 
+	/// <summary>True when this is the high-RPM streak-only visual (no shell mesh/glow/light).</summary>
+	public bool LightVisual => _lightVisual;
+
+	/// <summary>True when a shell mesh child exists (diagnostic).</summary>
+	public bool HasShellMesh => _shell != null && _shell.IsValid();
+
 	/// <summary>
 	/// Spawns a local, unsaved, non-networked projectile visual. modelPath is the ACE
 	/// round model source path (AceDamageRoundSpec.Model); empty/missing falls back to
 	/// the scaled cube. Works on host and clients.
 	/// Returns null when the scene is missing or the direction is zero.
 	/// </summary>
-	public static AceProjectileVisual Spawn( Scene scene, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "" )
+	public static AceProjectileVisual Spawn( Scene scene, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
 	{
 		if ( scene == null || !scene.IsValid ) return null;
 		Vector3 dir = direction.Normal;
 		if ( dir.LengthSquared < 0.0001f ) return null;
+		if ( Registry.Live >= Registry.MaxLive ) { Registry.Skipped++; return null; }
 		GameObject root = null;
 		try
 		{
@@ -104,7 +127,8 @@ public sealed class AceProjectileVisual : Component
 				root.Destroy();
 				return null;
 			}
-			visual.Setup( root, origin, dir, speedInPerSec, dragCoef, gravity, stepSeconds, rangeInches, maxSubsteps, caliberCm, tracer, ignoreRoots, label, modelPath, roundType );
+			Registry.Live++;
+			visual.Setup( root, origin, dir, speedInPerSec, dragCoef, gravity, stepSeconds, rangeInches, maxSubsteps, caliberCm, tracer, ignoreRoots, label, modelPath, roundType, lightVisual );
 			return visual;
 		}
 		catch ( Exception ex )
@@ -115,7 +139,7 @@ public sealed class AceProjectileVisual : Component
 		}
 	}
 
-	void Setup( GameObject root, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "" )
+	void Setup( GameObject root, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
 	{
 		_origin = origin;
 		_direction = direction.Normal;
@@ -131,17 +155,28 @@ public sealed class AceProjectileVisual : Component
 		_modelPath = modelPath ?? "";
 		_roundType = string.IsNullOrEmpty( roundType ) ? "" : roundType.Trim();
 		Tracer = tracer;
+		_lightVisual = lightVisual;
 
-		// Enabled children: GameObject(false, ...) would create them disabled and
-		// nothing would ever render (the old invisible-shell bug).
-		_shell = new GameObject( true, "shell" );
-		_shell.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
-		_shell.NetworkMode = NetworkMode.Never;
-		_shell.Parent = root;
-		_shell.LocalPosition = Vector3.Zero;
-		_shell.LocalRotation = Rotation.Identity;
-		_renderer = _shell.AddComponent<ModelRenderer>();
-		BuildShellMesh( tracer );
+		if ( _lightVisual )
+		{
+			// High-RPM rounds: one tracer streak only (no shell mesh, glow trail or
+			// point light). At autocannon/rotary rates the full shell is a flickering
+			// blur at the muzzle and the extra objects dominate the cost.
+			BuildLightTrail();
+		}
+		else
+		{
+			// Enabled children: GameObject(false, ...) would create them disabled and
+			// nothing would ever render (the old invisible-shell bug).
+			_shell = new GameObject( true, "shell" );
+			_shell.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+			_shell.NetworkMode = NetworkMode.Never;
+			_shell.Parent = root;
+			_shell.LocalPosition = Vector3.Zero;
+			_shell.LocalRotation = Rotation.Identity;
+			_renderer = _shell.AddComponent<ModelRenderer>();
+			BuildShellMesh( tracer );
+		}
 
 		_state = new AceProjectileFlightState();
 		_state.PosXIn = origin.x;
@@ -153,7 +188,10 @@ public sealed class AceProjectileVisual : Component
 		_prevPos = origin;
 		_visualPos = origin;
 		_currentDir = _direction;
-		_startTime = Time.NowDouble;
+		// Start one frame into the flight: the shot spawns during the gun update, and
+		// without this the shell renders exactly at the muzzle for one frame per shot
+		// (the high-RPM flicker). The first OnUpdate advances it clear of the barrel.
+		_startTime = Time.NowDouble - Math.Clamp( Time.Delta, 0.001f, 0.05f );
 		_initialized = true;
 	}
 
@@ -211,6 +249,40 @@ public sealed class AceProjectileVisual : Component
 		BuildTracerTrail( diameter );
 		if ( !string.IsNullOrEmpty( _modelPath ) )
 			AceLog.Info( $"AceProjectileVisual '{_label}': shell model '{_modelPath}' unavailable ({error}); fallback cube" );
+	}
+
+	/// <summary>
+	/// Minimal high-RPM tracer: one warm streak on the root, no shell mesh, no glow
+	/// trail and no point light.
+	/// </summary>
+	void BuildLightTrail()
+	{
+		GameObject root = GameObject;
+		if ( root == null || !root.IsValid() ) return;
+		try
+		{
+			TrailRenderer trail = root.AddComponent<TrailRenderer>();
+			if ( trail == null ) return;
+			trail.MaxPoints = 20;
+			trail.PointDistance = 12f;
+			trail.LifeTime = TracerTrailSeconds;
+			trail.Emitting = true;
+			trail.Opaque = false;
+			trail.CastShadows = false;
+			trail.BlendMode = BlendMode.Lighten;
+			trail.Color = new Gradient(
+				new Gradient.ColorFrame( 0f, new Color( 1f, 0.72f, 0.28f, 1f ) ),
+				new Gradient.ColorFrame( 1f, new Color( 1f, 0.45f, 0.12f, 0f ) ) );
+			float width = Math.Max( _caliberCm * 0.35f, 1.6f );
+			trail.Width = new Curve(
+				new Curve.Frame( 0f, width ),
+				new Curve.Frame( 1f, 0.2f ) );
+			trail.Texturing = trail.Texturing with { Texture = Texture.White, WorldSpace = true };
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceProjectileVisual '{_label}': light tracer failed: {ex.Message}" );
+		}
 	}
 
 	/// <summary>
@@ -448,5 +520,11 @@ public sealed class AceProjectileVisual : Component
 		_done = true;
 		GameObject go = GameObject;
 		if ( go != null && go.IsValid() ) go.Destroy();
+	}
+
+	/// <summary>Keeps the shared live-visual count exact when this visual goes away.</summary>
+	protected override void OnDestroy()
+	{
+		if ( Registry.Live > 0 ) Registry.Live--;
 	}
 }

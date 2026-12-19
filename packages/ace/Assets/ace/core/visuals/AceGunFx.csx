@@ -196,11 +196,12 @@ public sealed class AceGunFx : Component
 		Vector3 origin = new Vector3( _gun.LastShotOriginX, _gun.LastShotOriginY, _gun.LastShotOriginZ );
 		Vector3 dir = new Vector3( _gun.LastShotDirX, _gun.LastShotDirY, _gun.LastShotDirZ );
 		if ( dir.LengthSquared < 0.0001f ) return;
+		bool lightShell = _gun.FireIntervalSeconds > 0f && _gun.FireIntervalSeconds < 0.09f;
 		AceProjectileVisual.Spawn(
 			Scene, origin, dir,
 			_gun.LastShotSpeedInPerSec, _gun.LastShotDragCoef, _gun.LastShotGravity,
 			_gun.LastShotStepSeconds, _gun.LastShotRangeInches, _gun.LastShotMaxSubsteps,
-			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel, _gun.LastShotRoundType );
+			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel, _gun.LastShotRoundType, lightShell );
 	}
 
 	/// <summary>Drives the RAC barrel spin (see the Spin* constants above).</summary>

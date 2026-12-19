@@ -27,6 +27,7 @@
 //   cannot stall a frame. Counts and budget exhaustion are logged.
 using System;
 using System.Collections.Generic;
+using Sandbox.Npcs;
 
 /// <summary>One collected HE blast target (runtime only).</summary>
 public sealed class AceHeTarget
@@ -34,6 +35,8 @@ public sealed class AceHeTarget
 	public AceArmor Armor;
 	public AceInternalComponent Internal;
 	public Player Player;
+	public IDamageable Damageable;
+	public GameObject DamageableGo;
 	public double AreaCm2;
 	public Vector3 Center;
 	public Vector3 Vec;
@@ -118,6 +121,7 @@ public static class AceCombatEffects
 		HashSet<Guid> damaged = new HashSet<Guid>();
 		int totalDamaged = 0;
 		int playersDamaged = 0;
+		int npcsDamaged = 0;
 		bool loopKill = true;
 		int iteration = 0;
 
@@ -193,6 +197,33 @@ public static class AceCombatEffects
 					continue;
 				}
 
+				IDamageable npc = target.Damageable;
+				if ( npc != null )
+				{
+					if ( target.DamageableGo == null || !target.DamageableGo.IsValid() ) continue;
+					double npcMaxHealth = npc.MaxHealth > 0f ? npc.MaxHealth : 100.0;
+					double npcBlastPenetration = Math.Pow( powerFraction, AceDamageConstants.HEBlastPen ) * areaAdjusted;
+					AceDamageKineticEnergy npcBlastEnergy = new AceDamageKineticEnergy( 0.0, 0.0, npcBlastPenetration );
+					AceDamageSquishyResult npcBlast = AceDamageSquishy.Compute( npcBlastEnergy, areaAdjusted, AceDamageSquishy.RegionTorso, 90.0, npcMaxHealth, 0.0 );
+					bool npcAnyApplied = false;
+					bool npcBlastAccepted = ApplyNpcHeDamage( npc, target, npcBlast.Damage, AceDamageRoundTypes.HE, hitPos, attackerGo, weaponGo, label );
+					if ( npcBlastAccepted )
+					{
+						npcAnyApplied = true;
+						powerSpent += powerFraction * SquishyDummyLoss( npcBlast.DummyArmorMm, npcBlastEnergy, areaAdjusted, AceDamageRoundTypes.HE, combat ) / 2.0;
+					}
+
+					if ( npc != null && target.DamageableGo != null && target.DamageableGo.IsValid() && npc.Health >= 1f )
+					{
+						AceDamageKineticEnergy npcFragEnergy = AceDamageMath.Kinetic( fragVel, metrics.FragWeightKg * fragHit, 1500.0 );
+						AceDamageSquishyResult npcFrag = AceDamageSquishy.Compute( npcFragEnergy, metrics.FragArea * fragHit, AceDamageSquishy.RegionTorso, 90.0, npcMaxHealth, 0.0 );
+						bool npcFragAccepted = ApplyNpcHeDamage( npc, target, npcFrag.Damage, AceDamageRoundTypes.Frag, hitPos, attackerGo, weaponGo, label );
+						if ( npcFragAccepted ) npcAnyApplied = true;
+					}
+					if ( npcAnyApplied ) npcsDamaged++;
+					continue;
+				}
+
 				AceDamageKineticEnergy blastEnergy = new AceDamageKineticEnergy( 0.0, 0.0,
 					Math.Pow( powerFraction, AceDamageConstants.HEBlastPen ) * areaAdjusted );
 
@@ -247,8 +278,8 @@ public static class AceCombatEffects
 			power = Math.Max( power - powerSpent, 0.0 );
 		}
 
-		AceLog.Info( $"AceCombatEffects HE[{label}]: filler={fillerMassKg:0.###}kg frag={fragMassKg:0.###}kg blastPenMul={blastPenMul:0.###} radius={radius:0.#}in damaged={totalDamaged} playersDamaged={playersDamaged} attacker='{ObjectName( attackerGo )}' iterations={iteration} shards={fxShards}" );
-		return totalDamaged + playersDamaged;
+		AceLog.Info( $"AceCombatEffects HE[{label}]: filler={fillerMassKg:0.###}kg frag={fragMassKg:0.###}kg blastPenMul={blastPenMul:0.###} radius={radius:0.#}in damaged={totalDamaged} playersDamaged={playersDamaged} npcsDamaged={npcsDamaged} attacker='{ObjectName( attackerGo )}' iterations={iteration} shards={fxShards}" );
+		return totalDamaged + playersDamaged + npcsDamaged;
 	}
 
 	static List<AceHeTarget> CollectHeTargets( Scene scene, Vector3 hitPos, double fragRadius, GameObject sourceIgnore, HashSet<Guid> damaged, double maxSphere )
@@ -314,6 +345,36 @@ public static class AceCombatEffects
 			target.Area = Math.Min( areaCm2 / sphere, 0.5 ) * maxSphere * AceDamageConstants.HEFragRadiusMul;
 			targets.Add( target );
 			damaged.Add( go.Id );
+		}
+
+		// NPCs are engine damageables, not Players: give them the same blast and
+		// fragment treatment (and attacker credit) so HE actually hurts them.
+		foreach ( BaseNpc npc in scene.GetAllComponents<BaseNpc>() )
+		{
+			if ( npc == null || !npc.IsValid() || !npc.Enabled ) continue;
+			if ( npc.Health < 1f ) continue;
+			GameObject npcGo = npc.GameObject;
+			if ( npcGo == null || !npcGo.IsValid() ) continue;
+			if ( damaged.Contains( npcGo.Id ) ) continue;
+			if ( sourceIgnore != null && sourceIgnore.IsValid() && ( npcGo == sourceIgnore || npcGo == sourceIgnore.Root || npcGo.Root == sourceIgnore ) ) continue;
+
+			Vector3 npcOrigin = npcGo.WorldPosition;
+			Vector3 npcCenter = npcOrigin + Vector3.Up * 32f;
+			double npcDist = ( npcCenter - hitPos ).Length;
+			if ( npcDist > fragRadius ) continue;
+			if ( !HasLineOfSightToNpc( scene, hitPos, npcCenter, npcGo, sourceIgnore ) ) continue;
+
+			AceHeTarget npcTarget = new AceHeTarget();
+			npcTarget.Damageable = npc;
+			npcTarget.DamageableGo = npcGo;
+			npcTarget.AreaCm2 = 61446.0; // ~30 x 64 in OBB face sum, player-style approximation
+			npcTarget.Center = npcCenter;
+			npcTarget.Dist = npcDist;
+			npcTarget.Vec = npcDist > 0.001 ? ( npcCenter - hitPos ).Normal : Vector3.Up;
+			double npcSphere = Math.Max( 4.0 * Math.PI * Math.Pow( npcDist * 2.54, 2.0 ), 1.0 );
+			npcTarget.Area = Math.Min( npcTarget.AreaCm2 / npcSphere, 0.5 ) * maxSphere * AceDamageConstants.HEFragRadiusMul;
+			targets.Add( npcTarget );
+			damaged.Add( npcGo.Id );
 		}
 
 		// Plain rigidbody props: passive ACE activation on first blast contact. Props
@@ -451,6 +512,30 @@ public static class AceCombatEffects
 		return false;
 	}
 
+	static bool HasLineOfSightToNpc( Scene scene, Vector3 from, Vector3 center, GameObject npcGo, GameObject sourceIgnore )
+	{
+		if ( scene == null || !scene.IsValid || npcGo == null || !npcGo.IsValid() ) return false;
+		var trace = scene.Trace.Ray( from, center ).UseHitPosition( true );
+		if ( sourceIgnore != null && sourceIgnore.IsValid() )
+			trace = trace.IgnoreGameObjectHierarchy( sourceIgnore );
+		SceneTraceResult hit = trace.Run();
+		if ( hit.Hit )
+		{
+			BaseNpc resolved = hit.GameObject != null && hit.GameObject.IsValid() ? hit.GameObject.GetComponentInParent<BaseNpc>( true ) : null;
+			return resolved != null && resolved.GameObject == npcGo;
+		}
+		// ACE fallback: overshoot the center so a near miss on the OBB still resolves.
+		Vector3 dir = center - from;
+		if ( dir.LengthSquared < 0.001f ) return false;
+		var fallback = scene.Trace.Ray( from, center + dir.Normal * 100f ).UseHitPosition( true );
+		if ( sourceIgnore != null && sourceIgnore.IsValid() )
+			fallback = fallback.IgnoreGameObjectHierarchy( sourceIgnore );
+		SceneTraceResult fallbackHit = fallback.Run();
+		if ( !fallbackHit.Hit ) return false;
+		BaseNpc fallbackNpc = fallbackHit.GameObject != null && fallbackHit.GameObject.IsValid() ? fallbackHit.GameObject.GetComponentInParent<BaseNpc>( true ) : null;
+		return fallbackNpc != null && fallbackNpc.GameObject == npcGo;
+	}
+
 	static Vector3 NearestPointOnPlayerBox( Vector3 point, Vector3 origin, float widthIn, float heightIn )
 	{
 		float half = widthIn * 0.5f;
@@ -526,6 +611,17 @@ public static class AceCombatEffects
 		bool accepted = killed || healthAfter < healthBefore - 0.001f || armourAfter < armourBefore - 0.001f;
 		AceLog.Info( $"AceCombatEffects [{label}] HE {type} on player '{playerName}': rawDamage={rawDamage:0.#} attacker='{ObjectName( attackerGo )}' weapon='{ObjectName( weaponGo )}' health={healthBefore:0.#}->{healthAfter:0.#} armour={armourBefore:0.#}->{armourAfter:0.#} accepted={accepted} killed={killed}." );
 		return accepted;
+	}
+
+	/// <summary>
+	/// Applies one ACE_HE call to an engine NPC through its damageable API. The
+	/// DamageInfo carries the attacker/weapon so IDamageable death events (and any
+	/// kill-credit listener) see who is responsible. Returns true when the NPC
+	/// accepted damage.
+	/// </summary>
+	static bool ApplyNpcHeDamage( IDamageable npc, AceHeTarget target, double rawDamage, string type, Vector3 blastPos, GameObject attackerGo, GameObject weaponGo, string label )
+	{
+		return AceNpcImpact.ApplyExplosive( npc, target.DamageableGo, rawDamage, type, target.Center, blastPos, attackerGo, weaponGo, label );
 	}
 
 	/// <summary>
@@ -640,6 +736,7 @@ public static class AceCombatEffects
 		if ( scene == null || !scene.IsValid || spallParams == null || !spallParams.HasSpall ) return 0;
 
 		AceDamageRandom spallRandom = combat != null && combat.SpallRandom != null ? combat.SpallRandom : new AceDamageRandom();
+		GameObject attackerGo = combat != null ? combat.SpallAttacker : null;
 		double traceLength = Math.Max( spallParams.SpallVelocity / 8.0, 600.0 );
 		int traceCount = Math.Min( spallParams.Count, MaxFragmentTraces );
 		int hits = 0;
@@ -685,6 +782,28 @@ public static class AceCombatEffects
 				AceArmor armor = ResolveArmor( hit.GameObject );
 				if ( armor == null )
 				{
+					// NPC hit: spall fragments are engine damageables, so apply the
+					// fragment energy through IDamageable (with attacker credit) and
+					// consume the fragment on this hit.
+					IDamageable spallDamageable = null;
+					if ( hit.GameObject != null && hit.GameObject.IsValid() && hit.GameObject.GetComponentInParent<Player>( true ) == null )
+						spallDamageable = hit.GameObject.GetComponentInParent<IDamageable>( true );
+					if ( spallDamageable != null )
+					{
+						double spallMaxHealth = spallDamageable.MaxHealth > 0f ? spallDamageable.MaxHealth : 100.0;
+						double spallDamage = AceDamageSquishy.Compute( energy, spallParams.SpallArea, AceDamageSquishy.RegionTorso, 90.0, spallMaxHealth, 0.0 ).Damage;
+						if ( spallDamage >= 1.0 )
+						{
+							DamageInfo spallDmg = new DamageInfo( (float)spallDamage, attackerGo, null );
+							spallDmg.Position = hit.HitPosition;
+							spallDmg.Origin = hitPos;
+							spallDmg.Normal = hit.Normal;
+							spallDmg.Tags.Add( DamageTags.Bullet );
+							spallDamageable.OnDamage( spallDmg );
+							hits++;
+						}
+						break;
+					}
 					// Crit-ent hit: spall fragment damages the internal component and is consumed.
 					AceInternalComponent internalComp = ResolveInternal( hit.GameObject );
 					if ( internalComp != null )

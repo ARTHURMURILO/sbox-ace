@@ -39,6 +39,12 @@ public sealed class AceCombatSystem : GameObjectSystem
 	/// <summary>ERA bricks detonated/resolved so far this tick (ACE.ERABoomPerTick semantics).</summary>
 	public int EraExplosionsThisTick { get; private set; }
 
+	/// <summary>
+	/// Transient attacker handed to spall damage this tick (set by AceGun before
+	/// SpawnSpall so spall NPC hits can carry kill credit). Never synced.
+	/// </summary>
+	public GameObject SpallAttacker;
+
 	/// <summary>Total queued detonations executed via ProcessExplosions in this scene.</summary>
 	public int ExplosionsProcessed { get; private set; }
 
