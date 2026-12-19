@@ -918,6 +918,10 @@ public static class AceImpactFx
 	/// <summary>Simple surface-tinted base patch when the real decal prefab could not be cloned.</summary>
 	static void AddFallbackBase( GameObject root, string archetype, string surfaceKind, float fp, int seed )
 	{
+		// HE is a blast site, not a hole: the concentric base/edge discs read as ugly
+		// rings (user review). Its overlay draws a crack web instead.
+		if ( archetype == ArchetypeHE ) return;
+
 		float h1 = AceShrapnel.Hash01( seed + 5 );
 		float h2 = AceShrapnel.Hash01( seed + 17 );
 		Color baseTint;
@@ -976,12 +980,27 @@ public static class AceImpactFx
 		return Math.Max( 1, (int)MathF.Round( fullCount * t ) );
 	}
 
+	/// <summary>Radial crack web for HE blast sites (replaces the concentric rings).</summary>
+	static void AddHeCrackWeb( GameObject root, string kind, float fp, int seed )
+	{
+		Color crack = kind == SurfaceDirt || kind == SurfaceGrass
+			? new Color( 0.16f, 0.11f, 0.06f, 1f )
+			: kind == SurfaceWood
+				? new Color( 0.07f, 0.045f, 0.02f, 1f )
+				: new Color( 0.035f, 0.035f, 0.04f, 1f );
+		const float refFp = 42f;
+		AddCracks( root, seed + 101, fp, DetailCount( 7, fp, refFp ), crack, 0.02f, 0.08f, 0.42f, 0.016f );
+		AddCracks( root, seed + 131, fp, DetailCount( 5, fp, refFp ), crack, 0.05f, 0.18f, 0.30f, 0.011f );
+		AddCracks( root, seed + 161, fp, DetailCount( 3, fp, refFp ), crack, 0.12f, 0.28f, 0.20f, 0.008f );
+	}
+
 	/// <summary>HE: a blast site with ejecta and shrapnel pocks, never a clean penetration hole.</summary>
 	static void BuildHE( GameObject root, string kind, float fp, int seed )
 	{
 		Color charDark = CharDarkFor( kind );
 		Color charWarm = CharWarmFor( kind );
 		const float refFp = 42f;
+		AddHeCrackWeb( root, kind, fp, seed );
 		if ( kind == SurfaceDirt || kind == SurfaceGrass )
 		{
 			AddScorchCore( root, fp, 0.30f, seed + 1, charWarm, charDark );
@@ -989,7 +1008,6 @@ public static class AceImpactFx
 			AddClods( root, seed + 23, fp, DetailCount( 13, fp, refFp ), 0.16f, 0.56f, new Color( 0.34f, 0.25f, 0.16f, 1f ), 0.014f, 0.040f );
 			if ( kind == SurfaceGrass ) AddGrassFringe( root, seed + 37, fp, DetailCount( 18, fp, refFp ) );
 			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 6, fp, refFp ) ), new Color( 0.22f, 0.17f, 0.11f, 1f ) );
-			AddHotRim( root, fp, 0.26f, RimOrange(), 0.40f );
 		}
 		else if ( kind == SurfaceConcrete )
 		{
@@ -998,18 +1016,16 @@ public static class AceImpactFx
 			AddClods( root, seed + 23, fp, DetailCount( 13, fp, refFp ), 0.18f, 0.56f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.012f, 0.036f );
 			AddEjecta( root, seed + 11, fp, DetailCount( 6, fp, refFp ), 0.12f, 0.38f, new Color( 0.50f, 0.48f, 0.44f, 1f ), 0.10f );
 			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 6, fp, refFp ) ), new Color( 0.20f, 0.18f, 0.15f, 1f ) );
-			AddHotRim( root, fp, 0.22f, RimOrange(), 0.38f );
 		}
 		else if ( kind == SurfaceMetal || kind == SurfaceProp )
 		{
-			// Painted/armored metal: a single medium-grey soot patch (no large black
-			// outer ring; user review) + chipped paint, cracks and shrapnel pocks.
-			AddSootPatch( root, fp, 0.37f, seed + 1, new Color( 0.085f, 0.085f, 0.09f, 1f ) );
+			// Painted/armored metal: a small dark strike core (no ring; user review)
+			// plus chipped paint, cracks and shrapnel pocks.
+			AddSootPatch( root, fp, 0.14f, seed + 1, new Color( 0.06f, 0.06f, 0.065f, 1f ) );
 			AddEjecta( root, seed + 11, fp, DetailCount( 8, fp, refFp ), 0.25f, 0.56f, new Color( 0.055f, 0.055f, 0.06f, 1f ), 0.16f );
 			AddPaintChips( root, seed + 23, fp, DetailCount( 16, fp, refFp ), 0.12f, 0.50f );
 			AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.04f, 1f ), 0.12f, 0.12f, 0.24f, 0.008f );
 			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 5, fp, refFp ) ), new Color( 0.10f, 0.10f, 0.11f, 1f ) );
-			AddHotRim( root, fp, 0.26f, RimOrange(), 0.38f );
 		}
 		else if ( kind == SurfaceWood )
 		{
@@ -1017,14 +1033,12 @@ public static class AceImpactFx
 			AddSplinters( root, seed + 11, fp, DetailCount( 12, fp, refFp ), 0.16f, 0.52f );
 			AddCracks( root, seed + 5, fp, DetailCount( 5, fp, refFp ), new Color( 0.09f, 0.06f, 0.03f, 1f ), 0.12f, 0.12f, 0.28f, 0.012f );
 			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, refFp ) ), new Color( 0.16f, 0.11f, 0.06f, 1f ) );
-			AddHotRim( root, fp, 0.30f, RimOrange(), 0.36f );
 		}
 		else
 		{
 			AddScorchCore( root, fp, 0.36f, seed + 1, charWarm, charDark );
 			AddPaintChips( root, seed + 23, fp, DetailCount( 10, fp, refFp ), 0.12f, 0.48f );
 			AddShrapnelPocks( root, seed + 41, fp, Math.Max( 2, DetailCount( 4, fp, refFp ) ), new Color( 0.16f, 0.16f, 0.17f, 1f ) );
-			AddHotRim( root, fp, 0.28f, RimOrange(), 0.36f );
 		}
 	}
 

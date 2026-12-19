@@ -1,0 +1,59 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj', 'scene': None, 'probe': ['AceImpactFxProbe'], 'until': 'AceImpactFxProbe\\] (PASS|FAIL)', 'wait': None, 'timeout': 300.0, 'grep': 'AceImpactFxProbe|HE:|error|Error|FAIL|\\.csx', 'all': False, 'log': None, 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': True, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=1032305
+# probe-run: added ProbeRun_AceImpactFxProbe (AceImpactFxProbe) id=a9a9b1eb-da32-42aa-96dc-cc2403eddc69
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 1032752; play will load the modified scene
+# probe-run: play started; collecting console...
+12:51:17 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+12:51:19 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.016s)
+12:51:19 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+12:51:19 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+12:51:19 [Generic] Warn: Borealis.Vulkan: Frame 3407 took 2.6 s; at 2.0 s: frame thread outside the device for 2009 ms; Graphics reached 49061 of 49061 flushed (49061 submitted), Compute reached 3018 of 3018 flushed (3018 submitted); since the frame began 0 driver allocations and 0 frees, reserved 748 -> 748 MiB
+12:51:20 [Generic] Info: Gave back 528 MiB of the managed heap after a scene's load (1351 MiB committed, 225 ms)
+12:51:20 [Generic] Info: game.load success facepunch.sandbox 57333ms [start=0, teardown=9, reset=432, fetch=3, install=0, assemblies=78, resources=9198, fonts=22, scene=47587]
+12:51:20 [Generic] Info: 👋 Arthur has joined the game
+12:51:26 [Generic] Info: [AceImpactFxProbe] begin (marks scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup, display)
+12:51:26 [Generic] Warn: Borealis.Vulkan: Frame 3425 took 6.7 s; at 4.0 s: frame thread outside the device for 4035 ms; Graphics reached 49416 of 49416 flushed (49416 submitted), Compute reached 3037 of 3037 flushed (3037 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1155 -> 1155 MiB
+12:51:27 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
+12:51:27 [Generic] Info: [AceImpactFxProbe] camera pos=416,128,446.0369 fwd=-1,0,0 | player eye=416,128,446.0369 eyeFwd=-1,0,0
+12:51:27 [Generic] Info: [AceImpactFxProbe] decal capability Decal=available DecalDefinition=available ResourceLibrary=missing Surface=available
+12:51:27 [Generic] Warn: [ACE] AceArmor 'ACEImpactProbePlate': no usable rigidbody mass; armour not derived.
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 0.762cm -> footprint 1.8in, metal decal scale 0.45, primitives=3, sparks=2
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 10cm -> footprint 4.2in, metal decal scale 1.05, primitives=3, sparks=5
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 15.5cm -> footprint 5.85in, metal decal scale 1.46, primitives=3, sparks=7
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 40.6cm -> footprint 9in, metal decal scale 2.25, primitives=3, sparks=10
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS archetypes AP=kinetic dart=dart heat=heat hesh=hesh ricochet=ricochet
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS HE: grass footprint 42.6in decal='/prefabs/surface/dirt-bullet-decal.prefab' primitives=69; metal procedural=True; concrete decal='/prefabs/surface/default-bullet-decal.prefab'
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS self/local-player impact blacklisted (no ring, no mark, counter incremented)
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS near-local guard: 8in suppressed, 30in prop marked with 5 sparks
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS flesh hit: decal-only blood (footprint 4.2in, primitives=0)
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS surface classifier: map roof -> concrete
+12:51:27 [Generic] Info: [AceImpactFxProbe] PASS surface classifier: Flatgrass terrain -> grass
+12:51:28 [Generic] Info: [AceImpactFxProbe] PASS mark follows moving prop
+12:51:28 [Generic] Info: [AceImpactFxProbe] PASS real decal follows moving prop
+12:51:32 [Generic] Info: [AceImpactFxProbe] cap counts scene=12 activeScene=12 sameScene=True mine=12 of 20
+12:51:32 [Generic] Info: [AceImpactFxProbe] PASS mark cap recycles oldest marks
+12:51:33 [Generic] Info: [AceImpactFxProbe] after clear: alive=0 reported=0 sameScene=True mine=0
+# probe-run: marker matched (/AceImpactFxProbe\] (PASS|FAIL)/): 12:51:27 [Generic] Info: [AceImpactFxProbe] PASS kinetic 0.762cm -> footprint 1.8in, metal decal scale 0.45, primitives=3, sparks=2; holding 0.8s
+12:51:34 [Generic] Info: [AceImpactFxProbe] PASS mark lifetime cleanup
+12:51:35 [Generic] Info: [AceImpactFxProbe] PASS shrapnel ballistics moved=279.2in vz 120->-309.1
+12:51:35 [Generic] Info: [AceImpactFxProbe] pass-by fragment crackPlayed=True sounds=1
+12:51:35 [Generic] Info: [AceImpactFxProbe] PASS shrapnel cap and cleanup
+12:51:35 [Generic] Info: [AceImpactFxProbe] PASS cleanup emptied marks, fragments and decal clones
+12:51:35 [Generic] Info: [AceImpactFxProbe] PASS full-auto coalescing: 40 same-spot impacts -> 1 mark, 39 coalesced
+12:51:35 [Generic] Info: [AceImpactFxProbe] PASS decal budget holds: liveDecals=96/96 skipped=103 for 200 marks
+12:51:35 [Generic] Info: [AceImpactFxProbe] PASS caliber detail scaling: HE 155mm primitives=69, HE 20mm primitives=26
+12:51:36 [Generic] Info: [AceImpactFxProbe] spawn cost (rough): kinetic20mm 300x=158.4ms (528us each); HE20mm 12x=17.9ms (1488us each)
+12:51:36 [Generic] Info: [AceImpactFxProbe] spawn cost registry: live=0 spawned=546 recycled=8 suppressed=2 cap=256
+12:51:36 [Generic] Info: [AceImpactFxProbe] display decal 1: go='Decal' parent='ACE impact decal metal' enabled=True pos=161.8,210.1309,496.0197 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+12:51:36 [Generic] Info: [AceImpactFxProbe] display decal 2: go='Decal' parent='ACE impact decal metal' enabled=True pos=161.8,143.0003,527.5317 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+12:51:36 [Generic] Info: [AceImpactFxProbe] display decal 3: go='Decal' parent='ACE impact decal metal' enabled=True pos=161.8,77.1531,563.8042 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+12:51:36 [Generic] Info: [AceImpactFxProbe] display decal 4: go='Decal' parent='ACE impact decal metal' enabled=True pos=161.7999,-11.2872,492.8832 scale=Sandbox.ParticleFloat life=Sandbox.ParticleFloat bounds=8,1.8,1.8
+12:51:36 [Generic] Info: [AceImpactFxProbe] display scene decals=96
+12:51:36 [Generic] Info: [AceImpactFxProbe] PASS (decal-backed material/archetype marks, tight kinetic vs HE blast, self-hit blacklist, scale/parent/cap/lifetime, shrapnel gravity/cap/pass-by, cleanup) marks=live=16 spawned=562 recycled=8 suppressed=2 cap=256 fragments=live=191 spawned=334 dropped=417 bursts=550 cap=192
+12:51:36 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceImpactFxProbe (Deleted 'ProbeRun_AceImpactFxProbe')
+12:51:47 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 220.4s, editor-ready 63.1s, relaunch+play-start 124.1s, setup 0.0s, wait 17.7s, ui 2.3s, stop+cleanup 13.1s
+# probe-run: RESULT OK (exit 0)
