@@ -185,3 +185,16 @@ Two visual defects in AceImpactFx/AceShrapnel, both confirmed in code:
    decal (whose clean hole is a small fixed fraction), and lip slivers are
    removed. Darts keep tight punctures with fin slivers. AceImpactFxProbe PASS.
    Log: docs/reports/logs/ace_impact_fx_probe_holefix.log.
+
+## Missing marks on containers after the hole-size change
+
+Follow-up regression from the entry-hole fix: penetrating kinetic hits on metal
+went procedural (no engine decal), but BuildKinetic draws no base/hole discs of
+its own — those came from the decal-failure fallback, which the procedural path
+never called. Result: only the 0.14s hot rim drew, then nothing (flat props kept
+the engine decal on non-penetrating hits, containers showed no hole at all).
+Procedural kinetic marks now build the fallback base (base/edge/caliber hole
+discs) too. AceContainerMarkProbe PASS: warehouse container Alum 25mm entry
+mark carries 4 primitives at the hit point. (A final AceImpactFxProbe re-run
+was aborted by the user as unnecessary; the container probe covers the changed
+path directly.)

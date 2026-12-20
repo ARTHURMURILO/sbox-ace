@@ -744,6 +744,12 @@ public static class AceImpactFx
 				else
 				{
 					result.DecalSource = "procedural";
+					// Penetrating/killing kinetic on metal goes procedural (no
+					// engine decal), and BuildKinetic draws no base/hole discs of
+					// its own: without this only the brief hot rim showed and the
+					// mark vanished. Other procedural archetypes draw their own.
+					if ( result.Archetype == ArchetypeKinetic )
+						AddFallbackBase( root, result.Archetype, result.SurfaceKind, fp, seed, caliber );
 				}
 				result.VisualDiameterInches = decalOk ? ( decalActual > 0.05f ? decalActual : decalTarget ) : ( result.Archetype == ArchetypeRicochet ? fp * 0.35f : fp );
 
