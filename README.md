@@ -6,7 +6,7 @@ This is an unofficial, fan-made port of ACE (Armored Combat Extended) for Garry'
 
 This is a spare-time fan project, so stuff is missing and it is still being worked on. It started mostly out of impatience for an official ACF/ACE port. It tries to stay close to ACE upstream for the most part (being exactly 1:1 is obviously impossible), and it aims to capture most of the feel of the original. Much love to the ACE team. Do not expect a complete build that is 1:1 with Garry's Mod: an official build from the ACE developers would be preferable, so treat this as a placeholder. Building it has also been quite fun, since S&box allows for more crazy stuff than Garry's Mod does.
 
-![ACE Menu with a linked ammo crate and HUD](docs/reports/screenshots/ui_hud_large_ammo.png)
+![ACE Menu with a linked ammo crate and HUD](https://images.steamusercontent.com/ugc/15159657161081784973/4E7C100FB3CCB8BD28DE05402D749057D5E13402/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true)
 
 > **Credit where it's due.** Every model, texture, sound and gameplay idea comes from ACE (Armored Combat Extended) and the ACE Project Team (MIT license). This project only brings them to S&box. It is not affiliated with or endorsed by the ACE Project Team.
 
