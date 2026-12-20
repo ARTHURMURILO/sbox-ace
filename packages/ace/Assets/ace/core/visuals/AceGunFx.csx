@@ -423,24 +423,15 @@ public sealed class AceGunFx : Component
 		}
 		try
 		{
-			if ( _renderer is SkinnedModelRenderer skinned )
+			// Single validated source of truth on the gun: rejects unposed
+			// bind-pose attachments (e.g. rest-rebased howitzers reporting the
+			// muzzle at the root, ~196in off-axis) that used to misplace both
+			// the shot origin and this flash.
+			Vector3 attachPos = Vector3.Zero;
+			if ( _gun.TryGetMuzzleAttachmentWorldPosition( out attachPos ) )
 			{
-				var attachment = skinned.GetAttachment( "muzzle", true );
-				if ( attachment.HasValue )
-				{
-					fromAttachment = true;
-					return attachment.Value.Position;
-				}
-			}
-			else if ( _renderer != null )
-			{
-				Model model = _renderer.Model;
-				var attachment = model != null ? model.GetAttachment( "muzzle" ) : null;
-				if ( attachment != null )
-				{
-					fromAttachment = true;
-					return _renderer.GameObject.WorldTransform.PointToWorld( attachment.Value.Position );
-				}
+				fromAttachment = true;
+				return attachPos;
 			}
 		}
 		catch { }

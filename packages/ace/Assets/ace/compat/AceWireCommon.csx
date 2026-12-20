@@ -45,12 +45,18 @@ public static class AceWireActions
 			return false;
 		}
 
-		Vector3 muzzle = gun.GameObject.WorldPosition + gun.GameObject.WorldRotation * gun.MuzzleOffset;
+		// Same resolved origin as TryFire: validated model muzzle when usable,
+		// else root + MuzzleOffset. Firing from inside the barrel at root height
+		// (the old offset-only path) dropped rounds onto the surface under a
+		// roof-mounted gun before they reached the target.
+		Vector3 muzzle;
+		bool fromAttachment;
+		gun.ResolveMuzzleWorldPosition( out muzzle, out fromAttachment );
 		Vector3 direction = gun.GameObject.WorldRotation.Forward;
 		AceGunFireResult result = null;
 		string error = "";
 		bool fired = AceCombatActions.TryFire( gun, muzzle, direction, gun.RoundType, caller, out result, out error );
-		AceLog.Info( $"{source}: fired={fired} error='{error}' ammo={gun.AmmoCount}" );
+		AceLog.Info( $"{source}: fired={fired} error='{error}' ammo={gun.AmmoCount} muzzleFromAttachment={fromAttachment}" );
 		return fired;
 	}
 

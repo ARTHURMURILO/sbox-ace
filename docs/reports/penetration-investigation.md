@@ -48,3 +48,37 @@ Both PASS.
 
 No penetration defect found. The perceived weirdness is ACE's breach mechanic
 plus random rolls. A deterministic A/B would need scripted rolls in the probe.
+
+## 203mm howitzer vs 25mm containers (2026-12-19 evening)
+
+User report: 203mm AP "Max pen" rounds (467 m/s, 328.4 mm pen, prop 53.6 cm /
+proj 104.4 cm) fired at two 25 mm RHA containers from a roof-mounted howitzer did
+nothing: no overpenetration, no spall. Two new probes isolated it.
+
+`AceHowitzerOverpenProbe` (explicit origin, physical shells): the round penetrates
+both 25 mm plates and both 25 mm container-sized targets with continued=True and
+101-spall bursts (damage 272.019 per plate, overkill ~256-302 mm). The armor
+resolver and continuation are correct.
+
+`AceHowitzerMuzzleProbe` (real 203mm howitzer visual on a roof slab):
+AceGun.TryFire resolves the shot origin from the model "muzzle" attachment.
+For the rest-rebased howitzer FBX, SkinnedModelRenderer.GetAttachment("muzzle",
+true) permanently returns the unposed bind-pose bone position: fwd=0in,
+right=+195.6in, up=-2.1in relative to the root (sampled 16 times over 3.2 s, never
+settles). Shots therefore started 196 in sideways and below the roofline:
+outcome='blocked', 0 impacts. Wire fire used root + MuzzleOffset and worked,
+but from inside the barrel at root height.
+
+Fix: AceGun.TryGetMuzzleAttachmentWorldPosition now validates the candidate
+(IsUsableMuzzleAttachment: finite, at least 5 in ahead of the root, near the
+barrel axis) and rejects unposed reports; new AceGun.ResolveMuzzleWorldPosition
+is the single origin used by TryFire, AceWireActions.FireGun (wire/Pips), and
+AceGunFx.ResolveMuzzle (flash). Howitzer shots fall back to root + MuzzleOffset
+until the model attachment reports a posed position.
+
+Re-run after the fix: both paths hit past the roof edge (damage 272.019,
+penetrated), muzzleFromAttachment=False logged for the howitzer.
+
+Logs: docs/reports/logs/ace_howitzer_overpen_probe.log,
+ace_howitzer_muzzle_probe_prefix.log (pre-fix FAILED),
+ace_howitzer_muzzle_probe.log (PASS), ace_howitzer_attach_probe.log.

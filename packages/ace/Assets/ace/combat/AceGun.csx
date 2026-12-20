@@ -693,9 +693,8 @@ public sealed class AceGun : AceEntity
 	public bool TryFire( out AceGunFireResult result, out string error )
 	{
 		Vector3 origin;
-		bool fromAttachment = TryGetMuzzleAttachmentWorldPosition( out origin );
-		if ( !fromAttachment )
-			origin = GameObject.WorldPosition + GameObject.WorldRotation * MuzzleOffset;
+		bool fromAttachment;
+		ResolveMuzzleWorldPosition( out origin, out fromAttachment );
 		Vector3 direction = GameObject.WorldRotation.Forward;
 		bool fired = TryFireFrom( origin, direction, out result, out error );
 		if ( fired )
@@ -704,6 +703,20 @@ public sealed class AceGun : AceEntity
 			LastMuzzleWorldPosition = origin;
 		}
 		return fired;
+	}
+
+	/// <summary>
+	/// The one shot origin used by every fire path: the model's "muzzle" attachment
+	/// world position when it is usable, otherwise root + MuzzleOffset. Some rigged
+	/// models (rest-rebased howitzers) report the attachment at its unposed bind-pose
+	/// bone position (at the root, far off-axis), which would start the shell beside
+	/// or under the gun; IsUsableMuzzleAttachment rejects those so the offset wins.
+	/// </summary>
+	public void ResolveMuzzleWorldPosition( out Vector3 origin, out bool fromAttachment )
+	{
+		fromAttachment = TryGetMuzzleAttachmentWorldPosition( out origin );
+		if ( !fromAttachment )
+			origin = GameObject.WorldPosition + GameObject.WorldRotation * MuzzleOffset;
 	}
 
 	/// <summary>
@@ -729,10 +742,14 @@ public sealed class AceGun : AceEntity
 			var worldAttachment = skinned.GetAttachment( attachmentName, true );
 			if ( worldAttachment.HasValue )
 			{
-				worldPosition = worldAttachment.Value.Position;
-				return true;
+				Vector3 candidate = worldAttachment.Value.Position;
+				if ( IsUsableMuzzleAttachment( candidate ) )
+				{
+					worldPosition = candidate;
+					return true;
+				}
 			}
-			return false; // better MuzzleOffset than a bone-local value
+			return false; // better MuzzleOffset than a bone-local or unposed value
 		}
 
 		// Flat/no-skeleton assets: attachments are model-space.
@@ -746,8 +763,28 @@ public sealed class AceGun : AceEntity
 		var attachment = model.GetAttachment( attachmentName );
 		if ( attachment == null ) return false;
 
-		worldPosition = renderer.GameObject.WorldTransform.PointToWorld( attachment.Value.Position );
+		Vector3 flatCandidate = renderer.GameObject.WorldTransform.PointToWorld( attachment.Value.Position );
+		if ( !IsUsableMuzzleAttachment( flatCandidate ) ) return false;
+		worldPosition = flatCandidate;
 		return true;
+	}
+
+	/// <summary>
+	/// A usable muzzle attachment sits meaningfully ahead of the root, near the barrel
+	/// axis. Unposed bind-pose reports (root itself, or far off-axis) are rejected.
+	/// </summary>
+	bool IsUsableMuzzleAttachment( Vector3 candidate )
+	{
+		if ( !float.IsFinite( candidate.x ) || !float.IsFinite( candidate.y ) || !float.IsFinite( candidate.z ) ) return false;
+		Vector3 rel = candidate - GameObject.WorldPosition;
+		Rotation rot = GameObject.WorldRotation;
+		float fwd = rel.Dot( rot.Forward );
+		if ( fwd < 5f ) return false;
+		float right = MathF.Abs( rel.Dot( rot.Right ) );
+		float up = MathF.Abs( rel.Dot( rot.Up ) );
+		float rightLimit = MathF.Max( 30f, fwd * 0.5f );
+		float upLimit = MathF.Max( 50f, fwd );
+		return right <= rightLimit && up <= upLimit;
 	}
 
 	/// <summary>
