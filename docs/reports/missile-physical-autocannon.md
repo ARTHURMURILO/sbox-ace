@@ -286,3 +286,18 @@ shot the driven visual root and shell object both report the muzzle position
 position matching. Client replicas inherit the positioned transform via
 NetworkSpawn. Analytic visuals were unaffected (they position their root before
 building trails), which is why this only showed on physical shells.
+
+## 10. Playtest follow-up 5: one-frame unscaled mark primitives hidden until first update (2026-12-20, later)
+
+Fixed origin-trail bug confirmed working in play. Remaining eyesore: a single-frame
+star-shaped glitch at impacts on grass (and elsewhere) - the mark's procedural
+primitives (fringe/ejecta/clods/discs) rendering at unscaled dev-model size for the
+activation frame before their transforms settle. Mark roots are built disabled and
+enabled at spawn end, but children enabled together with the root render one frame
+with unsettled transforms.
+
+Fix: `AceImpactFx` disables all child ModelRenderers at spawn (both full marks and
+bullet holes); `AceImpactMark` re-enables them on its first update, by which time
+transforms have settled. Marks therefore appear one frame after impact instead of
+flashing unscaled primitives for one frame. Verified by user in play after rebuild
+(no probe re-run for this change, per user request).

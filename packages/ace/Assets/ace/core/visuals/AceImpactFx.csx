@@ -803,6 +803,12 @@ public static class AceImpactFx
 			lifetime.SequenceId = Registry.NextId();
 			result.Mark = root;
 			result.Spawned = true;
+			// Hide procedural primitives for their first frame (see AceImpactMark):
+			// the mark component re-enables them on its first update.
+			foreach ( ModelRenderer childRenderer in root.GetComponentsInChildren<ModelRenderer>( true ) )
+			{
+				if ( childRenderer != null && childRenderer.IsValid() ) childRenderer.Enabled = false;
+			}
 			root.Enabled = true;
 			Registry.EnforceCap( scene );
 		}
@@ -904,6 +910,12 @@ public static class AceImpactFx
 			}
 			lifetime.HasDecal = true;
 			lifetime.SequenceId = Registry.NextId();
+			// Hide procedural primitives for their first frame (see AceImpactMark):
+			// the mark component re-enables them on its first update.
+			foreach ( ModelRenderer childRenderer in root.GetComponentsInChildren<ModelRenderer>( true ) )
+			{
+				if ( childRenderer != null && childRenderer.IsValid() ) childRenderer.Enabled = false;
+			}
 			root.Enabled = true;
 			Registry.EnforceCap( scene );
 			return true;
@@ -1774,6 +1786,7 @@ public sealed class AceImpactMark : Component
 	public bool HasDecal { get; set; }
 	/// <summary>Age in seconds.</summary>
 	public float AgeSeconds { get; private set; }
+	bool _revealed;
 
 	protected override void OnUpdate()
 	{
@@ -1783,6 +1796,19 @@ public sealed class AceImpactMark : Component
 		{
 			DestroySelf();
 			return;
+		}
+		// Reveal procedural primitives only from the second frame: children
+		// enabled together with this root render their first frame with
+		// unsettled transforms (unscaled dev discs/slivers/clods as a star
+		// blob at the impact point). They were disabled at spawn; their
+		// transforms have settled by this first update.
+		if ( !_revealed )
+		{
+			_revealed = true;
+			foreach ( ModelRenderer childRenderer in GameObject.GetComponentsInChildren<ModelRenderer>( true ) )
+			{
+				if ( childRenderer != null && childRenderer.IsValid() ) childRenderer.Enabled = true;
+			}
 		}
 		AgeSeconds += Time.Delta;
 		if ( AgeSeconds < LifetimeSeconds ) return;
