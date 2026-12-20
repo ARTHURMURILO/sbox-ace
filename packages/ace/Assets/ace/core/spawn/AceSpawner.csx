@@ -251,19 +251,36 @@ public static class AceSpawner
 		return Spawn( root, AceSpawnCategories.Ammo, owner, spawnId );
 	}
 
-	/// <summary>Spawn a rigidbody missile rack (Damage AceMissileRack) with the given missile/loadout. Host only.</summary>
-	public static AceSpawnResult SpawnMissileRackProp( GameObject root, string missileId, int loadedCount, Connection owner )
+	/// <summary>
+	/// Spawn a rigidbody missile rack (Damage AceMissileRack) with the given missile/loadout.
+	/// rackId overrides the missile's preferred rack (the ACE Menu rack picker); empty/null
+	/// uses spec.DefaultRack. Host only.
+	/// </summary>
+	public static AceSpawnResult SpawnMissileRackProp( GameObject root, string missileId, int loadedCount, Connection owner, string rackId = null )
 	{
-		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, false );
+		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, false, rackId );
 	}
 
 	/// <summary>Spawn a missile rack plus its wire companions (Wirebox WireMissileRack + WireNode, Wiremod Port WmWirePart + WmMissileRack) when present.</summary>
-	public static AceSpawnResult SpawnMissileRackPropWithWire( GameObject root, string missileId, int loadedCount, Connection owner )
+	public static AceSpawnResult SpawnMissileRackPropWithWire( GameObject root, string missileId, int loadedCount, Connection owner, string rackId = null )
 	{
-		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, true );
+		return SpawnMissileRackInternal( root, missileId, loadedCount, owner, true, rackId );
 	}
 
-	static AceSpawnResult SpawnMissileRackInternal( GameObject root, string missileId, int loadedCount, Connection owner, bool withWire )
+	/// <summary>True when the missile may load on the rack (its preferred rack or explicit whitelist).</summary>
+	public static bool MissileRackAllowed( AceMissileSpec spec, string rackId )
+	{
+		if ( spec == null || string.IsNullOrEmpty( rackId ) ) return false;
+		if ( rackId == spec.DefaultRack ) return true;
+		if ( spec.RackIds != null )
+		{
+			for ( int i = 0; i < spec.RackIds.Length; i++ )
+				if ( spec.RackIds[i] == rackId ) return true;
+		}
+		return false;
+	}
+
+	static AceSpawnResult SpawnMissileRackInternal( GameObject root, string missileId, int loadedCount, Connection owner, bool withWire, string rackId )
 	{
 		if ( root == null || !root.IsValid() )
 		{
@@ -282,7 +299,12 @@ public static class AceSpawner
 		rack.MissileId = spec.Id;
 		rack.LoadedCount = Math.Max( loadedCount, 0 );
 		if ( loadedCount <= 0 ) rack.WarheadRoundType = "";
-		AceRackDef rackDef = AceRackDatabase.Find( spec.DefaultRack );
+		string wantedRack = string.IsNullOrEmpty( rackId ) ? spec.DefaultRack : rackId;
+		if ( !string.IsNullOrEmpty( rackId ) && !MissileRackAllowed( spec, rackId ) )
+		{
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Rack, SpawnId = spec.Id, Owner = owner, FailureReason = "rack '" + rackId + "' does not accept missile '" + spec.Id + "'" };
+		}
+		AceRackDef rackDef = AceRackDatabase.Find( wantedRack );
 		if ( rackDef != null )
 		{
 			rack.RackId = rackDef.Id;

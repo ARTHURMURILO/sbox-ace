@@ -34,6 +34,15 @@ public static class AceWeaponCatalog
 	public static string FormatCaliber( double caliberCm )
 	{
 		double mm = caliberCm * 10.0;
+		// Upstream ACE data has a few typo calibres (30mmAC, the short 30mm HMG and
+		// the 20mm GL all carry caliber = 3.01 cm, which printed as "30.1 mm"). Snap
+		// values within 0.1 mm of a whole millimetre for display; the data behind the
+		// derived ballistics stays untouched.
+		if ( mm >= 10.0 )
+		{
+			double whole = Math.Round( mm );
+			if ( Math.Abs( mm - whole ) <= 0.1 + 1e-9 ) mm = whole;
+		}
 		if ( mm >= 10.0 ) return mm.ToString( "0.#", CultureInfo.InvariantCulture ) + " mm";
 		return mm.ToString( "0.##", CultureInfo.InvariantCulture ) + " mm";
 	}
@@ -144,6 +153,36 @@ public static class AceWeaponCatalog
 		}
 		list.Sort( ( a, b ) => CompareByCaliber( a, b ) );
 		return list;
+	}
+
+	/// <summary>
+	/// Rack ids the player may pick for a missile in the ACE Menu: the missile's
+	/// preferred rack first, then every whitelisted rack (duplicates removed).
+	/// </summary>
+	public static List<string> RackIdsForMissile( AceMissileSpec spec )
+	{
+		var list = new List<string>();
+		if ( spec == null ) return list;
+		if ( !string.IsNullOrEmpty( spec.DefaultRack ) ) list.Add( spec.DefaultRack );
+		if ( spec.RackIds != null )
+		{
+			for ( int i = 0; i < spec.RackIds.Length; i++ )
+			{
+				string id = spec.RackIds[i];
+				if ( !string.IsNullOrEmpty( id ) && !list.Contains( id ) ) list.Add( id );
+			}
+		}
+		return list;
+	}
+
+	/// <summary>Dropdown label for a rack option: rack name + capacity + weight.</summary>
+	public static string RackOptionTitle( string rackId )
+	{
+		AceRackDef rack = AceRackDatabase.Find( rackId );
+		if ( rack == null ) return string.IsNullOrEmpty( rackId ) ? "Rack" : rackId;
+		string what = string.IsNullOrEmpty( rack.Name ) ? rack.Id : rack.Name;
+		string cap = Math.Max( rack.MagSize, 1 ) + ( rack.MagSize == 1 ? " missile" : " missiles" );
+		return what + " · " + cap + " · " + rack.WeightKg.ToString( "0.#", CultureInfo.InvariantCulture ) + " kg";
 	}
 
 	static void SortCategories( List<string> categories, Dictionary<string, double> minimum )
@@ -270,12 +309,14 @@ public static class AceWeaponCatalog
 		for ( int i = 0; i < choices.Count; i++ )
 		{
 			AceWeaponChoice choice = choices[i];
+			string label = FormatCaliber( choice.CaliberCm );
 			int duplicates = 0;
 			for ( int j = 0; j < choices.Count; j++ )
 			{
-				if ( Math.Abs( choices[j].CaliberCm - choice.CaliberCm ) < 0.0001 ) duplicates++;
+				// Duplicate = the same displayed calibre, so a snapped 30.1mm and a
+				// 30mm weapon in one category are disambiguated by name.
+				if ( FormatCaliber( choices[j].CaliberCm ) == label ) duplicates++;
 			}
-			string label = FormatCaliber( choice.CaliberCm );
 			if ( duplicates > 1 ) label += " · " + ShortWeaponName( choice );
 			labels.Add( label );
 		}
@@ -286,8 +327,7 @@ public static class AceWeaponCatalog
 	static string ShortWeaponName( AceWeaponChoice choice )
 	{
 		string name = choice.Name ?? choice.Id ?? "";
-		string mm = ( choice.CaliberCm * 10.0 ).ToString( "0.##", CultureInfo.InvariantCulture );
-		string prefix = mm + "mm";
+		string prefix = FormatCaliber( choice.CaliberCm ).Replace( " ", "" );
 		if ( name.StartsWith( prefix + " ", StringComparison.OrdinalIgnoreCase ) )
 			return name.Substring( prefix.Length ).Trim();
 		return name;

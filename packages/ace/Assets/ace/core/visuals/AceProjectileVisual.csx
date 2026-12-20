@@ -22,7 +22,11 @@ using System.Collections.Generic;
 public sealed class AceProjectileVisualRegistry
 {
 	public int Live;
-	public int MaxLive = 48;
+	/// <summary>Full shell visuals allowed at once; beyond this, driven shell visuals
+	/// downgrade to a light streak instead of disappearing (the simulation is unaffected).</summary>
+	public int MaxLive = 128;
+	/// <summary>Driven visuals downgraded to the light streak because the full-visual cap was full.</summary>
+	public int Downgraded;
 	public int Skipped;
 }
 
@@ -150,7 +154,14 @@ public sealed class AceProjectileVisual : Component
 	public static AceProjectileVisual SpawnDriven( Scene scene, GameObject parent, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
 	{
 		if ( scene == null || !scene.IsValid || parent == null || !parent.IsValid() ) return null;
-		if ( Registry.Live >= Registry.MaxLive ) { Registry.Skipped++; return null; }
+		// A physical shell must never be invisible: at the full-visual cap, keep the
+		// presentation alive as a cheap tracer streak instead of returning null (the
+		// old behaviour dropped the visual permanently for every shell past 48).
+		if ( !lightVisual && Registry.Live >= Registry.MaxLive )
+		{
+			lightVisual = true;
+			Registry.Downgraded++;
+		}
 		GameObject root = null;
 		try
 		{

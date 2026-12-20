@@ -3,11 +3,12 @@
 // lua/entities/ace_missile/init.lua (Think motor/gravity/drag order) and
 // lua/acf/shared/fuses/*.lua (Contact arming, Timed/Radio/Optical triggers).
 //
-// Dumb-fire simplification (documented): thrust acts along the velocity
-// direction (ACE uses entity forward, which fin-alignment keeps near flight
-// direction); guidance steering, fin alignment, underwater modifiers and
-// gravity-drop pitch compensation are NOT modeled yet. Step order mirrors ACE
-// Think: kick -> boost -> motor -> gravity -> integrate position -> drag.
+// Simplification (documented): thrust acts along the velocity direction (ACE
+// uses entity forward, which fin-alignment keeps near flight direction);
+// guidance steering rotates the velocity (AceGuidance), fin alignment,
+// underwater modifiers and gravity-drop pitch compensation are NOT modeled
+// yet. Step order mirrors ACE Think: kick -> boost -> motor -> gravity ->
+// integrate position -> drag.
 //
 // Units: positions in Source inches, velocities in m/s, times in seconds,
 // accelerations in m/s^2. Drag is ACE's quadratic model: v -= dir*drag*|v|^2*dt.
@@ -185,7 +186,7 @@ public sealed class AceMissileFlightState
 /// (payload LOS contact detonates any armed fuse in ACE Think); Timed adds a
 /// timer expiry; Optical adds a forward-beam hit; Radio adds a target-distance
 /// trigger. Lifetime expiry (activation + FuseTime) detonates regardless of arming.
-/// Overshoot/Altitude/Plunging fuses are not ported yet.
+/// Overshoot, Altitude and Plunging are ported.
 /// </summary>
 public sealed class AceMissileFuse
 {
@@ -196,19 +197,93 @@ public sealed class AceMissileFuse
 	public double ActivationTime;
 	public double DistanceInches = 2000.0;
 
+	/// <summary>Overshoot: set once the target came closer than DistanceInches.</summary>
+	public bool OvershootArmed;
+
+	/// <summary>Plunging: how far below the missile to look for a surface (inches).</summary>
+	public double PlungingProbeInches = 50.0;
+
+	/// <summary>Plunging: delay between seeing a surface below and the downward detonation.</summary>
+	public double PlungingDelaySeconds = 0.1;
+
+	/// <summary>Plunging: true once a surface below scheduled the downward detonation.</summary>
+	public bool PlungingPending;
+
+	/// <summary>Plunging: true when the fuse fired downward (the jet points at the surface below).</summary>
+	public bool PlungingFired;
+
+	double _plungeAt;
+
+	double _lastTargetDistanceSq = double.MaxValue;
+	bool _altitudeInit;
+	bool _altitudeAbove;
+
 	public bool IsArmed(double t)
 	{
 		return t >= PrimerSeconds;
 	}
 
-	public bool ShouldDetonate(double t, bool impact, double radioDistanceInches, bool opticalHit)
+	/// <summary>
+	/// Whether the fuse fires now. Contact detonates on impact; the other modes add a
+	/// trigger. Overshoot arms under DistanceInches and detonates when the target range
+	/// grows again (closest approach passed, or target lost after arming). Altitude
+	/// detonates when the missile crosses the target altitude in the direction it
+	/// started on (ACE launcher target position).
+	/// </summary>
+	public bool ShouldDetonate(double t, bool impact, double radioDistanceInches, bool opticalHit,
+		bool hasTarget, double targetDistanceInches, double missileZ, double targetZ, bool groundBelow)
 	{
 		if (LifetimeSeconds > 0.0 && t > ActivationTime + LifetimeSeconds) return true;
 		if (!IsArmed(t)) return false;
-		if (impact) return true;
+
+		if (Mode == "Plunging" && groundBelow && !PlungingPending)
+		{
+			PlungingPending = true;
+			_plungeAt = t + PlungingDelaySeconds;
+		}
+
+		if (impact)
+		{
+			// A top-surface impact with a surface below sends the jet down (ACE plunging).
+			if (PlungingPending) PlungingFired = true;
+			return true;
+		}
+
 		if (Mode == "Timed" && TimerSeconds >= 0.0 && t >= TimerSeconds) return true;
 		if (Mode == "Radio" && radioDistanceInches <= DistanceInches) return true;
 		if (Mode == "Optical" && opticalHit) return true;
+
+		if (Mode == "Overshoot")
+		{
+			if (!hasTarget) return OvershootArmed;
+
+			double d2 = targetDistanceInches * targetDistanceInches;
+			if (d2 < DistanceInches * DistanceInches) OvershootArmed = true;
+			bool passed = OvershootArmed && d2 > _lastTargetDistanceSq;
+			_lastTargetDistanceSq = d2;
+			return passed;
+		}
+
+		if (Mode == "Altitude")
+		{
+			if (!hasTarget) return false;
+
+			if (!_altitudeInit)
+			{
+				_altitudeInit = true;
+				_altitudeAbove = missileZ > targetZ;
+			}
+
+			if (_altitudeAbove && missileZ < targetZ) return true;
+			if (!_altitudeAbove && missileZ > targetZ) return true;
+		}
+
+		if (Mode == "Plunging" && PlungingPending && t >= _plungeAt)
+		{
+			PlungingFired = true;
+			return true;
+		}
+
 		return false;
 	}
 }

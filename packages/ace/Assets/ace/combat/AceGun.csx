@@ -70,10 +70,10 @@ public sealed class AceGun : AceEntity
 {
 	public const string TypeId = "AceGun";
 
-	[Property, Title( "Gun" )]
+	[Property, Sync, Title( "Gun" )]
 	public string GunId { get; set; } = "100mmC";
 
-	[Property, Title( "Round type" )]
+	[Property, Sync, Title( "Round type" )]
 	public string RoundType { get; set; } = "AP";
 
 	[Property, Title( "Propellant length (cm)" )]
@@ -116,8 +116,82 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Max ammo" )]
 	public int MaxAmmo { get; set; } = 10;
 
-	[Property, Title( "Fire interval (s)" )]
+	[Property, Sync, Title( "Fire interval (s)" )]
 	public float FireIntervalSeconds { get; set; } = 0.5f;
+
+	/// <summary>Rate-of-fire cap in RPM from the wire ROFLimit input (0 or less disables it).</summary>
+	[Sync]
+	public double RofLimitRpm { get; set; }
+
+	/// <summary>Shell self-detonation time in seconds from the wire FuseTime input (0 disables it).</summary>
+	public float FuseTimeSeconds { get; set; }
+
+	/// <summary>
+	/// Seconds between shots actually enforced: the configured interval, slowed to the
+	/// ROFLimit cap when one is set (ACE acf_gun ROFLimit, RPM).
+	/// </summary>
+	public float EffectiveFireIntervalSeconds()
+	{
+		if ( RofLimitRpm <= 0.0 ) return FireIntervalSeconds;
+		double limited = 60.0 / RofLimitRpm;
+		return (float)Math.Max( FireIntervalSeconds, limited );
+	}
+
+	/// <summary>
+	/// Shell self-detonation (ACE acf_gun FuseTime): the warhead explodes in the air at
+	/// the approximate flight position instead of waiting for an impact. Only rounds with
+	/// explosive filler produce a blast. Analytic pending-shot path.
+	/// </summary>
+	void DetonateFuse( AcePendingShot pending )
+	{
+		double elapsed = pending.FlightSeconds - Math.Max( pending.ResolveAt - Time.NowDouble, 0.0 );
+		if ( elapsed < 0.0 ) elapsed = 0.0;
+		if ( elapsed > pending.FlightSeconds ) elapsed = pending.FlightSeconds;
+		Vector3 pos = pending.Origin + pending.Direction * (float)( pending.SpeedInPerSec * elapsed );
+		ExplodeFuseAt( pos, pending.Round, pending.RoundType, elapsed );
+	}
+
+	/// <summary>
+	/// Entry point for a physical shell that reached its wire FuseTime: self-detonate at
+	/// the shell's current position (host only). Clients stop their replica at the same
+	/// time; the blast itself is host-authoritative like every other gun impact.
+	/// </summary>
+	public void OnPhysicalShellFuse( Vector3 position, AceDamageRoundData round, string roundType, double elapsedSeconds )
+	{
+		if ( !Networking.IsHost ) return;
+		ExplodeFuseAt( position, round, roundType, elapsedSeconds );
+	}
+
+	void ExplodeFuseAt( Vector3 pos, AceDamageRoundData round, string roundType, double elapsed )
+	{
+		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
+		if ( combat != null && round != null && round.FillerMass > 0.0 )
+		{
+			combat.EnqueueExplosion( pos, round.FillerMass, Math.Max( round.ProjMass - round.FillerMass, 0.0 ), 1.0, null,
+				AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, "gun fuse" );
+			combat.ProcessExplosions();
+			// Host-local fuse FX replay so clients see the airburst too (same payload
+			// channel the physical shell uses for its first impact).
+			AceShotFxEvent fx = new AceShotFxEvent();
+			fx.Position = pos;
+			fx.Normal = Vector3.Up;
+			fx.Kind = 0;
+			fx.SurfaceKind = "world";
+			fx.CaliberCm = (float)( round != null ? round.Caliber : 10.0 );
+			fx.Flags = 0;
+			fx.RoundType = roundType ?? "AP";
+			fx.Direction = Vector3.Up;
+			fx.TimeSeconds = 0.0;
+			AceGunFireResult result = new AceGunFireResult();
+			result.Fired = true;
+			result.Round = round;
+			result.Outcome = "detonated";
+			result.FxEvents.Add( fx );
+			HandleResolvedShotFx( result, round, roundType, true, true );
+		}
+		AceLog.Info( $"AceGun '{GunId}': {( roundType ?? "AP" )} fuse detonation at {pos} after {elapsed:0.###}s" );
+		NotifyChanged( "fuse-detonation" );
+	}
 
 	/// <summary>
 	/// Spawn a networked host-authoritative AcePhysicalShell that traces as it flies
@@ -149,7 +223,7 @@ public sealed class AceGun : AceEntity
 	public Vector3 MuzzleOffset { get; set; } = new Vector3( 60f, 0f, 0f );
 
 	/// <summary>ACE reload time in seconds (0 = instant reload, the probe/test default).</summary>
-	[Property, Title( "Reload seconds (0 = instant)" )]
+	[Property, Sync, Title( "Reload seconds (0 = instant)" )]
 	public float ReloadSeconds { get; set; }
 
 	/// <summary>Extra magazine reload time added when reloading from empty (ACE MagReload on autoloaders).</summary>
@@ -298,6 +372,8 @@ public sealed class AceGun : AceEntity
 		public Vector3 Direction;
 		public AceDamageRoundData Round;
 		public string RoundType = "AP";
+		public double FuseAt;
+		public float SpeedInPerSec;
 	}
 
 	readonly List<AcePendingShot> _pendingShots = new List<AcePendingShot>();
@@ -371,7 +447,7 @@ public sealed class AceGun : AceEntity
 	{
 		error = "";
 		if ( !Networking.IsHost ) { error = "not host"; return false; }
-		if ( _cooldown > 0f ) { error = "cooldown"; return false; }
+		if ( Time.NowDouble < _nextFireAt ) { error = "cooldown"; return false; }
 		if ( IsReloading ) { error = "reloading"; return false; }
 		if ( IsOverheated ) { error = "overheated"; return false; }
 		AceAmmoCrate store;
@@ -577,7 +653,9 @@ public sealed class AceGun : AceEntity
 		return true;
 	}
 
-	float _cooldown;
+	/// <summary>Absolute time of the next allowed shot (ACE fire interval / ROFLimit; not frame-quantized).</summary>
+	double _nextFireAt;
+	string _lastFireError = "";
 
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
@@ -591,7 +669,6 @@ public sealed class AceGun : AceEntity
 
 	protected override void OnUpdate()
 	{
-		if ( _cooldown > 0f ) _cooldown -= Time.Delta;
 		if ( !Networking.IsHost ) return;
 
 		// In-flight shells (visible projectile travel): resolve each impact when its
@@ -601,6 +678,12 @@ public sealed class AceGun : AceEntity
 			for ( int i = 0; i < _pendingShots.Count; )
 			{
 				AcePendingShot pending = _pendingShots[i];
+				if ( pending.FuseAt > 0.0 && Time.NowDouble >= pending.FuseAt )
+				{
+					_pendingShots.RemoveAt( i );
+					DetonateFuse( pending );
+					continue;
+				}
 				if ( Time.NowDouble < pending.ResolveAt ) { i++; continue; }
 				_pendingShots.RemoveAt( i );
 				AceGunFireResult resolved = new AceGunFireResult();
@@ -695,14 +778,22 @@ public sealed class AceGun : AceEntity
 		Vector3 origin;
 		bool fromAttachment;
 		ResolveMuzzleWorldPosition( out origin, out fromAttachment );
-		Vector3 direction = GameObject.WorldRotation.Forward;
-		bool fired = TryFireFrom( origin, direction, out result, out error );
-		if ( fired )
+		// FireCore has no out parameters: Breen's compiled-call by-ref bridge breaks when
+		// a compiled wrapper forwards its own out params into another compiled method.
+		AceGunFireResult fireResult = FireCore( origin, GameObject.WorldRotation.Forward );
+		if ( fireResult == null )
 		{
-			LastShotFromAttachment = fromAttachment;
-			LastMuzzleWorldPosition = origin;
+			result = new AceGunFireResult();
+			result.FailureReason = _lastFireError;
+			result.Outcome = "none";
+			error = _lastFireError;
+			return false;
 		}
-		return fired;
+		result = fireResult;
+		error = "";
+		LastShotFromAttachment = fromAttachment;
+		LastMuzzleWorldPosition = origin;
+		return true;
 	}
 
 	/// <summary>
@@ -809,27 +900,43 @@ public sealed class AceGun : AceEntity
 		return "muzzle";
 	}
 
-	/// <summary>Host-authoritative fire along an explicit origin/direction (probe and future input layer).</summary>
+	/// <summary>Host-authoritative fire along an explicit origin/direction (probe, wire, and future input layer).</summary>
 	public bool TryFireFrom( Vector3 origin, Vector3 direction, out AceGunFireResult result, out string error )
 	{
-		result = new AceGunFireResult();
+		AceGunFireResult fireResult = FireCore( origin, direction );
+		if ( fireResult == null )
+		{
+			result = new AceGunFireResult();
+			result.FailureReason = _lastFireError;
+			result.Outcome = "none";
+			error = _lastFireError;
+			return false;
+		}
+		result = fireResult;
+		error = "";
+		return true;
+	}
+
+	/// <summary>Shared fire body: returns the result on a shot (resolved or in flight), or null with _lastFireError set.</summary>
+	AceGunFireResult FireCore( Vector3 origin, Vector3 direction )
+	{
+		AceGunFireResult result = new AceGunFireResult();
 		result.FailureReason = "";
 		result.Outcome = "none";
-		error = "";
 
-		if ( !Networking.IsHost ) { error = "not host"; result.FailureReason = error; return false; }
-		if ( _cooldown > 0f ) { error = "cooldown"; result.FailureReason = error; return false; }
-		if ( IsReloading ) { error = "reloading"; result.FailureReason = error; return false; }
-		if ( IsOverheated ) { error = "overheated"; result.FailureReason = error; return false; }
+		if ( !Networking.IsHost ) { _lastFireError = "not host"; result.FailureReason = _lastFireError; return null; }
+		if ( Time.NowDouble < _nextFireAt ) { _lastFireError = "cooldown"; result.FailureReason = _lastFireError; return null; }
+		if ( IsReloading ) { _lastFireError = "reloading"; result.FailureReason = _lastFireError; return null; }
+		if ( IsOverheated ) { _lastFireError = "overheated"; result.FailureReason = _lastFireError; return null; }
 
 		AceAmmoCrate linkedStore = null;
 		if ( LinkedStore != null && LinkedStore.IsValid() )
 		{
 			if ( !ValidateLink( out linkedStore, out string linkError ) )
 			{
-				error = linkError;
-				result.FailureReason = error;
-				return false;
+				_lastFireError = linkError;
+				result.FailureReason = _lastFireError;
+				return null;
 			}
 			if ( AmmoCount <= 0 && linkedStore != null )
 			{
@@ -840,26 +947,26 @@ public sealed class AceGun : AceEntity
 		}
 		if ( AmmoCount <= 0 )
 		{
-			if ( linkedStore != null && !linkedStore.SupplyActive ) error = "linked ammo crate is inactive";
-			else error = linkedStore != null ? "no ammo: linked ammo store empty" : "no ammo";
-			result.FailureReason = error;
-			return false;
+			if ( linkedStore != null && !linkedStore.SupplyActive ) _lastFireError = "linked ammo crate is inactive";
+			else _lastFireError = linkedStore != null ? "no ammo: linked ammo store empty" : "no ammo";
+			result.FailureReason = _lastFireError;
+			return null;
 		}
-		if ( direction.LengthSquared < 0.0001f ) { error = "zero direction"; result.FailureReason = error; return false; }
+		if ( direction.LengthSquared < 0.0001f ) { _lastFireError = "zero direction"; result.FailureReason = _lastFireError; return null; }
 
 		// ACE gun dispersion (acf_gun GetInaccuracy + FireShell spread): a random
 		// point in the cone, biased so most shots land near the center.
 		if ( Inaccuracy > 0f ) direction = ApplyInaccuracy( direction, Inaccuracy );
 
 		AceDamageGunDefinition gunDef = AceCombatGunLookup.Get( GunId );
-		if ( gunDef == null ) { error = "unknown gun '" + GunId + "'"; result.FailureReason = error; return false; }
+		if ( gunDef == null ) { _lastFireError = "unknown gun '" + GunId + "'"; result.FailureReason = _lastFireError; return null; }
 
 		AceGunData coreGun = AceCombatGunLookup.GetCoreGun( GunId );
 		if ( coreGun != null && !coreGun.CanUseAmmo( RoundType ) )
 		{
-			error = "round '" + RoundType + "' not allowed for gun '" + GunId + "'";
-			result.FailureReason = error;
-			return false;
+			_lastFireError = "round '" + RoundType + "' not allowed for gun '" + GunId + "'";
+			result.FailureReason = _lastFireError;
+			return null;
 		}
 
 		AceDamageRoundInput player = new AceDamageRoundInput();
@@ -876,12 +983,12 @@ public sealed class AceGun : AceEntity
 		player.Tracer = TracerEnabled ? 1.0 : 0.0;
 
 		AceDamageRoundData round = AceDamageRoundConverter.Convert( RoundType, gunDef, player );
-		if ( round == null ) { error = "round conversion failed for '" + RoundType + "'"; result.FailureReason = error; return false; }
+		if ( round == null ) { _lastFireError = "round conversion failed for '" + RoundType + "'"; result.FailureReason = _lastFireError; return null; }
 		if ( RoundType == AceDamageRoundTypes.FL )
 		{
-			error = "FL flechette bundle runtime not ported yet (pure conversion only)";
-			result.FailureReason = error;
-			return false;
+			_lastFireError = "FL flechette bundle runtime not ported yet (pure conversion only)";
+			result.FailureReason = _lastFireError;
+			return null;
 		}
 
 		AmmoCount--;
@@ -890,7 +997,7 @@ public sealed class AceGun : AceEntity
 		LastShotTime = Time.NowDouble;
 		LastMuzzleWorldPosition = origin;
 		LastShotFromAttachment = false;
-		_cooldown = FireIntervalSeconds;
+		_nextFireAt = Time.NowDouble + EffectiveFireIntervalSeconds();
 		LastRoundData = round;
 		LastResolvedShot = null;
 		LastResolvedAt = 0.0;
@@ -934,13 +1041,13 @@ public sealed class AceGun : AceEntity
 		{
 			MaybeStartAutoReload();
 			NotifyChanged( "shot-resolved" );
-			return true;
+			return result;
 		}
 
 		ResolveFlight( origin, direction, round, RoundType, result );
 		MaybeStartAutoReload();
 		NotifyChanged( "shot-resolved" );
-		return true;
+		return result;
 	}
 
 	/// <summary>Firing ignore roots (gun root or contraption parts) for client-side projectile prediction.</summary>
@@ -988,14 +1095,19 @@ public sealed class AceGun : AceEntity
 		double drag = AceProjectileDrag.DragCoefFor( round );
 		double speedInPerSec = round.MuzzleVel * 39.37;
 		double range = Math.Max( RangeInches, 1f );
-		bool lightShell = FireIntervalSeconds > 0f && FireIntervalSeconds < 0.09f;
+		// Every gun (high RPM included) keeps the physical shell presentation: the old
+		// light/streak-only shortcut made physical high-RPM rounds read like the old
+		// tracer ballistics. The visual registry downgrades only at its live cap.
+		bool lightShell = false;
 		bool shotTracer = TracerEnabled || round.Tracer > 0.0;
 		AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( RoundType );
 		string shotModel = spec != null ? spec.Model : "";
 
 		// Physical shells: spawn + network-spawn the shell entity with launch data. No
 		// first-hit prediction trace is needed; the shell's own trace is authoritative.
-		if ( PhysicalShells && _physicalShells.Count < Math.Max( MaxPhysicalShells, 1 ) )
+		// There is no cap fallback to the analytic/old path: every shot is physical, and
+		// only a genuine creation/NetworkSpawn failure falls through below.
+		if ( PhysicalShells )
 		{
 			GameObject shellGo = new GameObject( true, "ACE Physical Shell" );
 			AcePhysicalShell shell = null;
@@ -1004,15 +1116,18 @@ public sealed class AceGun : AceEntity
 				shell = shellGo.AddComponent<AcePhysicalShell>();
 				if ( shell != null )
 				{
-					// Artillery can be in the air much longer than a tank shot.
-					shell.MaxLifetimeSeconds = Math.Max( (float)maxSteps * stepSeconds * 1.5f, 30f );
+					// The shell's lifetime matches the gun's own flight budget (same as the
+					// analytic resolver would use): high-RPM rounds stop at the budget instead
+					// of lingering 30 s, which keeps miss bursts from piling up shells.
+					shell.MaxLifetimeSeconds = Math.Max( (float)maxSteps * stepSeconds, 0.1f );
 					shell.Configure( GameObject, origin, dir, round, RoundType, (float)speedInPerSec, drag,
 						FlightGravityInPerSec2, stepSeconds, RangeInches, new List<GameObject>( BuildFiringIgnores() ),
-						true, (float)round.Caliber, shotTracer, shotModel, GunId, lightShell );
+						true, (float)round.Caliber, shotTracer, shotModel, GunId, lightShell, FuseTimeSeconds );
 					shellGo.NetworkMode = NetworkMode.Object;
 					if ( !shellGo.NetworkSpawn( true, null ) )
 					{
 						AceLog.Warning( $"AceGun '{GunId}': physical shell NetworkSpawn failed; falling back to the analytic shell" );
+						shell.Cancel();
 						shellGo.Destroy();
 						shell = null;
 					}
@@ -1109,6 +1224,8 @@ public sealed class AceGun : AceEntity
 		pending.Direction = dir;
 		pending.Round = round;
 		pending.RoundType = RoundType;
+		pending.FuseAt = FuseTimeSeconds > 0f ? Time.NowDouble + FuseTimeSeconds : 0.0;
+		pending.SpeedInPerSec = (float)( round.MuzzleVel * 39.37 );
 
 		_pendingShots.Add( pending );
 

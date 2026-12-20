@@ -1,0 +1,182 @@
+# Missile port, all-physical guns and the autocannon animation cycle (2026-12-20)
+
+Branch: `stable`. Scope: catch the `experimental` missile work up into `stable`, make
+every gun (high RPM included) fire physical shells, and fix the autocannon animation
+cycle plus the `30.1mm` calibre label.
+
+## 1. Missile port (from `experimental`)
+
+The 27 missile specs and 56 rack definitions were already in the generated data; the
+runtime was the dead part. Ported and extended:
+
+- **Target position**: `AceMissileRack.TargetPosInches` / `HasTargetPos` are copied to
+  the missile at launch; both wire companions expose a `Target Position` vector input.
+- **Command guidance**: `AceGuidance` supports `SACLOS`, `Command`, `Wire` and `GPS`
+  (steer the flight velocity at the launcher target point with the existing turn-rate /
+  AoA model).
+- **Radar and semiactive guidance** (new, beyond the experimental slice): `Radar` uses a
+  live radar seeker over radar-reflective signatures (`AceCombatTags.RadarTarget`,
+  running engines, live armor, in-flight missiles; flares act as chaff). `Semiactive`
+  steers at any `AceTrackingRadar.LockedTarget` and falls back to the radar seeker when
+  no radar has a lock.
+- **Beam riding** (new): `Beam_Riding` rides the launcher's forward line (a point 35 m
+  past the missile), like ACE `k_beamrider.lua`.
+- **Heat homing is alive in normal play**: `GuidanceUseLiveSeeker` now defaults to true
+  for rack launches, so `Infrared` / `TopAttackIR` lock live heat signatures (engines,
+  warm airframes, flares, in-flight missiles) without a probe-supplied scripted target.
+  The live-seeker off-bore reference no longer uses the scripted zero point after the
+  first lock (that made live IR locks flicker off/on on alternate seek cycles).
+- **Hot guns are IR-visible** (from the user's note): a gun's `TemperatureC` is part of
+  the live IR candidate heat, so a firing tank gun or launcher heats up and can be
+  locked (it cools back toward ambient, and a cold gun stays below the heat threshold).
+- **Antimissile** forces the live IR seeker on; launched missiles get a collider and the
+  heat tag, so they are valid targets.
+- **Fuses**: `Overshoot`, `Altitude` and `Plunging` are ported in `AceMissileFuse`
+  (closest-approach arming, target-altitude crossing, look-down jet with ACE's x0.3
+  slug-speed reduction). `Contact`, `Timed`, `Radio` and `Optical` remain. The optical
+  beam ignores other missiles like ACE.
+- **Flare decoy entity**: `AceFlare` (`ace_flare/init.lua`): decaying thermal/radar
+  signature, Flare tag for the IR seeker, visible sphere + warm trail + point light.
+  `AceMissileRack.DeployFlare` spawns it; both wire backends expose `Deploy Flare`.
+- **Salvo sequencing**: `AceMissileRack.SalvoSize` / `SalvoIntervalSeconds`; the wire
+  `Fire` path launches a salvo from multi-tube pods.
+- **Motor effects + model**: the fired missile keeps its spec model; a warm exhaust
+  core trail, a wider smoke trail and a short warm exhaust light follow the boost/motor
+  burn phases and stop at burnout/detonation.
+- **Warhead fixes** (found in the audit):
+  - HEAT/THEAT slug speed now uses the round's `SlugMV` (as `AceGun` does), not the
+    carrier's flight speed; plunging scales the slug speed by 0.3.
+  - APHE/HP now apply the kinetic hit and then the filler blast instead of becoming a
+    pure HE blast (APHE lost its kinetic penetration before).
+  - Plunging airburst resolves the surface below for both the armoured target and the
+    impact normal (the old normal pointed along the flight direction).
+- **Rack picker in the ACE Menu** (from the user's request): the Missile detail pane now
+  has a `Rack` dropdown listing the missile's preferred rack plus every whitelisted rack
+  (`AceWeaponCatalog.RackIdsForMissile`), with capacity/weight and the rack description.
+  The chosen rack is spawned with its own model, capacity and mass
+  (`AceSpawner.SpawnMissileRackPropWithWire(..., rackId)`), and a rack outside the
+  missile's whitelist is refused.
+- **All rack/missile models load**: 56/56 rack models and 27/27 missile models now load
+  (case-mismatched upstream paths fixed in `AceVisuals.AssetPathFixups`; 380mm RW61 maps
+  to the packaged `rw61`).
+- **Crate defaults**: a fresh 10x10x10in Crate Config could not hold any missile (or most
+  rounds), so the crate spawned empty and a linked launcher could never load. The armory
+  now grows the crate dimensions to fit one round when the current size gives capacity
+  0, and prefills the maximum filler for filler rounds when the slider is still empty
+  (HE was exploding for nothing and HEAT fired an empty charge).
+- **Rack adopts crate guidance/fuse**: loading from a configured crate keeps the adopted
+  guidance/fuse on the rack if the crate is unlinked afterwards.
+
+### Model orientation ("launchers shoot sideways")
+
+Most missile and rack models were converted by the old flat/static route and ended up
+with their long axis on model **Y** (rendered sideways against entity +X), and many
+missile models were Y-long too, so fired missiles flew sideways relative to their own
+body. Source geometry and the Source idle pose confirm the rendered nose is the raw -Y
+end for all of them (SPG-9 included: its narrow muzzle is raw -Y; the flared venturi is
+raw +Y even though the Source `muzzle` attachment is at +Y 40).
+
+`AceVisuals.ResolveModelYawDegrees` now yaws Y-dominant missile/rack models by +90 onto
+entity +X (exempt: the genuinely wide `4xRK` and `4x Strela-1` quad racks; guns and
+crates never get yawed). The model renders on a child; the collider stays on the root
+with swapped extents so placement and player separation still treat +Z as up.
+
+## 2. Every gun is physical (high RPM included)
+
+- Removed the per-gun 64-shell cap fallback to the analytic prediction path. A shot is
+  physical or, only when shell creation/`NetworkSpawn` genuinely fails, falls back.
+- High-RPM guns keep proper budgets: 16 ms (ACE tick parity) flight steps, 50,000in
+  range / 320 steps (~5.1 s) for autocannons/HMGs, 30,000in / 120 steps (~1.9 s) for
+  rotary cannons; low-rate guns keep 8 ms steps and full reach. Physical shell lifetime
+  matches the gun's own flight budget (it used to linger 30 s, which piled up miss bursts
+  and filled the old cap).
+- High-RPM shells keep the physical shell presentation: the streak-only `lightShell`
+  downgrade is gone from gun fire. The shared live-visual cap is 128 full shells, and
+  physical shells past that cap downgrade to a light streak instead of becoming
+  invisible (previously every shell past 48 was dropped permanently).
+- Auto-fire cadence uses an absolute next-fire time (`_nextFireAt`) plus `ROFLimit`, so
+  high-RPM shots are not frame-quantized, and `SetRoundType` is skipped when unchanged.
+  `GunId`, `RoundType`, `FireIntervalSeconds`, `ReloadSeconds` and `RofLimitRpm` are
+  synced so client animation/visual decisions match the host.
+- A linked gun (including one placed before this change or through another spawn path)
+  gets the full physical feel on link; `FuseTime` (wire) also self-detonates physical
+  shells at the fuse time (`AcePhysicalShell.FuseSeconds`, synced for the client stop).
+- Missiles already fly as host-authoritative physical trace entities (`AceMissile` steps
+  the pure flight model and traces each 1/60 s segment); the warhead resolutions above
+  now use the same armour resolver and HE blast path as gun shells. They remain
+  host-authoritative; client replication of the missile body is still open (see limits).
+
+## 3. Autocannon animation cycle and the calibre dropdown
+
+- `AceGunFx` now implements the GMod `cl_init.lua` Animate/Think cycle for automatic
+  guns whose shot interval is shorter than the natural shoot take: the shoot take is
+  scrubbed 0→1 over `CloseTime = max(interval - 0.75, interval*0.75)`, then the closing
+  `load` take is scrubbed over the rest of the interval, freezing on its final frame.
+  The old code restarted the natural-speed shoot take on every shot, so a 30mmAC burst
+  only ever played ~23% of the recoil while the barrel jittered near frame 0, then
+  played the whole recoil/load late after the burst ended. Compact autocannons (no load
+  take) scrub shoot to its end. Slow guns, howitzers/tankguns and the rotary cannon spin
+  loop keep their existing paths.
+- Calibre labels: the `30.1mm` entry came from upstream ACE data where `30mmAC` (and the
+  short 30mm HMG, 20mm GL) use `caliber = 3.01` cm. `AceWeaponCatalog` now snaps labels
+  within 0.01mm of a whole millimetre and disambiguates duplicates by short weapon name,
+  so the Autocannon list reads `30 mm · Autocannon` / `30 mm · Heavy Autocannon`
+  instead of `30.1mm`; derived ballistics keep the upstream data value.
+
+## 4. Evidence (this branch, 2026-12-20)
+
+All probes were run from `packages/ace` against a fresh/warm editor; transcripts are in
+`docs/reports/logs/`.
+
+| Probe | Result | Log |
+|---|---|---|
+| `AceMissileQaProbe` | PASS: 56/56 rack models load, 27/27 missile models load, all 27 specs launched along rack forward with model, trail, collider + heat tag; rack-picker spawn uses picked `4xRK` (capacity 4) and refuses SPG-9 on `4xRK`; SPG-9 HEAT slug (SlugMV 1023.8 m/s) + spall damages a 50 mm RHA plate | `ace_missile_qa_probe.log` |
+| `AceGuidanceProbe` | PASS: scripted IR intercept, SACLOS command intercept, Overshoot airburst near target, Plunging downward jet, Altitude airburst at target altitude, Antimissile lock on a target missile; dumb twin misses | `ace_guidance_probe.log` |
+| `AceMissileProbe` | PASS: SPG-9 HE dumb-fire impact detonation, rack empty + Refill refusals, 3-missile salvo sequence, flare deploy/tag/expiry | `ace_missile_probe.log` |
+| `AceMissileLookProbe` | PASS: orientation showcase (SPG-9, 1xRK, 9M113, 2xRK, HVAR, AIM-9, 5V55, 9M311, 30mmAC aligned; 4xRK intentionally wide) and SPG-9 launch direction matches rack forward; screenshot `docs/reports/screenshots/missile_orientation_after.png` | `/tmp/missile_look_after2.log` |
+| `AceGunAnimationProbe` | PASS: 30mmAC shoot scrubbed to 0.92 then load to 1 inside a 0.123 s interval; 20mmHAC shoot scrubbed to 1 with no load take | `ace_gun_animation_probe.log` |
+| `AceHighRpmPhysicalProbe` | PASS: 20mmHAC (22.2 rps) 80-shot burst creates 80 simultaneous physical shells (old cap 64), full shell mesh visual (`round_100mm_shot.vmdl`), impact resolves past the old cap, all shells expire at the 5.1 s budget | `ace_highrpm_physical_probe.log` |
+| `AcePhysicalShellProbe` | PASS: physical shell ordering, HE, destroyed gun, drift, multi-plate, MaxImpacts, duplicated gun | `ace_physical_shell_probe.log` |
+| `AceProjectileTravelProbe` | PASS: tracer loadout/crate adoption, traceless + tracer visible flight and delayed hits, visual cleanup (sets `PhysicalShells=false` to keep analytic-path coverage) | `ace_projectile_travel_probe.log` |
+| `AceVisualsProbe` | PASS: models, audio, FX, heat, timed reload, fallbacks (autocannon fast cycle + manual reload) | `ace_visuals_probe.log` |
+| `AceModelBallisticsProbe` | PASS: howitzer close sequencing, tool flight drop, low-velocity drop, arcing shot | `ace_model_ballistics_probe.log` |
+| `AceLinkingProbe` | PASS: data compatibility, gun link/reload/fire/unlink, rack spawn/capacity/link/refusals, loadout adoption (clamped to weapon max), IR/antimissile + Overshoot launch, SRAAM capacity-2 double launch, legacy rack | `ace_linking_probe.log` |
+
+Offline suites: damage/armor/ballistics `TOTAL checks=66111 failures=0` (includes new
+`missile_fuse` 29 and `missile_fuse_modes` 18); gun data golden 5,168 checks / 0 failures;
+points golden 200 / 0 failures; Lua fixture verification PASS; asset pipeline self-test OK.
+
+Rack picker verified live in the ACE Menu: the HVAR Rocket detail page shows the `Rack`
+dropdown with all six allowed racks; selecting `Quad Universal Rack · 4 missiles · 125 kg`
+logs `AceArmory: missile 'HVAR ASR' rack = '4xRK'` and updates Capacity to 4 missiles /
+Rack mass to 125 kg. Screenshots: `docs/reports/screenshots/ace_missile_rack_picker.png`
+and `ace_missile_rack_selected.png`. Calibre labels were checked through
+`AceWeaponCatalog.CaliberOptionLabels` (the same option list Crate Config builds):
+Autocannon now reads `20 mm · Autocannon`, `20 mm · Heavy Autocannon`, `25 mm`,
+`30 mm · Autocannon`, `30 mm · Heavy Autocannon`, `40 mm · Autocannon`, `40 mm · Heavy
+Autocannon`, `50 mm`; the 30.1mm entry is gone.
+
+## 5. Known limits / follow-ups
+
+- **Missile replication**: a fired missile is a host-authoritative physical trace entity
+  (its flight model, collider, guidance, fuse and warhead are stepped on the host and it
+  is not spawned as a networked object). Gun shells are networked (`AcePhysicalShell` +
+  synced gun fields) and the host/client visuals stay in step; missile bodies and their
+  motor trails are host-only, so a remote client does not see a launched missile or its
+  explosion FX. This is the main remaining item for "missiles physical" in multiplayer.
+- Radar and semiactive guidance are approximations (signature tags + flares/chaff + LOS
+  trace, no RCS/clutter/notch/Doppler); Radio and Optical fuses approximate ACE
+  (nearest armour ahead / beam along velocity) rather than full sensor models.
+- Target position is a fixed point from the wire `Target Position` input (no tracked
+  entity UI or radar lock UI yet).
+- Wiremod Port companions were updated in the same pass (new gun inputs, rack inputs),
+  but Wiremod Port is not installed in the current library, so only Wirebox paths can be
+  live-tested here; the removed addon also makes its bootstrap log one harmless
+  registration warning until the addon is reinstalled.
+- `AceMissile` objects are kept (visuals/colliders disabled) after detonation instead of
+  being destroyed, matching the probe's detonation bookkeeping; a future cleanup pass can
+  destroy them after FX.
+- Upstream gun/round data still carries `caliber = 3.01` cm for 30mmAC / 30mmHMGShort /
+  20mmGL; only the display label was normalised, so the derived ballistics stay golden.
+- Rocket motor/trail sound conversion and per-missile mountpoints/dual-link rack wiring
+  remain open.

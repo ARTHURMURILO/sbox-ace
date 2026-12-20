@@ -62,7 +62,11 @@ public sealed class AceMissileProbe : Component
 			case 1: Launch(); break;
 			case 2: PollFlight(); break;
 			case 3: RackRefusals(); break;
-			case 4: CleanupAndFinish(); break;
+			case 4: LaunchSalvo(); break;
+			case 5: PollSalvo(); break;
+			case 6: LaunchFlare(); break;
+			case 7: PollFlare(); break;
+			case 8: CleanupAndFinish(); break;
 		}
 	}
 
@@ -187,6 +191,77 @@ public sealed class AceMissileProbe : Component
 			ProbeFail( "could not create refill crate" );
 		}
 		_phase = 4;
+	}
+
+	void LaunchSalvo()
+	{
+		_rack.LinkedStore = _crate.GameObject;
+		_rack.LoadedCount = 3;
+		_rack.SalvoSize = 3;
+		_rack.SalvoIntervalSeconds = 0.1f;
+		int first = _rack.LaunchSalvo();
+		Check( first == 1, "salvo first launch should fire" );
+		Log.Info( $"[AceMissileProbe] salvo started: launched={_rack.SalvoLaunched} remaining={_rack.SalvoRemaining} loaded={_rack.LoadedCount}" );
+		_pollTicks = 0;
+		_phase = 5;
+	}
+
+	void PollSalvo()
+	{
+		_pollTicks++;
+		if ( _rack.SalvoRemaining > 0 )
+		{
+			if ( _pollTicks > 120 ) { ProbeFail( "salvo did not finish within 20s" ); _phase = 6; }
+			return;
+		}
+
+		Check( _rack.SalvoLaunched == 3, $"salvo launched {_rack.SalvoLaunched}, expected 3" );
+		Check( _rack.LoadedCount == 0, $"rack LoadedCount {_rack.LoadedCount} after salvo, expected 0" );
+		if ( _rack.SalvoLaunched == 3 && _rack.LoadedCount == 0 )
+			ProbePass( "salvo launched 3 missiles in sequence" );
+		_phase = 6;
+	}
+
+	GameObject _flareGo;
+	bool _flareTagChecked;
+
+	void LaunchFlare()
+	{
+		_flareGo = _rack.DeployFlare();
+		Check( _flareGo != null, "DeployFlare returned null" );
+		if ( _flareGo == null ) { _phase = 8; return; }
+		_created.Add( _flareGo );
+		Check( _flareGo.GetComponent<BoxCollider>() != null, "flare has no collider (seekers could not see it)" );
+		AceFlare flare = _flareGo.GetComponent<AceFlare>();
+		Check( flare != null, "flare component missing" );
+		if ( flare != null ) flare.LifeSeconds = 3.0f;
+		_flareTagChecked = false;
+		_pollTicks = 0;
+		_phase = 7;
+	}
+
+	void PollFlare()
+	{
+		_pollTicks++;
+
+		// The tag is added in the flare's OnStart, one frame after deployment.
+		if ( !_flareTagChecked && _pollTicks >= 1 )
+		{
+			_flareTagChecked = true;
+			if ( _flareGo != null && _flareGo.IsValid() )
+				Check( _flareGo.Tags.Has( AceCombatTags.Flare ), "flare is missing the Flare tag" );
+			else
+				ProbeFail( "flare expired before the tag check" );
+		}
+
+		if ( _flareGo != null && _flareGo.IsValid() )
+		{
+			if ( _pollTicks > 240 ) { ProbeFail( "flare did not expire" ); _phase = 8; }
+			return;
+		}
+		Check( _flareTagChecked, "flare tag was never checked" );
+		ProbePass( "flare deployed, tagged, and expired after its life" );
+		_phase = 8;
 	}
 
 	void CleanupAndFinish()

@@ -1,18 +1,28 @@
-// Runtime ACE missile (Damage-owned, task-33), ported from
-// lua/entities/ace_missile/init.lua (MIT License, Copyright (c) 2022 Mr Marty).
-// V1 dumb-fire slice: host-stepped flight (pure AceMissileFlightState) with a
-// per-substep hitscan trace standing in for ACE's physics-entity motion + payload
-// LOS trace. Guidance is intentionally absent (spec guidance lists are data only);
-// thrust/drag/gravity/fuse follow the pure model. Warhead detonation reuses the
-// existing gun-round paths: HEAT-family warheads detonate the carrier boom and
-// resolve the slug as a direct hit; HE/APHE warheads enqueue an ACE_HE blast via
+// Runtime ACE missile (Damage-owned, task-33; targeting slice ported from the
+// experimental branch), ported from lua/entities/ace_missile/init.lua (MIT
+// License, Copyright (c) 2022 Mr Marty).
+//
+// Host-stepped flight (pure AceMissileFlightState) with a per-substep trace
+// standing in for ACE's physics-entity motion + payload LOS trace. Guidance is
+// provided by an AceGuidance component on the same object (crate-configured
+// seeker/command type); the pure model keeps thrust/drag/gravity, and the fuse
+// state machine (Contact/Timed/Radio/Optical/Overshoot/Altitude/Plunging)
+// decides when the warhead fires. Warhead detonation reuses the existing
+// gun-round paths: HEAT-family warheads detonate the carrier boom and resolve
+// the slug as a direct hit; HE/APHE warheads enqueue an ACE_HE blast via
 // AceCombatEffects; kinetic warheads resolve a direct hit. MissileVelocityMul
 // (spec VelMul) scales shell speed on detonation like ACE.
+//
+// The fired missile keeps its model: the visual is built from the spec once and
+// the body is oriented along its velocity. A warm motor trail, a wide smoke
+// trail and an exhaust light follow the boost/motor burn phases, and the body
+// gets a collider + heat tag so seekers, radar and explosions can see it in
+// flight (an in-flight missile is itself a valid target).
 using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Host-stepped dumb-fire missile. Configure MissileId + warhead properties, then
+/// Host-stepped missile. Configure MissileId + warhead properties, then
 /// Launch(origin, direction, ignoreRoot). Steps in OnUpdate at fixed substeps,
 /// traces each segment, and detonates through its fuse state machine.
 /// </summary>
@@ -62,11 +72,35 @@ public sealed class AceMissile : AceEntity
 	[Property, Title( "Proximity distance (in)" )]
 	public float ProximityDistanceInches { get; set; } = 2000f;
 
+	/// <summary>Command/target position in Source inches, set by the launcher rack.</summary>
+	public Vector3 TargetPosInches { get; set; }
+
+	/// <summary>True when TargetPosInches is meaningful (SACLOS guidance, Altitude/Overshoot fuses).</summary>
+	public bool HasTargetPos { get; set; }
+
 	[Property, Title( "Debug draw" )]
 	public bool DebugDraw { get; set; }
 
 	public bool HasDetonated { get; private set; }
 	public bool IsLaunched => _launched;
+
+	/// <summary>True when the fuse fired the warhead jet downward (Plunging fuse).</summary>
+	public bool PlungingDetonation
+	{
+		get { return _fuse != null && _fuse.PlungingFired; }
+	}
+
+	/// <summary>Launcher/rack object that fired this missile (null for bare API launches).</summary>
+	public GameObject Launcher => _launcher;
+
+	/// <summary>Origin of the launch in Source inches (used by beam riding / diagnostics).</summary>
+	public Vector3 LaunchOriginInches => _launchOrigin;
+
+	/// <summary>Initial flight direction (unit; used by beam riding / diagnostics).</summary>
+	public Vector3 LaunchDirection => _launchDirection;
+
+	/// <summary>True when a launch pose was recorded (Launch called).</summary>
+	public bool HasLaunchPose => _launched;
 
 	/// <summary>Spec of the launched missile (null before Launch).</summary>
 	public AceMissileSpec MissileSpec => _spec;
@@ -90,6 +124,12 @@ public sealed class AceMissile : AceEntity
 	AceDamageRoundData _warheadRound;
 	AceMissileSpec _spec;
 	AceGuidance _guidance;
+	GameObject _launcher;
+	Vector3 _launchOrigin;
+	Vector3 _launchDirection = Vector3.Forward;
+	TrailRenderer _motorTrail;
+	TrailRenderer _smokeTrail;
+	PointLight _exhaustLight;
 	bool _launched;
 	float _accum;
 	List<GameObject> _ignores = new List<GameObject>();
@@ -143,6 +183,9 @@ public sealed class AceMissile : AceEntity
 			return false;
 		}
 
+		_launcher = ignoreRoot;
+		_launchOrigin = origin;
+		_launchDirection = direction.LengthSquared > 0.0001f ? direction.Normal : Vector3.Forward;
 		_state.Init( origin.x, origin.y, origin.z, direction.x, direction.y, direction.z, _spec );
 
 		_fuse.Mode = FuseMode;
@@ -177,8 +220,120 @@ public sealed class AceMissile : AceEntity
 			AceVisualBuild visual = AceVisuals.BuildMissileVisual( GameObject, _spec );
 			AceLog.Info( $"AceMissile '{MissileId}': visual {AceVisuals.DescribeBuild( visual )}" );
 		}
+		BuildMotorFx();
+
+		// Give the flying body a collider and a heat tag so seekers, radar and
+		// explosions can see it (the flight itself is trace-based and ignores itself).
+		if ( GetComponent<Collider>() == null && GetComponentInChildren<Collider>( true ) == null )
+		{
+			var collider = GameObject.AddComponent<BoxCollider>();
+			if ( collider != null )
+				collider.Scale = new Vector3( Math.Max( (float)_spec.LengthCm * 0.6f, 20f ), 8f, 8f );
+		}
+		if ( !GameObject.Tags.Has( AceCombatTags.Heat ) ) GameObject.Tags.Add( AceCombatTags.Heat );
 		AceLog.Info( $"AceMissile '{MissileId}' launched ({WarheadRoundType} warhead, fuse={FuseMode} primer={_fuse.PrimerSeconds:0.###}s lifetime={_fuse.LifetimeSeconds:0.#}s)." );
 		return true;
+	}
+
+	/// <summary>
+	/// Motor effects: a warm bright exhaust core, a wider cooler smoke trail and a
+	/// short-range warm light behind the tail. Emitting follows the boost/motor burn
+	/// phases; when the motor cuts out the trails fade out on their own (ACE stops
+	/// its smoke particles and motor sound at burnout). Harmless if the engine
+	/// rejects any component.
+	/// </summary>
+	void BuildMotorFx()
+	{
+		if ( GameObject == null || !GameObject.IsValid() ) return;
+		float caliber = _spec != null ? (float)_spec.CaliberCm : 10f;
+		try
+		{
+			_motorTrail = GameObject.AddComponent<TrailRenderer>();
+			if ( _motorTrail != null )
+			{
+				_motorTrail.MaxPoints = 80;
+				_motorTrail.PointDistance = 10f;
+				_motorTrail.LifeTime = 1.1f;
+				_motorTrail.Emitting = true;
+				_motorTrail.Opaque = false;
+				_motorTrail.CastShadows = false;
+				_motorTrail.BlendMode = BlendMode.Lighten;
+				_motorTrail.Color = new Gradient(
+					new Gradient.ColorFrame( 0f, new Color( 1f, 0.72f, 0.36f, 0.95f ) ),
+					new Gradient.ColorFrame( 0.3f, new Color( 1f, 0.55f, 0.25f, 0.55f ) ),
+					new Gradient.ColorFrame( 1f, new Color( 0.55f, 0.42f, 0.34f, 0f ) ) );
+				float width = Math.Max( caliber * 0.55f, 4f );
+				_motorTrail.Width = new Curve(
+					new Curve.Frame( 0f, width ),
+					new Curve.Frame( 1f, 1.5f ) );
+				_motorTrail.Texturing = _motorTrail.Texturing with { Texture = Texture.White, WorldSpace = true };
+			}
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceMissile '{MissileId}': motor trail failed: {ex.Message}" );
+			_motorTrail = null;
+		}
+
+		try
+		{
+			GameObject smokeGo = new GameObject( true, "smoke" );
+			smokeGo.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
+			smokeGo.NetworkMode = NetworkMode.Never;
+			smokeGo.Parent = GameObject;
+			smokeGo.LocalPosition = Vector3.Zero;
+			smokeGo.LocalRotation = Rotation.Identity;
+			_smokeTrail = smokeGo.AddComponent<TrailRenderer>();
+			if ( _smokeTrail != null )
+			{
+				_smokeTrail.MaxPoints = 90;
+				_smokeTrail.PointDistance = 14f;
+				_smokeTrail.LifeTime = 2.2f;
+				_smokeTrail.Emitting = true;
+				_smokeTrail.Opaque = false;
+				_smokeTrail.CastShadows = false;
+				_smokeTrail.BlendMode = BlendMode.Normal;
+				_smokeTrail.Color = new Gradient(
+					new Gradient.ColorFrame( 0f, new Color( 0.92f, 0.9f, 0.86f, 0.42f ) ),
+					new Gradient.ColorFrame( 0.4f, new Color( 0.78f, 0.76f, 0.74f, 0.24f ) ),
+					new Gradient.ColorFrame( 1f, new Color( 0.65f, 0.64f, 0.62f, 0f ) ) );
+				float width = Math.Max( caliber * 1.2f, 8f );
+				_smokeTrail.Width = new Curve(
+					new Curve.Frame( 0f, width ),
+					new Curve.Frame( 1f, width * 2.4f ) );
+				_smokeTrail.Texturing = _smokeTrail.Texturing with { Texture = Texture.White, WorldSpace = true };
+			}
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceMissile '{MissileId}': smoke trail failed: {ex.Message}" );
+			_smokeTrail = null;
+		}
+
+		try
+		{
+			_exhaustLight = GameObject.AddComponent<PointLight>();
+			if ( _exhaustLight != null )
+			{
+				_exhaustLight.LightColor = new Color( 1f, 0.62f, 0.32f );
+				_exhaustLight.Radius = Math.Clamp( 180f + caliber * 10f, 200f, 520f );
+				_exhaustLight.Intensity = 2.6f;
+			}
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceMissile '{MissileId}': exhaust light failed: {ex.Message}" );
+			_exhaustLight = null;
+		}
+	}
+
+	/// <summary>True while the booster or the rocket motor is producing thrust (ACE FX phases).</summary>
+	bool MotorThrusting()
+	{
+		if ( _state == null || _spec == null ) return false;
+		if ( _state.BoostTimeLeft > 0.0 && _state.Time >= _spec.BoostDelayS ) return true;
+		double motorT = _state.Time - _state.ActivationTime;
+		return motorT > _spec.BurnDelayS && motorT < _spec.BurnDelayS + _spec.BurnTimeS && _spec.ThrustMps2 > 0.0;
 	}
 
 	protected override void OnUpdate()
@@ -215,6 +370,11 @@ public sealed class AceMissile : AceEntity
 			if ( Math.Abs( velDir.z ) < 0.99f )
 				GameObject.WorldRotation = Rotation.LookAt( velDir, Vector3.Up );
 		}
+
+		bool thrusting = MotorThrusting();
+		if ( _motorTrail != null && _motorTrail.IsValid() ) _motorTrail.Emitting = thrusting;
+		if ( _smokeTrail != null && _smokeTrail.IsValid() ) _smokeTrail.Emitting = thrusting;
+		if ( _exhaustLight != null && _exhaustLight.IsValid() ) _exhaustLight.Enabled = thrusting;
 	}
 
 	void ProcessSegment( Vector3 oldPos, Vector3 newPos )
@@ -239,14 +399,33 @@ public sealed class AceMissile : AceEntity
 				if ( ignored != null && ignored.IsValid() )
 					beam = beam.IgnoreGameObjectHierarchy( ignored );
 			}
-			opticalHit = beam.Run().Hit;
+			// ACE b_optical.lua excludes other ace_missile entities from the optical beam.
+			SceneTraceResult beamHit = beam.Run();
+			bool hitOtherMissile = beamHit.Hit && beamHit.GameObject != null && beamHit.GameObject.GetComponentInParent<AceMissile>( true ) != null;
+			opticalHit = beamHit.Hit && !hitOtherMissile;
 		}
 
 		double radioDistance = double.MaxValue;
 		if ( _fuse.Mode == "Radio" )
 			radioDistance = NearestArmorDistanceAhead( newPos );
 
-		if ( _fuse.ShouldDetonate( _state.Time, impact, radioDistance, opticalHit ) )
+		bool hasTarget = HasTargetPos;
+		double targetDistance = hasTarget ? ( TargetPosInches - newPos ).Length : double.MaxValue;
+
+		// Plunging fuse: look for a surface under the missile so the jet can point down.
+		bool groundBelow = false;
+		if ( _fuse.Mode == "Plunging" && _fuse.IsArmed( _state.Time ) )
+		{
+			var down = Scene.Trace.Ray( newPos, newPos + Vector3.Down * (float)_fuse.PlungingProbeInches ).UseHitPosition( true );
+			foreach ( GameObject ignored in _ignores )
+			{
+				if ( ignored != null && ignored.IsValid() )
+					down = down.IgnoreGameObjectHierarchy( ignored );
+			}
+			groundBelow = down.Run().Hit;
+		}
+
+		if ( _fuse.ShouldDetonate( _state.Time, impact, radioDistance, opticalHit, hasTarget, targetDistance, newPos.z, TargetPosInches.z, groundBelow ) )
 		{
 			Vector3 detPos = impact ? hit.HitPosition : newPos;
 			Vector3 normal = impact ? hit.Normal : VelocityDir() * -1f;
@@ -285,6 +464,98 @@ public sealed class AceMissile : AceEntity
 		return vel.Normal;
 	}
 
+	/// <summary>Finds the surface under an airburst plunging detonation (jet points down).</summary>
+	bool FindSurfaceBelow( Vector3 pos, out AceArmor armor, out Vector3 normal, out Vector3 hitPos )
+	{
+		armor = null;
+		normal = Vector3.Up;
+		hitPos = pos;
+		var down = Scene.Trace.Ray( pos, pos + Vector3.Down * 200f ).UseHitPosition( true );
+		foreach ( GameObject ignored in _ignores )
+		{
+			if ( ignored != null && ignored.IsValid() )
+				down = down.IgnoreGameObjectHierarchy( ignored );
+		}
+		SceneTraceResult below = down.Run();
+		if ( !below.Hit || below.GameObject == null ) return false;
+		normal = below.Normal;
+		hitPos = below.HitPosition;
+		armor = below.GameObject.GetComponentInParent<AceArmor>( true );
+		return true;
+	}
+
+	void EnqueueWarheadExplosion( AceCombatSystem combat, Vector3 pos, AceDamageRoundData round, string label )
+	{
+		if ( combat == null || round == null || round.FillerMass <= 0.0 ) return;
+		combat.EnqueueExplosion( pos, round.FillerMass, Math.Max( round.ProjMass - round.FillerMass, 0.0 ), 1.0, GameObject,
+			AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, label );
+	}
+
+	/// <summary>
+	/// Spawns behind-armour spall for a penetrated missile warhead, mirroring AceGun's
+	/// penetration spall (including the HEAT/HEATFS slug quirks). Missile penetration
+	/// used to deal armour damage only, with no spall or interior effect.
+	/// </summary>
+	void SpawnMissileSpall( AceArmor armor, AceArmorHitResult hitResult, Vector3 hitPos, Vector3 dir, AceDamageRoundData round, bool heatSlug )
+	{
+		if ( armor == null || hitResult == null || round == null ) return;
+		if ( !hitResult.Continued || hitResult.RicochetSelected ) return;
+		if ( WarheadRoundType == AceDamageRoundTypes.HESH ) return;
+		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
+		if ( combat == null ) return;
+
+		double spallSpent = hitResult.Impact.PostPenetration.SpentKinetic;
+		double spallCaliber = round.Caliber;
+		if ( heatSlug )
+		{
+			if ( WarheadRoundType == AceDamageRoundTypes.HEAT ) { spallSpent = hitResult.Impact.PostPenetration.IncomingKinetic * 0.75; spallCaliber = round.Caliber * 2.0; }
+			else if ( WarheadRoundType == AceDamageRoundTypes.HEATFS ) { spallSpent += 0.2; spallCaliber = round.Caliber * 4.0; }
+			else { spallSpent += 0.2; spallCaliber = round.Caliber * 2.0; }
+		}
+		AceDamageSpallResult spall = AceDamageSpallMath.Compute(
+			AceArmorMaterialDatabase.Get( armor.MaterialId ), spallSpent, spallCaliber, true, 1.0, 1.0 );
+		if ( !spall.HasSpall ) return;
+
+		var ignores = new List<GameObject>();
+		foreach ( GameObject ig in _ignores )
+			if ( ig != null && ig.IsValid() ) ignores.Add( ig );
+		if ( armor.GameObject != null && armor.GameObject.IsValid() ) ignores.Add( armor.GameObject );
+		GameObject attacker = AceCombatEffects.ResolveOwnerObject( _launcher != null && _launcher.IsValid() ? _launcher : GameObject );
+		if ( attacker == null )
+		{
+			Player local = Player.FindLocalPlayer();
+			if ( local != null && local.IsValid() ) attacker = local.GameObject;
+		}
+		combat.SpallAttacker = attacker;
+		int hits = AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, spall, ignores, WarheadRoundType + " missile penetration", GameObject );
+		AceLog.Info( $"AceMissile '{MissileId}': {WarheadRoundType} penetration spall count={spall.Count} velocity={spall.SpallVelocity:0.#} hits={hits}." );
+	}
+
+	/// <summary>Applies one kinetic direct hit (AP/APHE/HP/APDS/APFSDS/HVAP warheads) through the shared armor resolver.</summary>
+	AceArmorHitResult ApplyKineticWarheadHit( AceArmor armor, Vector3 normal, Vector3 dir, AceDamageRoundData round, double speedMps )
+	{
+		if ( armor == null || armor.IsDestroyed ) return null;
+		double angle = AceDamageMath.GetHitAngleDegrees( normal.x, normal.y, normal.z, dir.x, dir.y, dir.z );
+		AceDamageRoundImpactInput input = new AceDamageRoundImpactInput();
+		input.PenArea = round.PenArea;
+		input.AngleDegrees = angle;
+		input.RoundType = WarheadRoundType;
+		input.Energy = AceDamageMath.Kinetic( speedMps * 39.37, round.ProjMass, round.LimitVel );
+		input.SpeedInchesPerSecond = speedMps * 39.37;
+		input.BulletCaliber = round.Caliber;
+		input.BulletHasRicochetAngle = true;
+		input.BulletRicochetAngle = round.Ricochet;
+		input.BulletHasLimitVelocity = true;
+		input.BulletLimitVelocityMps = round.LimitVel;
+		input.BulletHasDetonatorAngle = round.HasDetonatorAngle;
+		input.BulletDetonatorAngle = round.DetonatorAngle;
+		input.BulletShovePower = round.ShovePower;
+		input.GunIsMissile = true;
+		armor.ApplyRoundImpact( input, out AceArmorHitResult kineticResult );
+		AceLog.Info( $"AceMissile '{MissileId}' kinetic warhead hit '{armor.GameObject.Name}': damage={kineticResult.Damage:0.###} kill={kineticResult.Kill}." );
+		return kineticResult;
+	}
+
 	void Detonate( Vector3 pos, Vector3 normal, GameObject hitGo )
 	{
 		if ( HasDetonated ) return;
@@ -293,28 +564,43 @@ public sealed class AceMissile : AceEntity
 
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		AceDamageRoundData round = _warheadRound;
-		Vector3 dir = VelocityDir();
+		bool plunging = _fuse.PlungingFired;
+		Vector3 dir = plunging ? Vector3.Down : VelocityDir();
 		double shellSpeedMps = _state.SpeedMps * _spec.VelMul;
+		// ACE plunging detonation: the jet points at the surface below and loses most of its speed.
+		if ( plunging ) shellSpeedMps *= 0.3;
 
-		AceLog.Info( $"AceMissile '{MissileId}' detonated at {pos} ({WarheadRoundType} warhead, shellSpeed={shellSpeedMps:0.#} m/s)." );
+		AceLog.Info( $"AceMissile '{MissileId}' detonated at {pos} ({WarheadRoundType} warhead, plunging={plunging}, shellSpeed={shellSpeedMps:0.#} m/s)." );
 
-		if ( WarheadRoundType == AceDamageRoundTypes.HEAT || WarheadRoundType == AceDamageRoundTypes.HEATFS
-			|| WarheadRoundType == AceDamageRoundTypes.THEAT || WarheadRoundType == AceDamageRoundTypes.THEATFS )
+		bool heatFamily = WarheadRoundType == AceDamageRoundTypes.HEAT || WarheadRoundType == AceDamageRoundTypes.HEATFS
+			|| WarheadRoundType == AceDamageRoundTypes.THEAT || WarheadRoundType == AceDamageRoundTypes.THEATFS;
+		bool kineticWarhead = WarheadRoundType == AceDamageRoundTypes.AP || WarheadRoundType == AceDamageRoundTypes.APHE
+			|| WarheadRoundType == AceDamageRoundTypes.HP || WarheadRoundType == AceDamageRoundTypes.APDS
+			|| WarheadRoundType == AceDamageRoundTypes.APFSDS || WarheadRoundType == AceDamageRoundTypes.HVAP;
+
+		if ( heatFamily )
 		{
 			// Carrier boom + slug direct hit (mirrors AceGun HEAT flow; THEAT second slug when the first fails is not simulated for warheads yet).
 			if ( combat != null )
 				combat.EnqueueExplosion( pos - dir * 3f, round.BoomFillerMass, round.CasingMass, 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, MissileId + " warhead boom" );
 
 			AceArmor armor = hitGo != null && hitGo.IsValid() ? hitGo.GetComponentInParent<AceArmor>( true ) : null;
+			Vector3 hitNormal = normal;
+			Vector3 hitPos = pos;
+			if ( armor == null && plunging ) FindSurfaceBelow( pos, out armor, out hitNormal, out hitPos );
 			if ( armor != null && !armor.IsDestroyed )
 			{
-				double angle = AceDamageMath.GetHitAngleDegrees( normal.x, normal.y, normal.z, dir.x, dir.y, dir.z );
+				// ACE HEAT slug: the shaped-charge jet uses the round's own SlugMV, not the
+				// carrier's flight speed (the old code fed flight speed into the slug, which
+				// made HEAT penetration ignore the warhead's charge).
+				double slugSpeedMps = round.SlugMV * ( plunging ? 0.3 : 1.0 );
+				double angle = AceDamageMath.GetHitAngleDegrees( hitNormal.x, hitNormal.y, hitNormal.z, dir.x, dir.y, dir.z );
 				AceDamageRoundImpactInput input = new AceDamageRoundImpactInput();
 				input.PenArea = round.SlugPenArea;
 				input.AngleDegrees = angle;
 				input.RoundType = WarheadRoundType;
-				input.Energy = AceDamageMath.Kinetic( shellSpeedMps * 39.37, round.SlugMass, 999999.0 );
-				input.SpeedInchesPerSecond = shellSpeedMps * 39.37;
+				input.Energy = AceDamageMath.Kinetic( slugSpeedMps * 39.37, round.SlugMass, 999999.0 );
+				input.SpeedInchesPerSecond = slugSpeedMps * 39.37;
 				input.BulletCaliber = round.SlugCaliber;
 				input.BulletHasRicochetAngle = true;
 				input.BulletRicochetAngle = round.SlugRicochet;
@@ -325,44 +611,50 @@ public sealed class AceMissile : AceEntity
 				input.BulletShovePower = round.ShovePower;
 				input.GunIsMissile = true;
 				armor.ApplyRoundImpact( input, out AceArmorHitResult slugResult );
-				AceLog.Info( $"AceMissile '{MissileId}' slug hit '{armor.GameObject.Name}': damage={slugResult.Damage:0.###} loss={slugResult.Loss:0.###} kill={slugResult.Kill}." );
+				AceLog.Info( $"AceMissile '{MissileId}' slug hit '{armor.GameObject.Name}': MV={slugSpeedMps:0.#}m/s damage={slugResult.Damage:0.###} loss={slugResult.Loss:0.###} kill={slugResult.Kill}." );
+				SpawnMissileSpall( armor, slugResult, hitPos, dir, round, true );
 			}
+		}
+		else if ( kineticWarhead )
+		{
+			AceArmor armor = hitGo != null && hitGo.IsValid() ? hitGo.GetComponentInParent<AceArmor>( true ) : null;
+			Vector3 hitNormal = normal;
+			Vector3 hitPos = pos;
+			if ( armor == null && plunging ) FindSurfaceBelow( pos, out armor, out hitNormal, out hitPos );
+			AceArmorHitResult kineticResult = ApplyKineticWarheadHit( armor, hitNormal, dir, round, shellSpeedMps );
+			SpawnMissileSpall( armor, kineticResult, hitPos, dir, round, false );
+			// APHE: kinetic penetration plus the filler blast; HE/HP/APDS/APFSDS/HVAP only
+			// have filler for HE (HP) or none at all (AP/APDS/APFSDS/HVAP).
+			if ( round.FillerMass > 0.0 && ( WarheadRoundType == AceDamageRoundTypes.APHE || WarheadRoundType == AceDamageRoundTypes.HP ) )
+				EnqueueWarheadExplosion( combat, pos, round, MissileId + " warhead" );
 		}
 		else if ( round.FillerMass > 0.0 )
 		{
-			if ( combat != null )
-				combat.EnqueueExplosion( pos, round.FillerMass, Math.Max( round.ProjMass - round.FillerMass, 0.0 ), 1.0, GameObject, AceCombatEffects.ResolveOwnerObject( GameObject ), GameObject, MissileId + " warhead" );
+			// HE / HESH warheads: the filler blast is the warhead.
+			EnqueueWarheadExplosion( combat, pos, round, MissileId + " warhead" );
 		}
 		else
 		{
 			AceArmor armor = hitGo != null && hitGo.IsValid() ? hitGo.GetComponentInParent<AceArmor>( true ) : null;
-			if ( armor != null && !armor.IsDestroyed )
-			{
-				double angle = AceDamageMath.GetHitAngleDegrees( normal.x, normal.y, normal.z, dir.x, dir.y, dir.z );
-				AceDamageRoundImpactInput input = new AceDamageRoundImpactInput();
-				input.PenArea = round.PenArea;
-				input.AngleDegrees = angle;
-				input.RoundType = WarheadRoundType;
-				input.Energy = AceDamageMath.Kinetic( shellSpeedMps * 39.37, round.ProjMass, round.LimitVel );
-				input.SpeedInchesPerSecond = shellSpeedMps * 39.37;
-				input.BulletCaliber = round.Caliber;
-				input.BulletHasRicochetAngle = true;
-				input.BulletRicochetAngle = round.Ricochet;
-				input.BulletHasLimitVelocity = true;
-				input.BulletLimitVelocityMps = round.LimitVel;
-				input.BulletHasDetonatorAngle = round.HasDetonatorAngle;
-				input.BulletDetonatorAngle = round.DetonatorAngle;
-				input.BulletShovePower = round.ShovePower;
-				input.GunIsMissile = true;
-				armor.ApplyRoundImpact( input, out AceArmorHitResult kineticResult );
-				AceLog.Info( $"AceMissile '{MissileId}' kinetic warhead hit '{armor.GameObject.Name}': damage={kineticResult.Damage:0.###} kill={kineticResult.Kill}." );
-			}
+			Vector3 hitNormal = normal;
+			Vector3 hitPos = pos;
+			if ( armor == null && plunging ) FindSurfaceBelow( pos, out armor, out hitNormal, out hitPos );
+			AceArmorHitResult kineticResult = ApplyKineticWarheadHit( armor, hitNormal, dir, round, shellSpeedMps );
+			SpawnMissileSpall( armor, kineticResult, hitPos, dir, round, false );
 		}
 
 		if ( combat != null ) combat.ProcessExplosions();
 
-		var renderer = GetComponent<ModelRenderer>();
-		if ( renderer != null ) renderer.Enabled = false;
+		// Stop the motor FX and hide the spent body (the object stays alive so probes
+		// and callers can still read HasDetonated / PositionInches).
+		if ( _motorTrail != null && _motorTrail.IsValid() ) _motorTrail.Emitting = false;
+		if ( _smokeTrail != null && _smokeTrail.IsValid() ) _smokeTrail.Emitting = false;
+		if ( _exhaustLight != null && _exhaustLight.IsValid() ) _exhaustLight.Enabled = false;
+		foreach ( Collider collider in GameObject.GetComponentsInChildren<Collider>( true ) )
+			if ( collider != null && collider.IsValid() ) collider.Enabled = false;
+		foreach ( Renderer renderer in GameObject.GetComponentsInChildren<Renderer>( true ) )
+			if ( renderer != null && renderer.IsValid() ) renderer.Enabled = false;
+		GameObject.Tags.Remove( AceCombatTags.Heat );
 		NotifyChanged( "missile-detonated" );
 	}
 }

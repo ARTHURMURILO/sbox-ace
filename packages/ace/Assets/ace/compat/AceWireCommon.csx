@@ -135,6 +135,7 @@ public static class AceWireActions
 		values.ShotsLeft = Math.Max( gun.AmmoCount, 0 );
 		double rpm = AceInfo.RoundsPerMinute( gun );
 		if ( rpm <= 0.0 && gun.FireIntervalSeconds > 0f ) rpm = 60.0 / gun.FireIntervalSeconds;
+		if ( gun.RofLimitRpm > 0.0 ) rpm = Math.Min( rpm, gun.RofLimitRpm );
 		values.FireRate = rpm;
 		AceRoundPreview preview = AceInfo.PreviewForGun( gun );
 		values.MuzzleWeight = preview != null && preview.Converted ? preview.ProjMassKg * 1000.0 : 0.0;
@@ -177,11 +178,17 @@ public static class AceWireActions
 			return false;
 		}
 
-		AceMissile missile = null;
-		string error = "";
-		bool launched = rack.TryLaunch( out missile, out error );
-		AceLog.Info( $"{source}: launched={launched} error='{error}' loadedLeft={rack.LoadedCount}" );
-		return launched;
+		int launched = rack.LaunchSalvo();
+		AceLog.Info( $"{source}: salvo launched={launched} queued={rack.SalvoRemaining} loadedLeft={rack.LoadedCount}" );
+		return launched > 0;
+	}
+
+	/// <summary>Deploy a decoy flare from the rack (host).</summary>
+	public static void DeployFlare( AceMissileRack rack, string source )
+	{
+		if ( rack == null || !rack.IsValid() ) return;
+		GameObject flare = rack.DeployFlare();
+		AceLog.Info( $"{source}: flare deployed={( flare != null )}" );
 	}
 
 	/// <summary>

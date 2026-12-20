@@ -42,6 +42,8 @@ public static class WmAceParts
 			p.AddInput( "Fire", WmWireType.Normal );
 			p.AddInput( "Reload", WmWireType.Normal );
 			p.AddInput( "Unload", WmWireType.Normal );
+			p.AddInput( "ROFLimit", WmWireType.Normal );
+			p.AddInput( "FuseTime", WmWireType.Normal );
 			p.AddOutput( "Ready", WmWireType.Normal );
 			p.AddOutput( "AmmoCount", WmWireType.Normal );
 			p.AddOutput( "ShotsLeft", WmWireType.Normal );
@@ -86,6 +88,8 @@ public static class WmAceParts
 		{
 			p.AddInput( "Fire", WmWireType.Normal );
 			p.AddInput( "Reload", WmWireType.Normal );
+			p.AddInput( "Target Position", WmWireType.Vector );
+			p.AddInput( "Deploy Flare", WmWireType.Normal );
 			p.AddOutput( "ReadyCount", WmWireType.Normal );
 			p.AddOutput( "LoadedType", WmWireType.String );
 			p.AddOutput( "Entity", WmWireType.Entity );

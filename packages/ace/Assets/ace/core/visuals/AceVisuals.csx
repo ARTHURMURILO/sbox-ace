@@ -28,6 +28,8 @@ public sealed class AceVisualBuild
 	public Vector3 ColliderCenter;
 	public Vector3 ColliderSize;
 	public string Error = "";
+	/// <summary>Yaw applied to the rendered model so its nose points along entity +X (see ResolveModelYawDegrees).</summary>
+	public float YawCorrection;
 }
 
 public static class AceVisuals
@@ -58,6 +60,26 @@ public static class AceVisuals
 	static readonly Dictionary<string, string> AssetPathFixups = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase )
 	{
 		{ "models/missiles/5v55.vmdl", "models/missiles/5V55.vmdl" },
+		{ "models/macc/9m38m1.vmdl", "models/macc/9M38M1.vmdl" },
+		{ "models/missiles/lmur_rack1x.vmdl", "models/missiles/lmur_Rack1x.vmdl" },
+		{ "models/missiles/lmur_rack2x.vmdl", "models/missiles/lmur_Rack2x.vmdl" },
+		{ "models/missiles/kornetrack2.vmdl", "models/missiles/KornetRack2.vmdl" },
+		{ "models/missiles/kornetrack4.vmdl", "models/missiles/KornetRack4.vmdl" },
+		{ "models/launcher/rw61.vmdl", "models/launcher/rw61.vmdl" },
+		// Torpedo launchers: upstream data uses lower-case "torpedolaunchers" and
+		// lower-case size prefixes; the packaged assets are mixed-case.
+		{ "models/golem/torpedolaunchers/375x1xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x1xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/375x2xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x2xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/375x3xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x3xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/375x4xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x4xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/375x5xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x5xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/375x6xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x6xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/1x1xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/1x1xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/1x2xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/1x2xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/1x3xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/1x3xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/1x4xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/1x4xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/1x5xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/1x5xTorpedoLauncher.vmdl" },
+		{ "models/golem/torpedolaunchers/1x6xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/1x6xTorpedoLauncher.vmdl" },
 	};
 
 	/// <summary>
@@ -69,6 +91,42 @@ public static class AceVisuals
 	{
 		{ "models/weapons/w_rocket_launcher.mdl", "models/launcher/rw61.mdl" },
 	};
+
+	/// <summary>
+	/// Per-model yaw corrections for models whose long axis ended up along model +Y
+	/// instead of Source +X when they were converted (the old flat/static pipeline
+	/// rotates raw Source space 90 degrees). Every Y-dominant missile/rack model is
+	/// nose -Y in engine space (Source idle pose rotates raw -Y to the rendered +X
+	/// nose; SPG-9 included: its narrow muzzle is the raw -Y end, the flared venturi
+	/// is raw +Y even though the Source "muzzle" attachment sits at +Y 40) and needs
+	/// +90 yaw to face entity forward. The two wide quad racks really are long across
+	/// Y (missiles side by side), so they stay unrotated.
+	/// </summary>
+	static readonly Dictionary<string, float> ModelYawFixups = new Dictionary<string, float>( StringComparer.OrdinalIgnoreCase )
+	{
+		{ "models/missiles/rack_quad.vmdl", 0f },
+		{ "models/missiles/9m31_rk4.vmdl", 0f },
+	};
+
+	/// <summary>
+	/// Yaw (degrees, about +Z) that turns a loaded model's nose toward entity +X.
+	/// The flat/static conversion route rotated many missile and rack models so
+	/// their long axis lies on model Y (nose -Y); rendering them on an entity whose
+	/// forward is +X made launchers and missiles point sideways and fly across
+	/// their own barrel. X-dominant models (every gun model, most new-route
+	/// missiles) are left alone.
+	/// </summary>
+	public static float ResolveModelYawDegrees( string assetPath, Model model )
+	{
+		if ( string.IsNullOrEmpty( assetPath ) || model == null || !model.IsValid() ) return 0f;
+		float fix;
+		if ( ModelYawFixups.TryGetValue( assetPath, out fix ) ) return fix;
+		Vector3 size = Vector3.Zero;
+		try { size = model.Bounds.Size; } catch { return 0f; }
+		if ( size.x <= 0.01f || size.y <= 0.01f || size.z <= 0.01f ) return 0f;
+		bool yDominant = size.y > size.x && size.y >= size.z;
+		return yDominant ? 90f : 0f;
+	}
 
 	/// <summary>ACE Source model path (`models/...mdl`) -> s&box asset path (`models/...vmdl`).</summary>
 	public static string ToAssetModelPath( string aceModelPath )
@@ -157,8 +215,12 @@ public static class AceVisuals
 		}
 	}
 
-	/// <summary>Builds a renderer + collider for the model on root; falls back to a scaled cube on failure.</summary>
-	static AceVisualBuild BuildModelOn( GameObject root, string aceModelSource, Vector3 fallbackSize, Vector3 fallbackCenter, bool preferSkinned )
+	/// <summary>
+	/// Builds a renderer + collider for the model on root; falls back to a scaled cube
+	/// on failure. allowYawCorrection enables the sideways-model fix for missile/rack
+	/// models; guns/crates have their own model orientation and never get yawed.
+	/// </summary>
+	static AceVisualBuild BuildModelOn( GameObject root, string aceModelSource, Vector3 fallbackSize, Vector3 fallbackCenter, bool preferSkinned, bool allowYawCorrection = false )
 	{
 		var build = new AceVisualBuild();
 		build.RequestedModel = aceModelSource ?? "";
@@ -172,11 +234,28 @@ public static class AceVisuals
 			try { bones = model.BoneCount; } catch { bones = 0; }
 			build.Bones = bones;
 			build.Skinned = preferSkinned && bones > 0;
+			float yaw = allowYawCorrection ? ResolveModelYawDegrees( assetPath, model ) : 0f;
+			build.YawCorrection = yaw;
+
+			// Sideways-converted models render on a child yawed so the nose faces
+			// entity +X; the collider stays on the root with rotated extents so
+			// spawning placement and separation keep treating root +Z as up.
+			GameObject renderRoot = root;
+			if ( MathF.Abs( yaw ) > 0.01f )
+			{
+				renderRoot = new GameObject( true, "model" );
+				renderRoot.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
+				renderRoot.NetworkMode = NetworkMode.Never;
+				renderRoot.Parent = root;
+				renderRoot.LocalPosition = Vector3.Zero;
+				renderRoot.LocalRotation = Rotation.FromYaw( yaw );
+				renderRoot.LocalScale = Vector3.One;
+			}
 
 			ModelRenderer renderer;
 			if ( build.Skinned )
 			{
-				SkinnedModelRenderer skinned = root.AddComponent<SkinnedModelRenderer>();
+				SkinnedModelRenderer skinned = renderRoot.AddComponent<SkinnedModelRenderer>();
 				if ( skinned != null )
 				{
 					skinned.UseAnimGraph = false;
@@ -186,7 +265,7 @@ public static class AceVisuals
 			}
 			else
 			{
-				renderer = root.AddComponent<ModelRenderer>();
+				renderer = renderRoot.AddComponent<ModelRenderer>();
 			}
 			if ( renderer != null )
 			{
@@ -224,14 +303,28 @@ public static class AceVisuals
 				center = fallbackCenter;
 			}
 
+			build.ColliderCenter = center;
+			build.ColliderSize = size;
 			BoxCollider collider = root.AddComponent<BoxCollider>();
 			if ( collider != null )
 			{
-				collider.Center = center;
-				collider.Scale = size;
+				Vector3 colliderCenter = center;
+				Vector3 colliderSize = size;
+				if ( MathF.Abs( yaw - 90f ) < 1f )
+				{
+					colliderCenter = new Vector3( -center.y, center.x, center.z );
+					colliderSize = new Vector3( size.y, size.x, size.z );
+				}
+				else if ( MathF.Abs( yaw + 90f ) < 1f )
+				{
+					colliderCenter = new Vector3( center.y, -center.x, center.z );
+					colliderSize = new Vector3( size.y, size.x, size.z );
+				}
+				collider.Center = colliderCenter;
+				collider.Scale = colliderSize;
+				build.ColliderCenter = colliderCenter;
+				build.ColliderSize = colliderSize;
 			}
-			build.ColliderCenter = center;
-			build.ColliderSize = size;
 			return build;
 		}
 
@@ -304,7 +397,7 @@ public static class AceVisuals
 		float dia = spec != null ? Math.Max( (float)spec.ModelDiameterCm, 5f ) : 10f;
 		Vector3 fallbackSize = new Vector3( len, dia, dia );
 		Vector3 fallbackCenter = new Vector3( len * 0.5f, 0f, dia * 0.5f );
-		return BuildModelOn( root, spec != null ? spec.Model : "", fallbackSize, fallbackCenter, true );
+		return BuildModelOn( root, spec != null ? spec.Model : "", fallbackSize, fallbackCenter, true, true );
 	}
 
 	/// <summary>
@@ -330,7 +423,7 @@ public static class AceVisuals
 		float len = spec != null ? Math.Max( (float)spec.LengthCm, 20f ) : 80f;
 		float dia = spec != null ? Math.Max( (float)spec.ModelDiameterCm, 5f ) : 20f;
 		Vector3 fallbackSize = new Vector3( len, dia * 2f, dia );
-		return BuildModelOn( root, chosen, fallbackSize, Vector3.Zero, false );
+		return BuildModelOn( root, chosen, fallbackSize, Vector3.Zero, false, true );
 	}
 
 	/// <summary>

@@ -13,6 +13,7 @@ public sealed class WmMissileRack : Component
 
 	bool _lastFire;
 	bool _lastReload;
+	bool _lastFlare;
 
 	/// <summary>Missiles loaded by a Reload pulse (companion-side capacity model).</summary>
 	[Property, Title( "Tube count (reload loadout)" )]
@@ -71,6 +72,19 @@ public sealed class WmMissileRack : Component
 			bool on = part.InNum( "Reload" ) > 0.0;
 			if ( on && !_lastReload ) AceWireActions.ReloadRack( rack, TubeCount, "WmMissileRack" );
 			_lastReload = on;
+		}
+		else if ( name == "Deploy Flare" )
+		{
+			bool on = part.InNum( "Deploy Flare" ) > 0.0;
+			if ( on && !_lastFlare ) AceWireActions.DeployFlare( rack, "WmMissileRack" );
+			_lastFlare = on;
+		}
+		else if ( name == "Target Position" )
+		{
+			Vector3 target = part.InVec( "Target Position" );
+			bool valid = target.LengthSquared > 0.0001f; // ACE treats Vector() as no target
+			rack.HasTargetPos = valid;
+			if ( valid ) rack.TargetPosInches = target;
 		}
 
 		PushState( part );

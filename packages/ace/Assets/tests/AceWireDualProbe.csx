@@ -41,6 +41,8 @@ public sealed class AceWireDualProbe : Component
 	readonly List<string> _failures = new List<string>();
 	TimeSince _since = 0f;
 	int _phase = -1;
+	int _pendingAtFuse;
+	Rotation _fuseRotation;
 	double _healthBefore;
 	int _ammoBefore;
 	double _pastedHealthBefore;
@@ -100,7 +102,9 @@ public sealed class AceWireDualProbe : Component
 			_since = 0f;
 			VerifyReloadUnload();
 			VerifyVisualsRestored();
+			CheckRofLimit();
 			DenyChecks();
+			SetupFuseShot();
 			_phase = 3;
 			return;
 		}
@@ -108,6 +112,7 @@ public sealed class AceWireDualProbe : Component
 		{
 			if ( _since < 0.3f ) return;
 			_since = 0f;
+			CheckFuseShot();
 			AceServerConfig.Current.GunFireEnabled = true;
 			_phase = 4;
 			RunCaptureAsync();
@@ -213,7 +218,7 @@ public sealed class AceWireDualProbe : Component
 		if ( _gunPart != null )
 		{
 			Check( _gunPart.PartKind == WmAceParts.GunKind, $"gun part kind '{_gunPart.PartKind}', expected '{WmAceParts.GunKind}'" );
-			Check( _gunPart.Inputs.Count == 3, $"gun part inputs {_gunPart.Inputs.Count}, expected 3" );
+			Check( _gunPart.Inputs.Count == 5, $"gun part inputs {_gunPart.Inputs.Count}, expected 5" );
 			Check( _gunPart.Outputs.Count == 10, $"gun part outputs {_gunPart.Outputs.Count}, expected 10" );
 			Check( _gunPart.GetInput( "Fire" ) != null, "gun part has no Fire input" );
 			Check( _gunPart.GetOutput( "Ready" ) != null, "gun part has no Ready output" );
@@ -296,6 +301,66 @@ public sealed class AceWireDualProbe : Component
 		Check( gunId != null && ( gunId.Value as string ) == "100mmC", "GunId output mismatch: " + ( gunId == null ? "missing" : gunId.Value as string ) );
 		var entity = _gunPart.GetOutput( "Entity" );
 		Check( entity != null && entity.Value is GameObject, "Entity output missing or not a GameObject" );
+	}
+
+	/// <summary>
+	/// Fires one shell at the sky with a short FuseTime: it must self-detonate instead of
+	/// flying its full range, so the pending list clears within the phase delay.
+	/// </summary>
+	void SetupFuseShot()
+	{
+		if ( _gun == null || _wireboxAdapter == null || _srcPart == null || _gunPart == null ) return;
+		// DenyChecks left gunfire disabled; the fuse shot needs it back on.
+		AceServerConfig.Current.GunFireEnabled = true;
+		// Visible flight creates the pending shell the fuse acts on; aim up so it
+		// would otherwise fly its whole range.
+		_gun.FlightMode = true;
+		_gun.ProjectileTravel = true;
+		_fuseRotation = _gun.WorldRotation;
+		_gun.WorldRotation = Rotation.FromPitch( -90f );
+		_wireboxAdapter.SetInputNumber( "FuseTime", 0.05 );
+		_wireboxAdapter.WireOnInput( "FuseTime" );
+		_gunPart.UnlinkInput( "Reload", true );
+		string error = _gunPart.LinkInput( "Fire", _srcPart, "Out", Vector3.Zero, Vector3.Zero, Color.White, 1f );
+		Check( error == null, "re-link Fire for the fuse shot failed: " + error );
+		_srcPart.SetOutput( "Out", 1d );
+		_srcPart.SetOutput( "Out", 0d );
+		_pendingAtFuse = _gun.PendingShotCount;
+		AceLog.Info( $"AceWireDualProbe: fuse shot pending={_pendingAtFuse} fuse={_gun.FuseTimeSeconds:0.##}" );
+	}
+
+	void CheckFuseShot()
+	{
+		if ( _gun == null || _wireboxAdapter == null ) return;
+		Check( _pendingAtFuse > 0, "fuse shot should be in flight right after firing" );
+		Check( _gun.PendingShotCount == 0, $"fuse should clear the pending shell (pending={_gun.PendingShotCount})" );
+		_wireboxAdapter.SetInputNumber( "FuseTime", 0.0 );
+		_wireboxAdapter.WireOnInput( "FuseTime" );
+		if ( _gun != null )
+		{
+			_gun.FlightMode = false;
+			_gun.ProjectileTravel = false;
+			_gun.WorldRotation = _fuseRotation;
+		}
+	}
+
+	void CheckRofLimit()
+	{
+		if ( _wireboxAdapter != null && _gun != null )
+		{
+			_wireboxAdapter.SetInputNumber( "ROFLimit", 120.0 );
+			_wireboxAdapter.WireOnInput( "ROFLimit" );
+			Check( Math.Abs( _gun.RofLimitRpm - 120.0 ) < 0.001, "Wirebox ROFLimit did not reach the gun" );
+			double limited = 60.0 / 120.0;
+			double expected = Math.Max( _gun.FireIntervalSeconds, (float)limited );
+			Check( Math.Abs( _gun.EffectiveFireIntervalSeconds() - expected ) < 0.001, "ROFLimit should cap the fire interval" );
+		}
+		if ( _gunPart != null && _gun != null )
+		{
+			_gunPart.TriggerInputExternal( "ROFLimit", 60.0 );
+			Check( Math.Abs( _gun.RofLimitRpm - 60.0 ) < 0.001, "Wiremod Port ROFLimit did not reach the gun" );
+		}
+		if ( _gun != null ) _gun.RofLimitRpm = 0.0;
 	}
 
 	static double OutputNumber( WmWirePart part, string name )

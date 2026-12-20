@@ -8,9 +8,10 @@
 //
 // ACE semantics enforced here:
 //  - Guns spawn without an ammo selection; a linked ammo crate feeds them.
-//  - Missiles select a RACK (the missile's preferred rack from the rack table);
-//    no warhead or loaded-count choice at spawn; ammo/guidance/fuse live on the
-//    ammo crate (Crate Config).
+//  - Missiles select a RACK from a dropdown of every rack the missile may ride
+//    (preferred rack first, then its whitelist); the chosen rack decides the
+//    spawned prop's model, capacity and weight. No warhead or loaded-count choice
+//    at spawn; ammo/guidance/fuse live on the ammo crate (Crate Config).
 //  - Ammo selects a round for Crate Config: procedural X:Y:Z dimensions,
 //    configured gun/missile (filtered by round compatibility), guidance/fuse
 //    for missile ammo, and loadout sliders. Capacity follows ACE geometry.
@@ -272,8 +273,45 @@ public sealed class AceArmorySheet : Panel
 
 		ClampLoadoutToWeapon();
 
+		// A fresh filler round (HE/APHE/HEAT/HESH/HP) started at filler 0, which makes
+		// HE explode for nothing and HEAT fire an empty shaped charge. Prefill the
+		// maximum filler the geometry allows when the slider is still empty; the user
+		// can drag it down afterwards.
+		if ( AceLoadoutRules.IsFillerRound( _tool.RoundType ) && _tool.FillerVolume <= 0.001f )
+		{
+			double maxFiller = MaxFillerVolumeFor( _tool.CrateWeaponId, _tool.RoundType, _tool.CurrentLoadout() );
+			if ( maxFiller > 0.001 ) _tool.FillerVolume = (float)maxFiller;
+		}
+
 		AceMissileSpec missile = CratesConfiguredMissile();
 		if ( missile != null ) EnsureMissileAmmoConfig( missile );
+		EnsureCrateFitsRound();
+	}
+
+	/// <summary>
+	/// A fresh crate (10x10x10 in) cannot hold most rounds, so ACE's geometry formula
+	/// returned capacity 0: the crate spawned empty and a linked launcher could never
+	/// load. When the current dimensions cannot fit even one round, grow them to fit
+	/// one (the user can still shrink them afterwards; 0 capacity is ACE behaviour).
+	/// </summary>
+	void EnsureCrateFitsRound()
+	{
+		if ( _tool == null ) return;
+		if ( string.IsNullOrEmpty( _tool.CrateWeaponId ) || string.IsNullOrEmpty( _tool.RoundType ) || _tool.RoundType == "Refill" ) return;
+		AceCratePreview preview = AceInfo.PreviewCrateScalable(
+			_tool.CrateLengthIn, _tool.CrateWidthIn, _tool.CrateHeightIn,
+			_tool.CrateWeaponId, _tool.RoundType, _tool.CurrentLoadout().ToInput() );
+		if ( preview == null || !preview.Valid || preview.Capacity > 0 ) return;
+		AceDamageGunDefinition def = AceInfo.DefinitionForWeapon( _tool.CrateWeaponId );
+		AceDamageRoundData round = AceInfo.ConvertRound( _tool.CrateWeaponId, _tool.RoundType, _tool.CurrentLoadout().ToInput() );
+		if ( def == null || round == null ) return;
+		float needLength = (float)Math.Ceiling( ( round.PropLength + round.ProjLength ) / AceDamageConstants.AmmoLengthMul / 2.54 + 0.01 );
+		float needWidth = (float)Math.Ceiling( def.CaliberCm / AceDamageConstants.AmmoWidthMul / 2.54 + 0.01 );
+		if ( needLength > 250f || needWidth > 250f || needLength <= 0f || needWidth <= 0f ) return;
+		_tool.CrateLengthIn = Math.Clamp( Math.Max( _tool.CrateLengthIn, needLength ), 5f, 250f );
+		_tool.CrateWidthIn = Math.Clamp( Math.Max( _tool.CrateWidthIn, needWidth ), 5f, 250f );
+		_tool.CrateHeightIn = Math.Clamp( Math.Max( _tool.CrateHeightIn, needWidth ), 5f, 250f );
+		AceLog.Info( $"AceArmory: crate too small for {_tool.RoundType} ({_tool.CrateWeaponId}); auto-sized to {_tool.CrateLengthIn:0.#}x{_tool.CrateWidthIn:0.#}x{_tool.CrateHeightIn:0.#}in" );
 	}
 
 	/// <summary>Keeps propellant+projectile within the configured weapon's max shell length (ACE couples them).</summary>
@@ -390,6 +428,7 @@ public sealed class AceArmorySheet : Panel
 				_kind = "missile";
 				_missileId = spec.Id;
 				_tool.MissileId = spec.Id;
+				EnsureSelectedRack( spec );
 				return;
 			}
 		}
@@ -476,10 +515,34 @@ public sealed class AceArmorySheet : Panel
 		_missileId = spec.Id;
 		_tool.SpawnKind = 3;
 		_tool.MissileId = spec.Id;
+		_tool.RackId = "";
+		EnsureSelectedRack( spec );
 		OpenSelectionPath();
-		AceLog.Info( $"AceArmory: selected missile '{spec.Id}' ({spec.Name}) rack={spec.DefaultRack}" );
+		AceLog.Info( $"AceArmory: selected missile '{spec.Id}' ({spec.Name}) rack={_tool.RackId}" );
 		RebuildTree( false );
 		RebuildDetails();
+	}
+
+	/// <summary>Keeps _tool.RackId on a rack the selected missile may actually ride.</summary>
+	void EnsureSelectedRack( AceMissileSpec spec )
+	{
+		if ( spec == null || _tool == null ) return;
+		List<string> racks = AceWeaponCatalog.RackIdsForMissile( spec );
+		if ( racks.Count == 0 ) { _tool.RackId = ""; return; }
+		if ( string.IsNullOrEmpty( _tool.RackId ) || !racks.Contains( _tool.RackId ) )
+			_tool.RackId = string.IsNullOrEmpty( spec.DefaultRack ) ? racks[0] : spec.DefaultRack;
+	}
+
+	void ChangeRack( string rackId )
+	{
+		if ( _tool == null ) return;
+		AceMissileSpec spec = AceMissileDatabase.Find( _missileId );
+		if ( spec == null ) return;
+		List<string> racks = AceWeaponCatalog.RackIdsForMissile( spec );
+		if ( string.IsNullOrEmpty( rackId ) || !racks.Contains( rackId ) ) return;
+		_tool.RackId = rackId;
+		AceLog.Info( $"AceArmory: missile '{spec.Id}' rack = '{rackId}' ({AceWeaponCatalog.RackOptionTitle( rackId )})" );
+		RebuildDetailsKeepScroll();
 	}
 
 	void SelectRound( string roundType )
@@ -523,6 +586,7 @@ public sealed class AceArmorySheet : Panel
 		RescaleFiller( oldMaxFiller );
 		AceMissileSpec missile = CratesConfiguredMissile();
 		if ( missile != null ) EnsureMissileAmmoConfig( missile );
+		EnsureCrateFitsRound();
 		AceLog.Info( $"AceArmory: crate weapon = '{weaponId}' ({AceWeaponCatalog.CategoryOf( weaponId )} {AceWeaponCatalog.FormatCaliber( AceWeaponCatalog.CaliberCmOf( weaponId ) )}) round={_tool.RoundType}" );
 		RebuildDetailsKeepScroll();
 	}
@@ -540,6 +604,7 @@ public sealed class AceArmorySheet : Panel
 		ClampLoadoutToWeapon();
 		AceMissileSpec missile = CratesConfiguredMissile();
 		if ( missile != null ) EnsureMissileAmmoConfig( missile );
+		EnsureCrateFitsRound();
 		AceLog.Info( $"AceArmory: crate category = '{categoryId}' -> weapon '{choice.Id}' ({AceWeaponCatalog.FormatCaliber( choice.CaliberCm )}) round={_tool.RoundType}" );
 		RebuildDetailsKeepScroll();
 	}
@@ -1002,11 +1067,25 @@ public sealed class AceArmorySheet : Panel
 		AddStatRow( stats, "Armour", spec.ArmourMm.ToString( "0.#" ) + " mm" );
 		AddStatRow( stats, "Fuse time", spec.FuseTimeS.ToString( "0.#" ) + " s" );
 
-		Panel rackBlock = _detailPane.AddChild<Panel>( "detail-block" );
-		AddLabel( rackBlock, "mini-label", "Rack" );
-		Panel rackStats = rackBlock.AddChild<Panel>( "stats" );
-		AddStatRow( rackStats, "Rack", rack != null ? rack.Name + " (" + rack.Id + ")" : ( string.IsNullOrEmpty( spec.DefaultRack ) ? "—" : spec.DefaultRack ) );
-		AddStatRow( rackStats, "Capacity", ( rack != null ? rack.MagSize : 1 ) + ( rack != null && rack.MagSize == 1 ? " missile" : " missiles" ) );
+		// Rack picker: a missile can ride several ACE racks; the chosen rack decides
+		// the spawned prop (model, capacity, weight) and the RackId the rack uses.
+		EnsureSelectedRack( spec );
+		List<string> rackIds = AceWeaponCatalog.RackIdsForMissile( spec );
+		if ( rackIds.Count > 0 )
+		{
+			var rackTitles = new List<string>();
+			for ( int i = 0; i < rackIds.Count; i++ ) rackTitles.Add( AceWeaponCatalog.RackOptionTitle( rackIds[i] ) );
+			AddDropdown( _detailPane, "Rack", rackIds, rackTitles, _tool != null ? _tool.RackId : spec.DefaultRack, ChangeRack );
+			string chosenRack = _tool != null ? _tool.RackId : spec.DefaultRack;
+			AceRackDef selectedRack = AceRackDatabase.Find( chosenRack );
+			if ( selectedRack != null )
+			{
+				Panel rackStats = _detailPane.AddChild<Panel>( "stats" );
+				AddStatRow( rackStats, "Capacity", Math.Max( selectedRack.MagSize, 1 ) + ( selectedRack.MagSize == 1 ? " missile" : " missiles" ) );
+				AddStatRow( rackStats, "Rack mass", AceInfo.FormatMass( selectedRack.WeightKg ) );
+				if ( !string.IsNullOrEmpty( selectedRack.Desc ) ) AddLabel( _detailPane, "detail-note", selectedRack.Desc );
+			}
+		}
 
 		AddLabel( _detailPane, "detail-note", "Spawns empty. Link a crate to load; configure ammo in Crate Config." );
 	}

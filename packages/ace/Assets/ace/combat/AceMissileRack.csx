@@ -1,10 +1,10 @@
-// Runtime ACE missile rack stub (Damage-owned, task-33), ported in spirit from
+// Runtime ACE missile rack (Damage-owned, task-33; targeting/salvo/flare slice
+// ported from the experimental branch), ported in spirit from
 // lua/acf/shared/missiles/rack.lua + the gun ammo-link validation in
-// lua/entities/acf_gun/init.lua. V1 slice: validated launch API only — explicit
-// LinkedStore (AceAmmoCrate) with the same rules as AceGun (Refill refused,
-// configured gun/round match, link range), LoadedCount consumption, and spawn of
-// a configured AceMissile. Rack mountpoint tables/multi-launch sequencing are
-// future work (LoadedCount is the slice's capacity model).
+// lua/entities/acf_gun/init.lua. Validates its ammo link (Refill refused,
+// configured gun/round match, link range), exposes a target position and salvo
+// sequencing for multi-tube pods, deploys decoy flares, consumes LoadedCount,
+// and spawns a configured AceMissile with the crate's guidance and fuse names.
 using System;
 
 /// <summary>Missile rack: validates its ammo link, then launches configured AceMissiles.</summary>
@@ -74,6 +74,10 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Attach guidance (IR stub)" )]
 	public bool AttachGuidance { get; set; }
 
+	/// <summary>Guidance name last adopted from a linked crate; kept so loading then unlinking preserves it.</summary>
+	[Property, Title( "Adopted guidance" )]
+	public string GuidanceName { get; set; } = "";
+
 	[Property, Title( "Guidance view cone (deg)" )]
 	public float GuidanceViewConeDeg { get; set; } = 70f;
 
@@ -87,7 +91,28 @@ public sealed class AceMissileRack : AceEntity
 	public bool GuidanceHasIRCCM { get; set; }
 
 	[Property, Title( "Guidance use live seeker" )]
-	public bool GuidanceUseLiveSeeker { get; set; }
+	public bool GuidanceUseLiveSeeker { get; set; } = true;
+
+	/// <summary>Command/target position in Source inches (SACLOS/Command guidance, Altitude/Overshoot fuses).</summary>
+	[Property, Title( "Target position (in)" )]
+	public Vector3 TargetPosInches { get; set; }
+
+	[Property, Title( "Has target position" )]
+	public bool HasTargetPos { get; set; }
+
+	[Property, Title( "Salvo size" )]
+	public int SalvoSize { get; set; } = 1;
+
+	[Property, Title( "Salvo interval (s)" )]
+	public float SalvoIntervalSeconds { get; set; } = 0.25f;
+
+	/// <summary>Missiles launched by the current salvo (multi-launch sequencing on pods).</summary>
+	public int SalvoLaunched { get; set; }
+
+	/// <summary>Missiles still queued in the current salvo.</summary>
+	public int SalvoRemaining { get; set; }
+
+	double _nextSalvoTime;
 
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
@@ -101,10 +126,11 @@ public sealed class AceMissileRack : AceEntity
 	}
 
 	/// <summary>
-	/// True when this rack id may carry the missile. The menu spawns the missile's
-	/// preferred rack (spec.DefaultRack); 5V55's upstream preferred rack ("1xRK") is absent
-	/// from its own whitelist, so the default is always accepted. Empty RackId (legacy
-	/// probes/manual racks) skips the whitelist.
+	/// True when this rack id may carry the missile. The ACE Menu rack picker offers
+	/// the missile's preferred rack (spec.DefaultRack) plus its whitelist; 5V55's
+	/// upstream preferred rack ("1xRK") is absent from its own whitelist, so the
+	/// default is always accepted. Empty RackId (legacy probes/manual racks) skips
+	/// the whitelist.
 	/// </summary>
 	public bool RackAcceptsMissile( AceMissileSpec spec )
 	{
@@ -178,6 +204,8 @@ public sealed class AceMissileRack : AceEntity
 	{
 		if ( store == null ) return;
 		if ( !string.IsNullOrEmpty( store.RoundType ) ) WarheadRoundType = store.RoundType;
+		if ( !string.IsNullOrEmpty( store.GuidanceName ) ) GuidanceName = store.GuidanceName;
+		if ( !string.IsNullOrEmpty( store.FuseName ) ) FuseMode = ResolveFuseMode( store.FuseName );
 		if ( store.LoadoutConfigured )
 		{
 			WarheadPropLengthCm = store.PropLengthCm;
@@ -194,13 +222,114 @@ public sealed class AceMissileRack : AceEntity
 	static bool GuidanceSupported( string name )
 	{
 		if ( string.IsNullOrEmpty( name ) ) return false;
-		return name == "Infrared" || name == "TopAttackIR";
+		// Guide to a point: SACLOS, Command (Wire/GPS). Point at the launcher target position.
+		// Radar-homing: Radar (live radar seeker), Semiactive (tracking radar lock / radar fallback).
+		// Line-of-sight: Beam_Riding (follow the launcher forward line).
+		// Heat homing: Infrared, Antimissile (live IR seeker; missiles carry the heat tag).
+		return name == "Infrared" || name == "TopAttackIR" || name == "SACLOS" || name == "Command"
+			|| name == "Wire" || name == "GPS" || name == "Antimissile"
+			|| name == "Radar" || name == "Semiactive" || name == "Beam_Riding" || name == "BeamRiding";
+	}
+
+	/// <summary>Maps an ACE guidance name to the AceGuidance seeker type that implements it.</summary>
+	static string ResolveSeekerType( string name )
+	{
+		if ( name == "SACLOS" ) return "SACLOS";
+		if ( name == "Command" || name == "Wire" || name == "GPS" ) return "Command";
+		if ( name == "Radar" ) return "Radar";
+		if ( name == "Semiactive" ) return "Semiactive";
+		if ( name == "Beam_Riding" || name == "BeamRiding" ) return "BeamRiding";
+		// Infrared, TopAttackIR and Antimissile all use the IR seeker (live).
+		return "Infrared";
 	}
 
 	static string ResolveFuseMode( string name )
 	{
-		if ( name == "Timed" || name == "Radio" || name == "Optical" ) return name;
+		if ( name == "Timed" || name == "Radio" || name == "Optical" || name == "Overshoot" || name == "Altitude" || name == "Plunging" ) return name;
 		return "Contact";
+	}
+
+	/// <summary>
+	/// Host-only: starts a salvo of up to SalvoSize missiles, spaced by SalvoIntervalSeconds
+	/// (multi-tube pods). The first missile launches immediately. Returns 1 when it fired,
+	/// 0 when the salvo was refused or is already running.
+	/// </summary>
+	public int LaunchSalvo()
+	{
+		if ( !Networking.IsHost ) return 0;
+		if ( SalvoRemaining > 0 ) return 0;
+
+		SalvoRemaining = Math.Clamp( SalvoSize, 1, Math.Max( LoadedCount, 1 ) );
+		SalvoLaunched = 0;
+		return LaunchNextInSalvo();
+	}
+
+	int LaunchNextInSalvo()
+	{
+		if ( SalvoRemaining <= 0 ) return 0;
+
+		AceMissile missile;
+		string error = "";
+		bool launched = TryLaunch( out missile, out error );
+		SalvoRemaining--;
+		_nextSalvoTime = Time.NowDouble + Math.Max( SalvoIntervalSeconds, 0.0 );
+		if ( !launched ) AceLog.Warning( $"AceMissileRack '{MissileId}': salvo launch failed: {error}" );
+		else SalvoLaunched++;
+		return launched ? 1 : 0;
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( !Networking.IsHost ) return;
+		if ( SalvoRemaining <= 0 ) return;
+		if ( Time.NowDouble < _nextSalvoTime ) return;
+		LaunchNextInSalvo();
+	}
+
+	/// <summary>
+	/// Host-only: pops a decoy flare beside the rack (IR countermeasure). Returns the
+	/// spawned flare object, or null when it could not be created.
+	/// </summary>
+	public GameObject DeployFlare()
+	{
+		if ( !Networking.IsHost ) return null;
+
+		GameObject go = Scene.CreateObject( true );
+		if ( go == null ) return null;
+
+		go.Name = "ACE_Flare";
+		go.WorldPosition = GameObject.WorldPosition + GameObject.WorldRotation.Forward * 20f + Vector3.Up * 10f;
+		go.NetworkMode = NetworkMode.Object;
+
+		var collider = go.AddComponent<BoxCollider>();
+		if ( collider != null ) collider.Scale = new Vector3( 10f, 10f, 10f );
+
+		var body = go.AddComponent<Rigidbody>();
+		if ( body != null )
+		{
+			body.MassOverride = 2f;
+			body.Gravity = false;
+			if ( body.PhysicsBody != null )
+				body.PhysicsBody.Velocity = -GameObject.WorldRotation.Forward * 300f + Vector3.Up * 200f;
+		}
+
+		if ( go.AddComponent<AceFlare>() == null )
+		{
+			go.Destroy();
+			return null;
+		}
+
+		try
+		{
+			go.NetworkSpawn( true, null );
+		}
+		catch ( Exception e )
+		{
+			AceLog.Warning( $"AceMissileRack '{MissileId}': flare network spawn failed ({e.Message}); keeping host-side." );
+		}
+
+		AceLog.Info( $"AceMissileRack '{MissileId}': deployed a decoy flare." );
+		return go;
 	}
 
 	/// <summary>
@@ -282,11 +411,18 @@ public sealed class AceMissileRack : AceEntity
 		// Crate Config (round type, loadout, guidance, fuse).
 		string roundType = WarheadRoundType;
 		bool attachGuidance = AttachGuidance;
+		string guidanceName = attachGuidance ? "Infrared" : "";
 		string fuseMode = FuseMode;
+		if ( !string.IsNullOrEmpty( GuidanceName ) && GuidanceName != "Dumb" )
+		{
+			attachGuidance = GuidanceSupported( GuidanceName );
+			guidanceName = GuidanceName;
+		}
 		if ( store != null && store.LoadoutConfigured )
 		{
 			if ( !string.IsNullOrEmpty( store.RoundType ) ) roundType = store.RoundType;
-			attachGuidance = GuidanceSupported( store.GuidanceName );
+			guidanceName = store.GuidanceName ?? "";
+			attachGuidance = GuidanceSupported( guidanceName );
 			if ( !string.IsNullOrEmpty( store.GuidanceName ) && store.GuidanceName != "Dumb" && !attachGuidance )
 				AceLog.Warning( $"AceMissileRack '{MissileId}': guidance '{store.GuidanceName}' is not ported; launching unguided." );
 			fuseMode = ResolveFuseMode( store.FuseName );
@@ -323,6 +459,8 @@ public sealed class AceMissileRack : AceEntity
 		missile.FusePrimerSeconds = FusePrimerSeconds;
 		missile.FuseTimerSeconds = FuseTimerSeconds;
 		missile.ProximityDistanceInches = ProximityDistanceInches;
+		missile.TargetPosInches = TargetPosInches;
+		missile.HasTargetPos = HasTargetPos;
 		// DebugDraw stays off by default (opt-in per missile); the missile model is the visual.
 
 		if ( attachGuidance )
@@ -330,12 +468,17 @@ public sealed class AceMissileRack : AceEntity
 			AceGuidance guidance = go.AddComponent<AceGuidance>();
 			if ( guidance != null )
 			{
-				guidance.SeekerType = "Infrared";
+				string seekerType = ResolveSeekerType( guidanceName );
+				guidance.SeekerType = seekerType;
 				guidance.ViewConeDeg = GuidanceViewConeDeg;
 				guidance.SeekConeDeg = GuidanceSeekConeDeg;
 				guidance.HeatAboveAmbient = GuidanceHeatAboveAmbient;
 				guidance.HasIRCCM = GuidanceHasIRCCM;
-				guidance.UseLiveSeeker = GuidanceUseLiveSeeker;
+				// Live seeker: IR/TopAttackIR use it when the rack opts in (default on);
+				// Antimissile always uses the live seeker (in-flight missiles are hot).
+				// Radar/semiactive/beam/command paths are independent of this flag.
+				guidance.UseLiveSeeker = GuidanceUseLiveSeeker || guidanceName == "Antimissile";
+				AceLog.Info( $"AceMissileRack '{MissileId}': guidance {guidance.SeekerType} attached (requested '{guidanceName}', live={guidance.UseLiveSeeker})." );
 			}
 		}
 
@@ -348,7 +491,7 @@ public sealed class AceMissileRack : AceEntity
 
 		LoadedCount--;
 		NotifyChanged( "missile-launched" );
-		AceLog.Info( $"AceMissileRack '{MissileId}': launched round={roundType} fuse={fuseMode} ({LoadedCount} left on rack)." );
+		AceLog.Info( $"AceMissileRack '{MissileId}': launched round={roundType} fuse={fuseMode} guidance={( attachGuidance ? ResolveSeekerType( guidanceName ) : "Dumb" )} ({LoadedCount} left on rack)." );
 		return true;
 	}
 }

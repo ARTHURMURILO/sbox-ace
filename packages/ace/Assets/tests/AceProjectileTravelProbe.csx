@@ -96,6 +96,9 @@ public sealed class AceProjectileTravelProbe : Component
 		_gun = _gunRoot.GetComponent<AceGun>();
 		if ( _gun == null || data == null ) { ProbeFail( "traceless test gun has no AceGun" ); return; }
 		AceCombatTool.ApplyGunFeel( _gun, data, false, true );
+		// This probe covers the analytic visible-flight path (impact resolved on
+		// arrival from the muzzle); physical shells have their own probes.
+		_gun.PhysicalShells = false;
 		_gun.VisualFxEnabled = false; // no audio/prefab noise; the shell visual is still spawned by AceGun
 		_gun.HeatEnabled = false;
 		_gun.FireIntervalSeconds = 0f;
@@ -208,6 +211,7 @@ public sealed class AceProjectileTravelProbe : Component
 		AceGunData data = AceGunDatabase.Get( "100mmC" );
 		if ( tracerGun == null || data == null || crate == null ) { ProbeFail( "tracer setup incomplete" ); _phase = 6; return; }
 		AceCombatTool.ApplyGunFeel( tracerGun, data, false, true );
+		tracerGun.PhysicalShells = false;
 		tracerGun.VisualFxEnabled = false;
 		tracerGun.HeatEnabled = false;
 		tracerGun.FireIntervalSeconds = 0f;

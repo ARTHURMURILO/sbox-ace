@@ -34,6 +34,7 @@ public static class Program
 		Run("ammo_capacity", () => TestAmmoCapacity(root));
 		Run("missile_flight", () => TestMissileFlight(root));
 		Run("missile_fuse", () => TestMissileFuse(root));
+		Run("missile_fuse_modes", () => TestMissileFuseModes());
 		Run("guidance_seeker", () => TestGuidanceSeeker(root));
 		Run("guidance_steering", () => TestGuidanceSteering(root));
 		Run("explosive_masses", () => TestExplosiveMasses(root));
@@ -123,6 +124,16 @@ public static class Program
 	static bool B(JsonElement element, string name)
 	{
 		return element.GetProperty(name).GetBoolean();
+	}
+
+	static double NOpt(JsonElement element, string name, double fallback)
+	{
+		return element.TryGetProperty(name, out JsonElement value) ? value.GetDouble() : fallback;
+	}
+
+	static bool BOpt(JsonElement element, string name, bool fallback)
+	{
+		return element.TryGetProperty(name, out JsonElement value) ? value.GetBoolean() : fallback;
 	}
 
 	static double[] A(JsonElement element)
@@ -841,10 +852,49 @@ public static class Program
 			if (radioDist < 0.0) radioDist = double.MaxValue;
 
 			Check(fuse.IsArmed(N(input, "t")) == B(expected, "armed"), id + ".armed mismatch");
-			bool detonate = fuse.ShouldDetonate(N(input, "t"), B(input, "impact"), radioDist, B(input, "optical_hit"));
+			bool detonate = fuse.ShouldDetonate(N(input, "t"), B(input, "impact"), radioDist, B(input, "optical_hit"),
+				BOpt(input, "has_target", false), NOpt(input, "target_distance_in", 0.0),
+				NOpt(input, "missile_z", 0.0), NOpt(input, "target_z", 0.0), BOpt(input, "ground_below", false));
 			Check(detonate == B(expected, "detonate"), id + ".detonate expected " + B(expected, "detonate") + " got " + detonate);
 		}
 		Check(count > 0, "missile_fuse_cases.json has no cases");
+	}
+
+	/// <summary>Overshoot, Altitude and Plunging need several calls of state, so they are not fixture cases.</summary>
+	static void TestMissileFuseModes()
+	{
+		var fuse = new AceMissileFuse { Mode = "Overshoot", PrimerSeconds = 0.0, DistanceInches = 2000.0 };
+		Check(!fuse.ShouldDetonate(1.0, false, double.MaxValue, false, true, 3000.0, 0.0, 0.0, false), "overshoot far must not detonate");
+		Check(!fuse.ShouldDetonate(1.1, false, double.MaxValue, false, true, 1500.0, 0.0, 0.0, false), "overshoot inside range must arm, not detonate");
+		Check(fuse.OvershootArmed, "overshoot must arm under distance");
+		Check(!fuse.ShouldDetonate(1.2, false, double.MaxValue, false, true, 1000.0, 0.0, 0.0, false), "overshoot closing must not detonate");
+		Check(fuse.ShouldDetonate(1.3, false, double.MaxValue, false, true, 1200.0, 0.0, 0.0, false), "overshoot must detonate when range grows");
+
+		var lost = new AceMissileFuse { Mode = "Overshoot", PrimerSeconds = 0.0, DistanceInches = 2000.0 };
+		lost.ShouldDetonate(1.0, false, double.MaxValue, false, true, 1000.0, 0.0, 0.0, false);
+		Check(lost.ShouldDetonate(1.1, false, double.MaxValue, false, false, 0.0, 0.0, 0.0, false), "overshoot must detonate when the target is lost after arming");
+
+		var alt = new AceMissileFuse { Mode = "Altitude", PrimerSeconds = 0.0 };
+		Check(!alt.ShouldDetonate(1.0, false, double.MaxValue, false, true, 0.0, 5000.0, 1000.0, false), "altitude above target must not detonate");
+		Check(!alt.ShouldDetonate(1.1, false, double.MaxValue, false, true, 0.0, 2000.0, 1000.0, false), "altitude still above target must not detonate");
+		Check(alt.ShouldDetonate(1.2, false, double.MaxValue, false, true, 0.0, 500.0, 1000.0, false), "altitude must detonate crossing down");
+
+		var altUp = new AceMissileFuse { Mode = "Altitude", PrimerSeconds = 0.0 };
+		Check(!altUp.ShouldDetonate(1.0, false, double.MaxValue, false, true, 0.0, 0.0, 1000.0, false), "altitude below target must not detonate");
+		Check(altUp.ShouldDetonate(1.1, false, double.MaxValue, false, true, 0.0, 1500.0, 1000.0, false), "altitude must detonate crossing up from below");
+
+		var noTarget = new AceMissileFuse { Mode = "Altitude", PrimerSeconds = 0.0 };
+		Check(!noTarget.ShouldDetonate(1.0, false, double.MaxValue, false, false, 0.0, 5000.0, 1000.0, false), "altitude without target must not detonate");
+
+		var plunge = new AceMissileFuse { Mode = "Plunging", PrimerSeconds = 0.0, PlungingDelaySeconds = 0.1 };
+		Check(!plunge.ShouldDetonate(1.0, false, double.MaxValue, false, false, 0.0, 0.0, 0.0, false), "plunging without ground must not detonate");
+		Check(!plunge.ShouldDetonate(1.05, false, double.MaxValue, false, false, 0.0, 0.0, 0.0, true), "plunging must wait for the delay");
+		Check(plunge.ShouldDetonate(1.2, false, double.MaxValue, false, false, 0.0, 0.0, 0.0, true), "plunging must detonate after the delay");
+		Check(plunge.PlungingFired, "plunging must flag a downward detonation");
+
+		var plungeHit = new AceMissileFuse { Mode = "Plunging", PrimerSeconds = 0.0, PlungingDelaySeconds = 0.5 };
+		Check(plungeHit.ShouldDetonate(1.0, true, double.MaxValue, false, false, 0.0, 0.0, 0.0, true), "plunging top impact must detonate on contact");
+		Check(plungeHit.PlungingFired, "plunging top impact must send the jet down");
 	}
 
 	// ------------------------------------------------------------------ missile guidance

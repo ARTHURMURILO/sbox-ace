@@ -36,6 +36,8 @@ public sealed class WireAceGun : WireComponent
 		AddInput( "Fire", WireType.Number, "Hold 1 to fire repeatedly at the gun's fire interval; 0 stops" );
 		AddInput( "Reload", WireType.Number, "Reload from the linked crate on a rising edge (1)" );
 		AddInput( "Unload", WireType.Number, "Unload ready rounds back to the crate on a rising edge (1)" );
+		AddInput( "ROFLimit", WireType.Number, "Rate-of-fire cap in RPM (0 or less disables it)" );
+		AddInput( "FuseTime", WireType.Number, "Shell self-detonation time in seconds (0 disables it)" );
 		AddOutput( "Ready", WireType.Number, "1 when the gun can fire (host, ammo, cooldown)" );
 		AddOutput( "AmmoCount", WireType.Number, "Total fireable rounds (ready + linked crate)" );
 		AddOutput( "ShotsLeft", WireType.Number, "Rounds in the gun's magazine / ready chamber" );
@@ -72,6 +74,18 @@ public sealed class WireAceGun : WireComponent
 			bool on = InputNumber( "Unload" ) > 0.0;
 			if ( on && !_lastUnload ) UnloadOnce();
 			_lastUnload = on;
+			PushState();
+		}
+		else if ( input == "ROFLimit" )
+		{
+			AceGun gun = GetComponent<AceGun>();
+			if ( gun != null && gun.IsValid() ) gun.RofLimitRpm = Math.Max( InputNumber( "ROFLimit" ), 0.0 );
+			PushState();
+		}
+		else if ( input == "FuseTime" )
+		{
+			AceGun gun = GetComponent<AceGun>();
+			if ( gun != null && gun.IsValid() ) gun.FuseTimeSeconds = Math.Max( (float)InputNumber( "FuseTime" ), 0f );
 			PushState();
 		}
 	}

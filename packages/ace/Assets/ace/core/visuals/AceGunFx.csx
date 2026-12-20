@@ -53,6 +53,19 @@ public sealed class AceGunFx : Component
 	float _spinSpeed;
 	float _spinPhase;
 
+	// Fast automatic weapon cycle (GMod acf_gun cl_init.lua Animate/Think model):
+	// auto guns with a shot interval shorter than their natural shoot take scrub the
+	// shoot take over the first part of the interval and the closing load take over
+	// the rest, instead of restarting the natural-speed take on every shot (which
+	// left the barrel jittering near frame 0 during a burst and played the whole
+	// recoil/load late after the burst ended).
+	bool _cycleActive;
+	float _cycleElapsed;
+	float _cycleShootWindow;
+	float _cycleLoadWindow;
+	bool _cycleHasLoad;
+	bool _cycleLoadStarted;
+
 	// Fire -> close sequencing (all non-RAC guns with a "load" take).  GMod plays
 	// "shoot" when firing (recoil / breech opens) and only plays the closing
 	// "load" take near the end of the reload (breech closes / barrel returns to
@@ -162,9 +175,9 @@ public sealed class AceGunFx : Component
 			int shots = _gun.ShotCount - _seenShots;
 			_seenShots = _gun.ShotCount;
 			int play = Math.Min( shots, 3 );
+			ShotsFelt += shots;
 			for ( int i = 0; i < play; i++ )
 			{
-				ShotsFelt++;
 				PlayShotFx();
 				// Clients reproduce the visible shell/tracer locally from the gun's
 				// synced LastShot* flight metadata; the host spawns it in AceGun itself.
@@ -198,12 +211,11 @@ public sealed class AceGunFx : Component
 		Vector3 origin = new Vector3( _gun.LastShotOriginX, _gun.LastShotOriginY, _gun.LastShotOriginZ );
 		Vector3 dir = new Vector3( _gun.LastShotDirX, _gun.LastShotDirY, _gun.LastShotDirZ );
 		if ( dir.LengthSquared < 0.0001f ) return;
-		bool lightShell = _gun.FireIntervalSeconds > 0f && _gun.FireIntervalSeconds < 0.09f;
 		AceProjectileVisual.Spawn(
 			Scene, origin, dir,
 			_gun.LastShotSpeedInPerSec, _gun.LastShotDragCoef, _gun.LastShotGravity,
 			_gun.LastShotStepSeconds, _gun.LastShotRangeInches, _gun.LastShotMaxSubsteps,
-			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel, _gun.LastShotRoundType, lightShell );
+			_gun.LastShotCaliberCm, _gun.LastShotTracer, _gun.GetFiringIgnoreRoots(), _gun.GunId, _gun.LastShotModel, _gun.LastShotRoundType, false );
 	}
 
 	/// <summary>Drives the RAC barrel spin (see the Spin* constants above).</summary>
@@ -252,6 +264,15 @@ public sealed class AceGunFx : Component
 	{
 		string animError = "";
 		bool hasLoad = SequenceExists( "load" );
+		if ( !shotPending && _cycleActive )
+		{
+			// A manual/standalone reload cancels the fast auto cycle so the load take
+			// plays for the reload itself instead of a deferred fire-close.
+			_cycleActive = false;
+			_cycleLoadStarted = false;
+			_shootAnimPlaying = false;
+			_closePending = false;
+		}
 		if ( hasLoad && ( shotPending || _shootAnimPlaying || _closePending ) )
 		{
 			// Fire also starts the auto-reload on this tick.  Keep the shot take
@@ -261,6 +282,8 @@ public sealed class AceGunFx : Component
 		}
 		else
 		{
+			_cycleActive = false;
+			_cycleLoadStarted = false;
 			LastLoadAnimOk = TryPlaySequence( "load", out animError );
 			_closePending = false;
 			_shootAnimPlaying = false;
@@ -298,8 +321,33 @@ public sealed class AceGunFx : Component
 			// the take begins at the assembled pose instead of popping parts in.
 			bool howitzer = data != null && data.GunClassId == "HW";
 			float startNorm = howitzer ? HowitzerShootStartNorm : 0f;
-			LastShootAnimOk = TryPlaySequence( "shoot", out animError, startNorm );
-			if ( LastShootAnimOk ) BeginShotAnimation( startNorm );
+			float interval = _gun.EffectiveFireIntervalSeconds();
+			bool longReload = _gun.IsReloading && _gun.ReloadRemainingSeconds > interval * 1.5f + 0.05f;
+			bool hasLoad = SequenceExists( "load" );
+			bool fastCycle = interval > 0f && !longReload && !howitzer;
+			// Try the fast cycle first with a paused take; if the gun turns out to be
+			// slow (interval >= shoot take) fall back to the natural-speed shoot take.
+			if ( fastCycle )
+			{
+				LastShootAnimOk = TryPlaySequence( "shoot", out animError, startNorm, 0f );
+				if ( LastShootAnimOk )
+				{
+					float shootDur = ReadSequenceDuration();
+					if ( shootDur > 0.02f && interval < shootDur ) BeginFastCycle( interval, shootDur, hasLoad, startNorm );
+					else
+					{
+						_cycleActive = false;
+						_cycleLoadStarted = false;
+						LastShootAnimOk = TryPlaySequence( "shoot", out animError, startNorm );
+						if ( LastShootAnimOk ) BeginShotAnimation( startNorm );
+					}
+				}
+			}
+			else
+			{
+				LastShootAnimOk = TryPlaySequence( "shoot", out animError, startNorm );
+				if ( LastShootAnimOk ) BeginShotAnimation( startNorm );
+			}
 		}
 
 		LastMuzzleFlashOk = false;
@@ -481,6 +529,11 @@ public sealed class AceGunFx : Component
 	/// </summary>
 	void UpdateShotClose( float dt )
 	{
+		if ( _cycleActive )
+		{
+			UpdateFastCycle( dt );
+			return;
+		}
 		if ( _shootAnimPlaying )
 		{
 			_shootAnimRemaining -= dt;
@@ -516,6 +569,130 @@ public sealed class AceGunFx : Component
 		_closeLogs++;
 		if ( _closeLogs <= 4 || !LastLoadAnimOk || animError != "" )
 			AceLog.Info( $"AceGunFx '{_gun.GunId}': close anim started loadAnim={LastLoadAnimOk} rate={rate:0.##} reloading={_gun.IsReloading} remaining={_gun.ReloadRemainingSeconds:0.##}s" + ( animError == "" ? "" : $" animError='{animError}'" ) );
+	}
+
+	/// <summary>
+	/// Starts the fast automatic cycle for a gun whose shot interval is shorter than
+	/// its shoot take. GMod ACE (cl_init.lua Animate/Think) compresses the shoot take
+	/// into CloseTime = max(interval - 0.75, interval * 0.75), then plays the closing
+	/// load take over the rest of the interval. We drive TimeNormalized manually so
+	/// the take neither restarts mid-recoil nor runs at natural speed between shots.
+	/// </summary>
+	void BeginFastCycle( float interval, float shootDur, bool hasLoad, float startNorm )
+	{
+		float closeAt;
+		float loadWindow;
+		if ( hasLoad )
+		{
+			closeAt = MathF.Max( interval - 0.75f, interval * 0.75f );
+			closeAt = Math.Clamp( closeAt, 0.02f, interval );
+			loadWindow = MathF.Max( interval - closeAt, 0.02f );
+		}
+		else
+		{
+			closeAt = interval;
+			loadWindow = 0f;
+		}
+		_cycleActive = true;
+		_cycleElapsed = 0f;
+		_cycleShootWindow = closeAt;
+		_cycleLoadWindow = loadWindow;
+		_cycleHasLoad = hasLoad;
+		_cycleLoadStarted = false;
+		_shootAnimPlaying = true;
+		_shootAnimRemaining = closeAt;
+		_shootDuration = shootDur;
+		_closePending = hasLoad;
+		SkinnedModelRenderer skinned = _renderer as SkinnedModelRenderer;
+		if ( skinned != null && skinned.IsValid() )
+		{
+			try
+			{
+				skinned.PlaybackRate = 0f;
+				skinned.Sequence.PlaybackRate = 0f;
+				skinned.Sequence.TimeNormalized = Math.Clamp( startNorm, 0f, 1f );
+			}
+			catch { }
+		}
+	}
+
+	void UpdateFastCycle( float dt )
+	{
+		_cycleElapsed += dt;
+		SkinnedModelRenderer skinned = _renderer as SkinnedModelRenderer;
+		if ( skinned == null || !skinned.IsValid() )
+		{
+			_cycleActive = false;
+			return;
+		}
+
+		if ( _cycleElapsed <= _cycleShootWindow )
+		{
+			SetPausedSequence( "shoot", _cycleElapsed / MathF.Max( _cycleShootWindow, 0.001f ) );
+			return;
+		}
+
+		if ( !_cycleHasLoad )
+		{
+			SetPausedSequence( "shoot", 1f );
+			_shootAnimPlaying = false;
+			_cycleActive = false;
+			_closePending = false;
+			return;
+		}
+
+		// A longer reload took over (empty magazine swap or a manual reload): let the
+		// legacy reload-timed close path play the load take near the reload end.
+		if ( _gun.IsReloading && _gun.ReloadRemainingSeconds > _cycleLoadWindow + 0.15f )
+		{
+			_cycleActive = false;
+			_shootAnimPlaying = false;
+			_closePending = true;
+			return;
+		}
+
+		if ( !_cycleLoadStarted )
+		{
+			_cycleLoadStarted = true;
+			bool ok = SetPausedSequence( "load", 0f );
+			LastLoadAnimOk = ok;
+			if ( !ok )
+			{
+				_cycleActive = false;
+				_shootAnimPlaying = false;
+				_closePending = false;
+				return;
+			}
+		}
+
+		float after = _cycleElapsed - _cycleShootWindow;
+		SetPausedSequence( "load", after / MathF.Max( _cycleLoadWindow, 0.001f ) );
+		if ( after >= _cycleLoadWindow )
+		{
+			_shootAnimPlaying = false;
+			_cycleActive = false;
+			_closePending = false;
+		}
+	}
+
+	/// <summary>Selects a take while paused and scrubs it to a normalized time (fast cycle).</summary>
+	bool SetPausedSequence( string name, float normalized )
+	{
+		SkinnedModelRenderer skinned = _renderer as SkinnedModelRenderer;
+		if ( skinned == null || skinned.Model == null || !skinned.Model.IsValid() || skinned.Model.IsError ) return false;
+		if ( !SequenceExists( name ) ) return false;
+		try
+		{
+			skinned.UseAnimGraph = false;
+			skinned.Sequence.Looping = false;
+			skinned.Sequence.Blending = false;
+			if ( skinned.Sequence.Name != name ) skinned.Sequence.Name = name;
+			skinned.PlaybackRate = 0f;
+			skinned.Sequence.PlaybackRate = 0f;
+			skinned.Sequence.TimeNormalized = Math.Clamp( normalized, 0f, 1f );
+			return true;
+		}
+		catch { return false; }
 	}
 
 	/// <summary>Selects the RAC shoot take without restarting it; the spin itself is driven by UpdateSpin.</summary>
@@ -615,6 +792,7 @@ public sealed class AceGunFx : Component
 				skinned.Sequence.Name = name;
 			skinned.Sequence.TimeNormalized = startNorm;
 			skinned.PlaybackRate = playbackRate;
+			skinned.Sequence.PlaybackRate = playbackRate;
 			return true;
 		}
 		catch ( Exception ex )

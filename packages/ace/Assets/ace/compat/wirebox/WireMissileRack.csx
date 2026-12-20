@@ -13,6 +13,7 @@ public sealed class WireMissileRack : WireComponent
 {
 	bool _lastFire;
 	bool _lastReload;
+	bool _lastFlare;
 
 	/// <summary>Missiles loaded by a Reload pulse (companion-side capacity model).</summary>
 	[Property, Title( "Tube count (reload loadout)" )]
@@ -26,6 +27,8 @@ public sealed class WireMissileRack : WireComponent
 	{
 		AddInput( "Fire", WireType.Number, "Launch next ready missile on a rising edge (1)" );
 		AddInput( "Reload", WireType.Number, "Refill rack to TubeCount on a rising edge (1)" );
+		AddInput( "Target Position", WireType.Vector, "Command/target position for SACLOS/RADAR guidance and Altitude/Overshoot fuses" );
+		AddInput( "Deploy Flare", WireType.Number, "Deploy a decoy flare on a rising edge (1)" );
 		AddOutput( "ReadyCount", WireType.Number, "Loaded missiles remaining" );
 		AddOutput( "LoadedType", WireType.String, "Configured missile id" );
 		AddOutput( "Entity", WireType.Entity, "The rack GameObject this adapter drives" );
@@ -48,6 +51,26 @@ public sealed class WireMissileRack : WireComponent
 			if ( on && !_lastReload ) ReloadOnce();
 			_lastReload = on;
 			PushState();
+		}
+		else if ( input == "Deploy Flare" )
+		{
+			bool on = InputNumber( "Deploy Flare" ) > 0.0;
+			if ( on && !_lastFlare )
+			{
+				AceMissileRack flareRack = GetComponent<AceMissileRack>();
+				if ( flareRack != null ) AceWireActions.DeployFlare( flareRack, "WireMissileRack" );
+			}
+			_lastFlare = on;
+			PushState();
+		}
+		else if ( input == "Target Position" )
+		{
+			AceMissileRack rack = GetComponent<AceMissileRack>();
+			if ( rack == null || !rack.IsValid() ) return;
+			Vector3 target = InputVector( "Target Position" );
+			bool valid = target.LengthSquared > 0.0001f; // ACE treats Vector() as no target
+			rack.HasTargetPos = valid;
+			if ( valid ) rack.TargetPosInches = target;
 		}
 	}
 

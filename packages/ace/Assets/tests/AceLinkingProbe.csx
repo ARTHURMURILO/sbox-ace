@@ -354,9 +354,13 @@ public sealed class AceLinkingProbe : Component
 		Check( _gun.RoundType == "HE", "gun adopted crate round HE on link (got " + _gun.RoundType + ")" );
 		Check( _gun.AmmoCount == 3, "gun auto-reloaded to MaxAmmo=3 on link (got " + _gun.AmmoCount + ")" );
 		Check( _goodCrate.AmmoCount == _goodCrateStart - 3, "crate depleted by link reload (" + _goodCrateStart + " -> " + _goodCrate.AmmoCount + ", expected -3)" );
-		// The crate owns the loadout (AceAmmoLink header / AceAmmoCrate fields); the linked gun must adopt it.
-		Check( _gun.PropLengthCm == 40f && _gun.ProjLengthCm == 70f && _gun.FillerVolume == 500f,
-			"gun adopted crate loadout 40/70/500 on link (got " + _gun.PropLengthCm + "/" + _gun.ProjLengthCm + "/" + _gun.FillerVolume + ")" );
+		// The crate owns the loadout (AceAmmoLink header / AceAmmoCrate fields); the linked gun adopts it
+		// clamped to the weapon's maximum round length (100mmC max 93 cm; 40+70 cm is clamped).
+		float expProp = 40f;
+		float expProj = 70f;
+		AceAmmoLoadout.ClampLengths( ref expProp, ref expProj, AceInfo.MaxTotalLengthForWeapon( "100mmC" ) );
+		Check( Math.Abs( _gun.PropLengthCm - expProp ) < 0.02f && Math.Abs( _gun.ProjLengthCm - expProj ) < 0.02f && _gun.FillerVolume == 500f,
+			"gun adopted crate loadout 40/70/500 clamped to the weapon max on link (expected " + expProp.ToString( "0.##" ) + "/" + expProj.ToString( "0.##" ) + "/500, got " + _gun.PropLengthCm + "/" + _gun.ProjLengthCm + "/" + _gun.FillerVolume + ")" );
 		_phase = 2;
 	}
 
@@ -786,13 +790,14 @@ public sealed class AceLinkingProbe : Component
 
 	void LaunchFim92Fallback()
 	{
-		if ( _fimRack == null || _fimCrate == null ) { ProbeFail( "FIM-92 rack/crate missing before fallback launch" ); _phase = 12; return; }
+		if ( _fimRack == null || _fimCrate == null ) { ProbeFail( "FIM-92 rack/crate missing before second launch" ); _phase = 12; return; }
 
-		// Both names are valid FIM-92 data options but not ported by the runtime: expect
-		// unguided + Contact fallback (warnings) instead of a crash or wrong guidance.
+		// Both names are valid FIM-92 data options and now ported: Antimissile attaches
+		// the live IR seeker and Overshoot is the fuse mode (the old probe expected an
+		// unguided/Contact fallback when they were unported).
 		_fimCrate.GuidanceName = "Antimissile";
 		_fimCrate.FuseName = "Overshoot";
-		Check( _fimRack.LoadedCount == 0, "FIM-92 rack empty before fallback auto-draw (LoadedCount=" + _fimRack.LoadedCount + ")" );
+		Check( _fimRack.LoadedCount == 0, "FIM-92 rack empty before second auto-draw (LoadedCount=" + _fimRack.LoadedCount + ")" );
 		int crateBefore = _fimCrate.AmmoCount;
 
 		AceMissile missile = null;
@@ -803,12 +808,18 @@ public sealed class AceLinkingProbe : Component
 		if ( missile != null )
 		{
 			_created.Add( missile.GameObject );
-			Check( missile.WarheadRoundType == "HE", "FIM-92 fallback warhead HE (got " + missile.WarheadRoundType + ")" );
-			Check( missile.GetComponent<AceGuidance>() == null, "unsupported guidance 'Antimissile' falls back to unguided (no AceGuidance)" );
-			Check( missile.FuseMode == "Contact", "unsupported fuse 'Overshoot' falls back to Contact (got " + missile.FuseMode + ")" );
+			Check( missile.WarheadRoundType == "HE", "FIM-92 second launch warhead HE (got " + missile.WarheadRoundType + ")" );
+			AceGuidance antimissile = missile.GetComponent<AceGuidance>();
+			Check( antimissile != null, "Antimissile guidance attaches AceGuidance" );
+			if ( antimissile != null )
+			{
+				Check( antimissile.SeekerType == "Infrared", "Antimissile seeker type is Infrared (got '" + antimissile.SeekerType + "')" );
+				Check( antimissile.UseLiveSeeker, "Antimissile forces the live IR seeker on" );
+			}
+			Check( missile.FuseMode == "Overshoot", "Overshoot fuse adopted from the crate (got " + missile.FuseMode + ")" );
 			DestroyGo( missile.GameObject );
 		}
-		Check( _fimRack.LoadedCount == 0, "FIM-92 rack LoadedCount 0 after fallback launch (got " + _fimRack.LoadedCount + ")" );
+		Check( _fimRack.LoadedCount == 0, "FIM-92 rack LoadedCount 0 after second launch (got " + _fimRack.LoadedCount + ")" );
 
 		// Empty rack + empty crate denial.
 		_fimCrate.AmmoCount = 0;

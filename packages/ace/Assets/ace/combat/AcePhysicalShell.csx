@@ -117,6 +117,8 @@ public sealed class AcePhysicalShell : Component
 	public float StepSeconds = 1f / 60f;
 	public float RangeInches = 20000f;
 	public float MaxLifetimeSeconds = 30f;
+	/// <summary>Host-only self-detonation time in seconds from the gun's wire FuseTime (0 = off).</summary>
+	public float FuseSeconds;
 	public List<GameObject> Ignored;
 
 	// Networked launch + progress state (host writes; clients read).
@@ -136,6 +138,7 @@ public sealed class AcePhysicalShell : Component
 	[Sync] public bool LaunchLightVisual { get; set; }
 	[Sync] public bool LaunchHasVisual { get; set; }
 	[Sync] public bool LaunchReady { get; set; }
+	[Sync] public float LaunchFuseSeconds { get; set; }
 	[Sync] public int SimStepIndex { get; set; }
 	[Sync] public GameObject LaunchGun { get; set; }
 
@@ -210,7 +213,7 @@ public sealed class AcePhysicalShell : Component
 	public void Configure( GameObject gunRoot, Vector3 origin, Vector3 direction, AceDamageRoundData round,
 		string roundType, float muzzleSpeedInPerSec, double drag, float gravity, float stepSeconds,
 		float rangeInches, List<GameObject> ignored, bool withVisual = false, float caliberCm = 0f,
-		bool tracer = false, string modelPath = "", string label = "", bool lightVisual = false )
+		bool tracer = false, string modelPath = "", string label = "", bool lightVisual = false, float fuseSeconds = 0f )
 	{
 		GunRoot = gunRoot;
 		_gun = gunRoot != null && gunRoot.IsValid() ? gunRoot.GetComponent<AceGun>() : null;
@@ -223,6 +226,7 @@ public sealed class AcePhysicalShell : Component
 		GravityInPerSec2 = gravity;
 		StepSeconds = stepSeconds > 0.0005f ? stepSeconds : 1f / 60f;
 		RangeInches = rangeInches;
+		FuseSeconds = fuseSeconds > 0f ? fuseSeconds : 0f;
 		Ignored = ignored ?? new List<GameObject>();
 
 		_caliberCm = caliberCm > 0.01f ? caliberCm : ( round != null ? (float)round.Caliber : 10f );
@@ -279,6 +283,7 @@ public sealed class AcePhysicalShell : Component
 		LaunchLightVisual = _lightVisual;
 		LaunchHasVisual = _hasVisual;
 		LaunchGun = GunRoot;
+		LaunchFuseSeconds = FuseSeconds;
 		SimStepIndex = _stepIndex;
 		LaunchReady = true;
 	}
@@ -298,6 +303,12 @@ public sealed class AcePhysicalShell : Component
 	string _roundTypeForVisual()
 	{
 		return RoundType ?? "AP";
+	}
+
+	/// <summary>Stops a shell whose NetworkSpawn failed before it is destroyed (never tick a failed spawn).</summary>
+	public void Cancel()
+	{
+		_done = true;
 	}
 
 	protected override void OnDestroy()
@@ -394,6 +405,11 @@ public sealed class AcePhysicalShell : Component
 			Stop();
 			return;
 		}
+		if ( FuseSeconds > 0f && _elapsed >= FuseSeconds )
+		{
+			FuseAt( CurrentPos() );
+			return;
+		}
 
 		_accum += delta;
 		int steps = 0;
@@ -485,7 +501,8 @@ public sealed class AcePhysicalShell : Component
 			if ( _visual != null && _visual.IsValid() )
 				_visual.DriveExternal( segStart, hasHit ? hitPos : segEnd, dir, (float)_state.SpeedInPerSec );
 
-			if ( hasHit || _traveled >= RangeInches - 0.001 || _elapsed > MaxLifetimeSeconds )
+			if ( hasHit || _traveled >= RangeInches - 0.001 || _elapsed > MaxLifetimeSeconds
+				|| ( FuseSeconds > 0f && _elapsed >= FuseSeconds ) )
 			{
 				// Stop the visual at the contact/end; the host destroys the networked
 				// shell when its own authoritative step reaches the same condition.
@@ -508,6 +525,7 @@ public sealed class AcePhysicalShell : Component
 		StepSeconds = LaunchStepSeconds > 0.0005f ? LaunchStepSeconds : 1f / 60f;
 		RangeInches = LaunchRangeInches;
 		MaxLifetimeSeconds = LaunchLifetimeSeconds;
+		FuseSeconds = LaunchFuseSeconds;
 		RoundType = LaunchRoundType;
 		GunRoot = LaunchGun;
 		_gun = GunRoot != null && GunRoot.IsValid() ? GunRoot.GetComponent<AceGun>() : null;
@@ -568,6 +586,19 @@ public sealed class AcePhysicalShell : Component
 		GameObject.Destroy();
 	}
 
+	/// <summary>Host: self-detonate at the wire FuseTime (ACE gun time fuse).</summary>
+	void FuseAt( Vector3 position )
+	{
+		if ( _done ) return;
+		_done = true;
+		if ( _visual != null && _visual.IsValid() )
+			DriveHostVisual( position, CurrentDir(), (float)_state.SpeedInPerSec );
+		AceGun gun = Gun;
+		if ( gun != null && gun.IsValid() )
+			gun.OnPhysicalShellFuse( position, Round, RoundType, _elapsed );
+		GameObject.Destroy();
+	}
+
 	void DriveHostVisual( Vector3 position, Vector3 direction, float speed )
 	{
 		if ( _visual != null && _visual.IsValid() )
@@ -583,6 +614,8 @@ public sealed class AcePhysicalShell : Component
 	/// </summary>
 	bool TryAdvanceGroup()
 	{
+		// A fuse time inside this group: let the per-step path hit the exact step.
+		if ( FuseSeconds > 0f && _elapsed + StepSeconds * GroupSteps >= FuseSeconds ) return false;
 		SaveState();
 		double traveledSaved = _traveled;
 		double elapsedSaved = _elapsed;
@@ -808,6 +841,12 @@ public sealed class AcePhysicalShell : Component
 			_traveled += segmentLength;
 		}
 		_elapsed += StepSeconds;
+
+		if ( FuseSeconds > 0f && _elapsed >= FuseSeconds )
+		{
+			FuseAt( next );
+			return;
+		}
 
 		var trace = Scene.Trace.Ray( prev, next ).UseHitPosition( true );
 		if ( Ignored != null )

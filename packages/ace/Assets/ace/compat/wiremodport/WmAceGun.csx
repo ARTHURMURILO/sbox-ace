@@ -81,6 +81,16 @@ public sealed class WmAceGun : Component
 			if ( on && !_lastUnload ) AceWireActions.UnloadGun( GetComponent<AceGun>(), "WmAceGun" );
 			_lastUnload = on;
 		}
+		else if ( name == "ROFLimit" )
+		{
+			AceGun gun = GetComponent<AceGun>();
+			if ( gun != null && gun.IsValid() ) gun.RofLimitRpm = Math.Max( part.InNum( "ROFLimit" ), 0.0 );
+		}
+		else if ( name == "FuseTime" )
+		{
+			AceGun gun = GetComponent<AceGun>();
+			if ( gun != null && gun.IsValid() ) gun.FuseTimeSeconds = Math.Max( (float)part.InNum( "FuseTime" ), 0f );
+		}
 
 		PushState( part );
 	}

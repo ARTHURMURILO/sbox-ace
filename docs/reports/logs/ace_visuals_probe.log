@@ -1,214 +1,175 @@
-# probe-run project=sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceVisualsProbe'], 'until': 'AceVisualsProbe: PASS', 'wait': None, 'timeout': 120.0, 'grep': None, 'all': False, 'log': '/tmp/probe_visuals2.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=289354
-# probe-run: swept leftover ProbeRun_AceVisualsProbe
-# probe-run: added ProbeRun_AceVisualsProbe (AceVisualsProbe) id=9580aa5a-4f05-4ca2-9ca7-2a0df12b2954
-# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 294584; play will load the modified scene
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': 'AceVisualsProbe: PASS|AceVisualsProbe: FAIL|Exception when calling', 'wait': 0.8, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_visuals_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': True, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': 'AceWorld ready', 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/add_AceVisualsProbe.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=1700177
 # probe-run: play started; collecting console...
-19:20:48 [Generic] Warn: Borealis.Vulkan: Frame 258 took 2.9 s; at 2.0 s: frame thread outside the device for 2035 ms; Graphics reached 293 of 293 flushed (293 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 95 -> 95 MiB
-19:20:48 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-19:20:49 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
-19:20:49 [engine/ResourceSystem] Warn: Error loading resource file "materials/generic/rubber_a.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from hydraulics/tool_engine_spring_1m.vmdl
-19:20:50 [Generic] Warn: Borealis.Vulkan: Frame 260 took 1.5 s; at 1.0 s: frame thread outside the device for 1000 ms; Graphics reached 318 of 318 flushed (318 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 154 -> 154 MiB
-19:20:50 [Generic] Warn: GameObject:Hud: Guid 0ee9aa09-f14a-45a7-ba72-cb7f5eb668b6 is already taken by GameObject:Hud - changing
-19:20:50 [Generic] Warn: Sandbox.ScreenPanel: Guid 42a0b84e-b84b-4e0f-9cae-4fa995ba60a2 is already taken by Sandbox.ScreenPanel - changing
-19:20:50 [Generic] Warn: Sandbox.HudLayer: Guid 14b7901f-78bd-4bdf-a260-847ffb944905 is already taken by Sandbox.HudLayer - changing
-19:20:50 [Generic] Warn: GameObject:Inventory: Guid b8908627-9bb6-45c0-a569-f7b2f4178cdd is already taken by GameObject:Inventory - changing
-19:20:50 [Generic] Warn: Sandbox.Inventory: Guid 914de9bf-f622-410e-9e7d-d4f931dbaf6c is already taken by Sandbox.Inventory - changing
-19:20:50 [Generic] Warn: GameObject:SpawnMenu: Guid 3a12d847-d64c-4b33-9e65-2d3e0e30b2cd is already taken by GameObject:SpawnMenu - changing
-19:20:50 [Generic] Warn: Sandbox.SpawnMenuHost: Guid a943a50a-1002-4369-94c6-466a91b25a1e is already taken by Sandbox.SpawnMenuHost - changing
-19:20:50 [Generic] Warn: GameObject:Scoreboard: Guid 5bda3404-e99b-4150-a69f-a50f3972ea7f is already taken by GameObject:Scoreboard - changing
-19:20:50 [Generic] Warn: Sandbox.UI.Scoreboard: Guid 32e5d35e-d6ea-492c-836f-f90910c7621a is already taken by Sandbox.UI.Scoreboard - changing
-19:20:50 [Generic] Warn: GameObject:Notices: Guid a96fed1d-73cb-4a49-8d89-917352eb64b8 is already taken by GameObject:Notices - changing
-19:20:50 [Generic] Warn: Sandbox.UI.Notices: Guid 733df95c-3c8c-470f-b405-fec409305782 is already taken by Sandbox.UI.Notices - changing
-19:20:50 [Generic] Warn: GameObject:CloudLoadRing: Guid ec4456d1-df73-4613-aa9a-9dff58bd05bf is already taken by GameObject:CloudLoadRing - changing
-19:20:50 [Generic] Warn: Sandbox.CloudLoadRing: Guid 94c1625b-7253-417c-9aeb-593e185ed089 is already taken by Sandbox.CloudLoadRing - changing
-19:20:50 [Generic] Warn: GameObject:Vitals: Guid 305ce650-6442-44cf-b1b5-aa441f73705b is already taken by GameObject:Vitals - changing
-19:20:50 [Generic] Warn: Sandbox.Vitals: Guid ec513cb5-7e44-4efc-b71a-f1353f4a8443 is already taken by Sandbox.Vitals - changing
-19:20:50 [Generic] Warn: GameObject:Drag Handler: Guid 897024e9-d858-446b-8f90-c35c8f5421b9 is already taken by GameObject:Drag Handler - changing
-19:20:50 [Generic] Warn: Sandbox.DragHandler: Guid 912c2e25-f998-4041-a59d-a48f20749936 is already taken by Sandbox.DragHandler - changing
-19:20:50 [Generic] Warn: GameObject:Ownables: Guid 78115e94-766a-4ae8-afc2-3b6de76dcf8f is already taken by GameObject:Ownables - changing
-19:20:50 [Generic] Warn: Sandbox.OwnerLabel: Guid db75cc70-434d-4579-979c-551366af1b76 is already taken by Sandbox.OwnerLabel - changing
-19:20:50 [Generic] Warn: GameObject:Kill Feed: Guid e3f5abac-7509-4728-851f-3a54863d8229 is already taken by GameObject:Kill Feed - changing
-19:20:50 [Generic] Warn: Sandbox.Feed: Guid 04d274d7-eb38-4009-b6e2-48960303da13 is already taken by Sandbox.Feed - changing
-19:20:50 [Generic] Warn: GameObject:Tool Info: Guid 22522db6-d19d-4b96-9cbb-22d76110f335 is already taken by GameObject:Tool Info - changing
-19:20:50 [Generic] Warn: Sandbox.ToolInfoPanel: Guid 1e8c196e-8b93-410c-8701-639ff286baa8 is already taken by Sandbox.ToolInfoPanel - changing
-19:20:50 [Generic] Warn: GameObject:Builder Radial Menu: Guid 678e19c0-2371-460b-9816-d6a6c0e31953 is already taken by GameObject:Builder Radial Menu - changing
-19:20:50 [Generic] Warn: Sandbox.BuilderRadialMenu: Guid a8abd52e-1de9-4c98-8858-0410aa6e46bf is already taken by Sandbox.BuilderRadialMenu - changing
-19:20:50 [Generic] Warn: GameObject:PressableHud: Guid 0794a1ac-7ea2-44c9-8eb5-57cbbb795a0c is already taken by GameObject:PressableHud - changing
-19:20:50 [Generic] Warn: Sandbox.PressableHud: Guid 3eda3db6-6667-4d2b-a26d-c070b30c2181 is already taken by Sandbox.PressableHud - changing
-19:20:50 [Generic] Warn: GameObject:Camera: Guid 62b02f30-4fda-4941-9dc6-54f262f5bbfb is already taken by GameObject:Camera - changing
-19:20:50 [Generic] Warn: Sandbox.CameraComponent: Guid 5610e518-1725-4e23-b288-657db1b2e3ae is already taken by Sandbox.CameraComponent - changing
-19:20:50 [Generic] Warn: Sandbox.Tonemapping: Guid 4b7c2e91-6a3f-4d58-9e12-7f0c8a1d3b65 is already taken by Sandbox.Tonemapping - changing
-19:20:50 [Generic] Warn: DefaultTonemapping: Guid c2e5a7d0-18b4-4f9e-a3c6-5d2b9e0f7a14 is already taken by DefaultTonemapping - changing
-19:20:50 [Generic] Warn: Sandbox.Bloom: Guid 9cf19b34-2b2b-4328-b1e4-cb0a69c18988 is already taken by Sandbox.Bloom - changing
-19:20:50 [Generic] Warn: Sandbox.Vignette: Guid 93d41975-e8b1-4f98-a867-82c456cc5eb6 is already taken by Sandbox.Vignette - changing
-19:20:50 [Generic] Warn: Sandbox.AmbientOcclusion: Guid 3d41823e-92f0-471a-b80b-c1ec3da0704c is already taken by Sandbox.AmbientOcclusion - changing
-19:20:50 [Generic] Warn: Sandbox.Highlight: Guid 10ef5b9d-4593-41fc-9be6-11997e71e7d8 is already taken by Sandbox.Highlight - changing
-19:20:50 [Generic] Warn: Sandbox.ScreenSpaceReflections: Guid bcb99eb5-8b38-4d97-b54c-547da06c3032 is already taken by Sandbox.ScreenSpaceReflections - changing
-19:20:50 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-19:20:51 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
-19:20:51 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-19:20:51 [Generic] Info: CleanupSystem: Captured baseline with 431 objects.
-19:20:51 [Generic] Info: CleanupSystem: Captured baseline with 431 objects.
-19:20:51 [Generic] Warn: Agent skill: couldn't run <sbox-install>/bin/managed/sbox-cli: An error occurred trying to start process '<sbox-install>/bin/managed/sbox-cli' with working directory '<sbox-install>'. No such file or directory
-19:20:52 [Generic] Warn: Borealis.Vulkan: Frame 261 took 2.3 s; at 2.0 s: frame thread outside the device for 22 ms; Graphics reached 330 of 330 flushed (330 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 43 driver allocations and 0 frees, reserved 154 -> 592 MiB; image 0 acquired 296 ms ago, given back, not submitted for yet
-19:20:53 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
-19:20:53 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
-19:20:54 [Generic] Info: Gave back 1401 MiB of the managed heap after a scene's load (1452 MiB committed, 237 ms)
-19:20:54 [Generic] Info: Gave back 16 MiB of the managed heap after a scene's load (1438 MiB committed, 99 ms)
-19:20:54 [Generic] Info: game.load success facepunch.sandbox 20454ms [start=0, teardown=8, reset=591, fetch=3, install=0, assemblies=59, resources=4698, fonts=18, scene=15072]
-19:20:54 [Generic] Info: 👋 Player has joined the game
-19:20:57 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=17; unrelated scene rigs are ignored by the checks)
-19:20:57 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-19:20:57 [Generic] Warn: Borealis.Vulkan: Frame 274 took 3.7 s; at 2.0 s: frame thread outside the device for 2032 ms; Graphics reached 1063 of 1063 flushed (1063 submitted), Compute reached 50 of 50 flushed (50 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1463 -> 1463 MiB
-19:20:57 [Generic] Info: [ACE] AceVisualsProbe: begin
-19:20:58 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-19:20:58 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 20mmAC: SkinnedModelRenderer asset='models/autocannon/autocannon_20mm.vmdl' bones=3 anims=3 bounds=(24.8509,-0.0549,-0.7932)x(82.7019,8.6902,11.3942)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: diag 20mmAC preSpawnCollider=False buildCenter=24.8509,-0.0549,-0.7932 buildSize=82.7019,8.6902,11.3942
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 20mmAC
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 20mmAC round=AP
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 20mmAC post-spawn scale=(82.7019,8.6902,11.3942) count=1
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 20mmAC mounted (type=SkinnedModelRenderer)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 20mmAC sits on surface (minZ=3000.35 vs surface 3000)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 30mmHMG: SkinnedModelRenderer asset='models/machinegun/machinegun_30mm_compact.vmdl' bones=9 anims=2 bounds=(0.2104,-38.17,-0.807)x(13.0438,112.8314,10.8556) longbarrel=True
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: diag 30mmHMG preSpawnCollider=False buildCenter=0.2104,-38.17,-0.807 buildSize=13.0438,112.8314,10.8556
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 30mmHMG
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 30mmHMG round=AP
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 30mmHMG post-spawn scale=(13.0438,112.8314,10.8556) count=1
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 30mmHMG mounted (type=SkinnedModelRenderer)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 30mmHMG sits on surface (minZ=3000.35 vs surface 3000)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 30mmHMGShort: SkinnedModelRenderer asset='models/machinegun/machinegun_30mm_compact.vmdl' bones=9 anims=2 bounds=(0.2104,-38.17,-0.807)x(13.0438,112.8314,10.8556)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: diag 30mmHMGShort preSpawnCollider=False buildCenter=0.2104,-38.17,-0.807 buildSize=13.0438,112.8314,10.8556
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 30mmHMGShort
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 30mmHMGShort round=AP
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 30mmHMGShort post-spawn scale=(13.0438,112.8314,10.8556) count=1
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 30mmHMGShort mounted (type=SkinnedModelRenderer)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 30mmHMGShort sits on surface (minZ=3000.35 vs surface 3000)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 100mmAL: SkinnedModelRenderer asset='models/tankgun/tankgun_al_100mm.vmdl' bones=5 anims=3 bounds=(34.2125,-0,2.266)x(224.825,48.9928,19.9795)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: diag 100mmAL preSpawnCollider=False buildCenter=34.2125,-0,2.266 buildSize=224.825,48.9928,19.9795
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 100mmAL
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 100mmAL round=AP
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 100mmAL post-spawn scale=(224.825,48.9928,19.9795) count=1
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 100mmAL mounted (type=SkinnedModelRenderer)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 100mmAL sits on surface (minZ=3000.35 vs surface 3000)
-19:20:58 [engine/ResourceSystem] Warn: Error loading resource file "models/weapons/w_rocket_launcher.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 84mmAT4: SkinnedModelRenderer asset='models/launcher/rw61.vmdl' bones=2 anims=1 bounds=(5.8982,0,0)x(65.2547,32.2172,23.0072)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — 84mmAT4 falls back to the packaged rocket-launcher model (asset=models/launcher/rw61.vmdl)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: diag 84mmAT4 preSpawnCollider=False buildCenter=5.8982,0,0 buildSize=65.2547,32.2172,23.0072
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 84mmAT4
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 84mmAT4 round=AP
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 84mmAT4 post-spawn scale=(65.2547,32.2172,23.0072) count=1
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 84mmAT4 mounted (type=SkinnedModelRenderer)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 84mmAT4 sits on surface (minZ=3000.35 vs surface 3000)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — crate model loaded for AmmoMedium: ModelRenderer asset='models/ammocrate_medium.vmdl' bones=1 anims=1 bounds=(-0.0285,0.4209,13.1585)x(51.4029,28.7732,26.2294)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn crate AmmoMedium
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — missile model loaded for SPG-9 ASR: SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn missile rack SPG-9 ASR
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — missile model loaded for 9M38M1 SAM: ModelRenderer asset='models/macc/9m38m1.vmdl' bones=0 anims=0 bounds=(0,7.2766,0)x(26.3813,218.9232,31.3388)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn missile rack 9M38M1 SAM
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — missile model loaded for 5V55 SAM: ModelRenderer asset='models/missiles/5V55.vmdl' bones=0 anims=0 bounds=(0.1363,-0.4841,-0.0784)x(30.7239,275.5699,30.7333)
-19:20:58 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn missile rack 5V55 SAM
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-19:20:58 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-19:20:58 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-19:20:58 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-19:20:58 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=29 velocity=85.4
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-19:20:58 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=74.1
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
-19:20:58 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-19:20:58 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC renderer has valid model
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC renderer kind matches model bones=3
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC model has sequences: idle,shoot,load
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG long barrel bodygroup 2 == 4 (got 4)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG resolves muzzle attachment 'muzzle2' (got 'muzzle2')
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG muzzle2 attachment world position resolved
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG muzzle vs muzzle2 differ (muzzle=2541.76,2559.973,3006.585 muzzle2=2594.41,2559.798,3006.585)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG muzzle origin equals muzzle2 attachment (2594.41,2559.798,3006.585 vs 2594.41,2559.798,3006.585)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMGShort keeps default bodygroup 2 == 0 (got 0)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMGShort resolves muzzle attachment 'muzzle'
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 84mmAT4 mounts the rw61 fallback model (not a cube)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 84mmAT4 fallback model has BoxCollider
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — AmmoMedium crate renderer has valid model
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — AmmoMedium configured full (26136/26136)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — AceGunFx auto-added to AceGun
-19:20:59 [Generic] Info: [ACE] AceGun '20mmAC': heat +2.86C -> 22.9C / 200C
-19:20:59 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=26.3 m/s projMass=0.152kg filler=0kg ammoLeft=9
-19:20:59 [Generic] Info: [ACE] AceGun '20mmAC': trace started solid at 2566,2400,3006.84; shot stopped.
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC TryFire succeeded outcome=blocked
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC ammo decremented to 9
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC heat rose to 22.86 C
-19:20:59 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(2566,2400,3006.8) attachment=True shootAnim=True flash=True 'prefabs/weapon_effects/rifle_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/20mm_multi.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' ok=True
-19:20:59 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-19:20:59 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — AceGunFx observed shot (ShotsFelt=1)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC 'shoot' sequence played
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — muzzle flash prefab cloned (prefabs/weapon_effects/rifle_muzzleflash.prefab)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun fire sound played (sounds/ace_weapons/multi_sound/20mm_multi.sound)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun reports IsOverheated at 22.7C / 22.2C
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — firing denied while overheated (error='overheated')
-19:20:59 [Generic] Info: [ACE] AceGun '20mmAC': reload started (0.25s) ammo=9/10 round=AP.
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC timed reload started (remaining=0.25s)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — reload serial bumped to 1
-19:20:59 [Generic] Info: [ACE] AceGun '20mmAC': reloaded to 10 rounds (AP).
-19:20:59 [Generic] Info: [ACE] AceGunFx '20mmAC': reload fx serial=1 loadAnim=True
-19:20:59 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-19:20:59 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.8 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-19:20:59 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 iterations=1
-19:20:59 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-19:20:59 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
-19:20:59 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC timed reload finished
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC refilled to MaxAmmo=10
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — AceGunFx observed reload (ReloadsFelt=1)
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC 'load' sequence played
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — heat cooled from 22.86C to 22.52C
-19:20:59 [Generic] Info: [ACE] AceGun '100mmAL': heat +20.23C -> 40.2C / 200C
-19:20:59 [Generic] Info: [ACE] AceGun '100mmAL' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=9
-19:20:59 [Generic] Info: [ACE] AceGun '100mmAL': trace started solid at 2646.2,2880,3008.074; shot stopped.
-19:20:59 [Generic] Info: [ACE] AceVisualsProbe: check ok — 100mmAL TryFire succeeded
-19:20:59 [Generic] Info: [ACE] AceGunFx '100mmAL': shot fx muzzle=(2646.2,2880,3008.1) attachment=True shootAnim=True flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-19:20:59 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-19:20:59 [Generic] Info: [ACE] AceDebris: spawned 12 chunks for killed 'ACECombat_PlateKill' (area=270900cm2 radius=100in).
-19:20:59 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill debris chunks=12 (plate wreck hidden, debris carries the visual).
-19:20:59 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 velocity=85.4
-19:20:59 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-19:20:59 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-19:20:59 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=True event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' ok=True
-19:21:00 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-19:21:00 [Generic] Info: [ACE] AceGunFx '100mmAL': autosound event='sounds/acf_extra/tankfx/reload.sound' source='acf_extra/tankfx/reload.wav' ok=True delay=0.6s
-19:21:00 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — 100mmAL AutoSound played after 0.6s (count=1)
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — 100mmAL AutoSound ok event='sounds/acf_extra/tankfx/reload.sound'
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion prefab cloned ('/prefabs/engine/explosion_med.prefab')
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion clone disabled RadiusDamage (clones=9 disabled=2 enabled=0)
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion clone disabled SoundBoxComponent (enabled SoundBoxComponents=0)
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion sound played event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — impact sound played event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-19:21:00 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-19:21:00 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-19:21:00 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact (1 left on rack).
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — SPG-9 ASR rack launched a missile
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — launched missile has packed model renderer
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: check ok — rack loaded count decremented to 1
-19:21:00 [Generic] Info: [ACE] AceVisualsProbe: PASS — visuals, audio, fx, heat, reload and fallbacks verified live
-19:21:01 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-# probe-run: marker matched (/AceVisualsProbe: PASS/): 19:21:00 [Generic] Info: [ACE] AceVisualsProbe: PASS — visuals, audio, fx, heat, reload and fallbacks verified live; holding 0.8s
+16:19:32 [Generic] Warn: ACE Wiremod Port: registering parts failed: The lambda requires a compatible delegate signature.
+16:19:33 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+16:19:35 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.094s)
+16:19:36 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+16:19:36 [Generic] Warn: Borealis.Vulkan: Frame 5523 took 2.9 s; at 2.0 s: frame thread outside the device for 2033 ms; Graphics reached 83865 of 83865 flushed (83865 submitted), Compute reached 5177 of 5177 flushed (5177 submitted); since the frame began 0 driver allocations and 0 frees, reserved 661 -> 661 MiB
+16:19:36 [Generic] Info: CleanupSystem: Captured baseline with 387 objects.
+# probe-run: ready (/AceWorld ready/) after 3.61s
+# probe-run: exec /tmp/add_AceVisualsProbe.cs -> added cc2db77c-9a53-4321-9aa3-35e3dd121630
+16:19:37 [Generic] Info: Gave back 420 MiB of the managed heap after a scene's load (1197 MiB committed, 378 ms)
+16:19:37 [Generic] Info: game.load success facepunch.sandbox 77584ms [start=0, teardown=9, reset=410, fetch=3, install=0, assemblies=108, resources=7834, fonts=30, scene=69186]
+16:19:37 [Generic] Info: 👋 Arthur has joined the game
+16:19:45 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+16:19:45 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+16:19:45 [Generic] Warn: Borealis.Vulkan: Frame 5536 took 8.8 s; at 8.0 s: frame thread outside the device for 7988 ms; Graphics reached 84126 of 84126 flushed (84126 submitted), Compute reached 5191 of 5191 flushed (5191 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1213 -> 1213 MiB
+16:19:46 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+16:19:46 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+16:19:47 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+16:19:47 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+16:19:47 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+16:19:47 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+16:19:47 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+16:19:47 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+16:19:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:19:47 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+16:19:48 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=46 ricochets=46 holes=24 segments=96 velocity=85.4 shards=40
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+16:19:48 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+16:19:48 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+16:19:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:19:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+16:19:48 [Generic] Warn: Borealis.Vulkan: Frame 5540 took 1.1 s; at 1.0 s: frame thread outside the device for 88 ms; Graphics reached 84239 of 84239 flushed (84240 submitted), Compute reached 5196 of 5196 flushed (5196 submitted); since the frame began 4 driver allocations and 0 frees, reserved 1247 -> 1279 MiB; image 2 acquired 89 ms ago, given back, not submitted for yet
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+16:19:48 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+16:19:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: begin
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 20mmAC: SkinnedModelRenderer asset='models/autocannon/autocannon_20mm.vmdl' bones=3 anims=3 bounds=(24.8509,-0.0549,-0.7932)x(82.7019,8.6902,11.3942)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: diag 20mmAC preSpawnCollider=False buildCenter=24.8509,-0.0549,-0.7932 buildSize=82.7019,8.6902,11.3942
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 20mmAC
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 20mmAC round=AP
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 20mmAC post-spawn scale=(82.7019,8.6902,11.3942) count=1
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 20mmAC mounted (type=SkinnedModelRenderer)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 20mmAC sits on surface (minZ=3000.35 vs surface 3000)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 30mmHMG: SkinnedModelRenderer asset='models/machinegun/machinegun_30mm_compact.vmdl' bones=9 anims=2 bounds=(38.1782,0.1861,-0.8069)x(112.8363,13.1141,10.8568) longbarrel=True
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: diag 30mmHMG preSpawnCollider=False buildCenter=38.1782,0.1861,-0.8069 buildSize=112.8363,13.1141,10.8568
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 30mmHMG
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 30mmHMG round=AP
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 30mmHMG post-spawn scale=(112.8363,13.1141,10.8568) count=1
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 30mmHMG mounted (type=SkinnedModelRenderer)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 30mmHMG sits on surface (minZ=3000.35 vs surface 3000)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 30mmHMGShort: SkinnedModelRenderer asset='models/machinegun/machinegun_30mm_compact.vmdl' bones=9 anims=2 bounds=(38.1782,0.1861,-0.8069)x(112.8363,13.1141,10.8568)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: diag 30mmHMGShort preSpawnCollider=False buildCenter=38.1782,0.1861,-0.8069 buildSize=112.8363,13.1141,10.8568
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 30mmHMGShort
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 30mmHMGShort round=AP
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 30mmHMGShort post-spawn scale=(112.8363,13.1141,10.8568) count=1
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 30mmHMGShort mounted (type=SkinnedModelRenderer)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 30mmHMGShort sits on surface (minZ=3000.35 vs surface 3000)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 100mmAL: SkinnedModelRenderer asset='models/tankgun/tankgun_al_100mm.vmdl' bones=5 anims=3 bounds=(34.2125,-0,2.266)x(224.825,48.9928,19.9795)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: diag 100mmAL preSpawnCollider=False buildCenter=34.2125,-0,2.266 buildSize=224.825,48.9928,19.9795
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 100mmAL
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 100mmAL round=AP
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 100mmAL post-spawn scale=(224.825,48.9928,19.9795) count=1
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 100mmAL mounted (type=SkinnedModelRenderer)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 100mmAL sits on surface (minZ=3000.35 vs surface 3000)
+16:19:48 [engine/ResourceSystem] Warn: Error loading resource file "models/weapons/w_rocket_launcher.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun model loaded for 84mmAT4: SkinnedModelRenderer asset='models/launcher/rw61.vmdl' bones=2 anims=1 bounds=(5.8982,0,0)x(65.2547,32.2172,23.0072)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — 84mmAT4 falls back to the packaged rocket-launcher model (asset=models/launcher/rw61.vmdl)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: diag 84mmAT4 preSpawnCollider=False buildCenter=5.8982,0,0 buildSize=65.2547,32.2172,23.0072
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun placement keeps aim x/y for 84mmAT4
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn gun 84mmAT4 round=AP
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun collider for 84mmAT4 post-spawn scale=(65.2547,32.2172,23.0072) count=1
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun renderer for 84mmAT4 mounted (type=SkinnedModelRenderer)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun 84mmAT4 sits on surface (minZ=3000.35 vs surface 3000)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — crate model loaded for AmmoMedium: ModelRenderer asset='models/ammocrate_medium.vmdl' bones=1 anims=1 bounds=(-0.0285,0.4209,13.1585)x(51.4029,28.7732,26.2294)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn crate AmmoMedium
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — missile model loaded for SPG-9 ASR: SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn missile rack SPG-9 ASR
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — missile model loaded for 9M38M1 SAM: ModelRenderer asset='models/macc/9M38M1.vmdl' bones=0 anims=0 bounds=(-7.2766,0,0)x(218.9232,26.3813,31.3388)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn missile rack 9M38M1 SAM
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — missile model loaded for 5V55 SAM: ModelRenderer asset='models/missiles/5V55.vmdl' bones=0 anims=0 bounds=(0.4841,0.1363,-0.0784)x(275.5699,30.7239,30.7333)
+16:19:48 [Generic] Info: [ACE] AceVisualsProbe: check ok — spawn missile rack 5V55 SAM
+16:19:48 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+16:19:48 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+16:19:48 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+16:19:48 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+16:19:48 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+16:19:48 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+16:19:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:19:48 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC renderer has valid model
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC renderer kind matches model bones=3
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC model has sequences: idle,shoot,load
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG long barrel bodygroup 2 == 4 (got 4)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG resolves muzzle attachment 'muzzle2' (got 'muzzle2')
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG muzzle2 attachment world position resolved
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG muzzle vs muzzle2 differ (muzzle=2541.76,2559.973,3006.585 muzzle2=2594.41,2559.798,3006.585)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMG muzzle origin equals muzzle2 attachment (2594.41,2559.798,3006.585 vs 2594.41,2559.798,3006.585)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMGShort keeps default bodygroup 2 == 0 (got 0)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 30mmHMGShort resolves muzzle attachment 'muzzle'
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 84mmAT4 mounts the rw61 fallback model (not a cube)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 84mmAT4 fallback model has BoxCollider
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — AmmoMedium crate renderer has valid model
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — AmmoMedium configured full (26136/26136)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — AceGunFx auto-added to AceGun
+16:19:49 [Generic] Info: [ACE] AceGun '20mmAC': heat +2.86C -> 22.9C / 200C
+16:19:49 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=26.3 m/s projMass=0.152kg filler=0kg ammoLeft=9
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC TryFire succeeded outcome=miss
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC ammo decremented to 9
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC heat rose to 22.86 C
+16:19:49 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(2566,2400,3006.8) attachment=True shootAnim=True flash=True 'prefabs/weapon_effects/rifle_muzzleflash.prefab' sound=planned layer=medium vol=0.33 delay=0.313s event='sounds/ace_weapons/multi_sound/content/20/medium.sound'
+16:19:49 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+16:19:49 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+16:19:49 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+16:19:49 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+16:19:49 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=35
+16:19:49 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+16:19:49 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+16:19:49 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:19:49 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/medium.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='medium' vol=0.33 pitch=1 delay=0.313s ok=True
+16:19:49 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — AceGunFx observed shot (ShotsFelt=1)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC 'shoot' sequence played
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — muzzle flash prefab cloned (prefabs/weapon_effects/rifle_muzzleflash.prefab)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun fire sound played (sounds/ace_weapons/multi_sound/content/20/medium.sound)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — gun reports IsOverheated at 22.6C / 22.1C
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — firing denied while overheated (error='overheated')
+16:19:49 [Generic] Info: [ACE] AceGun '20mmAC': reload started (0.25s) ammo=9/10 round=AP.
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC timed reload started (remaining=0.25s)
+16:19:49 [Generic] Info: [ACE] AceVisualsProbe: check ok — reload serial bumped to 1
+16:19:49 [Generic] Info: [ACE] AceGunFx '20mmAC': reload fx serial=1 loadAnim=True
+16:19:49 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+16:19:49 [Generic] Info: [ACE] AceGun '20mmAC': reloaded to 10 rounds (AP).
+16:19:50 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC timed reload finished
+16:19:50 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC refilled to MaxAmmo=10
+16:19:50 [Generic] Info: [ACE] AceVisualsProbe: check ok — AceGunFx observed reload (ReloadsFelt=1)
+16:19:50 [Generic] Info: [ACE] AceVisualsProbe: check ok — 20mmAC 'load' sequence played
+16:19:50 [Generic] Info: [ACE] AceVisualsProbe: check ok — heat cooled from 22.86C to 22.5C
+16:19:50 [Generic] Info: [ACE] AceGun '100mmAL': heat +20.23C -> 40.2C / 200C
+16:19:50 [Generic] Info: [ACE] AceGun '100mmAL' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=9
+16:19:50 [Generic] Info: [ACE] AceVisualsProbe: check ok — 100mmAL TryFire succeeded
+16:19:50 [Generic] Info: [ACE] AceGunFx '100mmAL': shot fx muzzle=(2646.2,2880,3008.1) attachment=True shootAnim=True flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.31 delay=0.336s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:19:50 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+16:19:50 [Generic] Info: [ACE] AceGunFx '100mmAL': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.31 pitch=1 delay=0.336s ok=True
+16:19:50 [Generic] Info: [ACE] AceGunFx '100mmAL': autosound event='sounds/acf_extra/tankfx/reload.sound' source='acf_extra/tankfx/reload.wav' ok=True delay=0.6s
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — 100mmAL AutoSound played after 0.6s (count=1)
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — 100mmAL AutoSound ok event='sounds/acf_extra/tankfx/reload.sound'
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion prefab cloned ('/prefabs/engine/explosion_med.prefab')
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion clone disabled RadiusDamage (clones=8 disabled=2 enabled=0)
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion clone disabled SoundBoxComponent (enabled SoundBoxComponents=0)
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — explosion sound played event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — impact sound played event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+16:19:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+16:19:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+16:19:51 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (1 left on rack).
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — SPG-9 ASR rack launched a missile
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — launched missile has packed model renderer
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: check ok — rack loaded count decremented to 1
+16:19:51 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+16:19:51 [Generic] Info: [ACE] AceVisualsProbe: PASS — visuals, audio, fx, heat, reload and fallbacks verified live
+# probe-run: marker matched (/AceVisualsProbe: PASS|AceVisualsProbe: FAIL|Exception when calling/): 16:19:51 [Generic] Info: [ACE] AceVisualsProbe: PASS — visuals, audio, fx, heat, reload and fallbacks verified live; holding 0.8s
 # probe-run: play stopped
-# probe-run: removed ProbeRun_AceVisualsProbe (Deleted 'ProbeRun_AceVisualsProbe')
-19:21:02 [Generic] Warn: A OrientationGizmoSceneObject drew nothing in a view its drawing wasn't recorded for (Translucent overlay, view 96788be3 capture 01b5ffaf): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these.
-# probe-run: timing: total 49.7s, editor-ready 0.1s, relaunch+play-start 35.7s, setup 0.0s, wait 12.8s, ui 0.1s, stop+cleanup 1.0s
+16:20:04 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+# probe-run: timing: total 146.1s, editor-ready 57.2s, play-start 56.8s, setup 15.8s, wait 6.7s, ui 2.5s, stop+cleanup 7.1s
 # probe-run: RESULT OK (exit 0)

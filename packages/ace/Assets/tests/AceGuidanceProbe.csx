@@ -16,6 +16,7 @@ public sealed class AceGuidanceProbe : Component
 
 	AceCombatSystem _combat;
 	AceMissileRack _rack;
+	AceAmmoCrate _crate;
 	AceArmor _plate;
 	AceMissile _missile;
 	readonly List<GameObject> _created = new List<GameObject>();
@@ -62,7 +63,17 @@ public sealed class AceGuidanceProbe : Component
 			case 2: PollDumb(); break;
 			case 3: LaunchGuided(); break;
 			case 4: PollGuided(); break;
-			case 5: CleanupAndFinish(); break;
+			case 5: LaunchSaclos(); break;
+			case 6: PollSaclos(); break;
+			case 7: LaunchOvershoot(); break;
+			case 8: PollOvershoot(); break;
+			case 9: LaunchPlunging(); break;
+			case 10: PollPlunging(); break;
+			case 11: LaunchAltitude(); break;
+			case 12: PollAltitude(); break;
+			case 13: LaunchAntimissile(); break;
+			case 14: PollAntimissile(); break;
+			case 15: CleanupAndFinish(); break;
 		}
 	}
 
@@ -86,6 +97,9 @@ public sealed class AceGuidanceProbe : Component
 		_rack.WarheadFillerVolume = 2000f;
 		_rack.FuseMode = "Contact";
 		_rack.AttachGuidance = false;
+		// The IR intercept below uses a scripted target snapshot; keep the seeker on
+		// the scripted provider (Antimissile still forces the live seeker on).
+		_rack.GuidanceUseLiveSeeker = false;
 
 		var crateGo = Scene.CreateObject( true );
 		if ( crateGo == null ) { ProbeFail( "could not create crate object" ); Finish(); return; }
@@ -95,6 +109,7 @@ public sealed class AceGuidanceProbe : Component
 
 		AceAmmoCrate crate = crateGo.AddComponent<AceAmmoCrate>();
 		if ( crate == null ) { ProbeFail( "could not add AceAmmoCrate" ); Finish(); return; }
+		_crate = crate;
 		crate.CrateId = "AmmoMedium";
 
 		AceMissileSpec spec = AceMissileDatabase.Find( "FIM-92 SAM" );
@@ -109,6 +124,9 @@ public sealed class AceGuidanceProbe : Component
 			AceDamageRoundData warhead = AceDamageRoundConverter.ConvertHE( gunDef, input );
 			bool configured = crate.Configure( "FIM-92 SAM", "HE", gunDef, warhead );
 			Check( configured, "crate Configure failed" );
+			// Mark the loadout as configured (the menu does this through ApplyLoadout)
+			// so the rack adopts the crate's guidance/fuse names on launch.
+			crate.ApplyLoadout( crate.ReadLoadout() );
 			Log.Info( $"[AceGuidanceProbe] crate configured: capacity={crate.Capacity}" );
 		}
 		_rack.LinkedStore = crateGo;
@@ -148,6 +166,7 @@ public sealed class AceGuidanceProbe : Component
 
 	void LaunchGuided()
 	{
+		if ( _crate != null ) _crate.GuidanceName = "Infrared";
 		_rack.AttachGuidance = true;
 		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
 		Check( launched, "guided TryLaunch failed: " + error );
@@ -181,7 +200,250 @@ public sealed class AceGuidanceProbe : Component
 		Check( _plate.Health < _plate.MaxHealth, $"guided intercept should damage the plate (health {_plate.Health:0.#}/{_plate.MaxHealth:0.#})" );
 		if ( _plate.Health < _plate.MaxHealth )
 			ProbePass( "guided intercept damaged the plate (dumb twin missed)" );
+		_healthBeforeSaclos = _plate.Health;
 		_phase = 5;
+	}
+
+	double _healthBeforeSaclos;
+
+	/// <summary>
+	/// Third shot: SACLOS command guidance. The rack carries a target position and the
+	/// crate's guidance name is SACLOS, so the missile steers at the point instead of
+	/// using the IR seeker.
+	/// </summary>
+	void LaunchSaclos()
+	{
+		if ( _crate != null ) { _crate.GuidanceName = "SACLOS"; _crate.FuseName = "Contact"; }
+		AceLog.Info( $"[AceGuidanceProbe] SACLOS pre-launch: crate={_crate != null} guidance='{(_crate != null ? _crate.GuidanceName : "")}' configured={(_crate != null && _crate.LoadoutConfigured)}" );
+		_rack.LoadedCount = 1;
+		_rack.AttachGuidance = true;
+		_rack.TargetPosInches = new Vector3( 6000f, 0f, 4000f );
+		_rack.HasTargetPos = true;
+		_rack.FuseMode = "Contact";
+		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
+		Check( launched, "SACLOS TryLaunch failed: " + error );
+		_missile = missile;
+		if ( _missile != null )
+		{
+			_created.Add( _missile.GameObject );
+			AceGuidance guidance = _missile.GetComponent<AceGuidance>();
+			Check( guidance != null, "SACLOS guidance component missing on missile" );
+			if ( guidance != null )
+				Check( guidance.SeekerType == "SACLOS", "guidance seeker type is '" + guidance.SeekerType + "', expected SACLOS" );
+			Log.Info( "[AceGuidanceProbe] SACLOS missile launched (target position set, no IR snapshot)" );
+		}
+		_pollTicks = 0;
+		_phase = 6;
+	}
+
+	void PollSaclos()
+	{
+		_pollTicks++;
+		if ( _missile == null || !_missile.HasDetonated )
+		{
+			if ( _pollTicks > 160 )
+			{
+				ProbeFail( "SACLOS missile did not detonate within 40s" );
+				_phase = 7;
+			}
+			return;
+		}
+
+		Check( _plate.Health < _healthBeforeSaclos - 0.001, $"SACLOS command intercept should damage the plate (health {_plate.Health:0.#}, before {_healthBeforeSaclos:0.#})" );
+		if ( _plate.Health < _healthBeforeSaclos - 0.001 )
+			ProbePass( "SACLOS command intercept damaged the plate" );
+		_phase = 7;
+	}
+
+	Vector3 _overshootPoint;
+	double _healthBeforeOvershoot;
+
+	/// <summary>
+	/// Fourth shot: Overshoot fuse. The target point is above the plate, so a contact
+	/// hit is not expected; the fuse must fire near the closest approach.
+	/// </summary>
+	void LaunchOvershoot()
+	{
+		if ( _crate != null ) { _crate.GuidanceName = "SACLOS"; _crate.FuseName = "Overshoot"; }
+		_overshootPoint = new Vector3( 6000f, 0f, 4500f );
+		_healthBeforeOvershoot = _plate.Health;
+		_rack.LoadedCount = 1;
+		_rack.AttachGuidance = true;
+		_rack.TargetPosInches = _overshootPoint;
+		_rack.HasTargetPos = true;
+		_rack.FuseMode = "Overshoot";
+		_rack.ProximityDistanceInches = 2000f;
+		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
+		Check( launched, "Overshoot TryLaunch failed: " + error );
+		_missile = missile;
+		if ( _missile != null ) _created.Add( _missile.GameObject );
+		_pollTicks = 0;
+		_phase = 8;
+	}
+
+	void PollOvershoot()
+	{
+		_pollTicks++;
+		if ( _missile == null || !_missile.HasDetonated )
+		{
+			if ( _pollTicks > 160 )
+			{
+				ProbeFail( "Overshoot missile did not detonate within 40s" );
+				_phase = 9;
+			}
+			return;
+		}
+
+		float distance = ( _missile.PositionInches - _overshootPoint ).Length;
+		Check( distance < 500f, $"Overshoot fuse should fire near the target point (distance {distance:0.#}in)" );
+		Check( _plate.Health >= _healthBeforeOvershoot - 0.001, "Overshoot fuse detonated on the plate (contact), expected an airburst" );
+		if ( distance < 500f && _plate.Health >= _healthBeforeOvershoot - 0.001 )
+			ProbePass( "Overshoot fuse airbursted near the target point" );
+		_phase = 9;
+	}
+
+	double _healthBeforePlunging;
+
+	/// <summary>
+	/// Fifth shot: Plunging fuse. The rack is moved above the plate and aimed straight
+	/// down, so the missile hits the plate from the top and the jet must point down.
+	/// </summary>
+	void LaunchPlunging()
+	{
+		_healthBeforePlunging = _plate.Health;
+		_rack.WorldPosition = new Vector3( 6000f, 0f, 5200f );
+		_rack.WorldRotation = Rotation.LookAt( Vector3.Down, Vector3.Forward );
+		_rack.LoadedCount = 1;
+		_rack.LinkedStore = null;
+		_rack.AttachGuidance = false;
+		_rack.TargetPosInches = new Vector3( 6000f, 0f, 4000f );
+		_rack.HasTargetPos = true;
+		_rack.FuseMode = "Plunging";
+		if ( _crate != null ) _crate.GuidanceName = "SACLOS";
+		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
+		Check( launched, "Plunging TryLaunch failed: " + error );
+		_missile = missile;
+		if ( _missile != null ) _created.Add( _missile.GameObject );
+		_pollTicks = 0;
+		_phase = 10;
+	}
+
+	void PollPlunging()
+	{
+		_pollTicks++;
+		if ( _missile == null || !_missile.HasDetonated )
+		{
+			if ( _pollTicks > 160 )
+			{
+				ProbeFail( "Plunging missile did not detonate within 40s" );
+				_phase = 11;
+			}
+			return;
+		}
+
+		Check( _missile.PlungingDetonation, "Plunging fuse did not send the jet down" );
+		Check( _plate.Health < _healthBeforePlunging - 0.001, $"Plunging missile should damage the plate (health {_plate.Health:0.#}, before {_healthBeforePlunging:0.#})" );
+		if ( _missile.PlungingDetonation && _plate.Health < _healthBeforePlunging - 0.001 )
+			ProbePass( "Plunging fuse sent the jet down into the plate" );
+		_phase = 11;
+	}
+
+	/// <summary>
+	/// Sixth shot: Altitude fuse. The target point sits below the flight path, so the
+	/// SACLOS steering descends through the target altitude and the fuse fires there.
+	/// </summary>
+	void LaunchAltitude()
+	{
+		// Rack above the plate pointing down: the missile crosses the target altitude
+		// on its way to the plate, so the fuse fires above the plate.
+		_rack.LinkedStore = null;
+		_rack.WorldPosition = new Vector3( 6000f, 0f, 5200f );
+		_rack.WorldRotation = Rotation.LookAt( Vector3.Down, Vector3.Forward );
+		_rack.LoadedCount = 1;
+		_rack.AttachGuidance = false;
+		_rack.TargetPosInches = new Vector3( 6000f, 0f, 4500f );
+		_rack.HasTargetPos = true;
+		_rack.FuseMode = "Altitude";
+		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
+		Check( launched, "Altitude TryLaunch failed: " + error );
+		_missile = missile;
+		if ( _missile != null ) _created.Add( _missile.GameObject );
+		_pollTicks = 0;
+		_phase = 12;
+	}
+
+	void PollAltitude()
+	{
+		_pollTicks++;
+		if ( _missile == null || !_missile.HasDetonated )
+		{
+			if ( _pollTicks > 160 ) { ProbeFail( "Altitude missile did not detonate within 40s" ); _phase = 13; }
+			return;
+		}
+
+		float z = _missile.PositionInches.z;
+		AceLog.Info( $"[AceGuidanceProbe] altitude detonation z={z:0.#} (target 4500)" );
+		Check( Math.Abs( z - 4500f ) < 250f, $"Altitude fuse should fire near the target altitude (z={z:0.#})" );
+		if ( Math.Abs( z - 4500f ) < 250f ) ProbePass( "Altitude fuse detonated at the target altitude" );
+		_phase = 13;
+	}
+
+	GameObject _targetMissileGo;
+
+	/// <summary>
+	/// Seventh shot: Antimissile guidance. A stationary missile target (collider + heat
+	/// tag) sits downrange; the live IR seeker must lock it instead of the plate.
+	/// </summary>
+	void LaunchAntimissile()
+	{
+		_targetMissileGo = Scene.CreateObject( true );
+		if ( _targetMissileGo != null )
+		{
+			_targetMissileGo.Name = "ACEGuidanceTargetMissile";
+			_targetMissileGo.WorldPosition = new Vector3( 2500f, 0f, 4000f );
+			var collider = _targetMissileGo.AddComponent<BoxCollider>();
+			if ( collider != null ) collider.Scale = new Vector3( 10f, 10f, 40f );
+			_targetMissileGo.AddComponent<AceMissile>();
+			_targetMissileGo.Tags.Add( AceCombatTags.Heat );
+			_created.Add( _targetMissileGo );
+		}
+
+		if ( _crate != null ) { _crate.GuidanceName = "Antimissile"; _rack.LinkedStore = _crate.GameObject; }
+		_rack.WorldPosition = new Vector3( 0f, 0f, 4000f );
+		_rack.WorldRotation = Rotation.Identity;
+		_rack.LoadedCount = 1;
+		_rack.AttachGuidance = true;
+		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
+		Check( launched, "Antimissile TryLaunch failed: " + error );
+		_missile = missile;
+		if ( _missile != null ) _created.Add( _missile.GameObject );
+		_pollTicks = 0;
+		_phase = 14;
+	}
+
+	void PollAntimissile()
+	{
+		_pollTicks++;
+		AceGuidance guidance = _missile != null ? _missile.GetComponent<AceGuidance>() : null;
+		if ( guidance == null )
+		{
+			ProbeFail( "Antimissile guidance component missing" );
+			_phase = 15;
+			return;
+		}
+
+		if ( _targetMissileGo != null && guidance.LockedObject == _targetMissileGo )
+		{
+			ProbePass( "Antimissile guidance locked the target missile" );
+			_phase = 15;
+			return;
+		}
+
+		if ( _pollTicks > 160 )
+		{
+			ProbeFail( $"Antimissile guidance did not lock the target (locked={guidance.IsLocked} obj={( guidance.LockedObject != null ? guidance.LockedObject.Name : "null" )})" );
+			_phase = 15;
+		}
 	}
 
 	void CleanupAndFinish()

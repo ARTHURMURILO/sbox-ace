@@ -87,6 +87,9 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	[Property, Title( "Missile (missile rack)" )]
 	public string MissileId { get; set; } = "SPG-9 ASR";
 
+	[Property, Title( "Missile rack (empty = missile preferred rack)" )]
+	public string RackId { get; set; } = "";
+
 	SelectionPoint _aim;
 	AceGun _aimedGun;
 	AceAmmoCrate _aimedCrate;
@@ -252,7 +255,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			return;
 		}
 		var tx = Placement( _aim, SpawnKind );
-		Spawn( tx, SpawnKind, GunId, MissileId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse );
+		Spawn( tx, SpawnKind, GunId, MissileId, RackId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse );
 		ShootEffects( _aim );
 	}
 
@@ -478,7 +481,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	}
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
-	void Spawn( Transform tx, int kind, string gunId, string missileId, string crateWeaponId, string roundType, string loadoutText, float crateLength, float crateWidth, float crateHeight, string guidance, string fuse )
+	void Spawn( Transform tx, int kind, string gunId, string missileId, string rackId, string crateWeaponId, string roundType, string loadoutText, float crateLength, float crateWidth, float crateHeight, string guidance, string fuse )
 	{
 		if ( !FireToolAction( ToolInput.Primary ) ) return;
 
@@ -579,12 +582,18 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				return;
 			}
 			undoLabel = "Missile Rack " + spec.Id;
-			AceRackDef rackDef = AceRackDatabase.Find( spec.DefaultRack );
+			string wantedRack = string.IsNullOrEmpty( rackId ) ? spec.DefaultRack : rackId;
+			if ( !AceSpawner.MissileRackAllowed( spec, wantedRack ) )
+			{
+				AceLog.Warning( $"AceCombatTool: rack '{wantedRack}' does not accept missile '{spec.Id}'; using its preferred rack '{spec.DefaultRack}'" );
+				wantedRack = spec.DefaultRack;
+			}
+			AceRackDef rackDef = AceRackDatabase.Find( wantedRack );
 			root = AceSpawner.NewRoot( "ACE Missile Rack " + spec.Id, tx.Position, tx.Rotation );
 			AceVisualBuild rackVisual = AceVisuals.BuildRackVisual( root, rackDef, spec );
 			visualSummary = AceVisuals.DescribeBuild( rackVisual );
 			if ( !rackVisual.Loaded )
-				AceLog.Warning( $"AceCombatTool: rack '{spec.DefaultRack}' / missile '{spec.Id}' model missing ({rackVisual.Error}); using placeholder cube" );
+				AceLog.Warning( $"AceCombatTool: rack '{wantedRack}' / missile '{spec.Id}' model missing ({rackVisual.Error}); using placeholder cube" );
 			AceVisuals.PlaceOnSurface( root, tx.Position, rackVisual );
 			SeparateFromPlayer( root, callerPlayer );
 			var rackBody = root.AddComponent<Rigidbody>();
@@ -595,7 +604,8 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				rackBody.MassOverride = MathF.Max( rackDef != null ? (float)rackDef.WeightKg : (float)spec.WeightKg, 1f );
 			}
 			// Spawn the rack empty; missiles come from a linked ammo crate.
-			result = AceSpawner.SpawnMissileRackPropWithWire( root, spec.Id, 0, Rpc.Caller );
+			result = AceSpawner.SpawnMissileRackPropWithWire( root, spec.Id, 0, Rpc.Caller, wantedRack );
+			undoLabel = "Missile Rack " + spec.Id + " (" + wantedRack + ")";
 		}
 		else
 		{
@@ -704,20 +714,22 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		gun.TemperatureC = 20f;
 		gun.LongBarrel = longBarrel;
 		gun.VisualFxEnabled = true;
-		// Ballistics: ACE Menu guns fly with ACE's gravity + quadratic drag instead
-		// of hitscan.  Spawner/probe guns keep the hitscan default (FlightMode off)
-		// so the deterministic probe expectations stay straight-line.
-		// 8 ms flight steps are 2x finer than ACE's own per-tick (66 Hz) ballistics
-		// and keep the synchronous trace loop cheap: a 254 m 290mm shot costs a few
-		// hundred traces instead of thousands.  (Golden accuracy vs the 2 ms pure
-		// model: <1 m range at 30-45 degrees.)
+		// Ballistics: every ACE Menu gun (high RPM included) flies physical shells:
+		// the shell entity steps ACE gravity + quadratic drag and traces as it moves,
+		// so impacts happen where the round actually is. Spawner/probe guns keep the
+		// component defaults (PhysicalShells/FlightMode off) so deterministic probe
+		// expectations stay straight-line unless a probe opts in.
+		// 8 ms steps are 2x finer than ACE's own per-tick (66 Hz) ballistics; high-RPM
+		// automatic guns use 16 ms steps (ACE tick parity) with a shorter range and
+		// flight budget so sustained bursts cannot pile up hundreds of long-lived shells.
 		gun.FlightMode = true;
 		gun.FlightGravityInPerSec2 = 600f;
 		gun.FlightStepSeconds = 0.008f;
-		// ACE Menu guns also fly a visible shell that takes travel time to reach the
-		// target; probes/other callers keep the synchronous resolver by default.
+		gun.PhysicalShells = true;
 		gun.ProjectileTravel = visibleProjectile;
 		bool artillery = rps <= 1.5;
+		bool rotary = rps > 40.0;
+		bool highRpm = rps > 8.0 && !rotary;
 		if ( artillery )
 		{
 			// Cannons/howitzers/mortars: enough path + flight time for high arcs
@@ -725,17 +737,32 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			gun.RangeInches = 300000f;
 			gun.FlightMaxSubsteps = 6500; // 52 s at 8 ms
 		}
+		else if ( rotary )
+		{
+			// Rotary autocannons (60+ rps): close-range burst weapons with a tight
+			// shell budget so the air does not fill with hundreds of live shells.
+			gun.FlightStepSeconds = 0.016f;
+			gun.RangeInches = 30000f;
+			gun.FlightMaxSubsteps = 120; // 1.92 s at 16 ms
+		}
+		else if ( highRpm )
+		{
+			// Autocannons / HMGs / machineguns: ACE-tick (16 ms) steps and a ~5 s
+			// flight budget that bounds concurrent physical shells during long bursts.
+			gun.FlightStepSeconds = 0.016f;
+			gun.RangeInches = 50000f;
+			gun.FlightMaxSubsteps = 320; // 5.12 s at 16 ms
+		}
 		else
 		{
-			// Autocannons/machineguns: keep the per-shot flight budget short so a
-			// burst that misses into the sky cannot stall the frame.
+			// Single-shot / low-rate guns: full flat-fire reach (2032 m).
 			gun.RangeInches = 80000f;
 			gun.FlightMaxSubsteps = 800; // 6.4 s at 8 ms
 		}
 		AceLog.Info( $"AceCombatTool: gun '{data.Id}' feel rps={rps:0.###} interval={gun.FireIntervalSeconds:0.###}s reload={gun.ReloadSeconds:0.##}s"
 			+ ( gun.MagReloadSeconds > 0f ? $"+mag={gun.MagReloadSeconds:0.#}s(empty)" : "" )
 			+ $" heat=on threshold={gun.MaxHeatC:0.#}C longbarrel={longBarrel}"
-			+ $" flight=on gravity={gun.FlightGravityInPerSec2:0}in/s2 range={gun.RangeInches:0}in substeps={gun.FlightMaxSubsteps}" );
+			+ $" physical=on gravity={gun.FlightGravityInPerSec2:0}in/s2 step={gun.FlightStepSeconds:0.###}s range={gun.RangeInches:0}in substeps={gun.FlightMaxSubsteps}" );
 	}
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
@@ -770,7 +797,14 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			if ( gun != null && gun.IsValid() )
 			{
 				AceGunData data = AceGunDatabase.Get( gun.GunId );
-				if ( data != null ) ApplyGunFeel( gun, data, gun.LongBarrel, gun.ProjectileTravel );
+				if ( data != null )
+				{
+					// A linked gun (even one placed before the physical-shell change or
+					// via another spawn path) gets the full ACE Menu feel and physical
+					// shells; otherwise it would stay on the synchronous old path.
+					gun.PhysicalShells = true;
+					ApplyGunFeel( gun, data, gun.LongBarrel, true );
+				}
 			}
 		}
 	}

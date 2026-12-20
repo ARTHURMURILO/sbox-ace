@@ -50,11 +50,16 @@ public static class AceCombatActions
 			error = "round '" + wanted + "' not allowed for gun '" + gun.GunId + "'";
 			return false;
 		}
-		string setError = "";
-		if ( !gun.SetRoundType( wanted, out setError ) )
+		// High-RPM held fire calls this on every shot; only touch the round (and its
+		// log/change event) when it actually changes.
+		if ( gun.RoundType != wanted )
 		{
-			error = setError;
-			return false;
+			string setError = "";
+			if ( !gun.SetRoundType( wanted, out setError ) )
+			{
+				error = setError;
+				return false;
+			}
 		}
 
 		// Breen rejects forwarding this method's own out parameters into another call; use locals.
