@@ -21,17 +21,78 @@ public sealed class AceShellStats
 }
 
 /// <summary>
-/// Host-side physical shell for the `physical-shells` experiment: it owns the pure
-/// flight state, steps it every fixed tick, traces the segment it just flew, and on the
-/// first contact resolves the impact through its AceGun (so armour, HE, spall,
-/// penetration and FX keep one code path). Unlike the analytic pending shot, it can
-/// only hit what it actually reaches.
+/// Per-scene manager for in-flight physical shells. One fixed tick callback advances
+/// every live shell in a single interpreted loop instead of going through one
+/// engine component callback per shell, and the step itself is inlined in the shell
+/// (see AcePhysicalShell.StepModel). S&box creates one GameObjectSystem per scene
+/// and disposes it with the scene, so there is no static state.
+/// </summary>
+public sealed class AcePhysicalShellSystem : GameObjectSystem
+{
+	readonly List<AcePhysicalShell> _shells = new List<AcePhysicalShell>();
+	bool _updating;
+
+	public AcePhysicalShellSystem( Scene scene ) : base( scene )
+	{
+		Listen( GameObjectSystem.Stage.StartFixedUpdate, 0, OnFixedUpdateStage, "ACE physical shells" );
+	}
+
+	public int Count => _shells.Count;
+
+	public void Register( AcePhysicalShell shell )
+	{
+		if ( shell == null ) return;
+		if ( _shells.Contains( shell ) ) return;
+		_shells.Add( shell );
+	}
+
+	public void Unregister( AcePhysicalShell shell )
+	{
+		if ( shell == null ) return;
+		int index = _shells.IndexOf( shell );
+		if ( index < 0 ) return;
+		if ( _updating ) _shells[index] = null;
+		else _shells.RemoveAt( index );
+	}
+
+	void OnFixedUpdateStage()
+	{
+		if ( !Game.IsPlaying || Scene == null || !Scene.IsValid || Scene.IsEditor ) return;
+		if ( _shells.Count == 0 ) return;
+		float delta = Time.Delta;
+		_updating = true;
+		for ( int i = 0; i < _shells.Count; i++ )
+		{
+			AcePhysicalShell shell = _shells[i];
+			if ( shell == null || !shell.IsValid() ) continue;
+			shell.TickShell( delta );
+		}
+		_updating = false;
+		for ( int i = _shells.Count - 1; i >= 0; i-- )
+		{
+			AcePhysicalShell shell = _shells[i];
+			if ( shell == null || !shell.IsValid() ) _shells.RemoveAt( i );
+		}
+	}
+}
+
+/// <summary>
+/// Networked host-authoritative physical shell: it owns the pure flight state,
+/// steps it every fixed tick, traces the segment it just flew, and on contact
+/// resolves the impact through its AceGun (so armour, HE, spall, penetration and
+/// FX keep one code path). Unlike the analytic pending shot, it can only hit what
+/// it actually reaches.
 ///
-/// It hands the resolver its real context (entry speed, traveled distance, elapsed time,
-/// fire-time ignores) so penetration and damage at the contact match the shell's state.
-/// Steps are grouped: a conservative sphere sweep over K steps proves a miss for the
-/// whole group; on a sweep hit the group is replayed step by step, so results are
-/// identical to tracing every step.
+/// Networking (ACE parity): the host network-spawns the shell with its launch data
+/// synced, so every client receives the shell entity (including late joiners, who
+/// get the current state index). Replicas simulate the same deterministic flight
+/// locally for their own visual and first-contact stop, but never apply damage:
+/// only the host calls OnPhysicalShellImpact. Late impact FX (including the first
+/// impact in physical mode) travels through the gun's synced replay payload.
+///
+/// Steps are grouped: a conservative sphere sweep over K steps proves a miss for
+/// the whole group; on a sweep hit the group is replayed step by step, so results
+/// are identical to tracing every step.
 /// </summary>
 public sealed class AcePhysicalShell : Component
 {
@@ -58,17 +119,53 @@ public sealed class AcePhysicalShell : Component
 	public float MaxLifetimeSeconds = 30f;
 	public List<GameObject> Ignored;
 
+	// Networked launch + progress state (host writes; clients read).
+	[Sync] public Vector3 LaunchOrigin { get; set; }
+	[Sync] public Vector3 LaunchDirection { get; set; }
+	[Sync] public float LaunchSpeedInPerSec { get; set; }
+	[Sync] public float LaunchDrag { get; set; }
+	[Sync] public float LaunchGravity { get; set; } = 600f;
+	[Sync] public float LaunchStepSeconds { get; set; } = 1f / 60f;
+	[Sync] public float LaunchRangeInches { get; set; } = 20000f;
+	[Sync] public float LaunchLifetimeSeconds { get; set; } = 30f;
+	[Sync] public string LaunchRoundType { get; set; } = "AP";
+	[Sync] public float LaunchCaliberCm { get; set; } = 10f;
+	[Sync] public bool LaunchTracer { get; set; }
+	[Sync] public string LaunchModel { get; set; } = "";
+	[Sync] public string LaunchLabel { get; set; } = "";
+	[Sync] public bool LaunchLightVisual { get; set; }
+	[Sync] public bool LaunchHasVisual { get; set; }
+	[Sync] public bool LaunchReady { get; set; }
+	[Sync] public int SimStepIndex { get; set; }
+	[Sync] public GameObject LaunchGun { get; set; }
+
 	AceGun _gun;
 	AceProjectileFlightState _state;
 	readonly AceProjectileFlightState _saved = new AceProjectileFlightState();
 	readonly double[] _groupX = new double[GroupSteps + 1];
 	readonly double[] _groupY = new double[GroupSteps + 1];
 	readonly double[] _groupZ = new double[GroupSteps + 1];
+	readonly List<GameObject> _clientIgnores = new List<GameObject>();
+	AceProjectileVisual _visual;
 	float _accum;
 	double _traveled;
 	double _elapsed;
+	int _stepIndex;
 	bool _done;
 	bool _configured;
+	bool _systemRegistered;
+	bool _networkSync;
+	bool _isHost;
+	bool _clientReady;
+	bool _clientStopped;
+	Vector3 _visualPrev;
+
+	float _caliberCm = 10f;
+	bool _tracer;
+	string _modelPath = "";
+	string _label = "";
+	bool _lightVisual;
+	bool _hasVisual;
 
 	AceGun Gun
 	{
@@ -81,22 +178,59 @@ public sealed class AcePhysicalShell : Component
 		}
 	}
 
+	/// <summary>Simulated fixed steps so far (host authoritative index, client replica index).</summary>
+	public int SimulatedSteps => _stepIndex;
+
+	/// <summary>Current flight position in Source inches.</summary>
+	public Vector3 CurrentPosition => CurrentPos();
+
+	/// <summary>Current flight velocity in in/s.</summary>
+	public Vector3 CurrentVelocity => CurrentVel();
+
+	/// <summary>Distance flown so far in inches.</summary>
+	public double TraveledInches => _traveled;
+
+	/// <summary>Flight time elapsed so far in seconds.</summary>
+	public double ElapsedSeconds => _elapsed;
+
+	/// <summary>True when this copy is a non-host replica (client simulation only).</summary>
+	public bool IsClientReplica => !Networking.IsHost;
+
+	/// <summary>True when a local visual is currently attached to this shell.</summary>
+	public bool VisualAttached => _visual != null && _visual.IsValid();
+
+	/// <summary>True when AcePhysicalShellSystem is advancing this shell (diagnostic).</summary>
+	public bool ManagedBySystem => _systemRegistered;
+
+	/// <summary>
+	/// Host setup. Call before NetworkSpawn(true, null) (the gun does this); the
+	/// launch data and SimStepIndex 0 are sent in the first snapshot. Optional
+	/// visual parameters configure the presentation attached after spawn.
+	/// </summary>
 	public void Configure( GameObject gunRoot, Vector3 origin, Vector3 direction, AceDamageRoundData round,
 		string roundType, float muzzleSpeedInPerSec, double drag, float gravity, float stepSeconds,
-		float rangeInches, List<GameObject> ignored )
+		float rangeInches, List<GameObject> ignored, bool withVisual = false, float caliberCm = 0f,
+		bool tracer = false, string modelPath = "", string label = "", bool lightVisual = false )
 	{
 		GunRoot = gunRoot;
 		_gun = gunRoot != null && gunRoot.IsValid() ? gunRoot.GetComponent<AceGun>() : null;
 		Origin = origin;
 		Direction = direction.Normal;
 		Round = round;
-		RoundType = roundType;
+		RoundType = roundType ?? "AP";
 		MuzzleSpeedInPerSec = muzzleSpeedInPerSec;
 		Drag = drag;
 		GravityInPerSec2 = gravity;
 		StepSeconds = stepSeconds > 0.0005f ? stepSeconds : 1f / 60f;
 		RangeInches = rangeInches;
 		Ignored = ignored ?? new List<GameObject>();
+
+		_caliberCm = caliberCm > 0.01f ? caliberCm : ( round != null ? (float)round.Caliber : 10f );
+		_tracer = tracer;
+		_modelPath = modelPath ?? "";
+		_label = label ?? "";
+		_lightVisual = lightVisual;
+		_hasVisual = withVisual;
 
 		_state = new AceProjectileFlightState();
 		_state.PosXIn = origin.x;
@@ -105,19 +239,100 @@ public sealed class AcePhysicalShell : Component
 		_state.VelXInPerSec = Direction.x * muzzleSpeedInPerSec;
 		_state.VelYInPerSec = Direction.y * muzzleSpeedInPerSec;
 		_state.VelZInPerSec = Direction.z * muzzleSpeedInPerSec;
+		_stepIndex = 0;
+		_traveled = 0.0;
+		_elapsed = 0.0;
+		_accum = 0f;
 
-		// A shell is runtime-only: never saved with the scene and never networked.
-		GameObject.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+		// Runtime-only and never saved with the scene. The gun switches NetworkMode
+		// to Object right before NetworkSpawn; direct (host-only) users leave it Never.
+		GameObject.Flags |= GameObjectFlags.NotSaved;
 		GameObject.NetworkMode = NetworkMode.Never;
 		_configured = true;
+		_isHost = Networking.IsHost;
+		RegisterShell();
 		Stats.Spawned++;
 		Stats.Active++;
+	}
+
+	/// <summary>
+	/// Host: publish the launch data + readiness after NetworkSpawn succeeded. Setting
+	/// every synced property here (rather than before the spawn) guarantees the delta
+	/// carries the full launch state even if the create snapshot only carries defaults.
+	/// </summary>
+	public void PublishNetworkLaunch()
+	{
+		_networkSync = true;
+		LaunchOrigin = Origin;
+		LaunchDirection = Direction;
+		LaunchSpeedInPerSec = MuzzleSpeedInPerSec;
+		LaunchDrag = (float)Drag;
+		LaunchGravity = GravityInPerSec2;
+		LaunchStepSeconds = StepSeconds;
+		LaunchRangeInches = RangeInches;
+		LaunchLifetimeSeconds = MaxLifetimeSeconds;
+		LaunchRoundType = RoundType;
+		LaunchCaliberCm = _caliberCm;
+		LaunchTracer = _tracer;
+		LaunchModel = _modelPath;
+		LaunchLabel = _label;
+		LaunchLightVisual = _lightVisual;
+		LaunchHasVisual = _hasVisual;
+		LaunchGun = GunRoot;
+		SimStepIndex = _stepIndex;
+		LaunchReady = true;
+	}
+
+	/// <summary>Attaches the local presentation to the shell (host after NetworkSpawn; client after sync data arrives).</summary>
+	public void EnsureVisual()
+	{
+		if ( _visual != null && _visual.IsValid() ) return;
+		if ( !_hasVisual || !_configured ) return;
+		Scene scene = Scene;
+		if ( scene == null || !scene.IsValid ) return;
+		if ( GameObject == null || !GameObject.IsValid() ) return;
+		_visual = AceProjectileVisual.SpawnDriven( scene, GameObject, _caliberCm, _tracer, _label, _modelPath, _roundTypeForVisual(), _lightVisual );
+		_visualPrev = CurrentPos();
+	}
+
+	string _roundTypeForVisual()
+	{
+		return RoundType ?? "AP";
 	}
 
 	protected override void OnDestroy()
 	{
 		if ( _configured ) Stats.Active--;
 		if ( _gun != null && _gun.IsValid() ) _gun.ForgetShell( this );
+		UnregisterShell();
+	}
+
+	void RegisterShell()
+	{
+		Scene scene = Scene;
+		if ( scene == null || !scene.IsValid ) return;
+		AcePhysicalShellSystem system = scene.GetSystem<AcePhysicalShellSystem>();
+		if ( system != null )
+		{
+			system.Register( this );
+			_systemRegistered = true;
+		}
+	}
+
+	void UnregisterShell()
+	{
+		Scene scene = Scene;
+		if ( scene == null || !scene.IsValid ) return;
+		AcePhysicalShellSystem system = scene.GetSystem<AcePhysicalShellSystem>();
+		if ( system != null ) system.Unregister( this );
+		_systemRegistered = false;
+	}
+
+	/// <summary>Fallback only: normally AcePhysicalShellSystem advances every shell in one loop.</summary>
+	protected override void OnFixedUpdate()
+	{
+		if ( _systemRegistered ) return;
+		TickShell( Time.Delta );
 	}
 
 	Vector3 CurrentPos()
@@ -158,13 +373,18 @@ public sealed class AcePhysicalShell : Component
 		_state.Time = _saved.Time;
 	}
 
-	protected override void OnFixedUpdate()
+	/// <summary>Called once per fixed tick by AcePhysicalShellSystem.</summary>
+	public void TickShell( float delta )
 	{
-		if ( _done || !Networking.IsHost ) return;
+		if ( _done ) return;
+		if ( _isHost ) HostTick( delta );
+		else ClientTick();
+	}
 
-		AceGun gun = Gun;
+	void HostTick( float delta )
+	{
 		// A pasted/duplicated shell has no configured flight state.
-		if ( !_configured || _state == null || Round == null || gun == null || !gun.IsValid() )
+		if ( !_configured || _state == null || Round == null || _gun == null || !_gun.IsValid() )
 		{
 			Stop();
 			return;
@@ -175,7 +395,7 @@ public sealed class AcePhysicalShell : Component
 			return;
 		}
 
-		_accum += Time.Delta;
+		_accum += delta;
 		int steps = 0;
 		while ( _accum >= StepSeconds && !_done && steps < MaxStepsPerTick )
 		{
@@ -192,10 +412,167 @@ public sealed class AcePhysicalShell : Component
 		}
 	}
 
+	// ------------------------------------------------------------------ client replica
+
+	void ClientTick()
+	{
+		if ( _clientStopped ) return;
+		if ( !_clientReady )
+		{
+			if ( !LaunchReady ) return;
+			ApplyClientLaunch();
+			if ( !_clientReady ) return;
+		}
+
+		int target = SimStepIndex;
+		if ( target <= _stepIndex ) return;
+
+		int steps = 0;
+		while ( _stepIndex < target && steps < MaxStepsPerTick && !_clientStopped )
+		{
+			steps++;
+			double px = _state.PosXIn;
+			double py = _state.PosYIn;
+			double pz = _state.PosZIn;
+			StepModel();
+			_stepIndex++;
+			_elapsed += StepSeconds;
+			double nx = _state.PosXIn;
+			double ny = _state.PosYIn;
+			double nz = _state.PosZIn;
+			double dx = nx - px;
+			double dy = ny - py;
+			double dz = nz - pz;
+			double segLen = Math.Sqrt( dx * dx + dy * dy + dz * dz );
+			Vector3 segStart = new Vector3( (float)px, (float)py, (float)pz );
+			Vector3 segEnd = new Vector3( (float)nx, (float)ny, (float)nz );
+			if ( _traveled + segLen > RangeInches )
+			{
+				double remain = Math.Max( RangeInches - _traveled, 0.0 );
+				if ( segLen > 0.0 )
+				{
+					float frac = (float)Math.Clamp( remain / segLen, 0.0, 1.0 );
+					segEnd = segStart + ( segEnd - segStart ) * frac;
+				}
+				_traveled = RangeInches;
+			}
+			else
+			{
+				_traveled += segLen;
+			}
+
+			Vector3 dir = segEnd - segStart;
+			dir = dir.LengthSquared > 0.0001f ? dir.Normal : CurrentDir();
+
+			bool hasHit = false;
+			Vector3 hitPos = segEnd;
+			if ( Scene != null && Scene.IsValid )
+			{
+				var trace = Scene.Trace.Ray( segStart, segEnd ).UseHitPosition( true );
+				for ( int i = 0; i < _clientIgnores.Count; i++ )
+				{
+					GameObject ignored = _clientIgnores[i];
+					if ( ignored != null && ignored.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( ignored );
+				}
+				SceneTraceResult hit = trace.Run();
+				if ( hit.Hit )
+				{
+					hasHit = true;
+					hitPos = hit.HitPosition;
+				}
+			}
+
+			if ( _visual != null && _visual.IsValid() )
+				_visual.DriveExternal( segStart, hasHit ? hitPos : segEnd, dir, (float)_state.SpeedInPerSec );
+
+			if ( hasHit || _traveled >= RangeInches - 0.001 || _elapsed > MaxLifetimeSeconds )
+			{
+				// Stop the visual at the contact/end; the host destroys the networked
+				// shell when its own authoritative step reaches the same condition.
+				_clientStopped = true;
+				break;
+			}
+		}
+	}
+
+	void ApplyClientLaunch()
+	{
+		_clientReady = true;
+		_configured = true;
+		_isHost = false;
+		Origin = LaunchOrigin;
+		Direction = LaunchDirection.LengthSquared > 0.0001f ? LaunchDirection.Normal : Vector3.Forward;
+		MuzzleSpeedInPerSec = LaunchSpeedInPerSec;
+		Drag = LaunchDrag;
+		GravityInPerSec2 = LaunchGravity;
+		StepSeconds = LaunchStepSeconds > 0.0005f ? LaunchStepSeconds : 1f / 60f;
+		RangeInches = LaunchRangeInches;
+		MaxLifetimeSeconds = LaunchLifetimeSeconds;
+		RoundType = LaunchRoundType;
+		GunRoot = LaunchGun;
+		_gun = GunRoot != null && GunRoot.IsValid() ? GunRoot.GetComponent<AceGun>() : null;
+		_caliberCm = LaunchCaliberCm > 0.01f ? LaunchCaliberCm : 10f;
+		_tracer = LaunchTracer;
+		_modelPath = LaunchModel ?? "";
+		_label = LaunchLabel ?? "";
+		_lightVisual = LaunchLightVisual;
+		_hasVisual = LaunchHasVisual;
+		// A replicated shell starts at step 0 and catches up to the host's synced
+		// SimStepIndex inside ClientTick; late joiners fast-forward the same way.
+		_state = new AceProjectileFlightState();
+		_state.PosXIn = Origin.x;
+		_state.PosYIn = Origin.y;
+		_state.PosZIn = Origin.z;
+		_state.VelXInPerSec = Direction.x * MuzzleSpeedInPerSec;
+		_state.VelYInPerSec = Direction.y * MuzzleSpeedInPerSec;
+		_state.VelZInPerSec = Direction.z * MuzzleSpeedInPerSec;
+		_stepIndex = 0;
+		_traveled = 0.0;
+		_elapsed = 0.0;
+		RegisterShell();
+		Stats.Spawned++;
+		Stats.Active++;
+		RefreshClientIgnores();
+		EnsureVisual();
+		if ( _visual != null && _visual.IsValid() )
+			_visual.DriveExternal( Origin, Origin, Direction, MuzzleSpeedInPerSec );
+	}
+
+	void RefreshClientIgnores()
+	{
+		_clientIgnores.Clear();
+		AceGun gun = Gun;
+		if ( gun != null && gun.IsValid() )
+		{
+			List<GameObject> roots = gun.GetFiringIgnoreRoots();
+			if ( roots != null )
+			{
+				for ( int i = 0; i < roots.Count; i++ )
+				{
+					GameObject root = roots[i];
+					if ( root != null && root.IsValid() ) _clientIgnores.Add( root );
+				}
+			}
+		}
+		else if ( GunRoot != null && GunRoot.IsValid() )
+		{
+			_clientIgnores.Add( GunRoot );
+		}
+	}
+
+	// ------------------------------------------------------------------ host stepping
+
 	void Stop()
 	{
 		_done = true;
 		GameObject.Destroy();
+	}
+
+	void DriveHostVisual( Vector3 position, Vector3 direction, float speed )
+	{
+		if ( _visual != null && _visual.IsValid() )
+			_visual.DriveExternal( _visualPrev, position, direction, speed );
+		_visualPrev = position;
 	}
 
 	/// <summary>
@@ -213,18 +590,55 @@ public sealed class AcePhysicalShell : Component
 		_groupX[0] = _state.PosXIn;
 		_groupY[0] = _state.PosYIn;
 		_groupZ[0] = _state.PosZIn;
+		// Inlined group advance: the same math as StepModel, kept in locals so a
+		// group does no per-step method calls or state field writes.
+		double dt = StepSeconds;
+		double drag = Drag;
+		double gravity = GravityInPerSec2;
+		double sx = _state.PosXIn;
+		double sy = _state.PosYIn;
+		double sz = _state.PosZIn;
+		double svx = _state.VelXInPerSec;
+		double svy = _state.VelYInPerSec;
+		double svz = _state.VelZInPerSec;
 		for ( int k = 1; k <= GroupSteps; k++ )
 		{
-			StepModel();
-			_groupX[k] = _state.PosXIn;
-			_groupY[k] = _state.PosYIn;
-			_groupZ[k] = _state.PosZIn;
-			double dx = _groupX[k] - _groupX[k - 1];
-			double dy = _groupY[k] - _groupY[k - 1];
-			double dz = _groupZ[k] - _groupZ[k - 1];
-			_traveled += Math.Sqrt( dx * dx + dy * dy + dz * dz );
-			_elapsed += StepSeconds;
+			double snx = sx + svx * dt;
+			double sny = sy + svy * dt;
+			double snz = sz + svz * dt;
+			double sScale = 1.0;
+			if ( drag > 0.0 )
+			{
+				double sLenSq = svx * svx + svy * svy + svz * svz;
+				if ( sLenSq > 0.0 )
+				{
+					double sDragStep = drag * Math.Sqrt( sLenSq ) * dt / AceDamageConstants.DragDiv;
+					if ( sDragStep > 0.9 ) sDragStep = 0.9;
+					sScale = 1.0 - sDragStep;
+				}
+			}
+			svx = svx * sScale;
+			svy = svy * sScale;
+			svz = svz * sScale - gravity * dt;
+			double sdx = snx - sx;
+			double sdy = sny - sy;
+			double sdz = snz - sz;
+			sx = snx;
+			sy = sny;
+			sz = snz;
+			_groupX[k] = sx;
+			_groupY[k] = sy;
+			_groupZ[k] = sz;
+			_traveled += Math.Sqrt( sdx * sdx + sdy * sdy + sdz * sdz );
+			_elapsed += dt;
 		}
+		_state.PosXIn = sx;
+		_state.PosYIn = sy;
+		_state.PosZIn = sz;
+		_state.VelXInPerSec = svx;
+		_state.VelYInPerSec = svy;
+		_state.VelZInPerSec = svz;
+		_state.Time += dt * GroupSteps;
 
 		// Only the end point is validated: an invalid value discards the group.
 		if ( double.IsNaN( _groupX[GroupSteps] ) || double.IsInfinity( _groupX[GroupSteps] )
@@ -300,6 +714,17 @@ public sealed class AcePhysicalShell : Component
 		if ( !trace.Run().Hit )
 		{
 			Stats.GroupedTraces++;
+			_stepIndex += GroupSteps;
+			if ( _networkSync ) SimStepIndex = _stepIndex;
+			if ( _visual != null && _visual.IsValid() )
+			{
+				Vector3 endPos = new Vector3( (float)_groupX[GroupSteps], (float)_groupY[GroupSteps], (float)_groupZ[GroupSteps] );
+				DriveHostVisual( endPos, CurrentDir(), (float)_state.SpeedInPerSec );
+			}
+			else
+			{
+				_visualPrev = new Vector3( (float)_groupX[GroupSteps], (float)_groupY[GroupSteps], (float)_groupZ[GroupSteps] );
+			}
 			return true;
 		}
 
@@ -311,36 +736,39 @@ public sealed class AcePhysicalShell : Component
 		return false;
 	}
 
-	/// <summary>One ACE ballistics step, inlined from the pure model to avoid a cross-module call.</summary>
+	/// <summary>
+	/// One ACE ballistics step, inlined from the pure model to avoid a cross-module call.
+	/// Algebraically the same update as AceProjectileFlightState.Step (position uses the
+	/// pre-step velocity; drag scales velocity by 1 - min(Drag*|v|*dt/DragDiv, 0.9)),
+	/// rewritten to avoid the per-step sqrt when drag is zero and the drag vector divisions.
+	/// </summary>
 	void StepModel()
 	{
 		double dt = StepSeconds;
 		double vx = _state.VelXInPerSec;
 		double vy = _state.VelYInPerSec;
 		double vz = _state.VelZInPerSec;
-		double len = Math.Sqrt( vx * vx + vy * vy + vz * vz );
-		double dragX = 0.0;
-		double dragY = 0.0;
-		double dragZ = 0.0;
-		if ( len > 0.0 && Drag > 0.0 )
+
+		_state.PosXIn += vx * dt;
+		_state.PosYIn += vy * dt;
+		_state.PosZIn += vz * dt;
+
+		double scale = 1.0;
+		if ( Drag > 0.0 )
 		{
-			double dragMag = Drag * len * len / AceDamageConstants.DragDiv;
-			double clamped = Math.Min( dragMag * dt, len * 0.9 );
-			dragX = ( vx / len ) * clamped;
-			dragY = ( vy / len ) * clamped;
-			dragZ = ( vz / len ) * clamped;
+			double lenSq = vx * vx + vy * vy + vz * vz;
+			if ( lenSq > 0.0 )
+			{
+				double len = Math.Sqrt( lenSq );
+				double dragStep = Drag * len * dt / AceDamageConstants.DragDiv;
+				if ( dragStep > 0.9 ) dragStep = 0.9;
+				scale = 1.0 - dragStep;
+			}
 		}
 
-		double nextX = _state.PosXIn + vx * dt;
-		double nextY = _state.PosYIn + vy * dt;
-		double nextZ = _state.PosZIn + vz * dt;
-
-		_state.VelXInPerSec = vx - dragX;
-		_state.VelYInPerSec = vy - dragY;
-		_state.VelZInPerSec = vz - GravityInPerSec2 * dt - dragZ;
-		_state.PosXIn = nextX;
-		_state.PosYIn = nextY;
-		_state.PosZIn = nextZ;
+		_state.VelXInPerSec = vx * scale;
+		_state.VelYInPerSec = vy * scale;
+		_state.VelZInPerSec = vz * scale - GravityInPerSec2 * dt;
 		_state.Time += dt;
 	}
 
@@ -355,6 +783,8 @@ public sealed class AcePhysicalShell : Component
 		}
 
 		StepModel();
+		_stepIndex++;
+		if ( _networkSync ) SimStepIndex = _stepIndex;
 		Vector3 next = CurrentPos();
 
 		if ( !float.IsFinite( next.x ) || !float.IsFinite( next.y ) || !float.IsFinite( next.z ) )
@@ -363,8 +793,20 @@ public sealed class AcePhysicalShell : Component
 			return;
 		}
 
-		float segmentLength = ( next - prev ).Length;
-		_traveled += segmentLength;
+		Vector3 stepVec = next - prev;
+		float segmentLength = stepVec.Length;
+		Vector3 stepDir = segmentLength > 0.0001f ? stepVec / segmentLength : CurrentDir();
+		if ( _traveled + segmentLength > RangeInches )
+		{
+			double remain = Math.Max( RangeInches - _traveled, 0.0 );
+			next = prev + stepDir * (float)remain;
+			segmentLength = (float)remain;
+			_traveled = RangeInches;
+		}
+		else
+		{
+			_traveled += segmentLength;
+		}
 		_elapsed += StepSeconds;
 
 		var trace = Scene.Trace.Ray( prev, next ).UseHitPosition( true );
@@ -381,6 +823,8 @@ public sealed class AcePhysicalShell : Component
 		{
 			AceGun gun = Gun;
 			_done = true;
+			if ( _visual != null && _visual.IsValid() )
+				DriveHostVisual( hit.HitPosition, CurrentDir(), (float)_state.SpeedInPerSec );
 			if ( gun != null && gun.IsValid() )
 				gun.OnPhysicalShellImpact( prev, hit.HitPosition, CurrentDir(), Round, RoundType,
 					speedBefore, _traveled - segmentLength, _elapsed - StepSeconds, Ignored );
@@ -388,6 +832,8 @@ public sealed class AcePhysicalShell : Component
 			return;
 		}
 
+		if ( _visual != null && _visual.IsValid() )
+			DriveHostVisual( next, CurrentDir(), (float)_state.SpeedInPerSec );
 		if ( _traveled >= RangeInches ) Stop();
 	}
 }

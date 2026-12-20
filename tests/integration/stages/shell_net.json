@@ -1,0 +1,9 @@
+{
+  "title": "IT - ACE Physical Shell Network",
+  "ident": "it_shell_net",
+  "startup_scene": "it/shell_net.scene",
+  "sources": [
+    { "kind": "project", "path": "packages/ace", "include": ["ace/**"] },
+    { "kind": "project", "path": "tests/integration/projects/shell_net" }
+  ]
+}

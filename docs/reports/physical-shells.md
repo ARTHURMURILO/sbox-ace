@@ -150,3 +150,150 @@ Still open from the reviews (next work):
 - Client predicted first-impact FX can disagree with the host shell; sync or suppress it
   when `PhysicalShells` is on.
 - The gun does not track spawned shells, and `PendingShotCount` excludes them.
+
+## Networked shell entity, coverage and performance (2026-12-19 evening)
+
+The remaining shell work is done on `stable`; the physical shell is now a real
+networked entity instead of a host-only object with a separate client prediction.
+
+### What changed
+
+- **Networked shell (`AcePhysicalShell`)**: the host creates the shell and calls
+  `NetworkSpawn(true, null)` (root `NetworkMode.Object`, `NotSaved`). Launch data is
+  synced (`LaunchOrigin/Direction/Speed/Drag/Gravity/StepSeconds/RangeInches/
+  LifetimeSeconds/RoundType/CaliberCm/Tracer/Model/Label/LightVisual/HasVisual/
+  LaunchGun/LaunchReady`), and the host publishes the state index in `SimStepIndex`.
+  The host publishes the launch state via `PublishNetworkLaunch()` right after the
+  spawn (so the delta carries the full launch state even if the create snapshot only
+  carries defaults); direct host-only users (perf probe) leave the object
+  `NetworkMode.Never` and skip sync.
+- **Client replica**: every client receives the shell component and simulates the
+  same deterministic flight locally for its own presentation. It starts from step 0
+  and catches up to the synced `SimStepIndex` (so a late joiner fast-forwards the same
+  way), traces each segment with the gun's firing ignores to stop at its own local
+  contact, and never calls `OnPhysicalShellImpact`: only the host applies damage. A
+  clone/dupe gets a fresh `_physicalShells` list and does not track the original shell.
+- **Visuals**: `AceProjectileVisual.SpawnDriven` builds the same shell mesh/trails/
+  light/pass-by presentation on a local, non-networked child of the shell root and
+  `DriveExternal` advances it from the shell state. The host no longer spawns the
+  separate predicted visual for a physical shot, and clients skip the predicted
+  `AceGunFx` visual when the synced `LastShotPhysicalShell` flag is set.
+- **First-impact FX**: physical-mode `AceShotReplayData.Build(..., includeFirstEvent)`
+  puts the first impact at `TimeSeconds 0` into the synced `LastImpactFxData`
+  payload; clients spawn the authoritative event from it, while the host spawns it
+  directly and skips event 0 in its own local replay. `AceShotReplay` handles an
+  events-only payload (a stopping hit with no continuation) without building a
+  shell visual.
+- **Host prediction removed**: for a physical shot `TryScheduleVisibleFlight` no
+  longer runs the full first-hit prediction trace before spawning the shell; the
+  shell's own trace is authoritative. Analytic shots (and the physical cap fallback)
+  keep the old prediction/visual path unchanged.
+- **`MaxImpacts` in stepped flight**: `ResolveFlight` now counts resolved trace hits
+  and stops when `MaxImpacts` is reached in `FlightMode` too (previously the cap only
+  worked on the hitscan path; physical shells resolve through `FlightMode`).
+- **Manager + step math**: a per-scene `AcePhysicalShellSystem : GameObjectSystem`
+  advances every registered shell from one `StartFixedUpdate` callback (per-shell
+  `OnFixedUpdate` is only a fallback if no system is available). The group advance
+  keeps the 8-step conservative sphere sweep but runs the step math in local
+  variables, and the drag step is algebraically rewritten as a velocity scale with
+  the sqrt skipped when drag is zero; gravity remains on Z (the drift probe caught a
+  transient Y-axis mistake during this change before it shipped). Pooling the shell
+  object itself is not compatible with a network-spawned entity (one network identity
+  per shell); the local visual is capped by `AceProjectileVisual.Registry.MaxLive=48`.
+
+### Probe coverage: `AcePhysicalShellProbe`
+
+`AcePhysicalShellProbe` keeps its original ordering A/B, HE warhead and destroyed-gun
+cases and adds: inlined-step drift against the pure `AceProjectileFlightState.Step`
+model, multi-plate penetration through the shell path, `MaxImpacts=1` in stepped
+flight, and a duplicated gun (GameObject.Clone) while its shell is in flight.
+
+Live PASS at 21:15:39 (`docs/reports/logs/physical_shell_coverage_probe.log`):
+
+- Original cases: physical far=941.8 block=1023.4; analytic far=941.8 block=941.8;
+  HE plate=907.9; destroyed-gun case active shells=0.
+- Drift: `steps=29 posErr=0in velErr=0in/s drag=0.0002 gravity=600 stepDt=0.002`.
+- Multi-plate: `impacts=2 first='PhysShellMultiA' second='PhysShellMultiB'
+  A=941.792 B=941.792`.
+- MaxImpacts: `MaxImpacts=1 impacts=1 first='PhysShellMaxA' outcome='penetrated'
+  A=941.792 B=1023.423` (second plate untouched).
+- Duplicated gun: `original pending=1, clone=True clonePending=0`; the original shell
+  hit `PhysShellDupePlate` (health 941.792) and `cloneResolved=False`.
+
+### Two-client networked shell: `it_shell_net`
+
+New stage `tests/integration/stages/shell_net.json` and project
+`tests/integration/projects/shell_net` (`ItShellNetProbe`, startup scene
+`it/shell_net.scene`, no Wirebox/AD3 needed). Host waits for the client's
+`ClientReady`, spawns a 50mm RHA plate + 100mmC AP gun via `AceSpawner`, waits for
+`ClientBaseline`, fires one scripted physical shell, verifies the authoritative
+resolution, waits for `ClientReport`, then cleans up. The client asserts the
+networked shell arrived with launch data, its replica trajectory matches the
+reference pure model, its local visual attached, the shell disappeared on impact,
+the plate health synced, and the authoritative first-impact FX serial and
+`LastShotPhysicalShell` flag arrived.
+
+Live PASS 2026-12-19 21:21 (host 1226334 + spawned client 1228246; both closed):
+
+- Host: `host resolved: outcome='penetrated' impacts=1 plateHealth 994.182 ->
+  912.551 hostSteps=19 replay=153chars`; `host PASS (networked shell spawned,
+  authoritative impact, client report pass='objects=True shell=True visual=True
+  gone=True damage=True fxSync=True physFlag=True simSteps=159 driftFail=False')`.
+- Client: `client received networked shell: origin=0,0,8000 dir=1,0,0
+  speed=18155.4 drag=0.0002 gravity=600 step=0.002 range=20000 simStep=159`;
+  `client deterministic flight check: step=159 actual=5687.79,0,7970.149
+  reference=5687.79,0,7970.149 dist=0in`; `client shell visual attached`;
+  `client received authoritative impact FX serial=1 physical=True replay=153chars`;
+  `client saw synced plate damage: 994.182 -> 912.551`; `client PASS (...)`.
+
+Logs: `docs/reports/logs/shell_net_two_client_host.log`,
+`docs/reports/logs/shell_net_two_client_client.log`.
+
+### Performance re-measure (`AceShellPerfProbe`, 500 shells, loaded editor)
+
+`docs/reports/logs/shell_perf_final.log` (2026-12-19 21:13, baseline mean 220.03
+ms, manager registered = systemCount for every burst, traces/shell = 205):
+
+| shells | drain ms | mean frame ms | best frame ms |
+|---|---|---|---|
+| 10 | 1548 | 18.21 | 11.04 |
+| 50 | 1597 | 24.19 | 5.56 |
+| 200 | 3270 | 96.18 | 37.47 |
+| 500 | 5977 | 175.8 | 147.61 |
+
+For a same-load comparison, `docs/reports/logs/shell_perf_oldcode_compare.log`
+ran the old code (`99dd31d`) at 21:06 with baseline mean 139.47 ms: 200 drain 3394
+ms / mean 99.81 ms / min 54.43 ms; 500 drain 7473 ms / mean 219.8 ms / min 189.26
+ms; traces/shell 205. Under this load the final build drained 500 shells about 20%
+faster and cut the 500-shell mean frame about 20%, with only ~4% at 200. The much
+lower earlier table (`shell_perf_inlined.log`: 200 drain 1590 ms / mean 42.98 ms,
+500 drain 3127 ms / mean 91.97 ms) was measured on a quieter machine; the machine
+was roughly 2x slower in these evening runs (10-shell frame min 11 ms vs 5.5 ms).
+The remaining cost is still the interpreted per-step loop; the manager and inlined
+step reduce overhead but do not change the 0.002 s flight step or trace counts.
+
+### Offline suites after the changes
+
+- `tests/damage/run.sh`: 66,093 checks, 0 failures.
+- `tools/golden-compare/guns/run.sh`: 86 guns, 5,168 checks, 0 failures.
+- `tools/golden-compare/points/run.sh`: 149 cases, 200 checks, 0 failures.
+- `python3 tools/lua-extract/verify.py`: PASS.
+- `python3 tools/asset-pipeline/selftest.py --ace-root ../ArmoredCombatExtended`: OK.
+- `release/ace` rebuilt with `prep_release.py`: 2,358 asset files, 93 runtime
+  scripts, 198 vmdl / 202 fbx, 96 vmat / 138 png, 215.1 MB.
+
+### Remaining gaps
+
+- Late-joiner mid-flight delivery is supported by the design (the networked shell
+  plus synced `SimStepIndex` catch-up) but was not separately live-tested with a
+  client joining while a shell is already in the air; the two-client run covers
+  post-join receipt and catch-up from step 0 to the host's current index.
+- The dupe case is tested with `GameObject.Clone`; full AD3 capture/paste of a gun
+  with a shell in flight was not re-run in a staged AD3 project. The shell is
+  `NotSaved`, has no Ownable/collider/links and is not referenced by the gun, so AD3
+  capture does not include it.
+- Client-side visuals of the synced first-impact/later-impact FX events were checked
+  through the synced serial/payload and replay spawn path, not by a visual
+  screenshot; HE/continuation replay on a remote client remains visually unverified.
+- 500 concurrent shells still cost about 148 to 176 ms per frame on this loaded
+  machine; practical bursts stay well below 200 shells.

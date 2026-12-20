@@ -134,6 +134,11 @@ public sealed class AceShellPerfProbe : Component
 			_burstShells++;
 		}
 		AceLog.Info( $"AceShellPerfProbe: spawned size={size} ok={_burstShells}" );
+		int managed = 0;
+		foreach ( AcePhysicalShell shell in Scene.GetAllComponents<AcePhysicalShell>() )
+			if ( shell != null && shell.IsValid() && shell.ManagedBySystem ) managed++;
+		AcePhysicalShellSystem system = Scene.GetSystem<AcePhysicalShellSystem>();
+		AceLog.Info( $"AceShellPerfProbe: manager registered={managed} systemCount={( system != null ? system.Count : -1 )}" );
 		_phase = 2;
 	}
 

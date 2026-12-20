@@ -65,6 +65,7 @@ public sealed class AceProjectileVisual : Component
 	PointLight _light;
 	AcePassByTracker _passBy = new AcePassByTracker();
 	AceProjectileFlightState _state;
+	bool _externallyDriven;
 	Vector3 _prevPos;
 	Vector3 _visualPos;
 	Vector3 _currentDir = Vector3.Forward;
@@ -140,6 +141,46 @@ public sealed class AceProjectileVisual : Component
 		}
 	}
 
+	/// <summary>
+	/// Visual-only projectile bound to a driven parent (the networked AcePhysicalShell):
+	/// builds the same shell mesh/trails/light/pass-by presentation as Spawn but never
+	/// simulates flight itself. The owner calls DriveExternal each step. Local, unsaved,
+	/// non-networked; destroyed with its parent (or destroy the returned GameObject).
+	/// </summary>
+	public static AceProjectileVisual SpawnDriven( Scene scene, GameObject parent, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
+	{
+		if ( scene == null || !scene.IsValid || parent == null || !parent.IsValid() ) return null;
+		if ( Registry.Live >= Registry.MaxLive ) { Registry.Skipped++; return null; }
+		GameObject root = null;
+		try
+		{
+			root = scene.CreateObject( true );
+			if ( root == null ) return null;
+			root.Name = "ACE Shell Visual " + ( string.IsNullOrEmpty( label ) ? "shell" : label );
+			root.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+			root.NetworkMode = NetworkMode.Never;
+			root.Parent = parent;
+			root.LocalPosition = Vector3.Zero;
+			root.LocalRotation = Rotation.Identity;
+
+			AceProjectileVisual visual = root.AddComponent<AceProjectileVisual>();
+			if ( visual == null )
+			{
+				root.Destroy();
+				return null;
+			}
+			Registry.Live++;
+			visual.SetupDriven( root, caliberCm, tracer, label, modelPath, roundType, lightVisual );
+			return visual;
+		}
+		catch ( Exception ex )
+		{
+			if ( root != null && root.IsValid() ) root.Destroy();
+			AceLog.Warning( $"AceProjectileVisual: driven spawn failed for '{label}': {ex.Message}" );
+			return null;
+		}
+	}
+
 	void Setup( GameObject root, Vector3 origin, Vector3 direction, float speedInPerSec, float dragCoef, float gravity, float stepSeconds, float rangeInches, int maxSubsteps, float caliberCm, bool tracer, List<GameObject> ignoreRoots, string label, string modelPath = "", string roundType = "", bool lightVisual = false, bool suppressPredictedImpactFx = false )
 	{
 		_suppressPredictedImpactFx = suppressPredictedImpactFx;
@@ -159,6 +200,43 @@ public sealed class AceProjectileVisual : Component
 		Tracer = tracer;
 		_lightVisual = lightVisual;
 
+		BuildVisual( root, caliberCm, tracer, label, modelPath, roundType, lightVisual );
+
+		_state = new AceProjectileFlightState();
+		_state.PosXIn = origin.x;
+		_state.PosYIn = origin.y;
+		_state.PosZIn = origin.z;
+		_state.VelXInPerSec = _direction.x * _speedInPerSec;
+		_state.VelYInPerSec = _direction.y * _speedInPerSec;
+		_state.VelZInPerSec = _direction.z * _speedInPerSec;
+		_prevPos = origin;
+		_visualPos = origin;
+		_currentDir = _direction;
+		// Start one frame into the flight: the shot spawns during the gun update, and
+		// without this the shell renders exactly at the muzzle for one frame per shot
+		// (the high-RPM flicker). The first OnUpdate advances it clear of the barrel.
+		_startTime = Time.NowDouble - Math.Clamp( Time.Delta, 0.001f, 0.05f );
+		_initialized = true;
+	}
+
+	/// <summary>Driven mode setup: same visual content as Setup, no flight state or simulation.</summary>
+	void SetupDriven( GameObject root, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
+	{
+		_externallyDriven = true;
+		_caliberCm = MathF.Max( caliberCm, 1f );
+		_label = label ?? "";
+		_modelPath = modelPath ?? "";
+		_roundType = string.IsNullOrEmpty( roundType ) ? "" : roundType.Trim();
+		Tracer = tracer;
+		_lightVisual = lightVisual;
+		_visualPos = root.WorldPosition;
+		_currentDir = Vector3.Forward;
+		BuildVisual( root, _caliberCm, tracer, _label, _modelPath, _roundType, lightVisual );
+		_initialized = true;
+	}
+
+	void BuildVisual( GameObject root, float caliberCm, bool tracer, string label, string modelPath, string roundType, bool lightVisual )
+	{
 		if ( _lightVisual )
 		{
 			// High-RPM rounds: one tracer streak only (no shell mesh, glow trail or
@@ -179,22 +257,22 @@ public sealed class AceProjectileVisual : Component
 			_renderer = _shell.AddComponent<ModelRenderer>();
 			BuildShellMesh( tracer );
 		}
+	}
 
-		_state = new AceProjectileFlightState();
-		_state.PosXIn = origin.x;
-		_state.PosYIn = origin.y;
-		_state.PosZIn = origin.z;
-		_state.VelXInPerSec = _direction.x * _speedInPerSec;
-		_state.VelYInPerSec = _direction.y * _speedInPerSec;
-		_state.VelZInPerSec = _direction.z * _speedInPerSec;
-		_prevPos = origin;
-		_visualPos = origin;
-		_currentDir = _direction;
-		// Start one frame into the flight: the shot spawns during the gun update, and
-		// without this the shell renders exactly at the muzzle for one frame per shot
-		// (the high-RPM flicker). The first OnUpdate advances it clear of the barrel.
-		_startTime = Time.NowDouble - Math.Clamp( Time.Delta, 0.001f, 0.05f );
-		_initialized = true;
+	/// <summary>
+	/// Moves a driven visual to the shell's current position. previousPos feeds the
+	/// local pass-by audio tracker; call it once per simulated step group.
+	/// </summary>
+	public void DriveExternal( Vector3 previousPos, Vector3 position, Vector3 direction, float speedInPerSec )
+	{
+		if ( !_externallyDriven || !_initialized || _done ) return;
+		if ( GameObject == null || !GameObject.IsValid() ) return;
+		_visualPos = position;
+		if ( direction.LengthSquared > 0.0001f ) _currentDir = direction.Normal;
+		_passBy.Step( previousPos, position, speedInPerSec, _caliberCm, false );
+		GameObject.WorldPosition = _visualPos;
+		if ( _currentDir.LengthSquared > 0.0001f ) GameObject.WorldRotation = Rotation.LookAt( _currentDir );
+		SyncLight();
 	}
 
 	/// <summary>
@@ -416,7 +494,7 @@ public sealed class AceProjectileVisual : Component
 
 	protected override void OnUpdate()
 	{
-		if ( !_initialized || _done ) return;
+		if ( !_initialized || _done || _externallyDriven ) return;
 		if ( GameObject == null || !GameObject.IsValid() || _state == null ) return;
 
 		double elapsed = Time.NowDouble - _startTime;

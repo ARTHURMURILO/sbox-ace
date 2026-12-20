@@ -1,0 +1,10 @@
+2026/12/19 21:20:54.3975	[Generic] [ACE] [ShellNet] client observer started; will send ClientReady in ~2s	
+2026/12/19 21:21:05.1155	[Generic] [ACE] [ShellNet] client sending ClientReady RPC to host	
+2026/12/19 21:21:05.7293	[Generic] [ACE] [ShellNet] client baseline: plate health=994.182 gun ammo=5 fxSerial=0	
+2026/12/19 21:21:05.7293	[Generic] [ACE] [ShellNet] client sending ClientBaseline RPC (plate+gun live, pre-shot)	
+2026/12/19 21:21:06.4759	[Generic] [ACE] [ShellNet] client received networked shell: origin=0,0,8000 dir=1,0,0 speed=18155.4 drag=0.0002 gravity=600 step=0.002 range=20000 simStep=159	
+2026/12/19 21:21:06.4763	[Generic] [ACE] [ShellNet] client shell visual attached to the replica	
+2026/12/19 21:21:06.4810	[Generic] [ACE] [ShellNet] client deterministic flight check: step=159 actual=5687.79,0,7970.149 reference=5687.79,0,7970.149 dist=0in	
+2026/12/19 21:21:06.9670	[Generic] [ACE] [ShellNet] client received authoritative impact FX serial=1 physical=True replay=153chars	
+2026/12/19 21:21:06.9673	[Generic] [ACE] [ShellNet] client saw synced plate damage: 994.182 -> 912.551	
+2026/12/19 21:21:06.9688	[Generic] [ACE] [ShellNet] client PASS (objects=True shell=True visual=True gone=True damage=True fxSync=True physFlag=True simSteps=159 driftFail=False)	

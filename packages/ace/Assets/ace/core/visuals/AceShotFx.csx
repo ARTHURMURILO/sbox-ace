@@ -12,8 +12,11 @@
 //    synced LastImpactFxData for clients;
 //  - clients: AceGunFx parses the synced string when LastImpactFxSerial changes.
 // Times in a replay are relative to the first resolved impact (the moment the
-// first visual shell ends). The first impact's FX is spawned by the local
-// projectile visual, so only later events travel in the replay.
+// first visual shell ends). In analytic mode the first impact's FX is spawned
+// locally by the projectile visual, so only later events travel in the replay.
+// Physical-shell mode suppresses the predicted first-impact FX; its payload is
+// built with includeFirstEvent and carries the authoritative first event at
+// TimeSeconds 0 (the host spawns it directly and skips it in its local replay).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -87,8 +90,11 @@ public sealed class AceShotReplayData
 	/// <summary>
 	/// Builds replay data from a resolved shot and its first-impact time. Returns null
 	/// when the shell stopped at its first impact (no continuation and no later FX).
+	/// includeFirstEvent also puts the first impact into Events (TimeSeconds 0) so
+	/// clients that no longer predict first-impact FX get the host's authoritative
+	/// event through the same synced payload.
 	/// </summary>
-	public static AceShotReplayData Build( AceGunFireResult result, double firstHitSeconds, float caliberCm, bool tracer, string model, string label )
+	public static AceShotReplayData Build( AceGunFireResult result, double firstHitSeconds, float caliberCm, bool tracer, string model, string label, bool includeFirstEvent = false )
 	{
 		if ( result == null || result.FxEvents == null || result.FxEvents.Count == 0 ) return null;
 		if ( result.FlightTimeSeconds <= 0.0 ) return null; // hitscan fallback: nothing to animate
@@ -101,6 +107,23 @@ public sealed class AceShotReplayData
 		var keys = new List<AceShotReplayKey>();
 		keys.Add( NewKey( 0.0, first.Position ) );
 		var laterEvents = new List<AceShotFxEvent>();
+		if ( includeFirstEvent )
+		{
+			// Time 0 marks this as the included first impact (later events clamp to
+			// >= 0.0005), so consumers can skip it when they already spawned it.
+			AceShotFxEvent firstEvent = new AceShotFxEvent();
+			firstEvent.Position = first.Position;
+			firstEvent.Normal = first.Normal;
+			firstEvent.Kind = first.Kind;
+			firstEvent.Flags = first.Flags;
+			firstEvent.CaliberCm = first.CaliberCm;
+			firstEvent.TimeSeconds = 0.0;
+			firstEvent.SurfaceKind = first.SurfaceKind;
+			firstEvent.RoundType = first.RoundType;
+			firstEvent.Direction = first.Direction;
+			firstEvent.HitObject = first.HitObject;
+			laterEvents.Add( firstEvent );
+		}
 		for ( int i = 1; i < result.FxEvents.Count; i++ )
 		{
 			AceShotFxEvent ev = result.FxEvents[i];
@@ -141,8 +164,8 @@ public sealed class AceShotReplayData
 		}
 
 		bool moved = keys.Count >= 2;
-		bool laterFx = laterEvents.Count > 0;
-		if ( !moved && !laterFx ) return null;
+		bool laterFx = laterEvents.Count > ( includeFirstEvent ? 1 : 0 );
+		if ( !moved && !laterFx && !includeFirstEvent ) return null;
 
 		// A near-instant second impact (for example the far side of a thin plate
 		// right behind the entry face) would make the replay shell appear at the

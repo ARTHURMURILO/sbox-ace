@@ -52,7 +52,7 @@ public sealed class AceShotReplay : Component
 	/// Spawns a local, unsaved, non-networked replay from resolved shot data.
 	/// Returns null when the scene/data is missing or the spawn fails.
 	/// </summary>
-	public static AceShotReplay Spawn( Scene scene, AceShotReplayData data )
+	public static AceShotReplay Spawn( Scene scene, AceShotReplayData data, bool skipFirstImpact = false )
 	{
 		if ( scene == null || !scene.IsValid || data == null || data.Keys == null || data.Keys.Count == 0 ) return null;
 		GameObject root = null;
@@ -71,7 +71,7 @@ public sealed class AceShotReplay : Component
 				root.Destroy();
 				return null;
 			}
-			replay.Setup( root, data );
+			replay.Setup( root, data, skipFirstImpact );
 			return replay;
 		}
 		catch ( Exception ex )
@@ -82,19 +82,28 @@ public sealed class AceShotReplay : Component
 		}
 	}
 
-	void Setup( GameObject root, AceShotReplayData data )
+	void Setup( GameObject root, AceShotReplayData data, bool skipFirstImpact )
 	{
 		_data = data;
 		for ( int i = 0; i < data.Keys.Count; i++ ) _keyPositions.Add( data.Keys[i].Position );
 		_totalTime = (float)Math.Max( data.Keys[data.Keys.Count - 1].TimeSeconds, 0.01 );
 		_nextEvent = 0;
+		// Physical-shell payloads include the first impact at TimeSeconds 0 for
+		// clients; the host has already spawned that event itself and skips it.
+		if ( skipFirstImpact && data.Events != null && data.Events.Count > 0 && data.Events[0].TimeSeconds <= 0.0005 )
+			_nextEvent = 1;
 		_startTime = Time.NowDouble;
 		_lastPos = _keyPositions[0];
 		_lastElapsed = 0f;
 
-		float diameter = BuildShell( root, data.Model, Math.Max( data.CaliberCm, 1f ), data.Tracer, out _glowDiameter );
-		BuildTrails( root, diameter, data.Tracer );
-		if ( data.Tracer ) BuildLight( root );
+		// Events-only payload (a stopping first impact with no continuation): no
+		// shell visual, the component just dispatches the synced impact FX.
+		if ( data.Keys.Count >= 2 )
+		{
+			float diameter = BuildShell( root, data.Model, Math.Max( data.CaliberCm, 1f ), data.Tracer, out _glowDiameter );
+			BuildTrails( root, diameter, data.Tracer );
+			if ( data.Tracer ) BuildLight( root );
+		}
 		_initialized = true;
 		AceLog.Info( $"AceShotReplay: start '{root.Name}' keys={data.Keys.Count} events={( data.Events != null ? data.Events.Count : 0 )} duration={_totalTime:0.###}s tracer={data.Tracer} cal={data.CaliberCm:0.#}cm model='{data.Model}'" );
 	}

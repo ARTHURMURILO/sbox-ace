@@ -16,6 +16,14 @@ public sealed class AcePhysicalShellProbe : Component
 	AceGun _heGun, _killGun;
 	AceArmor _heArmor;
 	GameObject _hePlate, _killPlate;
+	AceGun _driftGun, _multiGun, _maxGun, _dupeGun;
+	AceArmor _multiA, _multiB, _maxA, _maxB, _dupePlate;
+	AcePhysicalShell _driftShell;
+	GameObject _dupeClone;
+	GameObject _covGoA, _covGoB;
+	double _multiBeforeA, _multiBeforeB, _maxBeforeA, _maxBeforeB, _dupeBefore;
+	bool _driftChecked;
+	float _coverageTime;
 	readonly List<GameObject> _created = new List<GameObject>();
 	readonly List<string> _failures = new List<string>();
 	TimeSince _since;
@@ -150,10 +158,245 @@ public sealed class AcePhysicalShellProbe : Component
 			int active = AcePhysicalShell.Stats != null ? AcePhysicalShell.Stats.Active : 0;
 			AceLog.Info( $"AcePhysicalShellProbe: destroyed-gun case survived, active shells={active}" );
 			Check( active <= 0, $"shell should clean itself up after its gun is destroyed (active={active})" );
-			Finish();
-			_phase = 97;
+			_coverageTime = 0f;
+			_phase = 10;
 			return;
 		}
+		if ( _phase >= 10 && _phase <= 18 )
+		{
+			RunCoverage();
+			return;
+		}
+	}
+
+	// Coverage beyond the ordering A/B: inlined-step drift, multi-plate penetration,
+	// MaxImpacts in stepped flight and a duplicated gun while its shell is in flight.
+	void RunCoverage()
+	{
+		_coverageTime += Time.Delta;
+
+		if ( _phase == 10 )
+		{
+			if ( _coverageTime < 0.2f ) return;
+			_coverageTime = 0f;
+			_driftGun = SpawnGun( "PhysShellDriftGun", 8100f, true );
+			if ( _driftGun == null ) { Check( false, "drift gun spawn failed" ); _phase = 18; _coverageTime = 0f; return; }
+			AceGunFireResult driftResult = null;
+			string driftError = "";
+			bool fired = _driftGun.TryFireFrom( new Vector3( 0f, 0f, 8100f ), Vector3.Forward, out driftResult, out driftError );
+			Check( fired, "drift shot should fire: " + driftError );
+			string driftOutcome = "null";
+			if ( driftResult != null ) driftOutcome = driftResult.Outcome;
+			AceLog.Info( $"AcePhysicalShellProbe: drift shot fired={fired} outcome={driftOutcome}" );
+			_phase = 11;
+			_coverageTime = 0f;
+			return;
+		}
+
+		if ( _phase == 11 )
+		{
+			AcePhysicalShell shell = FindShellNear( new Vector3( 0f, 0f, 8100f ) );
+			if ( shell != null && shell.SimulatedSteps >= 24 )
+			{
+				int steps = shell.SimulatedSteps;
+				var reference = new AceProjectileFlightState();
+				reference.PosXIn = shell.LaunchOrigin.x;
+				reference.PosYIn = shell.LaunchOrigin.y;
+				reference.PosZIn = shell.LaunchOrigin.z;
+				reference.VelXInPerSec = shell.LaunchDirection.x * shell.LaunchSpeedInPerSec;
+				reference.VelYInPerSec = shell.LaunchDirection.y * shell.LaunchSpeedInPerSec;
+				reference.VelZInPerSec = shell.LaunchDirection.z * shell.LaunchSpeedInPerSec;
+				for ( int i = 0; i < steps; i++ )
+					reference.Step( shell.LaunchStepSeconds, shell.LaunchDrag, shell.LaunchGravity );
+				Vector3 refPos = new Vector3( (float)reference.PosXIn, (float)reference.PosYIn, (float)reference.PosZIn );
+				Vector3 refVel = new Vector3( (float)reference.VelXInPerSec, (float)reference.VelYInPerSec, (float)reference.VelZInPerSec );
+				float posErr = ( refPos - shell.CurrentPosition ).Length;
+				float velErr = ( refVel - shell.CurrentVelocity ).Length;
+				Check( posErr < 0.02f, $"inlined step position drifted {posErr:0.###}in after {steps} steps (actual={shell.CurrentPosition} reference={refPos})" );
+				Check( velErr < 0.2f, $"inlined step velocity drifted {velErr:0.###}in/s after {steps} steps (actual={shell.CurrentVelocity} reference={refVel})" );
+				AceLog.Info( $"AcePhysicalShellProbe: drift check steps={steps} posErr={posErr:0.#####}in velErr={velErr:0.#####}in/s drag={shell.LaunchDrag:0.####} gravity={shell.LaunchGravity:0.#} stepDt={shell.LaunchStepSeconds:0.####}" );
+				_driftChecked = true;
+				_driftShell = shell;
+				if ( shell.GameObject != null && shell.GameObject.IsValid() ) shell.GameObject.Destroy();
+				_phase = 12;
+				_coverageTime = 0f;
+				return;
+			}
+			if ( _coverageTime > 2.5f )
+			{
+				Check( false, "drift shell did not reach 24 simulated steps" );
+				_phase = 12;
+				_coverageTime = 0f;
+			}
+			return;
+		}
+
+		if ( _phase == 12 )
+		{
+			if ( _coverageTime < 0.2f ) return;
+			_coverageTime = 0f;
+			_multiGun = SpawnGun( "PhysShellMultiGun", 8400f, true );
+			_multiA = SpawnPlate( "PhysShellMultiA", new Vector3( 3000f, 0f, 8400f ), out _covGoA );
+			_multiB = SpawnPlate( "PhysShellMultiB", new Vector3( 6000f, 0f, 8400f ), out _covGoB );
+			_multiBeforeA = _multiA != null ? _multiA.Health : 0.0;
+			_multiBeforeB = _multiB != null ? _multiB.Health : 0.0;
+			SetScriptedRolls();
+			FireAt( _multiGun, 8400f );
+			_phase = 13;
+			_coverageTime = 0f;
+			return;
+		}
+
+		if ( _phase == 13 )
+		{
+			AceGunFireResult resolved = _multiGun != null && _multiGun.IsValid() ? _multiGun.LastResolvedShot : null;
+			if ( resolved != null )
+			{
+				Check( resolved.Impacts.Count >= 2, $"multi-plate shell should resolve at least 2 impacts (got {resolved.Impacts.Count})" );
+				AceGunImpactRecord first = resolved.Impacts.Count > 0 ? resolved.Impacts[0] : null;
+				AceGunImpactRecord second = resolved.Impacts.Count > 1 ? resolved.Impacts[1] : null;
+				Check( first != null && first.TargetName == "PhysShellMultiA", "multi-plate first impact must be PhysShellMultiA (got '" + ( first != null ? first.TargetName : "none" ) + "')" );
+				Check( second != null && second.TargetName == "PhysShellMultiB", "multi-plate second impact must be PhysShellMultiB (got '" + ( second != null ? second.TargetName : "none" ) + "')" );
+				Check( _multiA != null && _multiA.Health < _multiBeforeA - 0.001, $"multi-plate near plate must be damaged ({_multiBeforeA:0.###} -> {( _multiA != null ? _multiA.Health : 0.0 ):0.###})" );
+				Check( _multiB != null && _multiB.Health < _multiBeforeB - 0.001, $"multi-plate far plate must be damaged ({_multiBeforeB:0.###} -> {( _multiB != null ? _multiB.Health : 0.0 ):0.###})" );
+				AceLog.Info( $"AcePhysicalShellProbe: multi-plate impacts={resolved.Impacts.Count} first='{( first != null ? first.TargetName : "none" )}' second='{( second != null ? second.TargetName : "none" )}' A={( _multiA != null ? _multiA.Health : 0.0 ):0.###} B={( _multiB != null ? _multiB.Health : 0.0 ):0.###}" );
+				_phase = 14;
+				_coverageTime = 0f;
+				return;
+			}
+			if ( _coverageTime > 4f )
+			{
+				Check( false, "multi-plate shell did not resolve in time" );
+				_phase = 14;
+				_coverageTime = 0f;
+			}
+			return;
+		}
+
+		if ( _phase == 14 )
+		{
+			if ( _coverageTime < 0.2f ) return;
+			_coverageTime = 0f;
+			_maxGun = SpawnGun( "PhysShellMaxGun", 8800f, true );
+			if ( _maxGun != null ) _maxGun.MaxImpacts = 1;
+			_maxA = SpawnPlate( "PhysShellMaxA", new Vector3( 3000f, 0f, 8800f ), out _covGoA );
+			_maxB = SpawnPlate( "PhysShellMaxB", new Vector3( 6000f, 0f, 8800f ), out _covGoB );
+			_maxBeforeA = _maxA != null ? _maxA.Health : 0.0;
+			_maxBeforeB = _maxB != null ? _maxB.Health : 0.0;
+			SetScriptedRolls();
+			FireAt( _maxGun, 8800f );
+			_phase = 15;
+			_coverageTime = 0f;
+			return;
+		}
+
+		if ( _phase == 15 )
+		{
+			AceGunFireResult resolved = _maxGun != null && _maxGun.IsValid() ? _maxGun.LastResolvedShot : null;
+			if ( resolved != null )
+			{
+				Check( resolved.Impacts.Count == 1, $"MaxImpacts=1 shell should resolve exactly 1 impact (got {resolved.Impacts.Count})" );
+				AceGunImpactRecord first = resolved.Impacts.Count > 0 ? resolved.Impacts[0] : null;
+				Check( first != null && first.TargetName == "PhysShellMaxA", "MaxImpacts first impact must be PhysShellMaxA (got '" + ( first != null ? first.TargetName : "none" ) + "')" );
+				Check( _maxA != null && _maxA.Health < _maxBeforeA - 0.001, $"MaxImpacts first plate must be damaged ({_maxBeforeA:0.###} -> {( _maxA != null ? _maxA.Health : 0.0 ):0.###})" );
+				Check( _maxB != null && _maxB.Health >= _maxBeforeB - 0.001, $"MaxImpacts second plate must stay untouched ({_maxBeforeB:0.###} -> {( _maxB != null ? _maxB.Health : 0.0 ):0.###})" );
+				AceLog.Info( $"AcePhysicalShellProbe: MaxImpacts=1 impacts={resolved.Impacts.Count} first='{( first != null ? first.TargetName : "none" )}' outcome='{resolved.Outcome}' A={( _maxA != null ? _maxA.Health : 0.0 ):0.###} B={( _maxB != null ? _maxB.Health : 0.0 ):0.###}" );
+				_phase = 16;
+				_coverageTime = 0f;
+				return;
+			}
+			if ( _coverageTime > 4f )
+			{
+				Check( false, "MaxImpacts shell did not resolve in time" );
+				_phase = 16;
+				_coverageTime = 0f;
+			}
+			return;
+		}
+
+		if ( _phase == 16 )
+		{
+			if ( _coverageTime < 0.2f ) return;
+			_coverageTime = 0f;
+			_dupeGun = SpawnGun( "PhysShellDupeGun", 9200f, true );
+			_dupePlate = SpawnPlate( "PhysShellDupePlate", new Vector3( 6000f, 0f, 9200f ), out _covGoA );
+			_dupeBefore = _dupePlate != null ? _dupePlate.Health : 0.0;
+			SetScriptedRolls();
+			Vector3 origin = new Vector3( 0f, 0f, 9200f );
+			AceGunFireResult dupeResult = null;
+			string dupeError = "";
+			bool dupeFired = _dupeGun != null && _dupeGun.TryFireFrom( origin, Vector3.Forward, out dupeResult, out dupeError );
+			Check( dupeFired, "dupe-case shot should fire: " + dupeError );
+			int pendingBefore = _dupeGun != null ? _dupeGun.PendingShotCount : 0;
+			Check( pendingBefore >= 1, $"original gun should track its shell in flight (pending={pendingBefore})" );
+			GameObject clone = null;
+			if ( _dupeGun != null && _dupeGun.GameObject != null && _dupeGun.GameObject.IsValid() )
+				clone = _dupeGun.GameObject.Clone();
+			Check( clone != null, "gun Clone() returned null" );
+			if ( clone != null )
+			{
+				clone.WorldPosition = new Vector3( 0f, 0f, 9600f );
+				_dupeClone = clone;
+				_created.Add( clone );
+				AceGun cloneGun = clone.GetComponent<AceGun>();
+				Check( cloneGun != null && cloneGun != _dupeGun, "cloned gun component missing or same instance" );
+				Check( cloneGun != null && cloneGun.PendingShotCount == 0, $"cloned gun must not track the original shell (pending={( cloneGun != null ? cloneGun.PendingShotCount : -1 )})" );
+				Check( cloneGun != null && cloneGun.LastResolvedShot == null, "cloned gun must not adopt the original resolved shot" );
+				AceLog.Info( $"AcePhysicalShellProbe: dupe-case fired original pending={pendingBefore}, clone={( cloneGun != null )} clonePending={( cloneGun != null ? cloneGun.PendingShotCount : -1 )}" );
+			}
+			_phase = 17;
+			_coverageTime = 0f;
+			return;
+		}
+
+		if ( _phase == 17 )
+		{
+			AceGunFireResult resolved = _dupeGun != null && _dupeGun.IsValid() ? _dupeGun.LastResolvedShot : null;
+			if ( resolved != null )
+			{
+				AceGunImpactRecord first = resolved.Impacts.Count > 0 ? resolved.Impacts[0] : null;
+				Check( first != null && first.TargetName == "PhysShellDupePlate", "dupe-case original shell must hit PhysShellDupePlate (got '" + ( first != null ? first.TargetName : "none" ) + "')" );
+				Check( _dupePlate != null && _dupePlate.Health < _dupeBefore - 0.001, $"dupe-case plate must be damaged ({_dupeBefore:0.###} -> {( _dupePlate != null ? _dupePlate.Health : 0.0 ):0.###})" );
+				AceGun cloneGun = null;
+				if ( _dupeClone != null && _dupeClone.IsValid() ) cloneGun = _dupeClone.GetComponent<AceGun>();
+				Check( cloneGun != null && cloneGun.LastResolvedShot == null, "cloned gun resolved a shot it never fired" );
+				AceLog.Info( $"AcePhysicalShellProbe: dupe-case original resolved with {resolved.Impacts.Count} impact(s), plate={( _dupePlate != null ? _dupePlate.Health : 0.0 ):0.###}, cloneResolved={( cloneGun != null && cloneGun.LastResolvedShot != null )}" );
+				_phase = 18;
+				_coverageTime = 0f;
+				return;
+			}
+			if ( _coverageTime > 4f )
+			{
+				Check( false, "dupe-case original shell did not resolve in time" );
+				_phase = 18;
+				_coverageTime = 0f;
+			}
+			return;
+		}
+
+		if ( _phase == 18 )
+		{
+			if ( _coverageTime < 0.3f ) return;
+			Finish();
+			_phase = 97;
+		}
+	}
+
+	AcePhysicalShell FindShellNear( Vector3 origin )
+	{
+		if ( Scene == null ) return null;
+		foreach ( AcePhysicalShell shell in Scene.GetAllComponents<AcePhysicalShell>() )
+		{
+			if ( shell == null || !shell.IsValid() || shell.IsClientReplica ) continue;
+			if ( ( shell.LaunchOrigin - origin ).Length < 1f ) return shell;
+		}
+		return null;
+	}
+
+	void SetScriptedRolls()
+	{
+		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
+		if ( combat != null ) combat.SetScriptedRolls( new double[] { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.99 } );
 	}
 
 	AceGun SpawnGun( string name, float laneZ, bool physical )
@@ -237,7 +480,7 @@ public sealed class AcePhysicalShellProbe : Component
 	void Finish()
 	{
 		if ( _failures.Count == 0 )
-			AceLog.Info( "AcePhysicalShellProbe: PASS (physical shell ignores retro-placed blocker; analytic path still hits it)" );
+			AceLog.Info( "AcePhysicalShellProbe: PASS (physical shell ordering, HE, destroyed gun, inlined-step drift, multi-plate penetration, MaxImpacts and duplicated gun)" );
 		else
 			AceLog.Error( $"AcePhysicalShellProbe: FAILED ({_failures.Count} check(s): {string.Join( "; ", _failures )})" );
 

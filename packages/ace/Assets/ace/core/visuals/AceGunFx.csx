@@ -168,7 +168,9 @@ public sealed class AceGunFx : Component
 				PlayShotFx();
 				// Clients reproduce the visible shell/tracer locally from the gun's
 				// synced LastShot* flight metadata; the host spawns it in AceGun itself.
-				if ( !Networking.IsHost && _gun.LastShotVisibleFlight )
+				// Physical shells are networked entities with their own client visual, so
+				// the predicted projectile is skipped for those shots.
+				if ( !Networking.IsHost && _gun.LastShotVisibleFlight && !_gun.LastShotPhysicalShell )
 					SpawnClientProjectile();
 			}
 		}

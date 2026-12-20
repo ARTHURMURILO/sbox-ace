@@ -120,11 +120,12 @@ public sealed class AceGun : AceEntity
 	public float FireIntervalSeconds { get; set; } = 0.5f;
 
 	/// <summary>
-	/// Experimental: spawn a host-side AcePhysicalShell that traces as it flies
-	/// instead of the analytic pending shot. Off keeps the shipped behaviour.
+	/// Spawn a networked host-authoritative AcePhysicalShell that traces as it flies
+	/// instead of the analytic pending shot. Off keeps the analytic behaviour; at the
+	/// shell cap the analytic path is used as fallback.
 	/// </summary>
-	[Property, Title( "Physical shells (experimental)" )]
-	public bool PhysicalShells { get; set; } // opt-in; this branch enables it from the ACE tool
+	[Property, Title( "Physical shells" )]
+	public bool PhysicalShells { get; set; } // ACE Menu tool enables it; probes default off
 
 	[Property, Title( "Range (in)" )]
 	public float RangeInches { get; set; } = 20000f;
@@ -241,6 +242,10 @@ public sealed class AceGun : AceEntity
 	// locally (visuals are local-only; the host remains authoritative for impacts).
 	[Sync, Title( "Last shot visible flight" )]
 	public bool LastShotVisibleFlight { get; set; }
+
+	/// <summary>True when the last visible flight used a networked AcePhysicalShell entity (clients skip the predicted visual).</summary>
+	[Sync, Title( "Last shot physical shell" )]
+	public bool LastShotPhysicalShell { get; set; }
 
 	[Sync] public float LastShotOriginX { get; set; }
 	[Sync] public float LastShotOriginY { get; set; }
@@ -856,6 +861,7 @@ public sealed class AceGun : AceEntity
 		result.Round = round;
 		result.Outcome = "miss";
 		LastShotVisibleFlight = false;
+		LastShotPhysicalShell = false;
 		LastShotTracer = TracerEnabled || round.Tracer > 0.0;
 		LastShotModel = "";
 		LastShotPropMass = (float)round.PropMass;
@@ -925,8 +931,11 @@ public sealed class AceGun : AceEntity
 	}
 
 	/// <summary>
-	/// Predicts the first-hit flight of a round with the same stepped model/traces as the
-	/// resolver, draws the shot arc line, queues the impact resolution for arrival and
+	/// Physical mode: network-spawns a host-authoritative AcePhysicalShell carrying the
+	/// launch data; clients receive the shell entity and simulate the same deterministic
+	/// flight for their visuals (no predicted visual or full-path prediction trace here).
+	/// Analytic mode: predicts the first-hit flight with the same stepped model/traces as
+	/// the resolver, draws the shot arc line, queues the impact resolution for arrival and
 	/// spawns the visible shell/tracer (clients reproduce it from the synced LastShot*
 	/// fields). Returns false when the round should resolve synchronously (starts inside
 	/// geometry, no travel time, or invalid input).
@@ -942,6 +951,59 @@ public sealed class AceGun : AceEntity
 		double drag = AceProjectileDrag.DragCoefFor( round );
 		double speedInPerSec = round.MuzzleVel * 39.37;
 		double range = Math.Max( RangeInches, 1f );
+		bool lightShell = FireIntervalSeconds > 0f && FireIntervalSeconds < 0.09f;
+		bool shotTracer = TracerEnabled || round.Tracer > 0.0;
+		AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( RoundType );
+		string shotModel = spec != null ? spec.Model : "";
+
+		// Physical shells: spawn + network-spawn the shell entity with launch data. No
+		// first-hit prediction trace is needed; the shell's own trace is authoritative.
+		if ( PhysicalShells && _physicalShells.Count < Math.Max( MaxPhysicalShells, 1 ) )
+		{
+			GameObject shellGo = new GameObject( true, "ACE Physical Shell" );
+			AcePhysicalShell shell = null;
+			if ( shellGo != null )
+			{
+				shell = shellGo.AddComponent<AcePhysicalShell>();
+				if ( shell != null )
+				{
+					// Artillery can be in the air much longer than a tank shot.
+					shell.MaxLifetimeSeconds = Math.Max( (float)maxSteps * stepSeconds * 1.5f, 30f );
+					shell.Configure( GameObject, origin, dir, round, RoundType, (float)speedInPerSec, drag,
+						FlightGravityInPerSec2, stepSeconds, RangeInches, new List<GameObject>( BuildFiringIgnores() ),
+						true, (float)round.Caliber, shotTracer, shotModel, GunId, lightShell );
+					shellGo.NetworkMode = NetworkMode.Object;
+					if ( !shellGo.NetworkSpawn( true, null ) )
+					{
+						AceLog.Warning( $"AceGun '{GunId}': physical shell NetworkSpawn failed; falling back to the analytic shell" );
+						shellGo.Destroy();
+						shell = null;
+					}
+					else
+					{
+						shell.PublishNetworkLaunch();
+						shell.EnsureVisual();
+					}
+				}
+				else
+				{
+					shellGo.Destroy();
+				}
+			}
+			if ( shell != null )
+			{
+				LastShotPhysicalShell = true;
+				PublishShotFlightMeta( origin, dir, speedInPerSec, drag, stepSeconds, maxSteps, round, shotTracer, shotModel );
+				_physicalShells.Add( shell );
+				result.Outcome = "in-flight";
+				result.EndPosition = origin;
+				result.FlightTimeSeconds = 0f;
+				AceLog.Info( $"AceGun '{GunId}': {RoundType} physical shell in flight - origin={origin} dir={dir} speed={speedInPerSec:0.#}in/s range={range:0.#}in tracer={shotTracer} cal={round.Caliber:0.#}cm" );
+				return true;
+			}
+			// Spawn failed: fall through to the analytic path below.
+		}
+
 		List<GameObject> ignored = BuildFiringIgnores();
 
 		AceProjectileFlightState state = new AceProjectileFlightState();
@@ -1000,6 +1062,32 @@ public sealed class AceGun : AceEntity
 		if ( flightSeconds < 0.02f ) return false;
 
 		// Sync the shot metadata so clients can reproduce the same visual flight.
+		LastShotPhysicalShell = false;
+		PublishShotFlightMeta( origin, dir, speedInPerSec, drag, stepSeconds, maxSteps, round, shotTracer, shotModel );
+
+		var pending = new AcePendingShot();
+		pending.ResolveAt = Time.NowDouble + flightSeconds;
+		pending.FlightSeconds = flightSeconds;
+		pending.Origin = origin;
+		pending.Direction = dir;
+		pending.Round = round;
+		pending.RoundType = RoundType;
+
+		_pendingShots.Add( pending );
+
+		result.Outcome = "in-flight";
+		result.EndPosition = hitAnything ? hitPoint : last;
+		result.FlightTimeSeconds = flightSeconds;
+
+		// Analytic/predicted visual (clients also spawn it from LastShot*; first-impact
+		// FX stays locally predicted in this mode).
+		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, new List<GameObject>( ignored ), GunId, LastShotModel, RoundType, lightShell, false );
+		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
+		return true;
+	}
+
+	void PublishShotFlightMeta( Vector3 origin, Vector3 dir, double speedInPerSec, double drag, float stepSeconds, int maxSteps, AceDamageRoundData round, bool tracer, string model )
+	{
 		LastShotVisibleFlight = true;
 		LastShotOriginX = origin.x;
 		LastShotOriginY = origin.y;
@@ -1014,63 +1102,9 @@ public sealed class AceGun : AceEntity
 		LastShotRangeInches = RangeInches;
 		LastShotMaxSubsteps = maxSteps;
 		LastShotCaliberCm = (float)round.Caliber;
-		LastShotTracer = TracerEnabled || round.Tracer > 0.0;
-		AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( RoundType );
-		LastShotModel = spec != null ? spec.Model : "";
+		LastShotTracer = tracer;
+		LastShotModel = model ?? "";
 		LastShotRoundType = RoundType;
-
-		var pending = new AcePendingShot();
-		pending.ResolveAt = Time.NowDouble + flightSeconds;
-		pending.FlightSeconds = flightSeconds;
-		pending.Origin = origin;
-		pending.Direction = dir;
-		pending.Round = round;
-		pending.RoundType = RoundType;
-
-		if ( PhysicalShells )
-		{
-			GameObject shellGo = Scene.CreateObject( true );
-			AcePhysicalShell shell = null;
-			if ( shellGo != null )
-			{
-				shellGo.Name = "ACE Physical Shell";
-				shell = shellGo.AddComponent<AcePhysicalShell>();
-				if ( shell != null )
-				{
-					shell.Configure( GameObject, origin, dir, round, RoundType, (float)speedInPerSec, drag,
-						FlightGravityInPerSec2, stepSeconds, RangeInches, new List<GameObject>( ignored ) );
-					// Artillery can be in the air much longer than a tank shot.
-					shell.MaxLifetimeSeconds = Math.Max( (float)maxSteps * stepSeconds * 1.5f, 30f );
-				}
-				else
-				{
-					shellGo.Destroy();
-				}
-			}
-			if ( shell != null && _physicalShells.Count < Math.Max( MaxPhysicalShells, 1 ) )
-			{
-				_physicalShells.Add( shell );
-			}
-			else
-			{
-				// At the shell cap (or creation failed): keep the analytic path.
-				if ( shell != null ) shell.GameObject.Destroy();
-				_pendingShots.Add( pending );
-			}
-		}
-		else
-		{
-			_pendingShots.Add( pending );
-		}
-
-		result.Outcome = "in-flight";
-		result.EndPosition = hitAnything ? hitPoint : last;
-		result.FlightTimeSeconds = flightSeconds;
-
-		bool lightShell = FireIntervalSeconds > 0f && FireIntervalSeconds < 0.09f;
-		AceProjectileVisual.Spawn( Scene, origin, dir, (float)speedInPerSec, (float)drag, FlightGravityInPerSec2, stepSeconds, RangeInches, maxSteps, (float)round.Caliber, LastShotTracer, new List<GameObject>( ignored ), GunId, LastShotModel, RoundType, lightShell, PhysicalShells );
-		AceLog.Info( $"AceGun '{GunId}': {RoundType} shell in flight - flight={flightSeconds:0.###}s hit={hitAnything} end={( hitAnything ? hitPoint : last )} tracer={LastShotTracer} cal={round.Caliber:0.#}cm" );
-		return true;
 	}
 
 	/// <summary>
@@ -1089,7 +1123,7 @@ public sealed class AceGun : AceEntity
 		result.Round = round;
 		result.Outcome = "miss";
 		ResolveFlight( segmentStart, direction.Normal, round, roundType, result, false, true,
-			entrySpeedInPerSec, traveledBeforeInches, elapsedSeconds, ignores );
+			entrySpeedInPerSec, traveledBeforeInches, elapsedSeconds, ignores, true );
 		LastResolvedShot = result;
 		LastResolvedAt = Time.NowDouble;
 		AceLog.Info( $"AceGun '{GunId}': physical shell impact at {segmentEnd} (traveled {traveledBeforeInches:0.#}in, {entrySpeedInPerSec:0.#}in/s) - outcome={result.Outcome} impacts={result.Impacts.Count}" );
@@ -1104,7 +1138,8 @@ public sealed class AceGun : AceEntity
 	/// </summary>
 	void ResolveFlight( Vector3 origin, Vector3 direction, AceDamageRoundData round, string roundType, AceGunFireResult result,
 		bool drawArc = true, bool visibleFlightArrival = false, float entrySpeedInPerSec = 0f,
-		double traveledOffsetInches = 0.0, double elapsedSeconds = 0.0, List<GameObject> precomputedIgnores = null )
+		double traveledOffsetInches = 0.0, double elapsedSeconds = 0.0, List<GameObject> precomputedIgnores = null,
+		bool physicalShell = false )
 	{
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		// HE shells queued by this gun blame the gun owner for player blast/fragment
@@ -1144,9 +1179,13 @@ public sealed class AceGun : AceEntity
 		double traveledInches = traveledOffsetInches;
 		flightState.Time = elapsedSeconds;
 		int maxSteps = FlightMode ? Math.Max( FlightMaxSubsteps, 1 ) : maxImpacts;
+		int resolvedHits = 0;
 
 		for ( int impactIndex = 0; impactIndex < maxSteps; impactIndex++ )
 		{
+			// FlightMode iterates substeps, not segments: cap the resolved contacts so
+			// MaxImpacts still limits hit segments in stepped flight like hitscan.
+			if ( FlightMode && resolvedHits >= maxImpacts ) break;
 			// Defaults for impact events that are not tied to a trace hit (APHE fuse,
 			// slug expiry): metal surface, no hit object, current travel direction.
 			_fxSurfaceKind = "metal";
@@ -1200,6 +1239,7 @@ public sealed class AceGun : AceEntity
 					trace = trace.IgnoreGameObjectHierarchy( ignoredGo );
 			}
 			SceneTraceResult hit = trace.Run();
+			if ( hit.Hit ) resolvedHits++;
 
 			// APHE fuse + HEAT slug travel budgets (segment-level checks).
 			{
@@ -1715,19 +1755,21 @@ public sealed class AceGun : AceEntity
 		}
 
 		result.FlightTimeSeconds = FlightMode ? flightState.Time : 0.0;
-		HandleResolvedShotFx( result, round, roundType, visibleFlightArrival );
+		HandleResolvedShotFx( result, round, roundType, visibleFlightArrival, physicalShell );
 
 		if ( combat != null ) combat.ProcessExplosions();
 	}
 
 	/// <summary>
-	/// Spawns impact FX / continuation replay after a shot resolves. Visible-flight
-	/// arrivals already had their first-impact FX spawned by the local projectile
-	/// visual; later impacts and the shell's continuation are replayed from the
-	/// resolved path on host and clients (synced LastImpactFxData). Hitscan and
+	/// Spawns impact FX / continuation replay after a shot resolves. Analytic visible-
+	/// flight arrivals had their first-impact FX spawned by the local projectile visual;
+	/// later impacts and the shell's continuation are replayed from the resolved path on
+	/// host and clients (synced LastImpactFxData). Physical-shell arrivals suppress the
+	/// client's predicted first-impact FX, so their payload includes the first event
+	/// (TimeSeconds 0) and the host skips it in its own local replay. Hitscan and
 	/// synchronous fallbacks spawn every impact's decal + sparks right here.
 	/// </summary>
-	void HandleResolvedShotFx( AceGunFireResult result, AceDamageRoundData round, string roundType, bool visibleFlightArrival )
+	void HandleResolvedShotFx( AceGunFireResult result, AceDamageRoundData round, string roundType, bool visibleFlightArrival, bool physicalShell = false )
 	{
 		if ( result == null || result.FxEvents == null || result.FxEvents.Count == 0 || Scene == null ) return;
 		if ( visibleFlightArrival )
@@ -1745,9 +1787,21 @@ public sealed class AceGun : AceEntity
 			AceDamageRoundSpec spec = AceDamageRoundSpecData.Get( roundType );
 			string model = spec != null ? spec.Model : "";
 			bool tracer = TracerEnabled || round.Tracer > 0.0;
-			AceShotReplayData replay = AceShotReplayData.Build( result, result.FxEvents[0].TimeSeconds, (float)round.Caliber, tracer, model, roundType );
+			AceShotReplayData replay = AceShotReplayData.Build( result, result.FxEvents[0].TimeSeconds, (float)round.Caliber, tracer, model, roundType, physicalShell );
 			if ( replay == null ) return;
-			AceShotReplay spawned = AceShotReplay.Spawn( Scene, replay );
+			AceShotReplay spawned = null;
+			if ( physicalShell )
+			{
+				// The host already spawned the first impact itself; only a real
+				// continuation needs a local replay shell. Clients get the first event
+				// in the synced payload and spawn everything from it.
+				bool hasContinuation = replay.Keys.Count >= 2 || ( replay.Events != null && replay.Events.Count > 1 );
+				if ( hasContinuation ) spawned = AceShotReplay.Spawn( Scene, replay, true );
+			}
+			else
+			{
+				spawned = AceShotReplay.Spawn( Scene, replay );
+			}
 			LastImpactFxData = replay.Serialize();
 			LastImpactFxSerial++;
 			AceLog.Info( $"AceGun '{GunId}': shot continuation replay spawned={( spawned != null )} keys={replay.Keys.Count} events={replay.Events.Count} duration={( replay.Keys[replay.Keys.Count - 1].TimeSeconds ):0.###}s serial={LastImpactFxSerial}" );

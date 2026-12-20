@@ -1,0 +1,9 @@
+21:20:26 [Generic] Info: [ACE] [ShellNet] host sees a connection; waiting for ClientReady (120s fallback)
+21:21:05 [Generic] Info: [ACE] [ShellNet] host received ClientReady from Ralph
+21:21:05 [Generic] Info: [ACE] [ShellNet] host spawned plate=AceShellNetPlate at (6000,0,8000) health=994.182 and gun=AceShellNetGun ammo=5
+21:21:05 [Generic] Info: [ACE] [ShellNet] host received client baseline; firing next
+21:21:05 [Generic] Info: [ACE] [ShellNet] host fired physical shell: fired=True outcome=in-flight pending=1
+21:21:06 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceShellNetPlate' mat=RHA angle=0.6 damage=81.631 overkill=143.584 loss=0.001 kill=False ricochet=False continue=True health=912.6 armour=0.2mm
+21:21:06 [Generic] Info: [ACE] [ShellNet] host resolved: outcome='penetrated' impacts=1 plateHealth 994.182 -> 912.551 hostSteps=19 replay=153chars
+21:21:07 [Generic] Info: [ACE] [ShellNet] host received client report pass=True detail='objects=True shell=True visual=True gone=True damage=True fxSync=True physFlag=True simSteps=159 driftFail=False'
+21:21:07 [Generic] Info: [ACE] [ShellNet] host PASS (networked shell spawned, authoritative impact, client report pass='objects=True shell=True visual=True gone=True damage=True fxSync=True physFlag=True simSteps=159 driftFail=False')
