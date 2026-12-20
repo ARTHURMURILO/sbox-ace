@@ -170,9 +170,11 @@ Autocannon`, `50 mm`; the 30.1mm entry is gone.
 - Target position is a fixed point from the wire `Target Position` input (no tracked
   entity UI or radar lock UI yet).
 - Wiremod Port companions were updated in the same pass (new gun inputs, rack inputs),
-  but Wiremod Port is not installed in the current library, so only Wirebox paths can be
-  live-tested here; the removed addon also makes its bootstrap log one harmless
-  registration warning until the addon is reinstalled.
+  but Wiremod Port was removed from the current library, so only Wirebox paths can be
+  live-tested here. `WmAcePartsSystem` now checks for `WmWirePart` before calling
+  `Register()`, so a library without Wiremod Port starts without the misleading
+  "registering parts failed" warning; when the addon is reinstalled the parts register
+  normally.
 - `AceMissile` objects are kept (visuals/colliders disabled) after detonation instead of
   being destroyed, matching the probe's detonation bookkeeping; a future cleanup pass can
   destroy them after FX.

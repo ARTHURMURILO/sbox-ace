@@ -132,6 +132,10 @@ public sealed class WmAcePartsSystem : GameObjectSystem
 {
 	public WmAcePartsSystem( Scene scene ) : base( scene )
 	{
+		// Wiremod Port is optional. Its Wm* types are unresolved when the addon is absent;
+		// calling Register() then fails in Breen's deferred body compile with a misleading
+		// "lambda requires a compatible delegate signature" warning. Skip cleanly instead.
+		if ( TypeLibrary.GetType( "WmWirePart" ) == null ) return;
 		try
 		{
 			WmAceParts.Register();
