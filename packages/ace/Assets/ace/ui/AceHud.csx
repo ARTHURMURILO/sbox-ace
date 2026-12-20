@@ -357,8 +357,9 @@ public sealed class AceHudPanel : Panel
 	}
 
 	// ACE Armor Properties aim card. The armor tool resolves AceArmor on the aimed
-	// prop first; a plain Rigidbody (no armor yet) gets a compact preview of the
-	// tool's selected material/thickness so hover always gives feedback. Dwell is
+	// prop first; a plain Rigidbody shows the passive RHA armor it would activate
+	// with on first contact (weight-derived, ACE_Check parity), not a tool preview.
+	// Dwell is
 	// short (ArmorAimHoverDelaySeconds); "armor"/"plain" kinds are disjoint from
 	// the gun/crate/rack kinds, so switching tools always restarts the dwell.
 	void UpdateArmorAim( GameObject hit, AceArmorTool armorTool )
@@ -403,12 +404,12 @@ public sealed class AceHudPanel : Panel
 		string targetName = TargetName( target, hit, armor != null ? "ACE Armor" : "Plain Prop" );
 		string sig = armor != null
 			? BuildArmorSignature( armor, targetName )
-			: BuildPlainSignature( body, armorTool, targetName );
+			: BuildPlainSignature( body, targetName );
 		if ( sig != _lastAimSig )
 		{
 			_lastAimSig = sig;
 			if ( armor != null ) RenderArmor( armor, targetName );
-			else RenderPlain( armorTool, targetName );
+			else RenderPlain( body, targetName );
 			FitAmmoValue();
 		}
 		SetAimVisible( true );
@@ -448,11 +449,12 @@ public sealed class AceHudPanel : Panel
 			+ armor.Health + "|" + armor.MaxHealth + "|" + armor.ArmourMm + "|" + armor.MaxArmourMm + "|" + armor.IsDestroyed;
 	}
 
-	string BuildPlainSignature( Rigidbody body, AceArmorTool tool, string targetName )
+	string BuildPlainSignature( Rigidbody body, string targetName )
 	{
-		string materialId = tool != null ? ( tool.MaterialId ?? "" ) : "";
-		float thickness = tool != null ? tool.ThicknessMm : 0f;
-		return "plain|" + body.GameObject.Id.ToString() + "|" + targetName + "|" + materialId + "|" + thickness;
+		double armourMm = 0.0;
+		double health = 0.0;
+		bool ok = AceArmorActions.TryDerivePassiveArmor( body.GameObject, out armourMm, out health );
+		return "plain|" + body.GameObject.Id.ToString() + "|" + targetName + "|" + ok + "|" + (int)MathF.Round( (float)armourMm * 10f ) + "|" + (int)MathF.Round( (float)health );
 	}
 
 	void SetBadge( string text, bool warn, bool danger )
@@ -641,28 +643,27 @@ public sealed class AceHudPanel : Panel
 		SetStat( 2, "Health", hasHealth ? FormatHealthPair( health, maxHealth ) : "—" );
 	}
 
-	/// <summary>Compact card for an aimed plain Rigidbody (no AceArmor): preview the tool's selected material/thickness.</summary>
-	void RenderPlain( AceArmorTool tool, string targetName )
+	/// <summary>Card for an aimed plain Rigidbody (no AceArmor yet): shows the passive RHA armor derived from its mass/area, which is what a hit resolves against.</summary>
+	void RenderPlain( Rigidbody body, string targetName )
 	{
-		_stats.SetClass( "hidden", true );
+		_stats.SetClass( "hidden", false );
 		_tempRow.SetClass( "hidden", true );
 
-		SetBadge( "NO ARMOR", false, false );
+		double armourMm = 0.0;
+		double health = 0.0;
+		bool ok = body != null && body.GameObject != null && body.GameObject.IsValid()
+			&& AceArmorActions.TryDerivePassiveArmor( body.GameObject, out armourMm, out health );
+
+		SetBadge( ok ? "INTACT" : "NO DATA", false, false );
 		_aimTitle.Text = targetName;
-
-		string materialId = tool != null ? ( tool.MaterialId ?? "" ) : "";
-		string materialShort = MaterialShortId( materialId );
-		if ( tool == null )
-			_aimSub.Text = "Plain rigidbody · no AceArmor";
-		else if ( string.IsNullOrEmpty( materialId ) )
-			_aimSub.Text = "Tool preview · no material selected";
-		else
-			_aimSub.Text = "Tool preview · " + MaterialName( materialId );
-
-		_ammoNote.Text = materialShort;
-		_ammoNote.SetClass( "hidden", string.IsNullOrEmpty( materialShort ) );
-		_ammoValue.Text = tool != null ? FormatMm( tool.ThicknessMm ) : "—";
+		_aimSub.Text = ok ? MaterialName( "RHA" ) + " (passive)" : "No derivable armor";
+		_ammoNote.Text = ok ? "RHA" : "";
+		_ammoNote.SetClass( "hidden", !ok );
+		_ammoValue.Text = ok ? FormatMm( armourMm ) : "-";
 		_ammoUnit.Text = "mm";
+		SetStat( 0, "Thickness", ok ? FormatMm( armourMm ) + " mm" : "-" );
+		SetStat( 1, "Ductility", ok ? "0%" : "-" );
+		SetStat( 2, "Health", ok ? FormatHealthPair( health, health ) : "-" );
 	}
 
 	// ------------------------------------------------------- armor card helpers

@@ -736,7 +736,7 @@ public static class AceCombatEffects
 	/// fragment segments damaged an armor part. ACE_Spall's parameter math is
 	/// precomputed by the caller into spallParams (AceDamageSpallMath).
 	/// </summary>
-	public static int SpawnSpall( Scene scene, AceCombatSystem combat, Vector3 hitPos, Vector3 flightDir, AceDamageSpallResult spallParams, List<GameObject> ignoreParts, string label )
+	public static int SpawnSpall( Scene scene, AceCombatSystem combat, Vector3 hitPos, Vector3 flightDir, AceDamageSpallResult spallParams, List<GameObject> ignoreParts, string label, GameObject weaponGo = null )
 	{
 		if ( scene == null || !scene.IsValid || spallParams == null || !spallParams.HasSpall ) return 0;
 
@@ -787,6 +787,29 @@ public static class AceCombatEffects
 				AceArmor armor = ResolveArmor( hit.GameObject );
 				if ( armor == null )
 				{
+					// Player hit: fragments are squishy hits like direct rounds (the
+					// old code excluded Players here and then let passive activation
+					// refuse them too, so spall fragments simply vanished on players:
+					// audible spall behind a penetrated plate dealt zero damage).
+					Player spallPlayer = null;
+					if ( hit.GameObject != null && hit.GameObject.IsValid() )
+						spallPlayer = hit.GameObject.GetComponentInParent<Player>( true );
+					if ( spallPlayer != null && spallPlayer.IsValid() )
+					{
+						double playerMaxHealth = spallPlayer.MaxHealth > 0f ? spallPlayer.MaxHealth : 100.0;
+						double playerSpallDamage = AceDamageSquishy.Compute( energy, spallParams.SpallArea, AceDamageSquishy.RegionTorso, 90.0, playerMaxHealth, 0.0 ).Damage;
+						if ( playerSpallDamage >= 1.0 )
+						{
+							DamageInfo playerDmg = new DamageInfo( (float)playerSpallDamage, attackerGo, weaponGo );
+							playerDmg.Position = hit.HitPosition;
+							playerDmg.Origin = hitPos;
+							playerDmg.Normal = hit.Normal;
+							playerDmg.Tags.Add( DamageTags.Bullet );
+							spallPlayer.OnDamage( playerDmg );
+							hits++;
+						}
+						break;
+					}
 					// NPC hit: spall fragments are engine damageables, so apply the
 					// fragment energy through IDamageable (with attacker credit) and
 					// consume the fragment on this hit.

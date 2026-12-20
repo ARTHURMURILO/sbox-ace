@@ -110,3 +110,41 @@ damageable kill. PASS. `AceNpcProbe` re-run PASS (no regression).
 
 Logs: docs/reports/logs/ace_damageable_armor_probe.log,
 docs/reports/logs/ace_npc_probe_postfix.log.
+
+## Passive armor first + spall vs players (same session)
+
+Follow-ups from the user after the damageable fix landed:
+
+1. **Unarmored props ate rounds and hovered as "NO ARMOR / Tool preview".**
+   ACE parity check (sv_acfbase.lua ACE_Check/ACE_Activate): armor is derived
+   lazily on first damage/look from surface area + physics mass, for every
+   non-squishy prop. The port already passive-activated on first hit, but the
+   direct-hit order ran the damageable branch first, so destructible props
+   without explicit armor never activated. ResolveFlight now matches ACE_Check:
+   player -> passive activation (non-NPC hierarchies) -> armor resolution ->
+   damageable only when no armor resolved. Plain props therefore always take
+   weight-derived RHA (even if only a few mm), with spall and continuation.
+   The armor hover card drops the tool preview: plain rigidbodies now show the
+   derived passive values (RHA, thickness mm, health) that a hit would use
+   (AceArmorActions.TryDerivePassiveArmor, same CalcArmor/CalcHealth formulas).
+   Probe lane C (warehouse container, never tooled): passiveArmor=7.086mm,
+   penetrated with spall=101. AceDamageableArmorProbe PASS (3 lanes);
+   AceNpcProbe PASS.
+
+2. **Spall dealt no damage to players.** SpawnSpall explicitly excluded Player
+   hierarchies and passive activation refused them too, so fragments vanished
+   on players; fragment traces also inherited the shooter ignore. Fixes:
+   fragments hitting a Player now apply squishy damage through Player.OnDamage
+   (attacker + weapon credited), and BuildSpallIgnores drops the shooter from
+   fragment ignores when he stands on the far side of the plate (ACE has no
+   spall shooter immunity). AceSpallPlayerProbe PASS: shot 1 through a 25mm
+   plate, spall traces hits=2, player health 100->0.
+
+Note: spall fragments are analytic traces (SpawnSpall), not physical shell
+entities; the visible shards are cosmetic. Projectile deceleration through
+props already existed (post-penetration remaining kinetic energy recomputes
+speed per impact; see the speed sequence in the first section of this report).
+
+Logs: docs/reports/logs/ace_damageable_armor_probe.log,
+docs/reports/logs/ace_spall_player_probe.log,
+docs/reports/logs/ace_npc_probe_postfix.log.

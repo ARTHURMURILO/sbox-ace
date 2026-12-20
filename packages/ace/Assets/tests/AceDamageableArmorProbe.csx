@@ -8,7 +8,9 @@ using System.Collections.Generic;
 /// spall and penetration continuation entirely (203mm AP vs 25mm containers:
 /// "hit damageable, outcome=kill, impacts=0"). Targets are real combat NPCs:
 /// A carries 25mm RHA AceArmor (armor must resolve), B has no armor (the
-/// damageable hit must still land). Lanes z=12000/13000, host only.
+/// damageable hit must still land). C is a plain shipping-container prop never
+/// touched by the armor tool: passive weight-derived armor must activate and
+/// resolve the hit. Lanes z=12000/13000/14000, host only.
 /// </summary>
 public sealed class AceDamageableArmorProbe : Component
 {
@@ -21,6 +23,8 @@ public sealed class AceDamageableArmorProbe : Component
 	AceArmor _armorA;
 	GameObject _npcAGo;
 	GameObject _npcBGo;
+	GameObject _contGo;
+	bool _contHasDamageable;
 	double _armorHealthBefore;
 	float _npcBHealthBefore;
 	readonly List<GameObject> _created = new List<GameObject>();
@@ -72,10 +76,29 @@ public sealed class AceDamageableArmorProbe : Component
 			if ( _gun != null && _gun.LastResolvedShot != null )
 			{
 				FinishPlain();
+				_phase = 4;
+				_since = 0f;
+				return;
+			}
+			if ( _since > 6f ) { Check( false, "plain npc shot did not resolve" ); _phase = 4; _since = 0f; }
+			return;
+		}
+		if ( _phase == 4 )
+		{
+			if ( _since < 0.2f ) return;
+			_since = 0f;
+			StartPlainProp();
+			return;
+		}
+		if ( _phase == 5 )
+		{
+			if ( _gun != null && _gun.LastResolvedShot != null )
+			{
+				FinishPlainProp();
 				Finish();
 				return;
 			}
-			if ( _since > 6f ) { Check( false, "plain npc shot did not resolve" ); Finish(); }
+			if ( _since > 6f ) { Check( false, "plain prop shot did not resolve" ); Finish(); }
 			return;
 		}
 	}
@@ -214,6 +237,91 @@ public sealed class AceDamageableArmorProbe : Component
 		Check( res.Outcome == "kill" || res.Outcome == "hit-npc", "plain npc outcome should be kill/hit-npc (got '" + res.Outcome + "')" );
 	}
 
+	void StartPlainProp()
+	{
+		_gun = MakeGun( "DmgArmorGunC", 14000f );
+		if ( _gun == null ) { Check( false, "could not create gun C" ); Finish(); return; }
+		_contGo = Scene.CreateObject( true );
+		if ( _contGo == null ) { Check( false, "could not create container C" ); Finish(); return; }
+		_contGo.Name = "DmgPlainContainer";
+		_contGo.WorldPosition = new Vector3( 1500f, 0f, 14000f );
+		_created.Add( _contGo );
+		Vector3 size = new Vector3( 281f, 98f, 112f );
+		bool usedModel = false;
+		string[] candidates = new string[]
+		{
+			"models/sbox/warehouse/shipping_container/shipping_container_01.vmdl",
+			"models/rust_props/shipping_containers/shipping_container_900_a.vmdl"
+		};
+		for ( int i = 0; i < candidates.Length && !usedModel; i++ )
+		{
+			Model model = null;
+			try { model = Model.Load( candidates[i] ); } catch { model = null; }
+			bool ok = model != null && model.IsValid() && !model.IsError;
+			AceLog.Info( $"{Marker}: container candidate '{candidates[i]}' ok={ok}" );
+			if ( ok )
+			{
+				usedModel = true;
+				var renderer = _contGo.AddComponent<ModelRenderer>();
+				if ( renderer != null ) renderer.Model = model;
+				var collider = _contGo.AddComponent<ModelCollider>();
+				if ( collider != null ) collider.Model = model;
+				size = model.Bounds.Size;
+				if ( size.x <= 0f || size.y <= 0f || size.z <= 0f ) size = new Vector3( 281f, 98f, 112f );
+			}
+		}
+		if ( !usedModel )
+		{
+			Vector3 cube = Model.Cube.Bounds.Size;
+			if ( cube.x <= 0f ) cube = Vector3.One;
+			var renderer = _contGo.AddComponent<ModelRenderer>();
+			if ( renderer != null ) renderer.Model = Model.Cube;
+			_contGo.WorldScale = new Vector3( size.x / cube.x, size.y / cube.y, size.z / cube.z );
+			var collider = _contGo.AddComponent<BoxCollider>();
+			if ( collider != null ) collider.Scale = cube;
+		}
+		var body = _contGo.AddComponent<Rigidbody>();
+		if ( body != null )
+		{
+			body.MotionEnabled = false;
+			body.Gravity = false;
+			body.MassOverride = 2500f;
+		}
+		_contHasDamageable = _contGo.GetComponentInParent<IDamageable>( true ) != null;
+		bool armorBefore = _contGo.GetComponentInParent<AceArmor>( true ) != null;
+		AceLog.Info( $"{Marker}: container C model={usedModel} size={size} damageable={_contHasDamageable} armorBefore={armorBefore}" );
+		Check( !armorBefore, "container C must start with no AceArmor (never touched by the armor tool)" );
+		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
+		if ( combat != null ) combat.SetScriptedRolls( new double[] { 0.0, 0.0, 0.0, 0.0, 0.99, 0.99 } );
+		Vector3 origin = new Vector3( 0f, 0f, 14000f );
+		Vector3 target = new Vector3( 1500f, 0f, 14000f + size.z * 0.3f );
+		Vector3 dir = ( target - origin ).Normal;
+		AceGunFireResult result = null;
+		string error = "";
+		bool fired = _gun.TryFireFrom( origin, dir, out result, out error );
+		Check( fired, "container C shot should fire: " + error );
+		AceLog.Info( $"{Marker}: C fired={fired} err='{error}' outcome={( result != null ? result.Outcome : "null" )}" );
+		_phase = 5;
+		_since = 0f;
+	}
+
+	void FinishPlainProp()
+	{
+		AceGunFireResult res = _gun.LastResolvedShot;
+		AceArmor armorAfter = _contGo != null && _contGo.IsValid() ? _contGo.GetComponentInParent<AceArmor>( true ) : null;
+		string armorText = "none";
+		if ( armorAfter != null ) armorText = armorAfter.MaxArmourMm.ToString( "0.###" ) + "mm";
+		AceLog.Info( $"{Marker}: C resolved outcome='{res.Outcome}' impacts={res.Impacts.Count} damageable={_contHasDamageable} passiveArmor={armorText}" );
+		for ( int i = 0; i < res.Impacts.Count; i++ )
+		{
+			AceGunImpactRecord r = res.Impacts[i];
+			if ( r == null ) continue;
+			AceLog.Info( $"{Marker}: C impact[{i}] target='{r.TargetName}' damage={r.Damage:0.###} continued={r.Continued} spall={r.SpallCount}" );
+		}
+		Check( armorAfter != null, "plain prop must passively activate armor on first hit" );
+		Check( res.Impacts.Count >= 1, "plain prop hit must resolve through armor (impacts=" + res.Impacts.Count + ")" );
+	}
+
 	void Check( bool condition, string failure )
 	{
 		if ( condition ) return;
@@ -226,7 +334,7 @@ public sealed class AceDamageableArmorProbe : Component
 		if ( _phase == 96 ) return;
 		_phase = 96;
 		if ( _failures.Count == 0 )
-			AceLog.Info( $"{Marker}: PASS (explicit armor wins over damageable; plain npc still hit)" );
+			AceLog.Info( $"{Marker}: PASS (explicit armor wins over damageable; plain npc still hit; plain prop passively activates)" );
 		else
 			AceLog.Error( $"{Marker}: FAILED ({_failures.Count} check(s))" );
 		for ( int i = 0; i < _created.Count; i++ )

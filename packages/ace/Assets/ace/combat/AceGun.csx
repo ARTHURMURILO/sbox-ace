@@ -1392,17 +1392,30 @@ public sealed class AceGun : AceEntity
 				break;
 			}
 
+			// ACE_Check parity (sv_acfbase ACE_Damage): every non-squishy prop gets
+			// weight-derived RHA armor on first contact, before any damage routing.
+			// NPC hierarchies are squishy, so they skip passive activation and keep
+			// the damageable path below; plain props (including stock destructibles
+			// that also implement IDamageable) resolve as armor, with spall and
+			// penetration continuation. Explicit AceArmor wins the same way.
+			bool isNpcHierarchy = hitGo != null && hitGo.IsValid() && hitGo.GetComponentInParent<BaseNpc>( true ) != null;
+			if ( armor == null && !isNpcHierarchy && hitGo != null && hitGo.IsValid() )
+			{
+				if ( AceArmor.TryActivatePassive( hitGo, out AceArmor passiveArmor, out string passiveError ) && passiveArmor != null )
+				{
+					armor = passiveArmor;
+					AceLog.Info( $"AceGun '{GunId}': passive RHA armor activated on '{armor.GameObject.Name}' (armour={armor.MaxArmourMm:0.###}mm health={armor.MaxHealth:0.#} mass={armor.EffectiveMassKg:0.##}kg area={armor.DerivedAreaCm2:0.##}cm2)." );
+				}
+			}
+
 			// Engine damageables (NPCs and custom entities) are not Players: apply the
 			// same squishy-style kinetic damage through IDamageable with attacker and
 			// weapon set, so they take damage (also on penetration continuation) and
 			// their death events can credit the shooter. BaseNpc.TakeDamage is not
 			// exposed to scripts; IDamageable.OnDamage is. The attacker is resolved
 			// here because the player branch's local is scoped to that branch.
-			// An explicit AceArmor in the hit hierarchy wins over the damageable
-			// shortcut: stock destructible props (shipping containers) implement
-			// IDamageable, and routing them here skipped armor resolution, spall and
-			// penetration continuation entirely (203mm AP vs 25mm containers showed
-			// "hit damageable, outcome=kill, impacts=0" and never pierced).
+			// Reached only when no armor resolved above (NPCs, or damageables with no
+			// activatable rigidbody): armored props never take this shortcut.
 			Player npcAttacker = ResolveOwnerPlayer();
 			GameObject npcAttackerGo = npcAttacker != null && npcAttacker.IsValid() ? npcAttacker.GameObject : null;
 			AceNpcImpactResult npcHit = null;
@@ -1419,17 +1432,6 @@ public sealed class AceGun : AceEntity
 				result.Outcome = npcHit.Killed ? "kill" : ( npcHit.Damaged ? "hit-npc" : "blocked" );
 				AddFx( result, hitPos, normal, AceImpactKinds.Prop, npcHit.Killed ? AceImpactFlags.Kill : 0, curCaliber, hitTime );
 				break;
-			}
-
-			if ( armor == null && hitGo != null && hitGo.IsValid() )
-			{
-				// ACE passive activation: plain rigidbody props get default RHA armor
-				// derived from their own area/mass on first hit (very thin when light).
-				if ( AceArmor.TryActivatePassive( hitGo, out AceArmor passiveArmor, out string passiveError ) && passiveArmor != null )
-				{
-					armor = passiveArmor;
-					AceLog.Info( $"AceGun '{GunId}': passive RHA armor activated on '{armor.GameObject.Name}' (armour={armor.MaxArmourMm:0.###}mm health={armor.MaxHealth:0.#} mass={armor.EffectiveMassKg:0.##}kg area={armor.DerivedAreaCm2:0.##}cm2)." );
-				}
 			}
 
 			if ( armor == null && IsWorldHit( hitGo ) )
@@ -1663,10 +1665,9 @@ public sealed class AceGun : AceEntity
 				record.SpallVelocity = spall.HasSpall ? spall.SpallVelocity : 0.0;
 				if ( spall.HasSpall && combat != null )
 				{
-					List<GameObject> spallIgnore = new List<GameObject>( ignored );
-					spallIgnore.Add( armor.GameObject );
+					List<GameObject> spallIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, armor.GameObject );
 					combat.SpallAttacker = shotAttackerGo;
-					spallHits = AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, spall, spallIgnore, roundType + " penetration" );
+					spallHits = AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, spall, spallIgnore, roundType + " penetration", GameObject );
 				}
 				record.Note = "spall traces hits=" + spallHits;
 			}
@@ -1684,10 +1685,9 @@ public sealed class AceGun : AceEntity
 						round.FillerMass * AceDamageConstants.HEPower, round.Caliber, true, 1.0, 1.0 );
 					if ( heshSpall.HasSpall )
 					{
-						List<GameObject> heshIgnore = new List<GameObject>( ignored );
-						heshIgnore.Add( armor.GameObject );
+						List<GameObject> heshIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, armor.GameObject );
 						combat.SpallAttacker = shotAttackerGo;
-						AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, heshSpall, heshIgnore, "HESH shockwave (approx)" );
+						AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, heshSpall, heshIgnore, "HESH shockwave (approx)", GameObject );
 					}
 				}
 				record.Note = (record.Note.Length > 0 ? record.Note + "; " : "") + "HESH shockwave spall approx (ACE_Spall_HESH not ported)";
@@ -2265,6 +2265,27 @@ public sealed class AceGun : AceEntity
 		if ( remainingKinetic <= 0.0 || massKg <= 0.0 ) return 0f;
 		double speedMps = Math.Sqrt( remainingKinetic * factor * 2000.0 / massKg );
 		return (float)(speedMps * 39.37);
+	}
+
+	/// <summary>
+	/// Spall fragment ignores: the shot ignores minus the shooter when the shooter
+	/// stands on the far side of the plate. The direct trace excludes the shooter
+	/// (muzzle self-hit guard), but spall has no shooter immunity in ACE: a gunner
+	/// behind the target plate must be hittable by his own fragments.
+	/// </summary>
+	List<GameObject> BuildSpallIgnores( List<GameObject> ignored, GameObject shotAttackerGo, Vector3 hitPos, Vector3 dir, GameObject armorGo )
+	{
+		var ignores = new List<GameObject>();
+		bool shooterBeyond = false;
+		if ( shotAttackerGo != null && shotAttackerGo.IsValid() )
+			shooterBeyond = Vector3.Dot( shotAttackerGo.WorldPosition - hitPos, dir ) > 0f;
+		foreach ( GameObject ig in ignored )
+		{
+			if ( shooterBeyond && ig == shotAttackerGo ) continue;
+			ignores.Add( ig );
+		}
+		if ( armorGo != null && armorGo.IsValid() ) ignores.Add( armorGo );
+		return ignores;
 	}
 
 	/// <summary>Records one resolved impact for impact FX and continuation replay.</summary>

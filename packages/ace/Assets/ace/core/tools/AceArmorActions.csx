@@ -180,6 +180,66 @@ public static class AceArmorActions
 		return (float)armor.MaxArmourMm;
 	}
 
+	/// <summary>
+	/// The passive RHA armor a plain rigidbody prop would activate with on first
+	/// contact (ACE_Check -> ACE_Activate): armour/health derived from its own
+	/// surface area and rigidbody mass at ductility 0. Used by the hover card so
+	/// unarmored props show the armor that actually applies instead of a tool
+	/// preview. Read-only; never mutates the prop.
+	/// </summary>
+	public static bool TryDerivePassiveArmor( GameObject hitGo, out double armourMm, out double health )
+	{
+		armourMm = 0.0;
+		health = 0.0;
+		if ( hitGo == null || !hitGo.IsValid() ) return false;
+		Rigidbody body = hitGo.GetComponentInParent<Rigidbody>( true );
+		if ( body == null || !body.IsValid() ) return false;
+		GameObject root = body.GameObject;
+		if ( root == null || !root.IsValid() ) return false;
+
+		double mass = 0.0;
+		if ( body.MassOverride > 0f ) mass = body.MassOverride;
+		else
+		{
+			var physicsBody = body.PhysicsBody;
+			if ( physicsBody.IsValid() ) mass = physicsBody.Mass;
+		}
+		if ( mass <= 0.0 ) return false;
+
+		double area = 0.0;
+		if ( !TryGetAreaCm2( root, out area ) )
+		{
+			// Composite props: child renderer/collider bounds (mirrors
+			// AceArmor.TryGetWorldSize fallbacks used by real activation).
+			Vector3 size = Vector3.Zero;
+			ModelRenderer childRenderer = root.GetComponentInChildren<ModelRenderer>( true );
+			if ( childRenderer != null && childRenderer.Model != null && childRenderer.Model.IsValid() )
+			{
+				Vector3 bounds = childRenderer.Model.Bounds.Size;
+				Vector3 childScale = childRenderer.GameObject.WorldScale;
+				size = new Vector3( Math.Abs( bounds.x * childScale.x ), Math.Abs( bounds.y * childScale.y ), Math.Abs( bounds.z * childScale.z ) );
+			}
+			if ( size.x <= 0f || size.y <= 0f || size.z <= 0f )
+			{
+				Collider anyCollider = root.GetComponentInChildren<Collider>( true );
+				if ( anyCollider != null )
+				{
+					BBox local = anyCollider.LocalBounds;
+					Vector3 colliderScale = anyCollider.GameObject.WorldScale;
+					size = new Vector3( Math.Abs( local.Size.x * colliderScale.x ), Math.Abs( local.Size.y * colliderScale.y ), Math.Abs( local.Size.z * colliderScale.z ) );
+				}
+			}
+			if ( size.x <= 0f || size.y <= 0f || size.z <= 0f ) return false;
+			area = ( size.x * size.y + size.x * size.z + size.y * size.z ) * 6.45;
+		}
+		if ( area <= 0.0 ) return false;
+
+		// RHA MassMod is 1.0 and passive ductility is 0, matching TryActivatePassive.
+		armourMm = AceDamageMath.CalcArmor( area, 0.0, mass );
+		health = AceDamageMath.CalcHealth( area, 0.0 );
+		return armourMm > 0.0 && health > 0.0;
+	}
+
 	/// <summary>One-line readout: material/ductility/armour/health (and destroyed state).</summary>
 	public static string FormatStatus( AceArmor armor )
 	{
