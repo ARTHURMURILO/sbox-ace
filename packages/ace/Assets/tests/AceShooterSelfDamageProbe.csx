@@ -1,6 +1,7 @@
-// Play-mode probe for shooter self damage: a gun parented to the local player must
-// NOT hit that player with its own muzzle shot (the shooter is a trace filter), but
-// the player's own HE detonation nearby must still damage them (no blast protection).
+// Play-mode probe for shooter self damage: zero owner immunity (user directive
+// 2026-12-20). A gun firing downrange at its own shooter (even a player-parented
+// gun aiming back at the player) MUST hit them, and the player's own HE detonation
+// nearby must still damage them. No trace immunity for anyone, owner included.
 using System;
 using System.Collections.Generic;
 
@@ -149,7 +150,7 @@ public sealed class AceShooterSelfDamageProbe : Component
 		bool valid = _player != null && _player.IsValid();
 		float health = valid ? _player.Health : 0f;
 		Log.Info( $"[{Marker}] AP self result: playerValid={valid} health={_healthBefore:0.#} -> {health:0.#}" );
-		Check( !valid || health >= _healthBefore - 0.001f, $"a player-held gun must NOT hit its own shooter at the muzzle (health {_healthBefore:0.#} -> {health:0.#})" );
+		Check( !valid || health < _healthBefore - 0.001f, $"a gun firing downrange at its owner must hit them - zero owner immunity (health {_healthBefore:0.#} -> {health:0.#})" );
 		if ( valid ) _player.Health = 200000f;
 		NextPhase( 3 );
 	}
@@ -205,7 +206,7 @@ public sealed class AceShooterSelfDamageProbe : Component
 		if ( _finished ) return;
 		_finished = true;
 		if ( _gunGo != null && _gunGo.IsValid() ) _gunGo.Destroy();
-		if ( _failures == 0 ) Log.Info( $"[{Marker}] PASS (own muzzle shot does not hit the shooter, own HE blast still damages them)" );
+		if ( _failures == 0 ) Log.Info( $"[{Marker}] PASS (own downrange shot hits the shooter, own HE blast damages them)" );
 		else Log.Warning( $"[{Marker}] FAIL ({_failures} checks)" );
 	}
 }

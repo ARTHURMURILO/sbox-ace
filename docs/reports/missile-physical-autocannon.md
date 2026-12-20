@@ -312,3 +312,19 @@ Spark/shrapnel fragments get the same guard (cube hidden until their third updat
 they share the activation-frame transform risk and are the other warm-tinted primitive
 spawned at impacts. Built to release for visual verification in play (no probe re-run,
 per user request); full editor reopen recommended over play restart for script changes.
+
+## 12. Playtest follow-up 7: zero owner immunity (2026-12-20, later)
+
+Blob fix confirmed in play. New report: the autocannon could not kill the player even
+standing in front of the stream. Cause: `AceGun.BuildFiringIgnores` added the shooter
+(owner, falling back to the local player) to every shot's trace ignores - added
+2026-12-19 after a live "intercepted at the muzzle" report, it made the owner immune
+to direct shells at any range. Per user directive (zero owner immunity, any gun):
+the shooter is no longer ignored. Safety is geometric (shells spawn at the muzzle
+tip ahead of the weapon; a gunner behind the gun is not in the segment). HE blast
+already allowed self-damage, missiles never ignored the player, and spall already
+dropped the shooter beyond the plate; BuildSpallIgnores kept (now defensive only).
+`AceShooterSelfDamageProbe` flipped to expect the downrange hit on the owner;
+`AceSelfShotProbe` (hit expected, FX suppressed) was broken by the immunity since
+2026-12-19 and aligns again. Built to release for visual verification in play;
+probe re-runs queued pending an editor slot.

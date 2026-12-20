@@ -2349,13 +2349,14 @@ public sealed class AceGun : AceEntity
 	{
 		List<GameObject> ignores = new List<GameObject>();
 
-		// The shooter is never a direct shell target: standing in front of the barrel
-		// made the round "intercept" its own shooter at the muzzle (reported live
-		// 2026-12-19). This is a trace filter only; HE blast damage still applies to
-		// the shooter with no protection.
-		Player shooter = ResolveOwnerPlayer();
-		if ( shooter != null && shooter.IsValid() && shooter.GameObject != null && shooter.GameObject.IsValid() )
-			ignores.Add( shooter.GameObject );
+		// No shooter immunity (user directive 2026-12-20, replacing the 2026-12-19
+		// trace filter): a player standing downrange in front of the barrel -
+		// including the gun's owner - is a valid direct target for shells and
+		// spall, exactly like HE blast (which never had protection either).
+		// Safety comes from geometry instead: the shell spawns at the muzzle
+		// tip ahead of the weapon, so a gunner behind the gun is not in the
+		// segment. The contraption/carrier handling below only decides whether
+		// the gun's own prop is ignored, never the player.
 		AceContraptionGraph graph = Scene != null ? Scene.GetSystem<AceContraptionGraph>() : null;
 		AceContraption contraption = graph != null ? graph.GetContraption( GameObject ) : null;
 		if ( contraption != null )
@@ -2401,13 +2402,13 @@ public sealed class AceGun : AceEntity
 	}
 
 	/// <summary>
-	/// Spall fragment ignores: the shot ignores minus the shooter when the shooter
-	/// stands on the far side of the plate. The direct trace excludes the shooter
-	/// (muzzle self-hit guard), but spall has no shooter immunity in ACE: a gunner
-	/// behind the target plate must be hittable by his own fragments. Only the
-	/// actual entry part (hitGo) is added, not the whole armor root: fragments
-	/// must still interact with a hollow prop's exit/interior walls instead of
-	/// phasing through the entire prop.
+	/// Spall fragment ignores: the shot ignores, minus the shooter when the shooter
+	/// stands on the far side of the plate (defensive; firing ignores no longer
+	/// contain the shooter at all since zero owner immunity). Spall has never had
+	/// shooter immunity in ACE: a gunner behind the target plate must be hittable
+	/// by his own fragments. Only the actual entry part (hitGo) is added, not the
+	/// whole armor root: fragments must still interact with a hollow prop's
+	/// exit/interior walls instead of phasing through the entire prop.
 	/// </summary>
 	List<GameObject> BuildSpallIgnores( List<GameObject> ignored, GameObject shotAttackerGo, Vector3 hitPos, Vector3 dir, GameObject armorGo )
 	{
