@@ -290,8 +290,35 @@ public sealed class AceHudPanel : Panel
 
 	void UpdateAim( Player player )
 	{
+		// Camera views (placed camera entities / photo mode, used for recording):
+		// hide the aim card entirely. The normal play camera is a bridge camera
+		// driven by the player (not parented under the pawn), so parentage is not
+		// a usable signal; CameraViewSystem.ActiveCamera and PhotoModeSystem are.
+		bool cameraView = false;
+		try
+		{
+			CameraViewSystem cvs = _scene != null ? CameraViewSystem.Get( _scene ) : null;
+			if ( cvs != null && cvs.ActiveCamera != null && cvs.ActiveCamera.IsValid() ) cameraView = true;
+			if ( !cameraView && _scene != null )
+			{
+				PhotoModeSystem pms = _scene.Get<PhotoModeSystem>();
+				if ( pms != null && pms.IsActive ) cameraView = true;
+			}
+		}
+		catch { }
+		if ( cameraView )
+		{
+			_hoverTarget = null;
+			_hoverKind = "";
+			SetAimVisible( false );
+			_lastAimSig = "";
+			return;
+		}
+
 		Ray ray = player.EyeTransform.ForwardRay;
-		SceneTraceResult trace = _scene.Trace.Ray( ray, 6000f ).UseHitPosition( true ).IgnoreGameObjectHierarchy( player.GameObject ).Run();
+		// Aim card range: ~10 m. Hover inspection is a close-range readout, not a
+		// map-wide target marker (was 6000in, visible from across the map).
+		SceneTraceResult trace = _scene.Trace.Ray( ray, 400f ).UseHitPosition( true ).IgnoreGameObjectHierarchy( player.GameObject ).Run();
 
 		// ACE Armor Properties owns the aim card while its toolgun mode is active:
 		// show armor/plain-prop inspection instead of the gun/crate/rack readout.

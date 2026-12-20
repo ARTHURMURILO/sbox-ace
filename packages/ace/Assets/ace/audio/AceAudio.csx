@@ -373,6 +373,58 @@ public static class AceAudio
 		return result;
 	}
 
+	/// <summary>ACE penetration aggregate event (large/close pen1-3, ACE_SPenetration).</summary>
+	public const string PenetrationEvent = "sounds/acf_other/penetratingshots/penetrations/pen.sound";
+
+	/// <summary>
+	/// ACE penetration sound (ACE_SPenetration, cl_soundbase.lua): entity pens use
+	/// the pen1-3 shots with caliber pitch fixes; world pens reuse the impact
+	/// sounds louder. Volume carries ACE's mass factor and distance falloff
+	/// (the aggregate event has attenuation off, like the crack aggregates).
+	/// </summary>
+	public static AceAudioPlay PlayPenetration( Vector3 position, float caliberCm, float speedMps, double massKg, int ordinal, bool worldPenetration = false )
+	{
+		float pitchBase = Math.Clamp( speedMps, 90f, 150f ) / 100f;
+		float volFix;
+		float pitchFix;
+		string eventPath;
+		if ( worldPenetration )
+		{
+			if ( caliberCm <= 2f ) { volFix = 4f; pitchFix = 1.15f; }
+			else if ( caliberCm <= 5f ) { volFix = 7f; pitchFix = 1.05f; }
+			else { volFix = 10f; pitchFix = 0.95f; }
+			int index = ordinal >= 0 ? ordinal % ImpactEvents.Length : 0;
+			eventPath = ImpactEvents[index];
+		}
+		else
+		{
+			volFix = 0.5f;
+			if ( caliberCm <= 2f ) pitchFix = 0.9f;
+			else if ( caliberCm <= 5f ) pitchFix = 0.7f;
+			else pitchFix = 0.4f;
+			eventPath = PenetrationEvent;
+		}
+		float massFactor = (float)Math.Clamp( massKg / 17.5, 0.3, 2.5 );
+		float falloff = 1f;
+		try
+		{
+			Player local = Player.FindLocalPlayer();
+			if ( local != null && local.IsValid() && local.GameObject != null && local.GameObject.IsValid() )
+			{
+				float dist = ( local.EyeTransform.Position - position ).Length;
+				falloff = Math.Clamp( 500f / Math.Max( dist, 1f ), 0.08f, 1.5f );
+			}
+		}
+		catch { }
+		float volume = Math.Clamp( volFix * massFactor * falloff * ( worldPenetration ? 0.12f : 0.55f ), 0.05f, 1f );
+		AceAudioPlay result = PlayResolved( eventPath, position, volume, Math.Clamp( pitchBase * pitchFix, 0.25f, 2f ) );
+		result.RequestedSource = worldPenetration
+			? "acf_other/impact/Metal/impact*.mp3 (world pen, ACE volFix)"
+			: "acf_other/penetratingshots/penetrations/large/close/pen*.mp3";
+		result.Layer = worldPenetration ? "penetration-world" : "penetration";
+		return result;
+	}
+
 	// Pass-by audio written by convert_sounds.py: one random-selection aggregate
 	// event per ACE crack size (all acf_other/fly/cracks/<size>/close variants) and
 	// one for the incoming-shell whistle (whistle_arty_01..03). The aggregate events

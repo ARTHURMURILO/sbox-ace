@@ -74,6 +74,14 @@ WHISTLE_SOURCES = [
     f"{WHISTLE_SOUND_DIR}/whistle_arty_03.wav",
 ]
 
+# Penetration sounds (ACE_SPenetration, cl_soundbase.lua): the runtime picks the
+# large/close variants pen1..3 at random; medium/small folders exist upstream but
+# ACE only ever references "large".
+PENETRATION_SOUND_DIR = "acf_other/penetratingshots/penetrations"
+PENETRATION_SOURCES = [
+    f"{PENETRATION_SOUND_DIR}/large/close/pen{i}.mp3" for i in (1, 2, 3)
+]
+
 AUDIO_EXTS = (".wav", ".mp3", ".ogg")
 
 # Stable namespace for deterministic .meta GUIDs (uuid5 of the asset path), so a
@@ -394,6 +402,31 @@ def main() -> int:
             "sources": whistle_sources,
         })
 
+    # Penetration sounds: per-file events + one random aggregate (ACE_SPenetration).
+    penetration_events: list[dict] = []
+    penetration_vsnds: list[str] = []
+    penetration_sources: list[str] = []
+    for source_rel in PENETRATION_SOURCES:
+        if not copy_sound(sound_root, out, source_rel, with_meta=True):
+            passby_missing.append(source_rel)
+            continue
+        event_render = re.sub(r"\.(wav|mp3|ogg)$", "", asset_rel(source_rel), flags=re.I)
+        write_event(out, event_render, make_event(event_render, "0.8", 30000), with_meta=True)
+        penetration_vsnds.append(vsnd_for(source_rel))
+        penetration_sources.append(source_rel)
+    if penetration_vsnds:
+        aggregate_render = f"sounds/{PENETRATION_SOUND_DIR}/pen"
+        aggregate = make_event(penetration_vsnds[0][:-len(".vsnd")], "1", 30000)
+        aggregate["Sounds"] = penetration_vsnds
+        aggregate["DistanceAttenuation"] = False
+        aggregate["AirAbsorption"] = False
+        write_event(out, aggregate_render, aggregate, with_meta=True)
+        penetration_events.append({
+            "event": aggregate_render + ".sound",
+            "files": len(penetration_vsnds),
+            "sources": penetration_sources,
+        })
+
     manifest = {
         "generator": "tools/asset-pipeline/convert_sounds.py",
         "ace_root": str(ace),
@@ -405,6 +438,7 @@ def main() -> int:
         "gunfire_layer_missing": sorted(set(layer_missing)),
         "crack_events": crack_events,
         "whistle_events": whistle_events,
+        "penetration_events": penetration_events,
         "passby_missing": sorted(set(passby_missing)),
     }
     if args.manifest:
@@ -416,9 +450,11 @@ def main() -> int:
           f"({len(set(layer_missing))} referenced but absent in ACE)")
     crack_files = sum(c["files"] for c in crack_events)
     whistle_files = sum(w["files"] for w in whistle_events)
+    penetration_files = sum(p["files"] for p in penetration_events)
     print(f"pass-by audio: {len(crack_events)} crack events ({crack_files} variant files), "
           f"{len(whistle_events)} whistle events ({whistle_files} variant files), "
           f"{len(set(passby_missing))} referenced but absent in ACE")
+    print(f"penetration audio: {len(penetration_events)} aggregate events ({penetration_files} variant files)")
     return 0
 
 

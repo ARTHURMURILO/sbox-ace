@@ -745,15 +745,14 @@ public static class AceCombatEffects
 		double traceLength = Math.Max( spallParams.SpallVelocity / 8.0, 600.0 );
 		int traceCount = Math.Min( spallParams.Count, MaxFragmentTraces );
 		int hits = 0;
+		int ricochetTotal = 0;
 		int segmentsUsed = 0;
 		bool budgetHit = false;
 
-		// Penetration spall visual: magnesium airburst (white-hot cooling shards
-		// with trails + origin flash) so the burst through the far side reads at a
-		// glance. Purely cosmetic; the ACE_Spall trace math below stays authoritative.
-		int visualCount = Math.Clamp( traceCount / 2, 8, 32 );
-		float shardSpeed = (float)Math.Clamp( spallParams.SpallVelocity * 1.2, 1600.0, 14000.0 );
-		int visualShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos, flightDir, shardSpeed, 0.9f, visualCount, 4f, 1.4f, 1000f, 0.7f, true, true );
+		// Penetration spall visuals are spawned after the trace loop along the
+		// ACTUAL first-segment directions (recorded below), so the magnesium
+		// airburst you see is the spall that can hurt you. Purely cosmetic.
+		List<Vector3> firstDirs = new List<Vector3>();
 
 		// Per-fragment state reused across the loop: the ignore list is identical
 		// for every fragment and the visit set only needs clearing (this runs on
@@ -767,7 +766,11 @@ public static class AceCombatEffects
 			AceDamageKineticEnergy energy = new AceDamageKineticEnergy(
 				spallParams.Energy.Kinetic, spallParams.Energy.Momentum, spallParams.Energy.Penetration );
 			Vector3 pos = hitPos;
-			Vector3 dir = JitterDirection( flightDir, spallRandom );
+			// Straighter initial cone: fragments start near the shot axis and only
+			// widen after hits/bounces inside the compartment.
+			Vector3 dir = JitterDirection( flightDir, spallRandom, 0.35f );
+			if ( firstDirs.Count < MaxFragmentTraces ) firstDirs.Add( dir );
+			int ricochets = 0;
 			visited.Clear();
 
 			for ( int segment = 0; segment < MaxSegmentsPerFragment; segment++ )
@@ -873,24 +876,73 @@ public static class AceCombatEffects
 
 				AceDamagePostPenetration post = AceDamageMath.GetPostPenetration(
 					result.Loss, result.Overkill, result.Kill, false, segmentEnergy );
-				if ( !post.Continue ) break;
+				if ( post.Continue )
+				{
+					energy = new AceDamageKineticEnergy(
+						post.RemainingKinetic,
+						segmentEnergy.Momentum * post.Remaining,
+						post.RemainingPenetration );
 
-				energy = new AceDamageKineticEnergy(
-					post.RemainingKinetic,
-					segmentEnergy.Momentum * post.Remaining,
-					post.RemainingPenetration );
+					// Distance bleed: the budget also decays with travel distance,
+					// so spall shreds nearby compartments and dies out across a
+					// compartment instead of flying plate to plate at full pen.
+					float segTravel = ( hit.HitPosition - pos ).Length;
+					double decay = Math.Exp( -segTravel / 1500.0 );
+					if ( decay < 0.999 )
+					{
+						energy = new AceDamageKineticEnergy(
+							energy.Kinetic * decay,
+							energy.Momentum * decay,
+							energy.Penetration * decay );
+					}
 
-				GameObject armorGo = armor.GameObject;
-				if ( (result.Kill || result.Removed) && armorGo != null && armorGo.IsValid() )
-					localIgnores.Add( armorGo );
+					GameObject armorGo = armor.GameObject;
+					if ( (result.Kill || result.Removed) && armorGo != null && armorGo.IsValid() )
+						localIgnores.Add( armorGo );
 
-				pos = hit.HitPosition;
-				dir = JitterDirection( dir, spallRandom );
+					pos = hit.HitPosition;
+					dir = JitterDirection( dir, spallRandom, 1f );
+				}
+				else if ( result.Outcome == AceArmorOutcomes.NonPenetration && ricochets < 3 )
+				{
+					// Ricochet: the fragment failed this plate, so it bounces off
+					// the surface (reflected, energy heavily cut) and keeps going
+					// through the compartment instead of vanishing on the hit.
+					Vector3 reflected = ReflectDir( dir, hit.Normal );
+					if ( reflected.LengthSquared < 0.0001f ) break;
+					ricochets++;
+					ricochetTotal++;
+					energy = new AceDamageKineticEnergy(
+						segmentEnergy.Kinetic * 0.45,
+						segmentEnergy.Momentum * 0.45,
+						segmentEnergy.Penetration * 0.45 );
+					dir = JitterDirection( reflected.Normal, spallRandom, 0.5f );
+					pos = hit.HitPosition + dir * 4f;
+				}
+				else break;
 			}
 			if ( budgetHit ) break;
 		}
 
-		AceLog.Info( $"AceCombatEffects spall[{label}]: traces={traceCount} hits={hits} segments={segmentsUsed} velocity={spallParams.SpallVelocity:0.#} shards={visualShards}" + ( budgetHit ? " (segment budget reached)" : "" ) );
+		// Magnesium visuals along the recorded first-segment directions.
+		int visualShards = 0;
+		if ( firstDirs.Count > 0 )
+		{
+			AceShrapnel.SpawnFlash( scene, hitPos, 10f );
+			float shardSpeed = (float)Math.Clamp( spallParams.SpallVelocity * 1.2, 1600.0, 14000.0 );
+			int wantVisual = Math.Min( firstDirs.Count, 40 );
+			for ( int vi = 0; vi < wantVisual; vi++ )
+			{
+				float v = 0.7f + 0.6f * (float)spallRandom.NextUnit();
+				float shardSize = 0.5f + 0.9f * (float)spallRandom.NextUnit();
+				float shardLife = 1.4f * ( 0.75f + 0.5f * (float)spallRandom.NextUnit() );
+				AceShrapnelFragment shard = AceShrapnel.SpawnMagnesiumFragment( scene, hitPos, firstDirs[vi] * shardSpeed * v, shardSize, shardLife, 1000f, 0.7f );
+				if ( shard == null ) break;
+				visualShards++;
+			}
+		}
+
+		AceLog.Info( $"AceCombatEffects spall[{label}]: traces={traceCount} hits={hits} ricochets={ricochetTotal} segments={segmentsUsed} velocity={spallParams.SpallVelocity:0.#} shards={visualShards}" + ( budgetHit ? " (segment budget reached)" : "" ) );
 		return hits;
 	}
 
@@ -908,9 +960,9 @@ public static class AceCombatEffects
 			+ AceDamageMath.GmodRound( hitPos.z, 0 ).ToString( "0" );
 	}
 
-	static Vector3 JitterDirection( Vector3 baseDir, AceDamageRandom rng )
+	static Vector3 JitterDirection( Vector3 baseDir, AceDamageRandom rng, float spreadScale = 1f )
 	{
-		Vector3 distribution = new Vector3( 1f, 1f, 0.5f ).Normal;
+		Vector3 distribution = new Vector3( 1f, 1f, 0.5f ).Normal * Math.Clamp( spreadScale, 0.05f, 2f );
 		for ( int attempt = 0; attempt < 8; attempt++ )
 		{
 			Vector3 rand = new Vector3(
@@ -924,5 +976,11 @@ public static class AceCombatEffects
 			if ( jittered.LengthSquared > 0.0001f ) return jittered.Normal;
 		}
 		return baseDir.Normal;
+	}
+
+	static Vector3 ReflectDir( Vector3 dir, Vector3 normal )
+	{
+		Vector3 reflected = dir - normal * ( dir.Dot( normal ) * 2f );
+		return reflected.LengthSquared > 0.0001f ? reflected.Normal : Vector3.Zero;
 	}
 }

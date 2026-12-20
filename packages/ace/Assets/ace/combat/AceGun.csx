@@ -1471,6 +1471,7 @@ public sealed class AceGun : AceEntity
 						result.EndPosition = worldExit;
 						AddFx( result, hitPos, normal, AceImpactKinds.World, AceImpactFlags.Penetrated | AceImpactFlags.Continued, curCaliber, hitTime );
 						AceLog.Info( $"AceGun '{GunId}': penetrated world '{( hitGo != null && hitGo.IsValid() ? hitGo.Name : "?" )}' thickness={worldThickness:0.##}in maxDig={worldMaxDig:0.##}in loss={loss:0.00} exit={worldExit} remaining={speedInPerSec:0.#}in/s." );
+						AceAudio.PlayPenetration( hitPos, (float)curCaliber, speedInPerSec / 39.37f, curProjMass, ShotCount, true );
 						if ( speedInPerSec <= 0f ) { result.Outcome = "stopped"; break; }
 						// FlightMode: re-seed velocity from the reduced speed at the exit
 						// point (gravity tilt is dropped at the dig, same as a fresh segment).
@@ -1674,6 +1675,15 @@ public sealed class AceGun : AceEntity
 
 			result.Impacts.Add( record );
 			AceLog.Info( $"AceGun '{GunId}' {roundType} hit '{record.TargetName}' mat={record.MaterialId} angle={angle:0.#} damage={record.Damage:0.###} overkill={record.Overkill:0.###} loss={record.Loss:0.###} kill={record.Kill} ricochet={record.Ricochet} continue={record.Continued} health={record.HealthAfter:0.#} armour={record.ArmourAfter:0.#}mm" );
+
+			// ACE penetration sound on breach/penetration impacts (host-played at
+			// the hit point, like the impact sound below).
+			if ( armorResult.Continued || armorResult.Kill )
+			{
+				AceAudioPlay penSound = AceAudio.PlayPenetration( hitPos, (float)curCaliber, speedInPerSec / 39.37f, curProjMass, ShotCount, false );
+				if ( ShotCount <= 3 || !penSound.Ok )
+					AceLog.Info( $"AceGun '{GunId}': penetration sound {AceAudio.Describe( penSound )}" );
+			}
 
 			if ( roundType == AceDamageRoundTypes.HESH )
 			{

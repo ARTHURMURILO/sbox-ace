@@ -278,6 +278,19 @@ public static class AceShrapnel
 		double v = Math.Sin( seed * 12.9898 + 78.233 ) * 43758.5453;
 		return (float)( v - Math.Floor( v ) );
 	}
+
+	/// <summary>Public wrapper for the capped origin flash used by magnesium bursts.</summary>
+	public static void SpawnFlash( Scene scene, Vector3 origin, float caliberCm )
+	{
+		SpawnOriginFlash( scene, origin, caliberCm );
+	}
+
+	/// <summary>One magnesium-white fragment with cooling tint (penetration spall visuals).</summary>
+	public static AceShrapnelFragment SpawnMagnesiumFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, float gravity, float dragPerSec = 0f )
+	{
+		return SpawnFragment( scene, origin, velocityInPerSec, sizeInches, lifetime,
+			new Color( 2.4f, 2.0f, 1.25f, 1f ), 0.35f, gravity, dragPerSec, true );
+	}
 }
 
 /// <summary>

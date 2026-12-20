@@ -212,3 +212,28 @@ LocalScale (mark root world scale is forced to 1), so scaled container parts
 cannot mis-size them. AceContainerMarkProbe PASS (prims=4 at entry,
 decals=0, direct procedural check prims=4); AceImpactFxProbe expectations
 updated for procedural kinetic metal.
+
+## Spall ricochet/decay, penetration sounds, HUD range/camera gate
+
+User-approved spall upgrade (ACE_SpallTrace parity, sv_acfdamage.lua):
+fragments now carry their penetration budget across segments with distance
+bleed (exp(-travel/1500in)); on a non-penetrating armor hit they ricochet
+(reflected off the normal, budget x0.45, max 3 bounces/fragment) instead of
+vanishing; the initial cone is straighter (0.35 jitter scale, widening after
+hits); magnesium visuals spawn along the ACTUAL first-segment directions
+(cap 40) with one capped origin flash. Probe: AceSpallPlayerProbe PASS
+(player 100->0 shot 1), self-test spall line shows ricochets=50 in plate
+stacks; AceDamageableArmorProbe PASS.
+
+Penetration sound (ACE_SPenetration): converted
+acf_other/penetratingshots/penetrations/large/close/pen1-3.mp3 (aggregate
+event sounds/acf_other/penetratingshots/penetrations/pen.sound via
+convert_sounds.py). AceAudio.PlayPenetration mirrors ACE's caliber
+pitch/volume fixes (entity pen*0.4-0.9 pitch by caliber; world pens use the
+impact sounds louder); called from AceGun on continued/killing armor impacts
+and successful world penetrations. Verified in probe logs (ok=True).
+
+HUD aim card: range 6000in -> 400in (~10m, one shared trace), and the card
+hides while a placed camera is being viewed (CameraViewSystem.ActiveCamera)
+or photo mode is active (PhotoModeSystem.IsActive) for clean recording.
+AceHudAimProbe READY + screenshot shows the card at 175in in normal play.
