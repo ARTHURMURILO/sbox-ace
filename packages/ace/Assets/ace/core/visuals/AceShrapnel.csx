@@ -41,6 +41,10 @@ public sealed class AceShrapnelRegistry
 	public int Dropped;
 	/// <summary>Burst calls received.</summary>
 	public int Bursts;
+	/// <summary>Live origin-flash lights (bright bursts only; hard-capped).</summary>
+	public int LiveFlashes;
+	/// <summary>Max simultaneous origin flashes.</summary>
+	public int MaxFlashes = 4;
 
 	/// <summary>Live fragment count in the scene (0 without a scene).</summary>
 	public int CountLive( Scene scene )
@@ -122,7 +126,7 @@ public static class AceShrapnel
 	/// gravityInPerSec2 the downward acceleration, dragPerSec the per-second velocity
 	/// damping and brightHot a brighter tint/trail. Returns how many fragments spawned.
 	/// </summary>
-	public static int SpawnBurst( Scene scene, Vector3 origin, Vector3 direction, float baseSpeedInPerSec, float spreadRadians, int count, float caliberCm, float lifetimeSeconds, float gravityInPerSec2, float dragPerSec, bool brightHot )
+	public static int SpawnBurst( Scene scene, Vector3 origin, Vector3 direction, float baseSpeedInPerSec, float spreadRadians, int count, float caliberCm, float lifetimeSeconds, float gravityInPerSec2, float dragPerSec, bool brightHot, bool magnesiumBurst = false )
 	{
 		Registry.Bursts++;
 		if ( scene == null || !scene.IsValid ) return 0;
@@ -144,6 +148,9 @@ public static class AceShrapnel
 		if ( t1.LengthSquared < 0.001f ) t1 = Vector3.Right;
 		Vector3 t2 = Vector3.Cross( dir, t1 ).Normal;
 
+		// Magnesium airburst treatment is opt-in per call site (penetration spall
+		// only); normal bright bursts (impact sparks) keep their existing look.
+		bool mag = brightHot && magnesiumBurst;
 		float sizeBase = Math.Clamp( 0.15f + caliber * 0.02f, 0.4f, 2.5f );
 		float cosSpread = (float)Math.Cos( spread );
 		int spawned = 0;
@@ -158,15 +165,27 @@ public static class AceShrapnel
 			float angle = h2 * (float)Math.PI * 2f;
 			Vector3 fragDir = ( dir * z + ( t1 * (float)Math.Cos( angle ) + t2 * (float)Math.Sin( angle ) ) * r ).Normal;
 
-			float fragSpeed = speed * ( 0.6f + 0.8f * h3 );
+			float fragSpeed = speed * ( 0.6f + 0.8f * h3 ) * ( mag ? 1.35f : 1f );
 			float size = Math.Clamp( sizeBase * ( 0.6f + 0.8f * h1 ), 0.35f, 2.6f );
-			float trail = Math.Clamp( life * 0.25f, 0.04f, 0.25f );
-			float warm = brightHot ? 1f : 0.55f;
-			Color tint = new Color( 1f, ( 0.35f + 0.35f * h2 ) * warm, ( 0.1f + 0.15f * h3 ) * warm, 1f );
-			AceShrapnelFragment fragment = SpawnFragment( scene, origin, fragDir * fragSpeed, size, life * ( 0.75f + 0.5f * h3 ), tint, trail, gravity, drag );
+			if ( mag ) size = Math.Clamp( size * 1.6f, 0.35f, 3f );
+			float trail = mag ? Math.Clamp( life * 0.35f, 0.12f, 0.45f ) : Math.Clamp( life * 0.25f, 0.04f, 0.25f );
+			Color tint;
+			if ( mag )
+			{
+				// Magnesium-white hot: HDR tint that cools through orange to dull
+				// red over the fragment life (AceShrapnelFragment cooling).
+				tint = new Color( 2.4f, 1.9f + 0.3f * h2, 1.1f + 0.3f * h3, 1f );
+			}
+			else
+			{
+				float warm = brightHot ? 1f : 0.55f;
+				tint = new Color( 1f, ( 0.35f + 0.35f * h2 ) * warm, ( 0.1f + 0.15f * h3 ) * warm, 1f );
+			}
+			AceShrapnelFragment fragment = SpawnFragment( scene, origin, fragDir * fragSpeed, size, life * ( 0.75f + 0.5f * h3 ), tint, trail, gravity, drag, mag );
 			if ( fragment == null ) break;
 			spawned++;
 		}
+		if ( mag && spawned > 0 ) SpawnOriginFlash( scene, origin, caliber );
 		return spawned;
 	}
 
@@ -177,7 +196,7 @@ public static class AceShrapnel
 	/// (in/s^2) and dragPerSec the velocity damping. Returns null when the scene is
 	/// invalid or the live cap is reached.
 	/// </summary>
-	public static AceShrapnelFragment SpawnFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec = 0f )
+	public static AceShrapnelFragment SpawnFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec = 0f, bool magnesium = false )
 	{
 		if ( scene == null || !scene.IsValid ) return null;
 		AceShrapnelFragment fragment = null;
@@ -205,7 +224,7 @@ public static class AceShrapnel
 				go.Destroy();
 				return null;
 			}
-			fragment.Setup( sizeInches, lifetime, tint, trailSeconds, gravity, dragPerSec, velocityInPerSec );
+			fragment.Setup( sizeInches, lifetime, tint, trailSeconds, gravity, dragPerSec, velocityInPerSec, magnesium );
 			return fragment;
 		}
 		catch ( Exception ex )
@@ -214,6 +233,38 @@ public static class AceShrapnel
 			if ( fragment != null && fragment.IsValid() ) fragment.Destroy();
 			else if ( go != null && go.IsValid() ) go.Destroy();
 			return null;
+		}
+	}
+
+	/// <summary>
+	/// One brief warm flash light at a bright burst origin (the airburst core),
+	/// capped via the registry so penetration spam cannot stack lights. Local only.
+	/// </summary>
+	static void SpawnOriginFlash( Scene scene, Vector3 origin, float caliberCm )
+	{
+		if ( Registry.LiveFlashes >= Math.Max( Registry.MaxFlashes, 1 ) ) return;
+		GameObject go = null;
+		try
+		{
+			go = scene.CreateObject( true );
+			if ( go == null ) return;
+			go.Name = "ACE Shrapnel Flash";
+			go.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+			go.NetworkMode = NetworkMode.Never;
+			go.WorldPosition = origin;
+			AceShrapnelFlash flash = go.AddComponent<AceShrapnelFlash>();
+			if ( flash == null )
+			{
+				go.Destroy();
+				return;
+			}
+			Registry.LiveFlashes++;
+			flash.Setup( Math.Clamp( 140f + caliberCm * 10f, 150f, 420f ) );
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( "AceShrapnel: origin flash failed: " + ex.Message );
+			if ( go != null && go.IsValid() ) go.Destroy();
 		}
 	}
 
@@ -241,6 +292,9 @@ public sealed class AceShrapnelFragment : Component
 	float _caliberCm = 0.5f;
 	int _steps;
 	bool _finished;
+	bool _magnesium;
+	ModelRenderer _renderer;
+	Vector3 _baseScale = Vector3.One;
 	AcePassByTracker _passBy;
 
 	/// <summary>Current velocity, in/s.</summary>
@@ -260,7 +314,7 @@ public sealed class AceShrapnelFragment : Component
 	/// <summary>Whether this fragment already attempted its sonic crack (diagnostic).</summary>
 	public bool PassByCrackPlayed => _passBy != null && _passBy.CrackPlayed;
 
-	internal void Setup( float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec, Vector3 velocity )
+	internal void Setup( float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec, Vector3 velocity, bool magnesium = false )
 	{
 		_velocity = velocity;
 		_gravity = Math.Clamp( gravity, 0f, 8000f );
@@ -268,20 +322,22 @@ public sealed class AceShrapnelFragment : Component
 		_lifetime = Math.Clamp( lifetime, 0.05f, AceShrapnel.MaxLifetimeSeconds );
 		float size = Math.Clamp( sizeInches, 0.2f, 3f );
 		_caliberCm = Math.Max( size * 2.54f, 0.5f );
+		_magnesium = magnesium;
 		_passBy = new AcePassByTracker();
 
 		GameObject go = GameObject;
 		if ( go == null || !go.IsValid() ) return;
 
-		ModelRenderer renderer = go.AddComponent<ModelRenderer>();
-		if ( renderer != null )
+		_renderer = go.AddComponent<ModelRenderer>();
+		if ( _renderer != null )
 		{
-			renderer.Model = Model.Cube;
-			renderer.Tint = tint;
+			_renderer.Model = Model.Cube;
+			_renderer.Tint = tint;
 		}
 		Vector3 cubeSize = Model.Cube.Bounds.Size;
 		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = Vector3.One;
 		go.LocalScale = new Vector3( size * 0.45f, size * 0.45f, size * 1.8f ) / cubeSize;
+		_baseScale = go.LocalScale;
 
 		TrailRenderer trail = go.AddComponent<TrailRenderer>();
 		if ( trail != null )
@@ -297,7 +353,7 @@ public sealed class AceShrapnelFragment : Component
 				new Gradient.ColorFrame( 0f, new Color( tint.r, tint.g, tint.b, 0.9f ) ),
 				new Gradient.ColorFrame( 1f, new Color( tint.r * 0.6f, tint.g * 0.3f, 0f, 0f ) ) );
 			trail.Width = new Curve(
-				new Curve.Frame( 0f, Math.Max( size * 1.5f, 1f ) ),
+				new Curve.Frame( 0f, _magnesium ? Math.Max( size * 3f, 2f ) : Math.Max( size * 1.5f, 1f ) ),
 				new Curve.Frame( 1f, 0.1f ) );
 			trail.Texturing = trail.Texturing with { Texture = Texture.White, WorldSpace = true };
 		}
@@ -332,7 +388,38 @@ public sealed class AceShrapnelFragment : Component
 		if ( _velocity.LengthSquared > 1f ) go.WorldRotation = Rotation.LookAt( _velocity );
 		_steps++;
 
+		if ( _magnesium ) CoolDown( go );
+
 		if ( _passBy != null ) _passBy.Step( previous, next, _velocity.Length, _caliberCm, true );
+	}
+
+	/// <summary>Magnesium cooling: HDR white-gold while fresh, through orange to dull red, shrinking as it dies.</summary>
+	void CoolDown( GameObject go )
+	{
+		float heat = Math.Clamp( 1f - _age / Math.Max( _lifetime, 0.001f ), 0f, 1f );
+		if ( _renderer != null && _renderer.IsValid() )
+		{
+			float r;
+			float g;
+			float b;
+			if ( heat > 0.5f )
+			{
+				float t = ( heat - 0.5f ) * 2f;
+				r = 1.6f + 0.8f * t;
+				g = 0.7f + 1.2f * t;
+				b = 0.18f + 0.97f * t;
+			}
+			else
+			{
+				float t = heat * 2f;
+				r = 0.3f + 1.3f * t;
+				g = 0.05f + 0.65f * t;
+				b = 0.02f + 0.16f * t;
+			}
+			_renderer.Tint = new Color( r, g, b, 1f );
+		}
+		float s = 0.35f + 0.65f * heat;
+		go.LocalScale = new Vector3( _baseScale.x * s, _baseScale.y * s, _baseScale.z * s );
 	}
 
 	void Finish()
@@ -341,5 +428,46 @@ public sealed class AceShrapnelFragment : Component
 		_finished = true;
 		GameObject go = GameObject;
 		if ( go != null && go.IsValid() ) go.Destroy();
+	}
+}
+
+/// <summary>Brief warm flash light at a magnesium burst origin; fades and destroys itself.</summary>
+public sealed class AceShrapnelFlash : Component
+{
+	PointLight _light;
+	float _age;
+	float _peak = 3.2f;
+	bool _done;
+
+	internal void Setup( float radius )
+	{
+		GameObject go = GameObject;
+		if ( go == null || !go.IsValid() ) return;
+		_light = go.AddComponent<PointLight>();
+		if ( _light == null ) return;
+		_light.Radius = radius;
+		_light.LightColor = new Color( 1f, 0.85f, 0.6f );
+		_light.Intensity = _peak;
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( _done ) return;
+		_age += Time.Delta;
+		float frac = _age / 0.16f;
+		if ( frac >= 1f )
+		{
+			_done = true;
+			GameObject go = GameObject;
+			if ( go != null && go.IsValid() ) go.Destroy();
+			return;
+		}
+		if ( _light != null && _light.IsValid() )
+			_light.Intensity = _peak * ( 1f - frac );
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( AceShrapnel.Registry.LiveFlashes > 0 ) AceShrapnel.Registry.LiveFlashes--;
 	}
 }

@@ -748,12 +748,12 @@ public static class AceCombatEffects
 		int segmentsUsed = 0;
 		bool budgetHit = false;
 
-		// Visible red-hot spall fragments: one visual shard per two traces (capped),
-		// dim glow, fast and strongly gravity-dropped. Purely cosmetic; the ACE_Spall
-		// trace math below stays authoritative for damage.
-		int visualCount = Math.Clamp( traceCount / 2, 4, 24 );
-		float shardSpeed = (float)Math.Clamp( spallParams.SpallVelocity * 1.2, 900.0, 12000.0 );
-		int visualShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos, flightDir, shardSpeed, 0.9f, visualCount, 2.5f, 1.4f, 1000f, 0.7f, false );
+		// Penetration spall visual: magnesium airburst (white-hot cooling shards
+		// with trails + origin flash) so the burst through the far side reads at a
+		// glance. Purely cosmetic; the ACE_Spall trace math below stays authoritative.
+		int visualCount = Math.Clamp( traceCount / 2, 8, 32 );
+		float shardSpeed = (float)Math.Clamp( spallParams.SpallVelocity * 1.2, 1600.0, 14000.0 );
+		int visualShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos, flightDir, shardSpeed, 0.9f, visualCount, 4f, 1.4f, 1000f, 0.7f, true, true );
 
 		// Per-fragment state reused across the loop: the ignore list is identical
 		// for every fragment and the visit set only needs clearing (this runs on

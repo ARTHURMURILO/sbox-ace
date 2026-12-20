@@ -1,0 +1,114 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceSpallVisualProbe'], 'until': 'AceSpallVisualProbe: (PASS|FAILED)', 'wait': 2.0, 'timeout': 400.0, 'grep': 'SpallVisual: (burst|PASS|FAIL)|\\.csx|FAIL|Error', 'all': False, 'log': 'docs/reports/logs/ace_spall_visual_probe.log', 'shot': 'docs/reports/screenshots/spall_visual_probe.png', 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=1303179
+# probe-run: added ProbeRun_AceSpallVisualProbe (AceSpallVisualProbe) id=abdf0ec9-52ee-473b-8220-b6f7acb54a6d
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 1305057; play will load the modified scene
+# probe-run: play started; collecting console...
+00:03:26 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+00:03:29 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.013s)
+00:03:30 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+00:03:30 [Generic] Warn: Borealis.Vulkan: Frame 2954 took 4.5 s; at 4.0 s: frame thread outside the device for 4000 ms; Graphics reached 40069 of 40069 flushed (40069 submitted), Compute reached 2439 of 2439 flushed (2439 submitted); since the frame began 0 driver allocations and 0 frees, reserved 668 -> 668 MiB
+00:03:31 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+00:03:32 [Generic] Warn: Borealis.Vulkan: Frame 2955 took 1.3 s; at 1.0 s: frame thread outside the device for 40 ms; Graphics reached 40116 of 40116 flushed (40116 submitted), Compute reached 2440 of 2440 flushed (2440 submitted); since the frame began 21 driver allocations and 0 frees, reserved 668 -> 987 MiB
+00:03:34 [Generic] Warn: Borealis.Vulkan: Frame 2957 took 1.2 s; at 1.0 s: frame thread outside the device for 8 ms; Graphics reached 40139 of 40139 flushed (40140 submitted), Compute reached 2442 of 2442 flushed (2442 submitted); since the frame began 19 driver allocations and 0 frees, reserved 1065 -> 1149 MiB
+00:03:34 [Generic] Info: Gave back 356 MiB of the managed heap after a scene's load (1331 MiB committed, 296 ms)
+00:03:34 [Generic] Info: game.load success facepunch.sandbox 78655ms [start=0, teardown=8, reset=333, fetch=3, install=0, assemblies=68, resources=10424, fonts=56, scene=67759]
+00:03:34 [Generic] Info: [ACE] AceSpallVisualProbe: begin (host)
+00:03:35 [Generic] Info: 👋 Arthur has joined the game
+00:03:41 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+00:03:41 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+00:03:41 [Generic] Info: [ACE] AceSpallVisualProbe: burst 1 spawned=28 live=28 flashes=1 trail=True live=28 spawned=28 dropped=0 bursts=1 cap=192
+00:03:42 [Generic] Warn: Borealis.Vulkan: Frame 2967 took 7.4 s; at 4.0 s: frame thread outside the device for 3999 ms; Graphics reached 40340 of 40340 flushed (40340 submitted), Compute reached 2453 of 2453 flushed (2453 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1237 -> 1237 MiB
+00:03:42 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+00:03:42 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+00:03:42 [Generic] Info: [ACE] AceSpallVisualProbe: burst 2 spawned=28 live=56 flashes=2 trail=True live=56 spawned=56 dropped=0 bursts=2 cap=192
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+00:03:43 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=25
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+00:03:43 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+00:03:43 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:03:43 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.159s ok=True
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+00:03:43 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=16 segments=50 velocity=85.4 shards=25
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+00:03:43 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=25
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
+00:03:43 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+00:03:43 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+00:03:43 [Generic] Info: [ACE] AceSpallVisualProbe: burst 3 spawned=28 live=180 flashes=4 trail=True live=180 spawned=180 dropped=0 bursts=9 cap=192
+00:03:43 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:03:43 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.159s ok=True
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+00:03:44 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+00:03:44 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:03:44 [Generic] Info: [ACE] AceSpallVisualProbe: burst 4 spawned=22 live=191 flashes=1 trail=True live=191 spawned=206 dropped=1 bursts=11 cap=192
+00:03:44 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.159s ok=True
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+00:03:44 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+00:03:44 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=3 speed=7063.8in/s gravity=1200in/s2
+00:03:44 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=3
+00:03:44 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+00:03:44 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:03:44 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+00:03:44 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+00:03:44 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+00:03:44 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+00:03:44 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=3
+00:03:44 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+00:03:44 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+00:03:44 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:03:44 [Generic] Info: [ACE] AceSpallVisualProbe: burst 5 spawned=1 live=191 flashes=2 trail=True live=191 spawned=216 dropped=4 bursts=15 cap=192
+00:03:44 [Generic] Info: [ACE] AceSpallVisualProbe: PASS (magnesium spall burst visual live)
+00:03:44 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+00:03:45 [Generic] Info: [ACE] AceSpallVisualProbe: burst 6 spawned=3 live=191 flashes=1 trail=True live=191 spawned=219 dropped=5 bursts=16 cap=192
+00:03:45 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+00:03:45 [Generic] Info: [ACE] AceSpallVisualProbe: burst 7 spawned=28 live=132 flashes=1 trail=True live=132 spawned=247 dropped=5 bursts=17 cap=192
+00:03:45 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+00:03:46 [Generic] Info: [ACE] AceSpallVisualProbe: burst 8 spawned=28 live=70 flashes=1 trail=True live=70 spawned=275 dropped=5 bursts=18 cap=192
+00:03:46 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+00:03:46 [Generic] Info: [ACE] AceSpallVisualProbe: burst 9 spawned=28 live=88 flashes=1 trail=True live=88 spawned=303 dropped=5 bursts=19 cap=192
+00:03:46 [Generic] Info: [ACE] AceSpallVisualProbe: burst 10 spawned=28 live=99 flashes=1 trail=True live=99 spawned=331 dropped=5 bursts=20 cap=192
+00:03:47 [Generic] Info: [ACE] AceSpallVisualProbe: burst 11 spawned=28 live=99 flashes=1 trail=True live=99 spawned=359 dropped=5 bursts=21 cap=192
+00:03:47 [Generic] Info: [ACE] AceSpallVisualProbe: burst 12 spawned=28 live=99 flashes=1 trail=True live=99 spawned=387 dropped=5 bursts=22 cap=192
+00:03:48 [Generic] Info: [ACE] AceSpallVisualProbe: burst 13 spawned=28 live=99 flashes=1 trail=True live=99 spawned=415 dropped=5 bursts=23 cap=192
+00:03:48 [Generic] Info: [ACE] AceSpallVisualProbe: burst 14 spawned=28 live=99 flashes=1 trail=True live=99 spawned=443 dropped=5 bursts=24 cap=192
+00:03:49 [Generic] Info: [ACE] AceSpallVisualProbe: burst 15 spawned=28 live=99 flashes=1 trail=True live=99 spawned=471 dropped=5 bursts=25 cap=192
+00:03:49 [Generic] Info: [ACE] AceSpallVisualProbe: burst 16 spawned=28 live=99 flashes=1 trail=True live=99 spawned=499 dropped=5 bursts=26 cap=192
+00:03:50 [Generic] Info: [ACE] AceSpallVisualProbe: burst 17 spawned=28 live=99 flashes=1 trail=True live=99 spawned=527 dropped=5 bursts=27 cap=192
+00:03:50 [Generic] Info: [ACE] AceSpallVisualProbe: burst 18 spawned=28 live=99 flashes=1 trail=True live=99 spawned=555 dropped=5 bursts=28 cap=192
+00:03:51 [Generic] Info: [ACE] AceSpallVisualProbe: burst 19 spawned=28 live=99 flashes=1 trail=True live=99 spawned=583 dropped=5 bursts=29 cap=192
+00:03:51 [Generic] Info: [ACE] AceSpallVisualProbe: burst 20 spawned=28 live=99 flashes=1 trail=True live=99 spawned=611 dropped=5 bursts=30 cap=192
+# probe-run: marker matched (/AceSpallVisualProbe: (PASS|FAILED)/): 00:03:44 [Generic] Info: [ACE] AceSpallVisualProbe: PASS (magnesium spall burst visual live); holding 2.0s
+00:03:52 [Generic] Info: [ACE] AceSpallVisualProbe: burst 21 spawned=28 live=99 flashes=1 trail=True live=99 spawned=639 dropped=5 bursts=31 cap=192
+00:03:52 [Generic] Info: [ACE] AceSpallVisualProbe: burst 22 spawned=28 live=99 flashes=1 trail=True live=99 spawned=667 dropped=5 bursts=32 cap=192
+00:03:52 [Generic] Info: [ACE] AceSpallVisualProbe: burst 23 spawned=28 live=99 flashes=1 trail=True live=99 spawned=695 dropped=5 bursts=33 cap=192
+00:03:53 [Generic] Info: [ACE] AceSpallVisualProbe: burst 24 spawned=28 live=99 flashes=1 trail=True live=99 spawned=723 dropped=5 bursts=34 cap=192
+00:03:53 [Generic] Info: [ACE] AceSpallVisualProbe: burst 25 spawned=28 live=99 flashes=1 trail=True live=99 spawned=751 dropped=5 bursts=35 cap=192
+00:03:54 [Generic] Info: [ACE] AceSpallVisualProbe: burst 26 spawned=28 live=99 flashes=1 trail=True live=99 spawned=779 dropped=5 bursts=36 cap=192
+00:03:54 [Generic] Info: [ACE] AceSpallVisualProbe: burst 27 spawned=28 live=99 flashes=1 trail=True live=99 spawned=807 dropped=5 bursts=37 cap=192
+00:03:55 [Generic] Info: [ACE] AceSpallVisualProbe: burst 28 spawned=28 live=99 flashes=1 trail=True live=99 spawned=835 dropped=5 bursts=38 cap=192
+00:03:55 [Generic] Info: [ACE] AceSpallVisualProbe: burst 29 spawned=28 live=99 flashes=1 trail=True live=99 spawned=863 dropped=5 bursts=39 cap=192
+00:03:56 [Generic] Info: [ACE] AceSpallVisualProbe: burst 30 spawned=28 live=99 flashes=1 trail=True live=99 spawned=891 dropped=5 bursts=40 cap=192
+00:03:56 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.SceneTools.CameraScreenshot: waited 1.38 ms for the GPU
+00:03:56 [Generic] Info: [ACE] AceSpallVisualProbe: burst 31 spawned=28 live=126 flashes=2 trail=True live=126 spawned=919 dropped=5 bursts=41 cap=192
+00:03:57 [Generic] Info: [ACE] AceSpallVisualProbe: burst 32 spawned=28 live=125 flashes=1 trail=True live=125 spawned=947 dropped=5 bursts=42 cap=192
+00:03:57 [Generic] Info: [ACE] AceSpallVisualProbe: burst 33 spawned=28 live=125 flashes=1 trail=True live=125 spawned=975 dropped=5 bursts=43 cap=192
+00:03:58 [Generic] Info: [ACE] AceSpallVisualProbe: burst 34 spawned=28 live=112 flashes=1 trail=True live=112 spawned=1003 dropped=5 bursts=44 cap=192
+00:03:58 [Generic] Info: [ACE] AceSpallVisualProbe: burst 35 spawned=28 live=99 flashes=1 trail=True live=99 spawned=1031 dropped=5 bursts=45 cap=192
+00:03:59 [Generic] Info: [ACE] AceSpallVisualProbe: burst 36 spawned=28 live=99 flashes=1 trail=True live=99 spawned=1059 dropped=5 bursts=46 cap=192
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceSpallVisualProbe (Deleted 'ProbeRun_AceSpallVisualProbe')
+00:03:59 [Generic] Info: [ACE] AceSpallVisualProbe: burst 37 spawned=28 live=107 flashes=1 trail=True live=107 spawned=1087 dropped=5 bursts=47 cap=192
+00:03:59 [Generic] Info: [ACE] AceSpallVisualProbe: burst 38 spawned=28 live=107 flashes=1 trail=True live=107 spawned=1115 dropped=5 bursts=48 cap=192
+00:04:00 [Generic] Info: [ACE] AceSpallVisualProbe: burst 39 spawned=28 live=107 flashes=1 trail=True live=107 spawned=1143 dropped=5 bursts=49 cap=192
+00:04:00 [Generic] Info: [ACE] AceSpallVisualProbe: burst 40 spawned=28 live=100 flashes=1 trail=True live=100 spawned=1171 dropped=5 bursts=50 cap=192
+00:04:01 [Generic] Info: [ACE] AceSpallVisualProbe: burst 41 spawned=28 live=99 flashes=1 trail=True live=99 spawned=1199 dropped=5 bursts=51 cap=192
+00:04:10 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 207.7s, editor-ready 17.0s, relaunch+play-start 144.6s, setup 0.0s, wait 25.9s, ui 7.4s, stop+cleanup 12.8s
+# probe-run: RESULT OK (exit 0)

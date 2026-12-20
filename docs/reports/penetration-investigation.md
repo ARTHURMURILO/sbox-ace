@@ -148,3 +148,16 @@ speed per impact; see the speed sequence in the first section of this report).
 Logs: docs/reports/logs/ace_damageable_armor_probe.log,
 docs/reports/logs/ace_spall_player_probe.log,
 docs/reports/logs/ace_npc_probe_postfix.log.
+
+## Magnesium penetration-spall visual (user request)
+
+Penetration spall was damage-correct but visually dead (24 dim sub-inch flecks,
+brightHot off). Penetration spall now uses an opt-in magnesium burst treatment
+(AceShrapnel magnesiumBurst, passed only from SpawnSpall): HDR white-gold
+fragments that cool through orange to dull red while shrinking, wider/longer
+trails (roughly a 6 m streak at visual speeds, fading with age), more/faster
+shards (8-32, floor speed 1600 in/s), and one brief capped origin flash light
+per burst (max 4 live). Normal spall, HE shards and impact sparks keep their
+previous look; the treatment is gated by the explicit magnesium flag, not by
+brightHot. AceSpallVisualProbe PASS with screenshot
+(docs/reports/screenshots/spall_visual_probe.png).

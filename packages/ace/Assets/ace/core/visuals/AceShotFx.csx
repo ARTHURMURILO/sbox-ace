@@ -428,12 +428,12 @@ public static class AceImpactFxBridge
 	}
 
 	/// <summary>Hot shrapnel burst helper; 0 when unavailable.</summary>
-	public static int SpawnShrapnelBurst( Scene scene, Vector3 origin, Vector3 direction, float baseSpeedInPerSec, float spreadRadians, int count, float caliberCm, float lifetimeSeconds, float gravityInPerSec2, float dragPerSec, bool brightHot )
+	public static int SpawnShrapnelBurst( Scene scene, Vector3 origin, Vector3 direction, float baseSpeedInPerSec, float spreadRadians, int count, float caliberCm, float lifetimeSeconds, float gravityInPerSec2, float dragPerSec, bool brightHot, bool magnesiumBurst = false )
 	{
 		if ( scene == null || !scene.IsValid ) return 0;
 		try
 		{
-			return AceShrapnel.SpawnBurst( scene, origin, direction, baseSpeedInPerSec, spreadRadians, count, caliberCm, lifetimeSeconds, gravityInPerSec2, dragPerSec, brightHot );
+			return AceShrapnel.SpawnBurst( scene, origin, direction, baseSpeedInPerSec, spreadRadians, count, caliberCm, lifetimeSeconds, gravityInPerSec2, dragPerSec, brightHot, magnesiumBurst );
 		}
 		catch ( Exception ex )
 		{
