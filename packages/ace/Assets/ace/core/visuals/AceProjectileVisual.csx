@@ -151,7 +151,7 @@ public sealed class AceProjectileVisual : Component
 	/// simulates flight itself. The owner calls DriveExternal each step. Local, unsaved,
 	/// non-networked; destroyed with its parent (or destroy the returned GameObject).
 	/// </summary>
-	public static AceProjectileVisual SpawnDriven( Scene scene, GameObject parent, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
+	public static AceProjectileVisual SpawnDriven( Scene scene, GameObject parent, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false, float speedInPerSec = 0f )
 	{
 		if ( scene == null || !scene.IsValid || parent == null || !parent.IsValid() ) return null;
 		// A physical shell must never be invisible: at the full-visual cap, keep the
@@ -181,7 +181,7 @@ public sealed class AceProjectileVisual : Component
 				return null;
 			}
 			Registry.Live++;
-			visual.SetupDriven( root, caliberCm, tracer, label, modelPath, roundType, lightVisual );
+			visual.SetupDriven( root, caliberCm, tracer, label, modelPath, roundType, lightVisual, speedInPerSec );
 			return visual;
 		}
 		catch ( Exception ex )
@@ -231,10 +231,11 @@ public sealed class AceProjectileVisual : Component
 	}
 
 	/// <summary>Driven mode setup: same visual content as Setup, no flight state or simulation.</summary>
-	void SetupDriven( GameObject root, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false )
+	void SetupDriven( GameObject root, float caliberCm, bool tracer, string label, string modelPath = "", string roundType = "", bool lightVisual = false, float speedInPerSec = 0f )
 	{
 		_externallyDriven = true;
 		_caliberCm = MathF.Max( caliberCm, 1f );
+		_speedInPerSec = MathF.Max( speedInPerSec, 0f );
 		_label = label ?? "";
 		_modelPath = modelPath ?? "";
 		_roundType = string.IsNullOrEmpty( roundType ) ? "" : roundType.Trim();
@@ -244,6 +245,14 @@ public sealed class AceProjectileVisual : Component
 		_currentDir = Vector3.Forward;
 		BuildVisual( root, _caliberCm, tracer, _label, _modelPath, _roundType, lightVisual );
 		_initialized = true;
+	}
+
+	/// <summary>Trail persistence scaled by shell speed so the streak stays ~targetLength
+	/// inches instead of stretching for speed*lifeTime (thousands of inches at APFSDS speeds).</summary>
+	float TrailLifeFor( float targetLengthInches, float capSeconds )
+	{
+		if ( _speedInPerSec < 1f ) return capSeconds;
+		return Math.Clamp( targetLengthInches / _speedInPerSec, 0.01f, capSeconds );
 	}
 
 	void BuildVisual( GameObject root, float caliberCm, bool tracer, string label, string modelPath, string roundType, bool lightVisual )
@@ -283,6 +292,15 @@ public sealed class AceProjectileVisual : Component
 		_passBy.Step( previousPos, position, speedInPerSec, _caliberCm, false );
 		GameObject.WorldPosition = _visualPos;
 		if ( _currentDir.LengthSquared > 0.0001f ) GameObject.WorldRotation = Rotation.LookAt( _currentDir );
+		// At gun speeds the shell mesh moves hundreds of inches per update, so it
+		// strobes as a 1-frame blob along the path. Hide the mesh (tracer streak,
+		// glow and light stay) whenever one drive jumped more than ~300 inches;
+		// slow rounds (mortars, howitzers) keep their visible shell mesh.
+		if ( _shell != null && _shell.IsValid() )
+		{
+			float jump = ( position - previousPos ).Length;
+			_shell.Enabled = jump > 0.01f && jump <= 300f;
+		}
 		SyncLight();
 	}
 
@@ -356,7 +374,7 @@ public sealed class AceProjectileVisual : Component
 			if ( trail == null ) return;
 			trail.MaxPoints = 20;
 			trail.PointDistance = 12f;
-			trail.LifeTime = TracerTrailSeconds;
+			trail.LifeTime = TrailLifeFor( 320f, TracerTrailSeconds );
 			trail.Emitting = true;
 			trail.Opaque = false;
 			trail.CastShadows = false;
@@ -396,9 +414,9 @@ public sealed class AceProjectileVisual : Component
 				_trail = root.AddComponent<TrailRenderer>();
 				if ( _trail != null )
 				{
-					_trail.MaxPoints = 64;
-					_trail.PointDistance = 8f;
-					_trail.LifeTime = TracerTrailSeconds;
+				_trail.MaxPoints = 64;
+				_trail.PointDistance = 8f;
+				_trail.LifeTime = TrailLifeFor( 320f, TracerTrailSeconds );
 					_trail.Emitting = true;
 					_trail.Opaque = false;
 					_trail.CastShadows = false;
@@ -439,7 +457,7 @@ public sealed class AceProjectileVisual : Component
 			if ( _glowTrail == null ) return;
 			_glowTrail.MaxPoints = 20;
 			_glowTrail.PointDistance = 4f;
-			_glowTrail.LifeTime = Tracer ? 0.07f : 0.05f;
+			_glowTrail.LifeTime = TrailLifeFor( 320f, Tracer ? 0.07f : 0.05f );
 			_glowTrail.Emitting = true;
 			_glowTrail.Opaque = false;
 			_glowTrail.CastShadows = false;
@@ -513,6 +531,7 @@ public sealed class AceProjectileVisual : Component
 
 		// Advance the pure flight model to wall-clock time (same model as the host's
 		// impact resolver, so the shell arrives when the impact resolves).
+		Vector3 frameStartPos = _visualPos;
 		int guard = 0;
 		while ( _simTime + _stepSeconds <= (float)elapsed + 0.0002f && guard < 4000 )
 		{
@@ -524,6 +543,13 @@ public sealed class AceProjectileVisual : Component
 		GameObject.WorldPosition = _visualPos;
 		if ( _currentDir.LengthSquared > 0.0001f )
 			GameObject.WorldRotation = Rotation.LookAt( _currentDir );
+		// Same anti-strobe rule as DriveExternal: hide the mesh after a >300in
+		// single-frame jump (fast shells), keep it for slow rounds.
+		if ( _shell != null && _shell.IsValid() )
+		{
+			float jump = ( _visualPos - frameStartPos ).Length;
+			_shell.Enabled = jump > 0.01f && jump <= 300f;
+		}
 		SyncLight();
 	}
 

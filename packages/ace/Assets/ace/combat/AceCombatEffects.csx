@@ -109,7 +109,10 @@ public static class AceCombatEffects
 				float shardSpeed = (float)Math.Clamp( fragVel * 0.9, 900.0, 15000.0 );
 				float shardCaliber = (float)Math.Clamp( Math.Pow( Math.Max( fillerMassKg, 0.01 ) * 20.0, 0.36 ) + 2.0, 3.0, 20.0 );
 				int shardWanted = (int)Math.Clamp( 6.0 + fragMassKg * 6.0 + fillerMassKg * 2.0, 6.0, 32.0 );
-				fxShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos + Vector3.Up * 3f, Vector3.Up, shardSpeed, 1.45f, shardWanted, shardCaliber, 2.0f, 1200f, 0.9f, false );
+				var heIgnores = new List<GameObject>();
+				if ( weaponGo != null && weaponGo.IsValid() ) heIgnores.Add( weaponGo );
+				if ( sourceIgnore != null && sourceIgnore.IsValid() && sourceIgnore != weaponGo ) heIgnores.Add( sourceIgnore );
+				fxShards = AceImpactFxBridge.SpawnShrapnelBurst( scene, hitPos + Vector3.Up * 3f, Vector3.Up, shardSpeed, 1.45f, shardWanted, shardCaliber, 2.0f, 1200f, 0.9f, false, false, heIgnores );
 				AceLog.Info( $"AceCombatEffects [{label}]: shrapnel shards={fxShards} speed={shardSpeed:0.#}in/s gravity=1200in/s2" );
 			}
 			catch ( Exception ex )
@@ -957,7 +960,7 @@ public static class AceCombatEffects
 				float v = 0.7f + 0.6f * (float)spallRandom.NextUnit();
 				float shardSize = 0.5f + 0.9f * (float)spallRandom.NextUnit();
 				float shardLife = 1.4f * ( 0.75f + 0.5f * (float)spallRandom.NextUnit() );
-				AceShrapnelFragment shard = AceShrapnel.SpawnMagnesiumFragment( scene, hitPos, firstDirs[vi] * shardSpeed * v, shardSize, shardLife, 1000f, 0.7f );
+				AceShrapnelFragment shard = AceShrapnel.SpawnMagnesiumFragment( scene, hitPos, firstDirs[vi] * shardSpeed * v, shardSize, shardLife, 1000f, 0.7f, localIgnores );
 				if ( shard == null ) break;
 				visualShards++;
 			}

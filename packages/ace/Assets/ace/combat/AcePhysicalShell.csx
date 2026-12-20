@@ -296,7 +296,7 @@ public sealed class AcePhysicalShell : Component
 		Scene scene = Scene;
 		if ( scene == null || !scene.IsValid ) return;
 		if ( GameObject == null || !GameObject.IsValid() ) return;
-		_visual = AceProjectileVisual.SpawnDriven( scene, GameObject, _caliberCm, _tracer, _label, _modelPath, _roundTypeForVisual(), _lightVisual );
+		_visual = AceProjectileVisual.SpawnDriven( scene, GameObject, _caliberCm, _tracer, _label, _modelPath, _roundTypeForVisual(), _lightVisual, MuzzleSpeedInPerSec );
 		_visualPrev = CurrentPos();
 	}
 

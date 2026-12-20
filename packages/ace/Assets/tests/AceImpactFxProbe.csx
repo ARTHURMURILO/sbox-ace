@@ -393,7 +393,7 @@ public sealed class AceImpactFxProbe : Component
 
 		// Moving prop mark must follow the prop.
 		Vector3 propPos = _movingProp.WorldPosition + _camFwd * 42f;
-		AceImpactFxResult onProp = AceImpactFx.SpawnImpactResult( Scene, propPos, -_camFwd, _movingProp, "prop", 3f, 900f, 0 );
+		AceImpactFxResult onProp = AceImpactFx.SpawnImpactResult( Scene, propPos, -_camFwd, _movingProp, "prop", 3f, 900f, 0, "APFSDS", _camFwd );
 		Check( onProp.Spawned, "prop mark not spawned: " + onProp.Error );
 		_movingMark = onProp.Mark;
 		if ( _movingMark != null && _movingMark.IsValid() )
@@ -414,8 +414,8 @@ public sealed class AceImpactFxProbe : Component
 		_movingProp.WorldPosition = _propBefore + _camRight * _movingPropShift;
 
 		// Default cap must be the documented max.
-		Check( AceImpactFx.MaxLiveMarks == 256, "MaxLiveMarks should be 256" );
-		Check( AceImpactFx.Registry.MaxLive == 256, "registry cap should default to 256" );
+		Check( AceImpactFx.MaxLiveMarks == 1024, "MaxLiveMarks should be 1024" );
+		Check( AceImpactFx.Registry.MaxLive == 1024, "registry cap should default to 1024" );
 
 		Next();
 		Wait( 0.3 );
@@ -529,7 +529,7 @@ public sealed class AceImpactFxProbe : Component
 		Check( spawned > 0, "shrapnel burst spawned nothing" );
 		Check( AceShrapnel.LiveFragmentCount() > 0, "live count should include the burst" );
 		// Explicit fragment with known velocity for the gravity/motion check.
-		_trackedFragment = AceShrapnel.SpawnFragment( Scene, _camPos + _camFwd * 120f, _camFwd * 600f + _camUp * 120f, 1.5f, 2f, new Color( 1f, 0.5f, 0.2f, 1f ), 0.12f, 900f, 0.3f );
+		_trackedFragment = AceShrapnel.SpawnFragment( Scene, _camPos + _camUp * 200f + _camFwd * 120f, _camUp * 600f + _camFwd * 120f, 1.5f, 2f, new Color( 1f, 0.5f, 0.2f, 1f ), 0.12f, 900f, 0.3f );
 		if ( _trackedFragment != null )
 		{
 			_fragStartPos = _trackedFragment.GameObject.WorldPosition;
@@ -638,16 +638,19 @@ public sealed class AceImpactFxProbe : Component
 		// Decal budget: a large spread burst must not keep more real decals alive
 		// than the budget, and must report the skipped ones.
 		AceImpactFx.ClearAllMarks();
+		int savedDecalBudget = AceImpactFx.Registry.MaxLiveDecals;
+		AceImpactFx.Registry.MaxLiveDecals = 48;
 		int skippedBefore = AceImpactFx.Registry.SkippedDecals;
 		for ( int i = 0; i < 200; i++ )
 		{
 			Vector3 p = hitPos + _camRight * ( AceShrapnel.Hash01( i * 11 + 5 ) * 320f - 160f ) + _camUp * ( AceShrapnel.Hash01( i * 23 + 9 ) * 260f - 130f );
-			AceImpactFx.SpawnImpactResult( Scene, p, -_camFwd, _wall, "metal", 2f, 900f, 0, "AP", _camFwd );
+			AceImpactFx.SpawnImpactResult( Scene, p, -_camFwd, _wall, "metal", 2f, 900f, 0, "APFSDS", _camFwd );
 		}
 		Check( AceImpactFx.Registry.LiveDecals <= AceImpactFx.Registry.MaxLiveDecals, $"live decals {AceImpactFx.Registry.LiveDecals} must stay within the budget {AceImpactFx.Registry.MaxLiveDecals}" );
 		Check( AceImpactFx.Registry.SkippedDecals > skippedBefore, "marks over the decal budget should report skipped decals" );
 		Check( AceImpactFx.Registry.LiveDecals > 0, "some marks should still carry real decals" );
-		ProbePass( $"decal budget holds: liveDecals={AceImpactFx.Registry.LiveDecals}/{AceImpactFx.Registry.MaxLiveDecals} skipped={AceImpactFx.Registry.SkippedDecals - skippedBefore} for 200 marks" );
+		ProbePass( $"decal budget holds: liveDecals={AceImpactFx.Registry.LiveDecals}/{AceImpactFx.Registry.MaxLiveDecals} skipped={AceImpactFx.Registry.SkippedDecals - skippedBefore} for 200 marks (budget temporarily lowered from {savedDecalBudget})" );
+		AceImpactFx.Registry.MaxLiveDecals = savedDecalBudget;
 
 		// Detail scaling: a 20mm HE mark stays cheap next to a 155mm one.
 		AceImpactFx.ClearAllMarks();

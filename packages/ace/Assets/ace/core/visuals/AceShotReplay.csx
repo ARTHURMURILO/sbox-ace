@@ -32,6 +32,7 @@ public sealed class AceShotReplay : Component
 	bool _done;
 	int _impactsSpawned;
 	float _glowDiameter = 8f;
+	float _speedInPerSec;
 	AcePassByTracker _passBy = new AcePassByTracker();
 	Vector3 _lastPos;
 	float _lastElapsed;
@@ -87,6 +88,10 @@ public sealed class AceShotReplay : Component
 		_data = data;
 		for ( int i = 0; i < data.Keys.Count; i++ ) _keyPositions.Add( data.Keys[i].Position );
 		_totalTime = (float)Math.Max( data.Keys[data.Keys.Count - 1].TimeSeconds, 0.01 );
+		// Average replay speed from the keys, for speed-scaled trail lifetimes.
+		float pathLength = 0f;
+		for ( int i = 1; i < _keyPositions.Count; i++ ) pathLength += ( _keyPositions[i] - _keyPositions[i - 1] ).Length;
+		_speedInPerSec = pathLength / Math.Max( _totalTime, 0.001f );
 		_nextEvent = 0;
 		// Physical-shell payloads include the first impact at TimeSeconds 0 for
 		// clients; the host has already spawned that event itself and skips it.
@@ -156,6 +161,13 @@ public sealed class AceShotReplay : Component
 		return diameter;
 	}
 
+	/// <summary>Trail persistence scaled by replay speed (~320in streaks), same rule as AceProjectileVisual.</summary>
+	float TrailLifeFor( float capSeconds )
+	{
+		if ( _speedInPerSec < 1f ) return capSeconds;
+		return Math.Clamp( 320f / _speedInPerSec, 0.01f, capSeconds );
+	}
+
 	void BuildTrails( GameObject root, float diameterInches, bool tracer )
 	{
 		try
@@ -171,7 +183,7 @@ public sealed class AceShotReplay : Component
 			{
 				_glowTrail.MaxPoints = 20;
 				_glowTrail.PointDistance = 4f;
-				_glowTrail.LifeTime = tracer ? 0.07f : 0.05f;
+				_glowTrail.LifeTime = TrailLifeFor( tracer ? 0.07f : 0.05f );
 				_glowTrail.Emitting = true;
 				_glowTrail.Opaque = false;
 				_glowTrail.CastShadows = false;
@@ -207,7 +219,7 @@ public sealed class AceShotReplay : Component
 			{
 				_trail.MaxPoints = 64;
 				_trail.PointDistance = 8f;
-				_trail.LifeTime = 0.09f;
+				_trail.LifeTime = TrailLifeFor( 0.09f );
 				_trail.Emitting = true;
 				_trail.Opaque = false;
 				_trail.CastShadows = false;
@@ -294,6 +306,13 @@ public sealed class AceShotReplay : Component
 		float stepDt = elapsed - _lastElapsed;
 		float stepSpeed = stepDt > 0.0001f ? ( pos - _lastPos ).Length / stepDt : 0f;
 		_passBy.Step( _lastPos, pos, stepSpeed, _data.CaliberCm, false );
+		// Anti-strobe: at replay speeds the shell mesh jumps hundreds of inches per
+		// frame and flashes as a blob; hide it then (streak/glow/light remain).
+		if ( _shell != null && _shell.IsValid() )
+		{
+			float jump = ( pos - _lastPos ).Length;
+			_shell.Enabled = jump > 0.01f && jump <= 300f;
+		}
 		_lastPos = pos;
 		_lastElapsed = elapsed;
 

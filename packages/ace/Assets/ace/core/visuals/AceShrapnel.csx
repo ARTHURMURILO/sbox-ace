@@ -11,9 +11,11 @@
 // - No per-fragment PointLight. A previous tracer experiment showed a first-use
 //   PointLight hitch (~0.9 s), so the hot look comes from a warm tint plus an
 //   additive TrailRenderer streak; lights are deliberately avoided.
-// - No traces: fragments are pure visuals and never collide or damage. The damage
-//   side (Ace_SpallTrace / HE fragments) is resolved separately by AceCombatEffects.
-//   Skipping traces keeps hundreds of live fragments cheap.
+// - Fragments trace-stop: each step raycasts prev->next (ignoring caller-supplied
+//   roots such as the penetrated armor and the firing gun) and dies at the first
+//   surface, so glowing shards never tunnel through walls. They still deal no
+//   damage: the damage side (Ace_SpallTrace / HE fragments) is resolved separately
+//   by AceCombatEffects, whose traces remain authoritative for hits and holes.
 // - Counts are hard-capped (MaxLiveFragments): SpawnBurst stops when the cap is
 //   reached and the registry reports dropped fragments, so sustained MG or
 //   explosion spam cannot leak objects.
@@ -126,7 +128,7 @@ public static class AceShrapnel
 	/// gravityInPerSec2 the downward acceleration, dragPerSec the per-second velocity
 	/// damping and brightHot a brighter tint/trail. Returns how many fragments spawned.
 	/// </summary>
-	public static int SpawnBurst( Scene scene, Vector3 origin, Vector3 direction, float baseSpeedInPerSec, float spreadRadians, int count, float caliberCm, float lifetimeSeconds, float gravityInPerSec2, float dragPerSec, bool brightHot, bool magnesiumBurst = false )
+	public static int SpawnBurst( Scene scene, Vector3 origin, Vector3 direction, float baseSpeedInPerSec, float spreadRadians, int count, float caliberCm, float lifetimeSeconds, float gravityInPerSec2, float dragPerSec, bool brightHot, bool magnesiumBurst = false, List<GameObject> ignoreRoots = null )
 	{
 		Registry.Bursts++;
 		if ( scene == null || !scene.IsValid ) return 0;
@@ -181,7 +183,7 @@ public static class AceShrapnel
 				float warm = brightHot ? 1f : 0.55f;
 				tint = new Color( 1f, ( 0.35f + 0.35f * h2 ) * warm, ( 0.1f + 0.15f * h3 ) * warm, 1f );
 			}
-			AceShrapnelFragment fragment = SpawnFragment( scene, origin, fragDir * fragSpeed, size, life * ( 0.75f + 0.5f * h3 ), tint, trail, gravity, drag, mag );
+			AceShrapnelFragment fragment = SpawnFragment( scene, origin, fragDir * fragSpeed, size, life * ( 0.75f + 0.5f * h3 ), tint, trail, gravity, drag, mag, ignoreRoots );
 			if ( fragment == null ) break;
 			spawned++;
 		}
@@ -196,7 +198,7 @@ public static class AceShrapnel
 	/// (in/s^2) and dragPerSec the velocity damping. Returns null when the scene is
 	/// invalid or the live cap is reached.
 	/// </summary>
-	public static AceShrapnelFragment SpawnFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec = 0f, bool magnesium = false )
+	public static AceShrapnelFragment SpawnFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec = 0f, bool magnesium = false, List<GameObject> ignoreRoots = null )
 	{
 		if ( scene == null || !scene.IsValid ) return null;
 		AceShrapnelFragment fragment = null;
@@ -226,7 +228,7 @@ public static class AceShrapnel
 				go.Destroy();
 				return null;
 			}
-			fragment.Setup( sizeInches, lifetime, tint, trailSeconds, gravity, dragPerSec, velocityInPerSec, magnesium );
+			fragment.Setup( sizeInches, lifetime, tint, trailSeconds, gravity, dragPerSec, velocityInPerSec, magnesium, ignoreRoots );
 			go.Enabled = true;
 			return fragment;
 		}
@@ -286,10 +288,10 @@ public static class AceShrapnel
 	}
 
 	/// <summary>One magnesium-white fragment with cooling tint (penetration spall visuals).</summary>
-	public static AceShrapnelFragment SpawnMagnesiumFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, float gravity, float dragPerSec = 0f )
+	public static AceShrapnelFragment SpawnMagnesiumFragment( Scene scene, Vector3 origin, Vector3 velocityInPerSec, float sizeInches, float lifetime, float gravity, float dragPerSec = 0f, List<GameObject> ignoreRoots = null )
 	{
 		return SpawnFragment( scene, origin, velocityInPerSec, sizeInches, lifetime,
-			new Color( 2.4f, 2.0f, 1.25f, 1f ), 0.35f, gravity, dragPerSec, true );
+			new Color( 2.4f, 2.0f, 1.25f, 1f ), 0.35f, gravity, dragPerSec, true, ignoreRoots );
 	}
 }
 
@@ -310,6 +312,7 @@ public sealed class AceShrapnelFragment : Component
 	int _steps;
 	bool _finished;
 	bool _magnesium;
+	List<GameObject> _ignoreRoots;
 	ModelRenderer _renderer;
 	Vector3 _baseScale = Vector3.One;
 	AcePassByTracker _passBy;
@@ -331,7 +334,7 @@ public sealed class AceShrapnelFragment : Component
 	/// <summary>Whether this fragment already attempted its sonic crack (diagnostic).</summary>
 	public bool PassByCrackPlayed => _passBy != null && _passBy.CrackPlayed;
 
-	internal void Setup( float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec, Vector3 velocity, bool magnesium = false )
+	internal void Setup( float sizeInches, float lifetime, Color tint, float trailSeconds, float gravity, float dragPerSec, Vector3 velocity, bool magnesium = false, List<GameObject> ignoreRoots = null )
 	{
 		_velocity = velocity;
 		_gravity = Math.Clamp( gravity, 0f, 8000f );
@@ -340,6 +343,7 @@ public sealed class AceShrapnelFragment : Component
 		float size = Math.Clamp( sizeInches, 0.2f, 3f );
 		_caliberCm = Math.Max( size * 2.54f, 0.5f );
 		_magnesium = magnesium;
+		_ignoreRoots = ignoreRoots;
 		_passBy = new AcePassByTracker();
 
 		GameObject go = GameObject;
@@ -361,7 +365,13 @@ public sealed class AceShrapnelFragment : Component
 		{
 			trail.MaxPoints = 16;
 			trail.PointDistance = 2f;
-			trail.LifeTime = Math.Clamp( trailSeconds, 0.02f, 0.5f );
+			// Speed-scaled trail persistence: a fixed 0.25-0.35 s trail at spall
+			// speeds (thousands of in/s) paints ribbons hundreds of inches long.
+			// Cap the streak at ~110 inches of travel instead.
+			float speedNow = velocity.Length;
+			float trailCap = _magnesium ? 0.45f : 0.25f;
+			float byLength = Math.Clamp( 110f / Math.Max( speedNow, 1f ), 0.015f, trailCap );
+			trail.LifeTime = Math.Clamp( Math.Min( Math.Clamp( trailSeconds, 0.02f, 0.5f ), byLength ), 0.015f, 0.5f );
 			trail.Emitting = true;
 			trail.Opaque = false;
 			trail.CastShadows = false;
@@ -401,6 +411,34 @@ public sealed class AceShrapnelFragment : Component
 
 		Vector3 previous = go.WorldPosition;
 		Vector3 next = previous + _velocity * dt;
+		// Trace-stop: die at the first surface on this step's segment (starting a
+		// hair along the velocity so a fragment spawned exactly on a surface does
+		// not self-hit at distance zero). Caller ignores cover the armor the spall
+		// was born inside and the firing gun.
+		if ( Scene != null && Scene.IsValid )
+		{
+			float speedNow = _velocity.Length;
+			Vector3 traceStart = speedNow > 0.01f ? previous + _velocity / speedNow * 0.75f : previous;
+			if ( ( next - traceStart ).LengthSquared > 0.0001f )
+			{
+				var trace = Scene.Trace.Ray( traceStart, next ).UseHitPosition( true );
+				if ( _ignoreRoots != null )
+				{
+					foreach ( GameObject ignoredGo in _ignoreRoots )
+					{
+						if ( ignoredGo != null && ignoredGo.IsValid() )
+							trace = trace.IgnoreGameObjectHierarchy( ignoredGo );
+					}
+				}
+				SceneTraceResult hit = trace.Run();
+				if ( hit.Hit )
+				{
+					go.WorldPosition = hit.HitPosition;
+					Finish();
+					return;
+				}
+			}
+		}
 		go.WorldPosition = next;
 		if ( _velocity.LengthSquared > 1f ) go.WorldRotation = Rotation.LookAt( _velocity );
 		_steps++;

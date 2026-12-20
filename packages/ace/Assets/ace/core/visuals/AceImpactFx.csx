@@ -99,7 +99,7 @@ public sealed class AceImpactFxResult
 public sealed class AceImpactMarkRegistry
 {
 	/// <summary>Hard cap; the oldest mark is destroyed when a new one would exceed it.</summary>
-	public int MaxLive = 256;
+	public int MaxLive = 1024;
 	/// <summary>Marks created since load.</summary>
 	public int TotalSpawned;
 	/// <summary>Marks recycled (destroyed) to stay under the cap.</summary>
@@ -109,7 +109,7 @@ public sealed class AceImpactMarkRegistry
 	/// <summary>Marks skipped because a recent mark already covered the same spot (full-auto coalescing).</summary>
 	public int CoalescedCount;
 	/// <summary>Concurrent real engine decals allowed; older marks beyond this stay procedural.</summary>
-	public int MaxLiveDecals = 96;
+	public int MaxLiveDecals = 256;
 	/// <summary>Real engine decals currently alive (each is a prefab clone under a mark).</summary>
 	public int LiveDecals;
 	/// <summary>Real engine decals created since load.</summary>
@@ -122,6 +122,8 @@ public sealed class AceImpactMarkRegistry
 	public readonly List<int> Alive = new List<int>( 256 );
 	/// <summary>Ids already scheduled for destruction; their marks self-destroy on the next update.</summary>
 	public readonly List<int> DestroyRequested = new List<int>( 64 );
+
+	double _lastDecalEvictAt = -1000000000.0;
 
 	// O(1) membership for DestroyRequested (the list keeps the public/debug view).
 	readonly HashSet<int> _destroyRequested = new HashSet<int>();
@@ -242,6 +244,46 @@ public sealed class AceImpactMarkRegistry
 		}
 	}
 
+	/// <summary>
+	/// Frees decal-budget slots by destroying the oldest decal-carrying marks
+	/// (bullet holes recycle oldest-first, like the mark cap). Throttled to one
+	/// directory scan per 0.1 s; victims count as gone for the mark cap at once
+	/// and free their decal slot when OnDestroy runs at end of frame.
+	/// </summary>
+	public void RecycleOldestDecalMarks( Scene scene, double nowSeconds )
+	{
+		if ( nowSeconds - _lastDecalEvictAt < 0.1 ) return;
+		_lastDecalEvictAt = nowSeconds;
+		if ( scene == null || !scene.IsValid ) return;
+		List<AceImpactMark> marks = new List<AceImpactMark>();
+		scene.GetAll<AceImpactMark>( marks );
+		int pending = 0;
+		for ( int i = 0; i < marks.Count; i++ )
+		{
+			AceImpactMark mark = marks[i];
+			if ( mark != null && mark.IsValid() && mark.HasDecal && IsDestroyRequested( mark.SequenceId ) ) pending++;
+		}
+		int need = LiveDecals - pending - MaxLiveDecals + 1;
+		if ( need < 1 ) need = 1;
+		if ( need > 32 ) need = 32;
+		for ( int v = 0; v < need; v++ )
+		{
+			AceImpactMark oldest = null;
+			for ( int i = 0; i < marks.Count; i++ )
+			{
+				AceImpactMark mark = marks[i];
+				if ( mark == null || !mark.IsValid() || !mark.HasDecal ) continue;
+				if ( IsDestroyRequested( mark.SequenceId ) ) continue;
+				if ( oldest == null || mark.SequenceId < oldest.SequenceId ) oldest = mark;
+			}
+			if ( oldest == null ) break;
+			if ( _destroyRequested.Add( oldest.SequenceId ) ) DestroyRequested.Add( oldest.SequenceId );
+			Recycled++;
+			GameObject victimGo = oldest.GameObject;
+			if ( victimGo != null && victimGo.IsValid() ) victimGo.Destroy();
+		}
+	}
+
 	/// <summary>Destroys every live mark in the scene (probe cleanup / task end).</summary>
 	public void Clear( Scene scene )
 	{
@@ -295,7 +337,7 @@ public static class AceImpactFx
 	public const int FlagWorld = 32;
 
 	/// <summary>Hard cap of simultaneously live marks.</summary>
-	public const int MaxLiveMarks = 256;
+	public const int MaxLiveMarks = 1024;
 	/// <summary>Default mark lifetime, seconds (long enough to read, short enough to recycle).</summary>
 	public const float DefaultMarkLifetimeSeconds = 90f;
 
@@ -786,7 +828,8 @@ public static class AceImpactFx
 					// Sparks fly back out of the surface with a slight upward bias.
 					Vector3 sparkDir = ( n + Vector3.Up * 0.35f ).Normal;
 					float sparkSpeed = Math.Clamp( 180f + speedInPerSec * 0.08f, 180f, 700f );
-					result.Sparks = AceShrapnel.SpawnBurst( scene, position + n * 1.5f, sparkDir, sparkSpeed, 1.15f, sparks, Math.Min( caliber, 4f ), 0.14f + Math.Min( caliber * 0.004f, 0.12f ), 700f, 0.6f, true );
+					List<GameObject> sparkIgnores = hitGo != null && hitGo.IsValid() ? new List<GameObject> { hitGo } : null;
+					result.Sparks = AceShrapnel.SpawnBurst( scene, position + n * 1.5f, sparkDir, sparkSpeed, 1.15f, sparks, Math.Min( caliber, 4f ), 0.14f + Math.Min( caliber * 0.004f, 0.12f ), 700f, 0.6f, true, false, sparkIgnores );
 				}
 			}
 			catch ( Exception sparkEx )
@@ -811,9 +854,17 @@ public static class AceImpactFx
 		string surface = NormalizeSurfaceKind( string.IsNullOrEmpty( surfaceKind ) ? "" : surfaceKind.Trim() );
 		if ( surface == SurfaceFlesh ) return false;
 		Vector3 n = normal.LengthSquared < 0.0001f ? Vector3.Up : normal.Normal;
-		if ( !Registry.AllowImpactAt( position, Time.NowDouble ) )
+		// Bullet holes deliberately skip the full-mark coalescing ring: sustained
+		// spall peppering the same wall is exactly what should accumulate. The
+		// per-penetration hole cap (AceCombatEffects) and the decal budget below
+		// bound the cost instead.
+		if ( !Registry.DecalBudgetAvailable() )
 		{
-			Registry.CoalescedCount++;
+			// Budget full: recycle the oldest decal-carrying marks (ACE behaviour:
+			// oldest holes despawn for new ones) and skip this hole; the freed
+			// slots land at end of frame, so the next burst holes spawn normally.
+			Registry.RecycleOldestDecalMarks( scene, Time.NowDouble );
+			Registry.SkippedDecals++;
 			return false;
 		}
 		GameObject root = null;

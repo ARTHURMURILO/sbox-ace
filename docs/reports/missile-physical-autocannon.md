@@ -182,3 +182,42 @@ Autocannon`, `50 mm`; the 30.1mm entry is gone.
   20mmGL; only the display label was normalised, so the derived ballistics stay golden.
 - Rocket motor/trail sound conversion and per-missile mountpoints/dual-link rack wiring
   remain open.
+
+## 6. Playtest follow-up: tracer ribbons, shell blobs, tunnelling shrapnel, hole cap (2026-12-20, later)
+
+Reported from live play on `stable` (branch confirmed `stable` @ `975bcb2`; user editor on
+rebuilt `release/ace`): shots landed correctly but high-RPM fire looked wrong.
+
+- **Giant arcing tracer ribbons**: `TrailRenderer` lifetimes were fixed (0.09 s shells,
+  0.25-0.35 s fragments), so streak length was `speed x lifetime` - thousands of inches at
+  APFSDS speeds, arcing under gravity. Trail lifetimes are now speed-scaled in
+  `AceProjectileVisual` (driven and analytic), `AceShotReplay` and `AceShrapnelFragment`
+  (~320 in shell streaks, ~110 in fragment streaks, capped at the old maxima for slow rounds).
+- **1-frame shell blobs**: at 52,047 in/s a driven shell jumps ~830 in per tick (more per
+  step-group), so the full shell mesh strobed as a chunk along the path. The mesh child is
+  now hidden whenever a single update jumps >300 in (trails/glow/light stay); slow rounds
+  (mortars, howitzers) keep their visible mesh. This reinstates the old streak-only look
+  only where the mesh strobes; the shell entity, flight and impact stay fully physical.
+- **Shrapnel visuals tunnelling through walls**: the damage-side spall traces in
+  `AceCombatEffects.SpawnSpall` always stopped and made holes, but the glowing fragment
+  visuals (`AceShrapnelFragment`) explicitly had no traces and flew through geometry for
+  their whole lifetime. Fragments now raycast each step (prev->next, ignores threaded from
+  the callers: penetrated armor/gun for spall, hit object for impact sparks, weapon/source
+  for HE bursts) and die at the first surface. They still deal no damage; the authoritative
+  traces are unchanged.
+- **Hole/mark limits and recycling**: marks already recycled oldest-first, but bullet
+  holes were separately gated by a 96-concurrent-real-decals budget with NO eviction (new
+  holes were destroyed/skipped) and were coalesced away within 6 in / 0.3 s, so recycling
+  never visibly engaged under full-auto spall. Now: mark cap 256 -> 1024, real-decal budget
+  96 -> 256, bullet holes evict the oldest decal-carrying marks when the budget is full
+  (`AceImpactMarkRegistry.RecycleOldestDecalMarks`, throttled 0.1 s) and skip coalescing
+  (the 24-holes-per-penetration cap still bounds burst cost). Mark lifetime stays 90 s.
+  Note the per-penetration hole cap (`holesSpawned < 24` in `SpawnSpall`) is unchanged.
+
+Evidence: `AceImpactFxProbe` PASS (cap=1024; decal-budget section now lowers the budget
+temporarily and uses dart marks, which are the marks that actually carry decals; the prop
+decal-follow check now uses a dart because kinetic-on-metal/prop is procedural by design
+since `1417108` - that check had been failing on HEAD since that commit), `AceBallisticsFxProbe`
+PASS (continuation replay, spall/HE shrapnel with trace-stopped fragments), `AceHighRpmPhysicalProbe`
+PASS (80-shell burst, impact past the old cap). Logs: `ace_impact_fx_probe.log`,
+`ace_ballistics_fx_probe.log`, `ace_highrpm_physical_probe.log`.
