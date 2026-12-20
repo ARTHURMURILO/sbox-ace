@@ -1281,7 +1281,7 @@ public static class AceImpactFx
 			if ( dart )
 			{
 				AddFinSlivers( root, seed + 7, fp );
-				AddHotRim( root, fp, 0.62f, RimHot(), 0.12f );
+				AddHotRim( root, fp, 0.45f, RimHot(), 0.12f );
 				AddPaintChips( root, seed + 23, fp, 2, 0.14f, 0.28f );
 				if ( ( flags & FlagKill ) != 0 ) AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.10f, 0.22f, 0.008f );
 			}
@@ -1289,7 +1289,7 @@ public static class AceImpactFx
 			{
 				if ( hardHit )
 				{
-					AddHotRim( root, fp, 0.52f, RimHot(), 0.14f );
+					AddHotRim( root, fp, 0.36f, RimHot(), 0.14f );
 				}
 				if ( ( flags & FlagKill ) != 0 ) AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.10f, 0.20f, 0.008f );
 				if ( !hardHit ) AddPaintChips( root, seed + 23, fp, 3, 0.12f, 0.28f );
@@ -1300,7 +1300,7 @@ public static class AceImpactFx
 			int cracks = dart ? 3 : ( hardHit ? 5 : 3 );
 			AddCracks( root, seed + 5, fp, cracks, ConcreteCrack(), 0.10f, 0.12f, 0.26f, 0.011f );
 			AddClods( root, seed + 23, fp, 3, 0.14f, 0.34f, new Color( 0.52f, 0.50f, 0.46f, 1f ), 0.010f, 0.026f );
-			AddHotRim( root, fp, dart ? 0.55f : 0.46f, RimHot(), 0.12f );
+			AddHotRim( root, fp, dart ? 0.42f : 0.36f, RimHot(), 0.12f );
 		}
 		else if ( kind == SurfaceDirt || kind == SurfaceGrass )
 		{
@@ -1395,7 +1395,7 @@ public static class AceImpactFx
 		float d = Math.Max( fp * frac, 0.45f );
 		float h1 = AceShrapnel.Hash01( (int)( fp * 97f ) + 5 );
 		float h2 = AceShrapnel.Hash01( (int)( fp * 97f ) + 9 );
-		GameObject rim = CreateDisc( root, "hot rim", 0.11f, d * ( 0.94f + 0.1f * h1 ), d * ( 0.9f + 0.12f * h2 ), 0f, 0f, color );
+		GameObject rim = CreateDisc( root, "hot rim", 0.04f, d * ( 0.94f + 0.1f * h1 ), d * ( 0.9f + 0.12f * h2 ), 0f, 0f, color );
 		if ( rim != null )
 		{
 			// Match the hot-rim component's first-update scale so the rim does not
@@ -1650,8 +1650,8 @@ public static class AceImpactFx
 		return new Vector3( 0f, (float)Math.Cos( angle ), (float)Math.Sin( angle ) );
 	}
 
-	static Color RimOrange() { return new Color( 1f, 0.48f, 0.12f, 1f ); }
-	static Color RimHot() { return new Color( 1f, 0.86f, 0.58f, 1f ); }
+	static Color RimOrange() { return new Color( 0.9f, 0.3f, 0.05f, 1f ); }
+	static Color RimHot() { return new Color( 1f, 0.42f, 0.1f, 1f ); }
 	static Color ConcreteCrack() { return new Color( 0.075f, 0.07f, 0.06f, 1f ); }
 
 	static Color CharDarkFor( string kind )

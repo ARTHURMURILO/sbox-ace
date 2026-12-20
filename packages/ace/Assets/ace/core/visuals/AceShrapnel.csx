@@ -370,8 +370,8 @@ public sealed class AceShrapnelFragment : Component
 			// Cap the streak at ~110 inches of travel instead.
 			float speedNow = velocity.Length;
 			float trailCap = _magnesium ? 0.45f : 0.25f;
-			float byLength = Math.Clamp( 110f / Math.Max( speedNow, 1f ), 0.015f, trailCap );
-			trail.LifeTime = Math.Clamp( Math.Min( Math.Clamp( trailSeconds, 0.02f, 0.5f ), byLength ), 0.015f, 0.5f );
+			float byLength = Math.Clamp( 110f / Math.Max( speedNow, 1f ), 0.03f, trailCap );
+			trail.LifeTime = Math.Clamp( Math.Min( Math.Clamp( trailSeconds, 0.02f, 0.5f ), byLength ), 0.03f, 0.5f );
 			trail.Emitting = true;
 			trail.Opaque = false;
 			trail.CastShadows = false;

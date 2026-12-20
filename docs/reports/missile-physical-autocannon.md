@@ -221,3 +221,33 @@ since `1417108` - that check had been failing on HEAD since that commit), `AceBa
 PASS (continuation replay, spall/HE shrapnel with trace-stopped fragments), `AceHighRpmPhysicalProbe`
 PASS (80-shell burst, impact past the old cap). Logs: `ace_impact_fx_probe.log`,
 `ace_ballistics_fx_probe.log`, `ace_highrpm_physical_probe.log`.
+
+## 7. Playtest follow-up 2: speed-scaled trails died between frames; streak meshes + hot-rim tone-down (2026-12-20, later)
+
+The section-6 trail scaling floored lifetimes at 0.01-0.015 s, below a frame: at gun
+speeds the trail points expired before the next render, so tracers and penetration
+sparks vanished entirely in play (first fix was a dud). Corrected approach:
+
+- **Streak meshes for fast shells**: when a driven/analytic/replay shell moves more
+  than ~300 in in one update (or on its spawn frame), it now shows a fixed-length
+  150 in elongated streak mesh (caliber-scaled width, warm tracer tint or plain
+  metal) instead of the shell mesh + TrailRenderers. Constant world length at any
+  speed/frame rate; no ribbons, no strobing mesh. Slower shells keep mesh + trails.
+- **Trails that remain** (slow/medium shells, fragments): lifetimes floor at 0.03 s
+  (about two frames) instead of 0.01 s, still length-scaled above that; fragment
+  streaks target ~110 in as before. Glow-trail width halved (the 8 in-wide ribbon
+  was most of the sky clutter).
+- **The "blob" identified**: the impact hot-rim disc (pale cream
+  `RimHot() = (1, 0.86, 0.58)`), a ~1.5 in flattened sphere at 30 mm - correct size
+  (verified by enumerating mark children in a repro: discs are 0.6-2.8 in), but
+  blown-out tint + smooth sphere shading reads as a ball at point-blank camera
+  distance. Rim tints deepened to orange-red, kinetic/dart rim fractions reduced
+  (0.52->0.36, 0.62->0.45, concrete likewise), and the disc hugs the surface
+  (localX 0.11 -> 0.04 in).
+- `ModelRenderer.CastShadows` does not exist in the script runtime; the first
+  streak builders used it and every shell/replay spawn failed (caught by
+  `AceBallisticsFxProbe`). Removed.
+
+Evidence: `AceBallisticsFxProbe` PASS, `AceHighRpmPhysicalProbe` PASS (80-shell burst,
+streak-mode visuals, impact), `AceImpactFxProbe` PASS on the final code. Logs:
+`ace_ballistics_fx_probe.log`, `ace_highrpm_physical_probe.log`, `ace_impact_fx_probe.log`.
