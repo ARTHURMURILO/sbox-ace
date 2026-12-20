@@ -426,6 +426,18 @@ public sealed class AcePhysicalShell : Component
 			steps++;
 			AdvanceOneStep();
 		}
+
+		// Drive the visual every tick at the interpolated position (state pos plus
+		// the fractional step still in the accumulator) so it moves every render
+		// frame instead of sitting at the last step/group boundary and then
+		// teleporting - the lag/strobe seen on primary shells. Replay shells
+		// already interpolate by wall-clock and looked correct.
+		if ( !_done && _visual != null && _visual.IsValid() )
+		{
+			float frac = (float)Math.Min( _accum, StepSeconds );
+			Vector3 interpPos = CurrentPos() + CurrentVel() * frac;
+			DriveHostVisual( interpPos, CurrentDir(), (float)_state.SpeedInPerSec );
+		}
 	}
 
 	// ------------------------------------------------------------------ client replica
@@ -751,8 +763,13 @@ public sealed class AcePhysicalShell : Component
 			if ( _networkSync ) SimStepIndex = _stepIndex;
 			if ( _visual != null && _visual.IsValid() )
 			{
-				Vector3 endPos = new Vector3( (float)_groupX[GroupSteps], (float)_groupY[GroupSteps], (float)_groupZ[GroupSteps] );
-				DriveHostVisual( endPos, CurrentDir(), (float)_state.SpeedInPerSec );
+				// Drive through every group point so the trail ribbon follows the
+				// stepped path instead of one long teleport segment.
+				for ( int k = 1; k <= GroupSteps; k++ )
+				{
+					Vector3 groupPos = new Vector3( (float)_groupX[k], (float)_groupY[k], (float)_groupZ[k] );
+					DriveHostVisual( groupPos, CurrentDir(), (float)_state.SpeedInPerSec );
+				}
 			}
 			else
 			{

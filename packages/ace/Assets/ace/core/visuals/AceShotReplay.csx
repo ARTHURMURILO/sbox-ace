@@ -19,7 +19,6 @@ public sealed class AceShotReplay : Component
 	AceShotReplayData _data;
 	readonly List<Vector3> _keyPositions = new List<Vector3>();
 	GameObject _shell;
-	GameObject _streak;
 	GameObject _glowGo;
 	GameObject _lightGo;
 	ModelRenderer _renderer;
@@ -108,7 +107,6 @@ public sealed class AceShotReplay : Component
 		{
 			float diameter = BuildShell( root, data.Model, Math.Max( data.CaliberCm, 1f ), data.Tracer, out _glowDiameter );
 			BuildTrails( root, diameter, data.Tracer );
-			BuildStreak( root, data.CaliberCm, data.Tracer );
 			if ( data.Tracer ) BuildLight( root );
 		}
 		_initialized = true;
@@ -170,28 +168,6 @@ public sealed class AceShotReplay : Component
 		return Math.Clamp( 320f / _speedInPerSec, 0.03f, capSeconds );
 	}
 
-
-	/// <summary>Fixed-length streak mesh for fast replay shells (see AceProjectileVisual.BuildStreak).</summary>
-	void BuildStreak( GameObject root, float caliberCm, bool tracer )
-	{
-		_streak = new GameObject( true, "streak" );
-		_streak.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
-		_streak.NetworkMode = NetworkMode.Never;
-		_streak.Parent = root;
-		_streak.LocalPosition = Vector3.Zero;
-		_streak.LocalRotation = Rotation.Identity;
-		ModelRenderer streakRenderer = _streak.AddComponent<ModelRenderer>();
-		if ( streakRenderer != null )
-		{
-			streakRenderer.Model = Model.Cube;
-			streakRenderer.Tint = tracer ? new Color( 1.35f, 0.95f, 0.5f, 1f ) : new Color( 0.72f, 0.72f, 0.75f, 1f );
-		}
-		Vector3 cubeSize = Model.Cube.Bounds.Size;
-		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = Vector3.One;
-		float width = Math.Clamp( Math.Max( caliberCm, 1f ) / 2.54f * 1.4f, 1.2f, 5f );
-		_streak.LocalScale = new Vector3( 150f, width, width ) / cubeSize;
-		_streak.Enabled = false;
-	}
 
 	void BuildTrails( GameObject root, float diameterInches, bool tracer )
 	{
@@ -331,14 +307,6 @@ public sealed class AceShotReplay : Component
 		float stepDt = elapsed - _lastElapsed;
 		float stepSpeed = stepDt > 0.0001f ? ( pos - _lastPos ).Length / stepDt : 0f;
 		_passBy.Step( _lastPos, pos, stepSpeed, _data.CaliberCm, false );
-		// Fast replay shells show the fixed-length streak mesh instead of the
-		// strobing shell mesh + trails (spawn frame counts as fast).
-		float jump = ( pos - _lastPos ).Length;
-		bool fast = jump <= 0.01f || jump > 300f;
-		if ( _shell != null && _shell.IsValid() ) _shell.Enabled = !fast;
-		if ( _streak != null && _streak.IsValid() ) _streak.Enabled = fast;
-		if ( _trail != null && _trail.IsValid() ) _trail.Emitting = !fast;
-		if ( _glowTrail != null && _glowTrail.IsValid() ) _glowTrail.Emitting = !fast;
 		_lastPos = pos;
 		_lastElapsed = elapsed;
 

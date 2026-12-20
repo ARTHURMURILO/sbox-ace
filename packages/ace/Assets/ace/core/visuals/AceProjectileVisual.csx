@@ -60,7 +60,6 @@ public sealed class AceProjectileVisual : Component
 
 	// Visual/state.
 	GameObject _shell;
-	GameObject _streak;
 	ModelRenderer _renderer;
 	TrailRenderer _trail;
 	TrailRenderer _glowTrail;
@@ -278,42 +277,6 @@ public sealed class AceProjectileVisual : Component
 			_renderer = _shell.AddComponent<ModelRenderer>();
 			BuildShellMesh( tracer );
 		}
-		BuildStreak( root, caliberCm, tracer );
-	}
-
-	/// <summary>Fixed-length (150in) elongated streak shown instead of the shell mesh +
-	/// trails when the shell moves more than ~300in per update: a TrailRenderer at
-	/// those speeds either stretches thousands of inches (fixed lifetime) or dies
-	/// between frames (lifetime scaled to a 320in target), while the streak mesh
-	/// keeps a constant world length at any speed or frame rate.</summary>
-	void BuildStreak( GameObject root, float caliberCm, bool tracer )
-	{
-		_streak = new GameObject( true, "streak" );
-		_streak.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
-		_streak.NetworkMode = NetworkMode.Never;
-		_streak.Parent = root;
-		_streak.LocalPosition = Vector3.Zero;
-		_streak.LocalRotation = Rotation.Identity;
-		ModelRenderer streakRenderer = _streak.AddComponent<ModelRenderer>();
-		if ( streakRenderer != null )
-		{
-			streakRenderer.Model = Model.Cube;
-			streakRenderer.Tint = tracer ? new Color( 1.35f, 0.95f, 0.5f, 1f ) : new Color( 0.72f, 0.72f, 0.75f, 1f );
-		}
-		Vector3 cubeSize = Model.Cube.Bounds.Size;
-		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = Vector3.One;
-		float width = Math.Clamp( caliberCm / 2.54f * 1.4f, 1.2f, 5f );
-		_streak.LocalScale = new Vector3( 150f, width, width ) / cubeSize;
-		_streak.Enabled = false;
-	}
-
-	/// <summary>Fast mode: streak mesh on, shell mesh and trails off. Slow mode: the reverse.</summary>
-	void ApplyStreakMode( bool fast )
-	{
-		if ( _shell != null && _shell.IsValid() ) _shell.Enabled = !fast;
-		if ( _streak != null && _streak.IsValid() ) _streak.Enabled = fast;
-		if ( _trail != null && _trail.IsValid() ) _trail.Emitting = !fast;
-		if ( _glowTrail != null && _glowTrail.IsValid() ) _glowTrail.Emitting = !fast;
 	}
 
 	/// <summary>
@@ -329,10 +292,6 @@ public sealed class AceProjectileVisual : Component
 		_passBy.Step( previousPos, position, speedInPerSec, _caliberCm, false );
 		GameObject.WorldPosition = _visualPos;
 		if ( _currentDir.LengthSquared > 0.0001f ) GameObject.WorldRotation = Rotation.LookAt( _currentDir );
-		// Fast shells (including the zero-jump spawn frame) show the fixed-length
-		// streak mesh; slower drives show the shell mesh with its trails.
-		float jump = ( position - previousPos ).Length;
-		ApplyStreakMode( jump <= 0.01f || jump > 300f );
 		SyncLight();
 	}
 
@@ -564,7 +523,6 @@ public sealed class AceProjectileVisual : Component
 
 		// Advance the pure flight model to wall-clock time (same model as the host's
 		// impact resolver, so the shell arrives when the impact resolves).
-		Vector3 frameStartPos = _visualPos;
 		int guard = 0;
 		while ( _simTime + _stepSeconds <= (float)elapsed + 0.0002f && guard < 4000 )
 		{
@@ -576,9 +534,6 @@ public sealed class AceProjectileVisual : Component
 		GameObject.WorldPosition = _visualPos;
 		if ( _currentDir.LengthSquared > 0.0001f )
 			GameObject.WorldRotation = Rotation.LookAt( _currentDir );
-		// Same streak rule as DriveExternal (spawn frame counts as fast).
-		float jump = ( _visualPos - frameStartPos ).Length;
-		ApplyStreakMode( jump <= 0.01f || jump > 300f );
 		SyncLight();
 	}
 

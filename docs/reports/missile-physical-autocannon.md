@@ -251,3 +251,19 @@ sparks vanished entirely in play (first fix was a dud). Corrected approach:
 Evidence: `AceBallisticsFxProbe` PASS, `AceHighRpmPhysicalProbe` PASS (80-shell burst,
 streak-mode visuals, impact), `AceImpactFxProbe` PASS on the final code. Logs:
 `ace_ballistics_fx_probe.log`, `ace_highrpm_physical_probe.log`, `ace_impact_fx_probe.log`.
+
+## 8. Playtest follow-up 3: streak rods removed, per-tick interpolated drives (2026-12-20, later)
+
+The section-7 streak meshes read as offset white rods in play. Root cause found from the
+report that post-penetration replay shells looked correct while primary shells lagged:
+replay visuals interpolate by wall-clock every frame, but the driven physical-shell
+visual only moved when sim steps ran (group advances teleported 8 steps at once, and
+between drives the visual sat at the last step boundary). Fixed at the source:
+`AcePhysicalShell.HostTick` now drives the visual every tick at the interpolated
+position (state + fractional accumulator step), and group advances drive through every
+intermediate group point. Streak mode (both visuals) removed: mesh + trails at all
+speeds, trail lifetimes keep the 0.03s floor / 320in scaling from section 7.
+
+Built to `release/ace` at user request without re-running probes (both editor slots
+occupied by the user's session and another agent's); probes to be re-run when a slot
+frees. The previous section-7 probe PASSes do not cover this change.
