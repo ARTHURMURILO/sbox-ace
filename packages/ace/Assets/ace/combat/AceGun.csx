@@ -1398,9 +1398,16 @@ public sealed class AceGun : AceEntity
 			// their death events can credit the shooter. BaseNpc.TakeDamage is not
 			// exposed to scripts; IDamageable.OnDamage is. The attacker is resolved
 			// here because the player branch's local is scoped to that branch.
+			// An explicit AceArmor in the hit hierarchy wins over the damageable
+			// shortcut: stock destructible props (shipping containers) implement
+			// IDamageable, and routing them here skipped armor resolution, spall and
+			// penetration continuation entirely (203mm AP vs 25mm containers showed
+			// "hit damageable, outcome=kill, impacts=0" and never pierced).
 			Player npcAttacker = ResolveOwnerPlayer();
 			GameObject npcAttackerGo = npcAttacker != null && npcAttacker.IsValid() ? npcAttacker.GameObject : null;
-			AceNpcImpactResult npcHit = AceNpcImpact.ApplyKinetic( hitGo, hitPos, origin, normal, speedInPerSec, curProjMass, curLimitVel, curPenArea, npcAttackerGo, GameObject, roundType );
+			AceNpcImpactResult npcHit = null;
+			if ( armor == null )
+				npcHit = AceNpcImpact.ApplyKinetic( hitGo, hitPos, origin, normal, speedInPerSec, curProjMass, curLimitVel, curPenArea, npcAttackerGo, GameObject, roundType );
 			if ( npcHit != null )
 			{
 				AceLog.Info( $"AceGun '{GunId}': hit damageable '{( hitGo != null ? hitGo.Name : "?" )}' {npcHit.Summary} attacker='{( npcAttackerGo != null ? npcAttackerGo.Name : "none" )}' killed={npcHit.Killed}." );

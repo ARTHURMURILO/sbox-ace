@@ -82,3 +82,31 @@ penetrated), muzzleFromAttachment=False logged for the howitzer.
 Logs: docs/reports/logs/ace_howitzer_overpen_probe.log,
 ace_howitzer_muzzle_probe_prefix.log (pre-fix FAILED),
 ace_howitzer_muzzle_probe.log (PASS), ace_howitzer_attach_probe.log.
+
+## Damageable props bypass armor (203mm vs containers, second report)
+
+Follow-up from the user's live session (release editor log, 22:20-22:23): every
+203mm AP shot at the 25mm containers logged
+
+    hit damageable 'prop' rawDamage=12047.8 health=0->0 attacker='Arthur' killed=True
+    physical shell impact ... outcome=kill impacts=0
+
+Root cause: ResolveFlight checks engine damageables (IDamageable) BEFORE armor.
+Stock destructible props (shipping containers) implement IDamageable, so hits on
+container parts named "prop" took the squishy NPC path and never reached the
+armor resolver: no penetration, no spall, no continuation, impacts=0. The user's
+build was current (the new `muzzleFromAttachment=False` wire log line proves the
+muzzle fix was in). His deliberately slow round (231.9 m/s, ~13cm propellant to
+watch it fly) still penetrates 25mm many times over, so velocity was not the issue.
+
+Fix: the damageable branch now only runs when the hit hierarchy has no AceArmor.
+Explicit armor wins; plain damageables (NPCs, unarmored destructibles) keep the
+squishy path, and passive activation still runs after it for plain rigidbody props.
+
+Regression probe `AceDamageableArmorProbe` (real combat NPCs): lane A npc with
+25mm RHA now resolves through armor (damage 272.019, spall 101, penetrated,
+armor destroyed, npc health untouched at 100); lane B plain npc still takes the
+damageable kill. PASS. `AceNpcProbe` re-run PASS (no regression).
+
+Logs: docs/reports/logs/ace_damageable_armor_probe.log,
+docs/reports/logs/ace_npc_probe_postfix.log.
