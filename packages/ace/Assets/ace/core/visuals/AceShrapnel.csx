@@ -354,6 +354,10 @@ public sealed class AceShrapnelFragment : Component
 		{
 			_renderer.Model = Model.Cube;
 			_renderer.Tint = tint;
+			// Hidden until the third update: a just-enabled fragment can render
+			// one frame at unscaled size before its transform settles (same
+			// activation-frame glitch as impact-mark primitives).
+			_renderer.Enabled = false;
 		}
 		Vector3 cubeSize = Model.Cube.Bounds.Size;
 		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = Vector3.One;
@@ -442,6 +446,7 @@ public sealed class AceShrapnelFragment : Component
 		go.WorldPosition = next;
 		if ( _velocity.LengthSquared > 1f ) go.WorldRotation = Rotation.LookAt( _velocity );
 		_steps++;
+		if ( _steps == 3 && _renderer != null && _renderer.IsValid() ) _renderer.Enabled = true;
 
 		if ( _magnesium ) CoolDown( go );
 

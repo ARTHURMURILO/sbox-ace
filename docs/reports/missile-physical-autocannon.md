@@ -301,3 +301,14 @@ bullet holes); `AceImpactMark` re-enables them on its first update, by which tim
 transforms have settled. Marks therefore appear one frame after impact instead of
 flashing unscaled primitives for one frame. Built to release at user
 request for visual verification in play (no probe re-run for this change).
+
+## 11. Playtest follow-up 6: reveal after three updates, not the first (2026-12-20, later)
+
+Section 10's first-update reveal did not fix the one-frame star blob in play: a mark's
+first `OnUpdate` can run in the spawn frame itself, re-enabling primitives on the very
+activation frame the delay was meant to skip. `AceImpactMark` now counts updates and
+reveals child renderers on the third update (marks appear ~2 frames after impact).
+Spark/shrapnel fragments get the same guard (cube hidden until their third update):
+they share the activation-frame transform risk and are the other warm-tinted primitive
+spawned at impacts. Built to release for visual verification in play (no probe re-run,
+per user request); full editor reopen recommended over play restart for script changes.

@@ -1786,7 +1786,7 @@ public sealed class AceImpactMark : Component
 	public bool HasDecal { get; set; }
 	/// <summary>Age in seconds.</summary>
 	public float AgeSeconds { get; private set; }
-	bool _revealed;
+	int _updateCount;
 
 	protected override void OnUpdate()
 	{
@@ -1797,14 +1797,20 @@ public sealed class AceImpactMark : Component
 			DestroySelf();
 			return;
 		}
-		// Reveal procedural primitives only from the second frame: children
+		// Reveal procedural primitives only after a few frames: children
 		// enabled together with this root render their first frame with
 		// unsettled transforms (unscaled dev discs/slivers/clods as a star
-		// blob at the impact point). They were disabled at spawn; their
-		// transforms have settled by this first update.
-		if ( !_revealed )
+		// blob at the impact point). They were disabled at spawn. The reveal
+		// must not happen on the first update - that can still be the spawn
+		// frame itself - so count updates and reveal on the third.
+		if ( _updateCount < 3 )
 		{
-			_revealed = true;
+			_updateCount++;
+			if ( _updateCount < 3 ) { AgeSeconds += Time.Delta; return; }
+		}
+		if ( _updateCount == 3 )
+		{
+			_updateCount = 4;
 			foreach ( ModelRenderer childRenderer in GameObject.GetComponentsInChildren<ModelRenderer>( true ) )
 			{
 				if ( childRenderer != null && childRenderer.IsValid() ) childRenderer.Enabled = true;
