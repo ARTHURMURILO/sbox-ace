@@ -2,20 +2,21 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Play-mode probe for missing impact marks on shipping containers: applies
-/// 25mm Alum armor to a warehouse container (matching the user report), fires
-/// a 203mm AP through it, then inspects where impact marks actually are
-/// (position, scale, parent chain) near the entry point, plus a direct
-/// SpawnImpactResult call at the same spot. Lane z=12000, host only.
+/// Play-mode probe for impact marks on a shipping container: applies 25mm Alum
+/// armor to a warehouse container placed ahead of the local eye, fires a 203mm
+/// AP through its near face, then inspects the entry mark prims (names/bounds)
+/// and takes a screenshot (marks persist ~90s). Regression coverage for:
+/// procedural kinetic base discs missing (hole vanished) and the engine-decal
+/// "fried egg" on corrugated props. Enemy of cooked eggs everywhere.
 /// </summary>
 public sealed class AceContainerMarkProbe : Component
 {
 	const string Marker = "AceContainerMarkProbe";
-	const float LaneZ = 12000f;
 
 	AceGun _gun;
 	GameObject _contGo;
 	AceArmor _armor;
+	Player _player;
 	Vector3 _hitPos;
 	Vector3 _hitNormal = Vector3.Backward;
 	readonly List<GameObject> _created = new List<GameObject>();
@@ -53,15 +54,30 @@ public sealed class AceContainerMarkProbe : Component
 
 	void Setup()
 	{
-		_contGo = Scene.CreateObject( true );
-		if ( _contGo == null ) { Check( false, "could not create container" ); Finish(); return; }
-		_contGo.Name = "MarkProbeContainer";
-		_contGo.WorldPosition = new Vector3( 1500f, 0f, LaneZ );
-		_created.Add( _contGo );
+		_player = Player.FindLocalPlayer();
+		if ( _player == null || !_player.IsValid() )
+		{
+			if ( _since > 4f ) { Check( false, "no local player" ); Finish(); }
+			return;
+		}
+		Vector3 eye = _player.EyeTransform.Position;
+		Vector3 fwd = _player.EyeTransform.Forward;
+		if ( fwd.LengthSquared < 0.0001f ) fwd = Vector3.Forward;
+		fwd = fwd.Normal;
+
 		Model model = null;
 		try { model = Model.Load( "models/sbox/warehouse/shipping_container/shipping_container_01.vmdl" ); } catch { model = null; }
 		bool ok = model != null && model.IsValid() && !model.IsError;
 		Vector3 size = new Vector3( 281f, 98f, 112f );
+		Vector3 boundsCenter = new Vector3( 0f, 0f, 56f );
+
+		_contGo = Scene.CreateObject( true );
+		if ( _contGo == null ) { Check( false, "could not create container" ); Finish(); return; }
+		_contGo.Name = "MarkProbeContainer";
+		Vector3 contPos = eye + fwd * 500f;
+		contPos.z = eye.z - boundsCenter.z + 8f;
+		_contGo.WorldPosition = contPos;
+		_created.Add( _contGo );
 		if ( ok )
 		{
 			var renderer = _contGo.AddComponent<ModelRenderer>();
@@ -69,10 +85,18 @@ public sealed class AceContainerMarkProbe : Component
 			var collider = _contGo.AddComponent<ModelCollider>();
 			if ( collider != null ) collider.Model = model;
 			size = model.Bounds.Size;
-			AceLog.Info( $"{Marker}: container model ok size={size} boundsCenter={model.Bounds.Center}" );
+			boundsCenter = model.Bounds.Center;
+			AceLog.Info( $"{Marker}: container model ok size={size} boundsCenter={boundsCenter} at {contPos}" );
 		}
 		else
 		{
+			Vector3 cube = Model.Cube.Bounds.Size;
+			if ( cube.x <= 0f ) cube = Vector3.One;
+			var renderer = _contGo.AddComponent<ModelRenderer>();
+			if ( renderer != null ) renderer.Model = Model.Cube;
+			_contGo.WorldScale = new Vector3( size.x / cube.x, size.y / cube.y, size.z / cube.z );
+			var collider = _contGo.AddComponent<BoxCollider>();
+			if ( collider != null ) collider.Scale = cube;
 			AceLog.Info( $"{Marker}: warehouse container model missing, using fallback box" );
 		}
 		var body = _contGo.AddComponent<Rigidbody>();
@@ -85,12 +109,13 @@ public sealed class AceContainerMarkProbe : Component
 		_armor = _contGo.AddComponent<AceArmor>();
 		string err = "";
 		bool applied = AceArmorActions.ApplyArmorWithThickness( _armor, "Alum", 0f, 25f, Connection.Local, out err );
-		AceLog.Info( $"{Marker}: alum25 applied={applied} err='{err}' armour={( _armor != null ? _armor.ArmourMm : 0f ):0.#}mm health={( _armor != null ? _armor.Health : 0f ):0.#} contScale={_contGo.WorldScale} children={_contGo.Children.Count}" );
+		AceLog.Info( $"{Marker}: alum25 applied={applied} err='{err}' armour={( _armor != null ? _armor.ArmourMm : 0f ):0.#}mm health={( _armor != null ? _armor.Health : 0f ):0.#}" );
 
+		Vector3 gunPos = eye + fwd * 150f;
 		GameObject gunGo = Scene.CreateObject( true );
 		if ( gunGo == null ) { Check( false, "could not create gun" ); Finish(); return; }
 		gunGo.Name = "MarkProbeGun";
-		gunGo.WorldPosition = new Vector3( 0f, 0f, LaneZ );
+		gunGo.WorldPosition = gunPos;
 		_created.Add( gunGo );
 		_gun = gunGo.AddComponent<AceGun>();
 		if ( _gun == null ) { Check( false, "could not add AceGun" ); Finish(); return; }
@@ -120,14 +145,13 @@ public sealed class AceContainerMarkProbe : Component
 
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		if ( combat != null ) combat.SetScriptedRolls( new double[] { 0.0, 0.0, 0.0, 0.0, 0.99, 0.99 } );
-		Vector3 origin = new Vector3( 0f, 0f, LaneZ );
-		Vector3 target = new Vector3( 1500f, 0f, LaneZ + size.z * 0.3f );
-		Vector3 dir = ( target - origin ).Normal;
+		Vector3 target = contPos + boundsCenter;
+		Vector3 dir = ( target - gunPos ).Normal;
 		AceGunFireResult result = null;
 		string error = "";
-		bool fired = _gun.TryFireFrom( origin, dir, out result, out error );
+		bool fired = _gun.TryFireFrom( gunPos, dir, out result, out error );
 		Check( fired, "container shot should fire: " + error );
-		AceLog.Info( $"{Marker}: fired={fired} err='{error}' outcome={( result != null ? result.Outcome : "null" )} modelOk={ok} size={size}" );
+		AceLog.Info( $"{Marker}: fired={fired} err='{error}' outcome={( result != null ? result.Outcome : "null" )} modelOk={ok} eye={eye} fwd={fwd}" );
 		_phase = 1;
 		_since = 0f;
 	}
@@ -149,7 +173,6 @@ public sealed class AceContainerMarkProbe : Component
 			AceLog.Info( $"{Marker}: fx0 kind={ev.Kind} surface='{ev.SurfaceKind}' flags={ev.Flags} hitObj='{( ev.HitObject != null && ev.HitObject.IsValid() ? ev.HitObject.Name : "none" )}' round='{ev.RoundType}'" );
 		}
 
-		// Where are the marks now?
 		int near = 0;
 		int total = 0;
 		int nearPrims = 0;
@@ -163,22 +186,25 @@ public sealed class AceContainerMarkProbe : Component
 			if ( dist < 60f )
 			{
 				near++;
-				int primCount = go.GetComponentsInChildren<ModelRenderer>( true ).Length;
-				if ( primCount > nearPrims ) nearPrims = primCount;
 				ModelRenderer[] renderers = go.GetComponentsInChildren<ModelRenderer>( true );
-				string parentName = go.Parent != null && go.Parent.IsValid() ? go.Parent.Name : "none";
-				string parentScale = go.Parent != null && go.Parent.IsValid() ? go.Parent.WorldScale.ToString() : "none";
-				AceLog.Info( $"{Marker}: mark near entry dist={dist:0.#}in pos={go.WorldPosition} scale={go.WorldScale} enabled={go.Enabled} prims={renderers.Length} parent='{parentName}' parentScale={parentScale} rootScale={go.Root.WorldScale}" );
-				try
+				if ( renderers.Length > nearPrims ) nearPrims = renderers.Length;
+				AceLog.Info( $"{Marker}: mark near entry dist={dist:0.#}in pos={go.WorldPosition} scale={go.WorldScale} enabled={go.Enabled} prims={renderers.Length}" );
+				for ( int pi = 0; pi < renderers.Length; pi++ )
 				{
-					for ( int pi = 0; pi < renderers.Length && pi < 3; pi++ )
+					try
 					{
 						ModelRenderer prim = renderers[pi];
 						if ( prim == null || !prim.IsValid() ) continue;
-						GameObject first = prim.GameObject;
-						if ( first == null || !first.IsValid() ) continue;
-						AceLog.Info( $"{Marker}: prim[{pi}] '{first.Name}' worldPos={first.WorldPosition} worldScale={first.WorldScale} enabled={first.Enabled} bounds={prim.WorldBounds.Size}" );
+						GameObject pgo = prim.GameObject;
+						if ( pgo == null || !pgo.IsValid() ) continue;
+						AceLog.Info( $"{Marker}: prim[{pi}] '{pgo.Name}' worldPos={pgo.WorldPosition} worldScale={pgo.WorldScale} enabled={pgo.Enabled} bounds={prim.WorldBounds.Size}" );
 					}
+					catch { }
+				}
+				try
+				{
+					Decal[] decals = go.GetComponentsInChildren<Decal>( true );
+					AceLog.Info( $"{Marker}: mark decals={decals.Length}" );
 				}
 				catch { }
 			}
@@ -188,11 +214,11 @@ public sealed class AceContainerMarkProbe : Component
 		Check( near >= 1, "an impact mark must exist near the entry point (near=" + near + ")" );
 		Check( nearPrims >= 3, "entry mark must carry base discs (prims=" + nearPrims + ")" );
 
-		// Direct API cross-check offset along the face (same-spot calls coalesce).
 		Vector3 directPos = _hitPos + Vector3.Up * 40f;
 		AceImpactFxResult direct = AceImpactFx.SpawnImpactResult( Scene, directPos, _hitNormal, _contGo, "metal", 20.3f, 18000f, AceImpactFx.FlagPenetrating, "AP", Vector3.Forward );
-		AceLog.Info( $"{Marker}: direct SpawnImpactResult spawned={direct.Spawned} err='{direct.Error}' source='{direct.DecalSource}' usedDecal={direct.UsedRealDecal} visualDia={direct.VisualDiameterInches:0.#}in prims={direct.Primitives} markPos={( direct.Mark != null && direct.Mark.IsValid() ? direct.Mark.WorldPosition.ToString() : "none" )}" );
+		AceLog.Info( $"{Marker}: direct SpawnImpactResult spawned={direct.Spawned} err='{direct.Error}' source='{direct.DecalSource}' usedDecal={direct.UsedRealDecal} visualDia={direct.VisualDiameterInches:0.#}in prims={direct.Primitives}" );
 		Check( direct.Primitives >= 3, "direct penetrating kinetic mark must build base discs (prims=" + direct.Primitives + ")" );
+		Check( !direct.UsedRealDecal, "kinetic metal must be procedural (no engine decal egg)" );
 	}
 
 	void Check( bool condition, string failure )
@@ -207,11 +233,9 @@ public sealed class AceContainerMarkProbe : Component
 		if ( _phase == 96 ) return;
 		_phase = 96;
 		if ( _failures.Count == 0 )
-			AceLog.Info( $"{Marker}: PASS (container entry mark present)" );
+			AceLog.Info( $"{Marker}: PASS (container entry mark present, procedural hole discs)" );
 		else
 			AceLog.Error( $"{Marker}: FAILED ({_failures.Count} check(s))" );
-		for ( int i = 0; i < _created.Count; i++ )
-			if ( _created[i] != null && _created[i].IsValid() ) _created[i].Destroy();
-		_created.Clear();
+		// Leave container + marks in place for the screenshot; play stop cleans up.
 	}
 }

@@ -198,3 +198,17 @@ discs) too. AceContainerMarkProbe PASS: warehouse container Alum 25mm entry
 mark carries 4 primitives at the hit point. (A final AceImpactFxProbe re-run
 was aborted by the user as unnecessary; the container probe covers the changed
 path directly.)
+
+## "Fried egg" marks on containers replaced
+
+User report: container hits showed a white/grey "fried egg" disc (single shot
+too), while flat props showed a clean small hole. The egg is the stock engine
+metal decal (white splat texture with a small dark center) scaled up: invisible
+splat on grey tile, glaring on teal corrugated containers. Kinetic-on-metal
+marks are now always procedural (no engine decal at any flags value): dark
+base/edge discs plus a caliber-sized torn hole disc, hot rim, cracks on kill.
+Mark discs/clods/slivers and the hot rim also switched from WorldScale to
+LocalScale (mark root world scale is forced to 1), so scaled container parts
+cannot mis-size them. AceContainerMarkProbe PASS (prims=4 at entry,
+decals=0, direct procedural check prims=4); AceImpactFxProbe expectations
+updated for procedural kinetic metal.

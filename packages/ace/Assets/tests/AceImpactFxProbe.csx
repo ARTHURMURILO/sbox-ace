@@ -268,10 +268,11 @@ public sealed class AceImpactFxProbe : Component
 			Check( Math.Abs( result.DiameterInches - expected ) < 0.01f, $"footprint {result.DiameterInches} != expected {expected} for {caliber}cm" );
 			Check( index == 0 || result.DiameterInches > previous + 0.01f, $"footprint did not grow at {caliber}cm ({previous} -> {result.DiameterInches})" );
 			Check( result.DiameterInches <= 24.1f, $"kinetic footprint too wide for {caliber}cm: {result.DiameterInches:0.##}in (full-caliber hole ~caliber + tearing halo)" );
-			Check( result.UsedRealDecal, $"kinetic metal should use the real metal decal (got source '{result.DecalSource}')" );
-			Check( result.DecalScale > 0f && result.DecalPrefab.Contains( "metal" ), $"metal decal scale/prefab wrong: scale={result.DecalScale} prefab='{result.DecalPrefab}'" );
-			float decalDia = result.DecalScale * AceImpactFx.DecalNaturalSizeInches( "metal" );
-			Check( Math.Abs( decalDia - result.VisualDiameterInches ) < 0.06f, $"decal scale {result.DecalScale} x 4in = {decalDia:0.##}in vs visual {result.VisualDiameterInches:0.##}in" );
+			// Kinetic on metal is fully procedural now (engine metal decal read as
+			// a white "fried egg" splat at large calibers on colored props).
+			Check( !result.UsedRealDecal && result.DecalSource == "procedural", $"kinetic metal should be procedural (got source '{result.DecalSource}' usedDecal={result.UsedRealDecal})" );
+			Check( Math.Abs( result.VisualDiameterInches - result.DiameterInches ) < 0.06f, $"procedural visual {result.VisualDiameterInches:0.##}in != footprint {result.DiameterInches:0.##}in" );
+			Check( result.Primitives >= 3, $"kinetic metal procedural mark should carry base discs (prims={result.Primitives})" );
 			Check( result.Sparks > 0, $"no sparks for {caliber}cm" );
 			Check( result.Mark != null && result.Mark.IsValid(), "mark object invalid" );
 			if ( result.Mark != null && result.Mark.IsValid() )
@@ -281,7 +282,7 @@ public sealed class AceImpactFxProbe : Component
 				Check( result.Mark.NetworkMode == NetworkMode.Never, "mark must be NetworkMode.Never" );
 				Check( result.Mark.Parent == _wall, "non-world mark should be parented to the hit object" );
 			}
-			ProbePass( $"kinetic {caliber}cm -> footprint {result.DiameterInches:0.##}in, metal decal scale {result.DecalScale:0.##}, primitives={result.Primitives}, sparks={result.Sparks}" );
+			ProbePass( $"kinetic {caliber}cm -> footprint {result.DiameterInches:0.##}in, procedural metal, primitives={result.Primitives}, sparks={result.Sparks}" );
 			previous = result.DiameterInches;
 		}
 
@@ -351,7 +352,7 @@ public sealed class AceImpactFxProbe : Component
 			AceImpactFxResult nearProp = AceImpactFx.SpawnImpactResult( Scene, nearPos, -_camFwd, _movingProp, "metal", 10f, 1200f, 0 );
 			Check( nearProp.Spawned && !nearProp.Suppressed, $"prop 30in from local eye must still get a mark (spawned={nearProp.Spawned} suppressed={nearProp.Suppressed} reason='{nearProp.SuppressedReason}')" );
 			Check( nearProp.Sparks > 0, $"nearby prop mark should still spawn sparks (sparks={nearProp.Sparks})" );
-			Check( nearProp.UsedRealDecal, $"nearby prop mark should still use a real decal (source='{nearProp.DecalSource}')" );
+			Check( !nearProp.UsedRealDecal && nearProp.DecalSource == "procedural", $"nearby prop kinetic mark should be procedural (source='{nearProp.DecalSource}')" );
 			ProbePass( $"near-local guard: 8in suppressed, 30in prop marked with {nearProp.Sparks} sparks" );
 			if ( nearProp.Mark != null && nearProp.Mark.IsValid() ) nearProp.Mark.Destroy();
 		}

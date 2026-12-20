@@ -808,13 +808,12 @@ public static class AceImpactFx
 	{
 		if ( surfaceKind == SurfaceMetal || surfaceKind == SurfaceProp )
 		{
-			if ( archetype == ArchetypeHE || archetype == ArchetypeHesh || archetype == ArchetypeRicochet ) return false;
-			// Penetrating/killing full-caliber kinetic hits go procedural: the
-			// engine metal decal's clean hole is a small fixed fraction of its
-			// footprint, so a 203mm AP entry read as ~2in. The procedural base
-			// draws a caliber-sized torn hole instead. Non-penetrating kinetic
-			// hits keep the decal (dents/scuffs), as do darts (tight puncture).
-			if ( archetype == ArchetypeKinetic && ( flags & ( FlagPenetrating | FlagKill ) ) != 0 ) return false;
+			// Kinetic on metal is always procedural: the engine metal decal is a
+			// white splat with a small fixed-fraction hole, which read as a
+			// "fried egg" on colored/corrugated props at large calibers and as a
+			// ~2in hole for 203mm. The procedural base draws a caliber-sized
+			// dark torn hole instead. (Darts keep the decal: tight puncture.)
+			if ( archetype == ArchetypeHE || archetype == ArchetypeHesh || archetype == ArchetypeRicochet || archetype == ArchetypeKinetic ) return false;
 		}
 		return true;
 	}
@@ -1288,7 +1287,7 @@ public static class AceImpactFx
 			Vector3 rimSphere = Model.Sphere.Bounds.Size;
 			if ( rimSphere.x <= 0.0001f || rimSphere.y <= 0.0001f || rimSphere.z <= 0.0001f ) rimSphere = Vector3.One;
 			float rimDiameter = Math.Max( d * 0.955f, 0.1f );
-			rim.WorldScale = new Vector3( Math.Clamp( rimDiameter * 0.05f, 0.05f, 0.4f ), rimDiameter, rimDiameter ) / rimSphere;
+			rim.LocalScale = new Vector3( Math.Clamp( rimDiameter * 0.05f, 0.05f, 0.4f ), rimDiameter, rimDiameter ) / rimSphere;
 			AceImpactHotRim hot = rim.AddComponent<AceImpactHotRim>();
 			if ( hot != null )
 			{
@@ -1588,7 +1587,10 @@ public static class AceImpactFx
 		if ( sphereSize.x <= 0.0001f || sphereSize.y <= 0.0001f || sphereSize.z <= 0.0001f ) sphereSize = Vector3.One;
 		float thickness = Math.Clamp( Math.Max( sizeY, sizeZ ) * 0.04f, 0.05f, 0.35f );
 		// Thin axis is local X (the surface normal), so the round face stays visible.
-		disc.WorldScale = new Vector3( thickness, sizeY, sizeZ ) / sphereSize;
+		// LocalScale, not WorldScale: the mark root's world scale is forced to 1,
+		// so local == intended world size regardless of the hit prop's part scale
+		// (WorldScale setters mis-sized discs on scaled container parts).
+		disc.LocalScale = new Vector3( thickness, sizeY, sizeZ ) / sphereSize;
 		return disc;
 	}
 
@@ -1611,7 +1613,7 @@ public static class AceImpactFx
 		}
 		Vector3 bounds = model.Bounds.Size;
 		if ( bounds.x <= 0.0001f || bounds.y <= 0.0001f || bounds.z <= 0.0001f ) bounds = Vector3.One;
-		clod.WorldScale = new Vector3( size * 0.55f, size * ( 0.8f + 0.5f * h ), size * ( 0.7f + 0.4f * h ) ) / bounds;
+		clod.LocalScale = new Vector3( size * 0.55f, size * ( 0.8f + 0.5f * h ), size * ( 0.7f + 0.4f * h ) ) / bounds;
 	}
 
 	/// <summary>One thin sliver along a chosen direction in the surface plane.</summary>
@@ -1637,7 +1639,7 @@ public static class AceImpactFx
 		}
 		Vector3 cubeSize = Model.Cube.Bounds.Size;
 		if ( cubeSize.x <= 0.0001f || cubeSize.y <= 0.0001f || cubeSize.z <= 0.0001f ) cubeSize = Vector3.One;
-		sliver.WorldScale = new Vector3( Math.Max( length, 0.05f ), Math.Max( width, 0.04f ), Math.Max( thickness, 0.025f ) ) / cubeSize;
+		sliver.LocalScale = new Vector3( Math.Max( length, 0.05f ), Math.Max( width, 0.04f ), Math.Max( thickness, 0.025f ) ) / cubeSize;
 	}
 }
 
@@ -1708,6 +1710,6 @@ public sealed class AceImpactHotRim : Component
 		Vector3 sphereSize = Model.Sphere.Bounds.Size;
 		if ( sphereSize.x <= 0.0001f || sphereSize.y <= 0.0001f || sphereSize.z <= 0.0001f ) sphereSize = Vector3.One;
 		float diameter = Math.Max( DiameterInches * ( 0.55f + 0.45f * fraction ), 0.1f );
-		go.WorldScale = new Vector3( Math.Clamp( diameter * 0.05f, 0.05f, 0.4f ), diameter, diameter ) / sphereSize;
+		go.LocalScale = new Vector3( Math.Clamp( diameter * 0.05f, 0.05f, 0.4f ), diameter, diameter ) / sphereSize;
 	}
 }
