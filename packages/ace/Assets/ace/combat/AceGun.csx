@@ -1113,6 +1113,12 @@ public sealed class AceGun : AceEntity
 			AcePhysicalShell shell = null;
 			if ( shellGo != null )
 			{
+				// Position at the muzzle BEFORE the component/visual exists: the
+				// driven visual's TrailRenderers are born at this GameObject's pose,
+				// and an unpositioned shell (world origin) painted a ribbon from
+				// (0,0,0) to the muzzle across the scene on the first drive.
+				shellGo.WorldPosition = origin;
+				shellGo.WorldRotation = Rotation.LookAt( dir );
 				shell = shellGo.AddComponent<AcePhysicalShell>();
 				if ( shell != null )
 				{

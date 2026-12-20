@@ -267,3 +267,22 @@ speeds, trail lifetimes keep the 0.03s floor / 320in scaling from section 7.
 Built to `release/ace` at user request without re-running probes (both editor slots
 occupied by the user's session and another agent's); probes to be re-run when a slot
 frees. The previous section-7 probe PASSes do not cover this change.
+
+## 9. Playtest follow-up 4: driven visual trails born at world origin (2026-12-20, later)
+
+The far-away sideways line across the ground was a TrailRenderer ribbon from world
+origin to the muzzle. Root cause: `AceGun` created the physical shell GameObject with
+`new GameObject(true, ...)` and never positioned it, so it sat at (0,0,0). The driven
+visual root is parented to the shell object with local position zero, so its
+TrailRenderers were born at (0,0,0); the first drive teleported the visual to the
+muzzle, painting a segment from the origin across the scene (also the bend in the
+first screenshot of section 6, and the "offset" primary shells vs correct-looking
+replay shells, whose roots are positioned before their trails are built).
+
+Fix: `AceGun` positions the shell object at the muzzle (position + LookAt(dir))
+before adding the component. Verified by exec probe: immediately after a physical
+shot the driven visual root and shell object both report the muzzle position
+`(100,2400,3000)` in the repro lane (previously `(0,0,0)`), with the shell state
+position matching. Client replicas inherit the positioned transform via
+NetworkSpawn. Analytic visuals were unaffected (they position their root before
+building trails), which is why this only showed on physical shells.
