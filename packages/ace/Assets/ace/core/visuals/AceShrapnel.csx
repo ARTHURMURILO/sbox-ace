@@ -203,7 +203,9 @@ public static class AceShrapnel
 		GameObject go = null;
 		try
 		{
-			go = scene.CreateObject( true );
+			// Spawn disabled, pose and build, then enable: enabled-at-origin
+			// fragments rendered at the world origin for one frame at high RPM.
+			go = scene.CreateObject( false );
 			if ( go == null ) return null;
 			go.Name = "ACE Shrapnel";
 			go.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
@@ -225,6 +227,7 @@ public static class AceShrapnel
 				return null;
 			}
 			fragment.Setup( sizeInches, lifetime, tint, trailSeconds, gravity, dragPerSec, velocityInPerSec, magnesium );
+			go.Enabled = true;
 			return fragment;
 		}
 		catch ( Exception ex )
@@ -246,7 +249,7 @@ public static class AceShrapnel
 		GameObject go = null;
 		try
 		{
-			go = scene.CreateObject( true );
+			go = scene.CreateObject( false );
 			if ( go == null ) return;
 			go.Name = "ACE Shrapnel Flash";
 			go.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
@@ -260,6 +263,7 @@ public static class AceShrapnel
 			}
 			Registry.LiveFlashes++;
 			flash.Setup( Math.Clamp( 140f + caliberCm * 10f, 150f, 420f ) );
+			go.Enabled = true;
 		}
 		catch ( Exception ex )
 		{

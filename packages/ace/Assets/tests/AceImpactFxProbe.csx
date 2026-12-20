@@ -267,7 +267,7 @@ public sealed class AceImpactFxProbe : Component
 			Check( result.Archetype == "kinetic", $"default archetype should be kinetic (got '{result.Archetype}')" );
 			Check( Math.Abs( result.DiameterInches - expected ) < 0.01f, $"footprint {result.DiameterInches} != expected {expected} for {caliber}cm" );
 			Check( index == 0 || result.DiameterInches > previous + 0.01f, $"footprint did not grow at {caliber}cm ({previous} -> {result.DiameterInches})" );
-			Check( result.DiameterInches <= 9.1f, $"kinetic footprint too wide for {caliber}cm: {result.DiameterInches:0.##}in (old ring was caliber x 1.0in)" );
+			Check( result.DiameterInches <= 24.1f, $"kinetic footprint too wide for {caliber}cm: {result.DiameterInches:0.##}in (full-caliber hole ~caliber + tearing halo)" );
 			Check( result.UsedRealDecal, $"kinetic metal should use the real metal decal (got source '{result.DecalSource}')" );
 			Check( result.DecalScale > 0f && result.DecalPrefab.Contains( "metal" ), $"metal decal scale/prefab wrong: scale={result.DecalScale} prefab='{result.DecalPrefab}'" );
 			float decalDia = result.DecalScale * AceImpactFx.DecalNaturalSizeInches( "metal" );

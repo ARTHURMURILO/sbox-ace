@@ -367,7 +367,7 @@ public static class AceImpactFx
 			case ArchetypeHeat: return Math.Clamp( 4f + c * 1.2f, 6f, 18f );     // 7.62mm 6in, 100mm 16in, 155mm 18in
 			case ArchetypeDart: return Math.Clamp( 0.7f + c * 0.24f, 1.2f, 4.8f ); // 7.62mm 1.2in, 100mm 3.1in, 155mm 4.4in
 			case ArchetypeRicochet: return Math.Clamp( 6f + c * 1.3f, 8f, 30f ); // scrape length: 100mm 19in, 155mm 26in
-			default: return Math.Clamp( 1.2f + c * 0.30f, 1.8f, 9f );            // 7.62mm 1.8in, 100mm 4.2in, 155mm 5.85in, 406mm 9in
+			default: return Math.Clamp( 1.2f + c * 0.55f, 1.8f, 24f );           // full-caliber kinetic: hole ~caliber + tearing halo (7.62mm 1.8in, 100mm 6.7in, 203mm 12.4in, 406mm 23.5in)
 		}
 	}
 
@@ -660,7 +660,9 @@ public static class AceImpactFx
 		GameObject root = null;
 		try
 		{
-			root = scene.CreateObject( true );
+			// Spawn disabled and enable only after every child is posed/scaled:
+			// enabled-at-origin parts rendered for one frame at high RPM (flicker).
+			root = scene.CreateObject( false );
 			if ( root == null )
 			{
 				result.Error = "could not create mark object";
@@ -726,7 +728,7 @@ public static class AceImpactFx
 			}
 			else
 			{
-				bool wantsDecal = WantsDecal( result.Archetype, result.SurfaceKind );
+				bool wantsDecal = WantsDecal( result.Archetype, result.SurfaceKind, flags );
 				float decalTarget = result.Archetype == ArchetypeRicochet ? Math.Clamp( fp * 0.35f, 2f, 8f ) : fp;
 				float decalActual = 0f;
 				bool decalOk = false;
@@ -736,7 +738,7 @@ public static class AceImpactFx
 					if ( !decalOk )
 					{
 						result.DecalSource = "procedural-fallback";
-						AddFallbackBase( root, result.Archetype, result.SurfaceKind, fp, seed );
+						AddFallbackBase( root, result.Archetype, result.SurfaceKind, fp, seed, caliber );
 					}
 				}
 				else
@@ -753,6 +755,7 @@ public static class AceImpactFx
 			lifetime.SequenceId = Registry.NextId();
 			result.Mark = root;
 			result.Spawned = true;
+			root.Enabled = true;
 			Registry.EnforceCap( scene );
 		}
 		catch ( Exception ex )
@@ -795,11 +798,17 @@ public static class AceImpactFx
 	/// Metal HE, HESH and ricochet stay procedural: the stock metal decals carry a
 	/// clean penetration hole, which is exactly what HE/HESH/ricochet must not show.
 	/// </summary>
-	static bool WantsDecal( string archetype, string surfaceKind )
+	static bool WantsDecal( string archetype, string surfaceKind, int flags = 0 )
 	{
 		if ( surfaceKind == SurfaceMetal || surfaceKind == SurfaceProp )
 		{
 			if ( archetype == ArchetypeHE || archetype == ArchetypeHesh || archetype == ArchetypeRicochet ) return false;
+			// Penetrating/killing full-caliber kinetic hits go procedural: the
+			// engine metal decal's clean hole is a small fixed fraction of its
+			// footprint, so a 203mm AP entry read as ~2in. The procedural base
+			// draws a caliber-sized torn hole instead. Non-penetrating kinetic
+			// hits keep the decal (dents/scuffs), as do darts (tight puncture).
+			if ( archetype == ArchetypeKinetic && ( flags & ( FlagPenetrating | FlagKill ) ) != 0 ) return false;
 		}
 		return true;
 	}
@@ -890,16 +899,10 @@ public static class AceImpactFx
 			}
 			fx.Enabled = true;
 
-			// Read the real projected face size: random definition picks (flesh
-			// 2/3/6in) mean nominal scale*natural can be wrong.
+			// Nominal projected size. (A WorldBounds read was tried for variant
+			// definition picks, but bounds are stale while the mark root is still
+			// disabled pre-enable, so the nominal scale*natural is authoritative.)
 			actualInches = scale * natural;
-			try
-			{
-				Vector3 bounds = decal.WorldBounds.Size;
-				float face = Math.Max( bounds.y, bounds.z );
-				if ( face > 0.1f ) actualInches = face;
-			}
-			catch { }
 
 			result.UsedRealDecal = true;
 			result.DecalPrefab = prefab;
@@ -916,7 +919,7 @@ public static class AceImpactFx
 	}
 
 	/// <summary>Simple surface-tinted base patch when the real decal prefab could not be cloned.</summary>
-	static void AddFallbackBase( GameObject root, string archetype, string surfaceKind, float fp, int seed )
+	static void AddFallbackBase( GameObject root, string archetype, string surfaceKind, float fp, int seed, float caliberCm )
 	{
 		// HE is a blast site, not a hole: the concentric base/edge discs read as ugly
 		// rings (user review). Its overlay draws a crack web instead.
@@ -948,7 +951,16 @@ public static class AceImpactFx
 		CreateDisc( root, "base", 0.04f, wx, wz, ( h1 - 0.5f ) * fp * 0.1f, ( h2 - 0.5f ) * fp * 0.1f, baseTint );
 		CreateDisc( root, "base edge", 0.05f, wx * 0.62f, wz * 0.58f, ( h2 - 0.5f ) * fp * 0.16f, ( h1 - 0.5f ) * fp * 0.16f, edgeTint );
 		if ( !blast )
-			CreateDisc( root, "hole", 0.08f, Math.Max( fp * 0.32f, 0.3f ) * ( 0.85f + 0.3f * h2 ), Math.Max( fp * 0.32f, 0.3f ) * ( 0.8f + 0.35f * h1 ), 0f, 0f, holeTint );
+		{
+			// Hole diameter tracks the projectile: full-caliber kinetic tears a
+			// hole about shell diameter (cal cm * 0.394 in/cm, torn +15%); darts
+			// stay a tight puncture. Was a flat 32% of footprint, which made a
+			// 203mm entry hole read as ~2in.
+			float holeInches = archetype == ArchetypeDart
+				? Math.Max( fp * 0.32f, 0.3f )
+				: Math.Clamp( caliberCm * 0.45f, 0.35f, Math.Max( fp * 0.8f, 0.35f ) );
+			CreateDisc( root, "hole", 0.08f, Math.Max( holeInches, 0.3f ) * ( 0.85f + 0.3f * h2 ), Math.Max( holeInches, 0.3f ) * ( 0.8f + 0.35f * h1 ), 0f, 0f, holeTint );
+		}
 	}
 
 	// ------------------------------------------------------------------ overlays
@@ -1157,7 +1169,6 @@ public static class AceImpactFx
 				if ( hardHit )
 				{
 					AddHotRim( root, fp, 0.52f, RimHot(), 0.14f );
-					AddLipSlivers( root, seed + 7, fp );
 				}
 				if ( ( flags & FlagKill ) != 0 ) AddCracks( root, seed + 5, fp, 3, new Color( 0.04f, 0.04f, 0.045f, 1f ), 0.10f, 0.10f, 0.20f, 0.008f );
 				if ( !hardHit ) AddPaintChips( root, seed + 23, fp, 3, 0.12f, 0.28f );
@@ -1266,6 +1277,12 @@ public static class AceImpactFx
 		GameObject rim = CreateDisc( root, "hot rim", 0.11f, d * ( 0.94f + 0.1f * h1 ), d * ( 0.9f + 0.12f * h2 ), 0f, 0f, color );
 		if ( rim != null )
 		{
+			// Match the hot-rim component's first-update scale so the rim does not
+			// pop between its creation size and its first OnUpdate size.
+			Vector3 rimSphere = Model.Sphere.Bounds.Size;
+			if ( rimSphere.x <= 0.0001f || rimSphere.y <= 0.0001f || rimSphere.z <= 0.0001f ) rimSphere = Vector3.One;
+			float rimDiameter = Math.Max( d * 0.955f, 0.1f );
+			rim.WorldScale = new Vector3( Math.Clamp( rimDiameter * 0.05f, 0.05f, 0.4f ), rimDiameter, rimDiameter ) / rimSphere;
 			AceImpactHotRim hot = rim.AddComponent<AceImpactHotRim>();
 			if ( hot != null )
 			{
@@ -1469,18 +1486,6 @@ public static class AceImpactFx
 			Vector3 pos = dir * ( fp * 0.11f ) + new Vector3( 0.10f, 0f, 0f );
 			Color tint = i % 2 == 0 ? new Color( 0.60f, 0.59f, 0.55f, 1f ) : new Color( 0.06f, 0.06f, 0.065f, 1f );
 			CreateSliverDir( root, pos, dir, Math.Max( fp * ( 0.32f + 0.14f * h1 ), 0.7f ), Math.Max( fp * 0.07f, 0.14f ), 0.045f, tint );
-		}
-	}
-
-	static void AddLipSlivers( GameObject root, int seed, float fp )
-	{
-		for ( int i = 0; i < 3; i++ )
-		{
-			float h1 = AceShrapnel.Hash01( seed + i * 43 + 1 );
-			float ang = ( i / 3f ) * (float)Math.PI * 2f + ( h1 - 0.5f ) * 1.0f;
-			Vector3 dir = RadialDir( ang );
-			Vector3 pos = dir * ( fp * ( 0.12f + 0.08f * h1 ) ) + new Vector3( 0.085f, 0f, 0f );
-			CreateSliverDir( root, pos, dir, Math.Max( fp * ( 0.12f + 0.14f * h1 ), 0.5f ), Math.Max( fp * 0.035f, 0.11f ), 0.04f, new Color( 0.58f, 0.57f, 0.53f, 1f ) );
 		}
 	}
 

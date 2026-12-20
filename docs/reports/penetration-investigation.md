@@ -161,3 +161,27 @@ per burst (max 4 live). Normal spall, HE shards and impact sparks keep their
 previous look; the treatment is gated by the explicit magnesium flag, not by
 brightHot. AceSpallVisualProbe PASS with screenshot
 (docs/reports/screenshots/spall_visual_probe.png).
+
+## Impact mark flicker + entry hole size (high-RPM report)
+
+Two visual defects in AceImpactFx/AceShrapnel, both confirmed in code:
+
+1. **One-frame flicker at high RPM.** Mark roots, discs and shrapnel fragments
+   were created enabled at the world origin and posed/scaled synchronously
+   afterwards; new enabled objects can render that first-frame state before
+   transform propagation settles, and the hot rim disc also popped between its
+   creation scale and the hot-rim component's first-update scale. Marks and
+   fragments now spawn disabled, are fully posed/scaled, and enable once at the
+   end of the build; the hot rim disc starts at its first-update scale.
+   (Decal bounds read while disabled returned stale sizes, so the decal visual
+   diameter is now the nominal scale*natural again.)
+2. **Entry hole far too small, fin-like slivers.** The procedural hole disc was
+   a flat 32% of footprint (203mm AP read as ~2in), and kinetic metal marks drew
+   bright "lip slivers" — long near-white rectangles across the hole that read
+   as APFSDS fins. Fixes: kinetic footprint now scales with caliber
+   (clamp(1.2 + c*0.55, 1.8, 24)in), the hole disc tracks projectile diameter
+   (caliber*0.394in torn +15%, capped by footprint), penetrating/killing
+   full-caliber kinetic hits on metal go procedural instead of the engine
+   decal (whose clean hole is a small fixed fraction), and lip slivers are
+   removed. Darts keep tight punctures with fin slivers. AceImpactFxProbe PASS.
+   Log: docs/reports/logs/ace_impact_fx_probe_holefix.log.
