@@ -800,6 +800,71 @@ public static class AceImpactFx
 	// ------------------------------------------------------------------ decal layer
 
 	/// <summary>
+	/// Minimal default bullet hole for spall strikes: only the surface's engine
+	/// decal prefab at natural size under a standard mark root (lifetime/cap/
+	/// coalescing shared with full marks). No procedural layers, no sparks. If
+	/// the decal budget is full it simply skips. Flesh surfaces are skipped.
+	/// </summary>
+	public static bool SpawnBulletHole( Scene scene, Vector3 position, Vector3 normal, GameObject hitGo, string surfaceKind )
+	{
+		if ( scene == null || !scene.IsValid ) return false;
+		string surface = NormalizeSurfaceKind( string.IsNullOrEmpty( surfaceKind ) ? "" : surfaceKind.Trim() );
+		if ( surface == SurfaceFlesh ) return false;
+		Vector3 n = normal.LengthSquared < 0.0001f ? Vector3.Up : normal.Normal;
+		if ( !Registry.AllowImpactAt( position, Time.NowDouble ) )
+		{
+			Registry.CoalescedCount++;
+			return false;
+		}
+		GameObject root = null;
+		try
+		{
+			root = scene.CreateObject( false );
+			if ( root == null ) return false;
+			root.Name = "ACE Bullet Hole";
+			root.Flags |= GameObjectFlags.NotNetworked | GameObjectFlags.NotSaved;
+			root.NetworkMode = NetworkMode.Never;
+			if ( hitGo != null && hitGo.IsValid() )
+			{
+				try { root.Parent = hitGo; } catch { }
+			}
+			root.WorldPosition = position + n * 0.35f;
+			root.WorldRotation = Rotation.LookAt( n );
+			root.WorldScale = Vector3.One;
+			AceImpactMark lifetime = root.AddComponent<AceImpactMark>();
+			if ( lifetime == null )
+			{
+				root.Destroy();
+				return false;
+			}
+			lifetime.LifetimeSeconds = DefaultMarkLifetimeSeconds;
+			lifetime.Archetype = "bullet-hole";
+			lifetime.SurfaceKind = surface;
+			AceImpactFxResult result = new AceImpactFxResult();
+			result.SurfaceKind = surface;
+			float natural = DecalNaturalSizeInches( surface );
+			float actualInches;
+			bool ok = TryAddDecal( root, result, surface, natural, position, n, SeedFor( position ), out actualInches );
+			if ( !ok )
+			{
+				if ( root.IsValid() ) root.Destroy();
+				if ( result.UsedRealDecal ) Registry.NotifyDecalDestroyed();
+				return false;
+			}
+			lifetime.HasDecal = true;
+			lifetime.SequenceId = Registry.NextId();
+			root.Enabled = true;
+			Registry.EnforceCap( scene );
+			return true;
+		}
+		catch ( Exception )
+		{
+			if ( root != null && root.IsValid() ) root.Destroy();
+			return false;
+		}
+	}
+
+	/// <summary>
 	/// True when the base engine decal prefab makes sense for this archetype/surface.
 	/// Metal HE, HESH and ricochet stay procedural: the stock metal decals carry a
 	/// clean penetration hole, which is exactly what HE/HESH/ricochet must not show.

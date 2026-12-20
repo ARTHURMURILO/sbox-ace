@@ -746,6 +746,7 @@ public static class AceCombatEffects
 		int traceCount = Math.Min( spallParams.Count, MaxFragmentTraces );
 		int hits = 0;
 		int ricochetTotal = 0;
+		int holesSpawned = 0;
 		int segmentsUsed = 0;
 		bool budgetHit = false;
 
@@ -768,7 +769,7 @@ public static class AceCombatEffects
 			Vector3 pos = hitPos;
 			// Straighter initial cone: fragments start near the shot axis and only
 			// widen after hits/bounces inside the compartment.
-			Vector3 dir = JitterDirection( flightDir, spallRandom, 0.35f );
+			Vector3 dir = JitterDirection( flightDir, spallRandom, 0.5f );
 			if ( firstDirs.Count < MaxFragmentTraces ) firstDirs.Add( dir );
 			int ricochets = 0;
 			visited.Clear();
@@ -845,13 +846,22 @@ public static class AceCombatEffects
 						if ( internalComp.ApplyInternalDamage( energy, spallParams.SpallArea, internalAngle, AceDamageRoundTypes.Spall, out AceInternalDamageResult internalResult )
 							&& internalResult.Damage > 0.0 )
 							hits++;
+						if ( holesSpawned < 24 && AceImpactFx.SpawnBulletHole( scene, hit.HitPosition, hit.Normal, internalComp.GameObject, AceImpactFxBridge.SurfaceKindForHit( hit ) ) )
+							holesSpawned++;
 						break;
 					}
 					// Plain rigidbody prop: passively activate thin default armor, then
 					// let the normal spall damage path below resolve it.
 					string passiveError = "";
 					if ( !AceArmor.TryActivatePassive( hit.GameObject, out armor, out passiveError ) || armor == null )
+					{
+						// Fragment spent on a plain surface: leave a plain default
+						// bullet hole where it struck (no procedural layers).
+						if ( holesSpawned < 24 && hit.GameObject != null && hit.GameObject.IsValid()
+							&& AceImpactFx.SpawnBulletHole( scene, hit.HitPosition, hit.Normal, hit.GameObject, AceImpactFxBridge.SurfaceKindForHit( hit ) ) )
+							holesSpawned++;
 						break;
+					}
 				}
 				if ( armor.IsDestroyed ) break;
 
@@ -873,6 +883,9 @@ public static class AceCombatEffects
 				if ( !armor.ApplyCalcDamage( segmentEnergy, spallParams.SpallArea, angle, AceDamageRoundTypes.Spall, out AceArmorHitResult result ) )
 					break;
 				if ( result.Damage > 0.0 ) hits++;
+				// Default bullet hole where the fragment struck the armor.
+				if ( holesSpawned < 24 && AceImpactFx.SpawnBulletHole( scene, hit.HitPosition, hit.Normal, armor.GameObject, AceImpactFxBridge.SurfaceKindForHit( hit ) ) )
+					holesSpawned++;
 
 				AceDamagePostPenetration post = AceDamageMath.GetPostPenetration(
 					result.Loss, result.Overkill, result.Kill, false, segmentEnergy );
@@ -895,13 +908,21 @@ public static class AceCombatEffects
 							energy.Momentum * decay,
 							energy.Penetration * decay );
 					}
+					// Per-layer toll: every wall jumped costs nearly half the
+					// remaining budget on top of the penetration loss, so spall
+					// shreds the first compartment and dies/ricochets instead of
+					// tunneling intact through successive props.
+					energy = new AceDamageKineticEnergy(
+						energy.Kinetic * 0.55,
+						energy.Momentum * 0.55,
+						energy.Penetration * 0.55 );
 
 					GameObject armorGo = armor.GameObject;
 					if ( (result.Kill || result.Removed) && armorGo != null && armorGo.IsValid() )
 						localIgnores.Add( armorGo );
 
 					pos = hit.HitPosition;
-					dir = JitterDirection( dir, spallRandom, 1f );
+					dir = JitterDirection( dir, spallRandom, 0.6f );
 				}
 				else if ( result.Outcome == AceArmorOutcomes.NonPenetration && ricochets < 3 )
 				{
@@ -942,7 +963,7 @@ public static class AceCombatEffects
 			}
 		}
 
-		AceLog.Info( $"AceCombatEffects spall[{label}]: traces={traceCount} hits={hits} ricochets={ricochetTotal} segments={segmentsUsed} velocity={spallParams.SpallVelocity:0.#} shards={visualShards}" + ( budgetHit ? " (segment budget reached)" : "" ) );
+		AceLog.Info( $"AceCombatEffects spall[{label}]: traces={traceCount} hits={hits} ricochets={ricochetTotal} holes={holesSpawned} segments={segmentsUsed} velocity={spallParams.SpallVelocity:0.#} shards={visualShards}" + ( budgetHit ? " (segment budget reached)" : "" ) );
 		return hits;
 	}
 

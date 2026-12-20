@@ -237,3 +237,20 @@ HUD aim card: range 6000in -> 400in (~10m, one shared trace), and the card
 hides while a placed camera is being viewed (CameraViewSystem.ActiveCamera)
 or photo mode is active (PhotoModeSystem.IsActive) for clean recording.
 AceHudAimProbe READY + screenshot shows the card at 175in in normal play.
+
+Spall bullet holes: SpawnSpall now leaves plain default bullet-hole decals
+(AceImpactFx.SpawnBulletHole: engine decal prefab at natural size only, no
+procedural layers) on armor/internal/plain-surface hits, capped at 24/burst
+with the usual coalescing/cap registries. Player/NPC hits keep their existing
+handling. AceContainerMarkProbe: 21 spall holes on the back plate.
+
+Spall compartment behavior (user report: cone phased through a second
+container, no interior ricochet): fragments ignored the whole penetrated prop
+hierarchy, so hollow containers' exit/interior walls were never struck, and
+the budget barely decayed per wall. Spall ignores now exclude only the actual
+entry part (hitGo), each jumped layer costs an extra x0.55 budget on top of
+penetration loss + distance bleed, initial jitter widened 0.35 -> 0.5 and
+post-penetration jitter tightened 1.0 -> 0.6. Containers now get shredded
+from inside and fragments die/ricochet within a compartment or two instead
+of tunneling in a perfect cone. AceContainerMarkProbe + AceSpallPlayerProbe
+PASS.

@@ -15,6 +15,8 @@ public sealed class AceContainerMarkProbe : Component
 
 	AceGun _gun;
 	GameObject _contGo;
+	GameObject _backGo;
+	Vector3 _backFront;
 	AceArmor _armor;
 	Player _player;
 	Vector3 _hitPos;
@@ -110,6 +112,38 @@ public sealed class AceContainerMarkProbe : Component
 		string err = "";
 		bool applied = AceArmorActions.ApplyArmorWithThickness( _armor, "Alum", 0f, 25f, Connection.Local, out err );
 		AceLog.Info( $"{Marker}: alum25 applied={applied} err='{err}' armour={( _armor != null ? _armor.ArmourMm : 0f ):0.#}mm health={( _armor != null ? _armor.Health : 0f ):0.#}" );
+
+		// Back plate behind the container: spall exiting the far side should
+		// leave plain default bullet holes on its front face.
+		Vector3 backCenter = contPos + fwd * 450f;
+		backCenter.z = contPos.z + boundsCenter.z;
+		_backFront = backCenter - fwd * 1f;
+		_backGo = Scene.CreateObject( true );
+		if ( _backGo != null )
+		{
+			_backGo.Name = "MarkProbeBackPlate";
+			_backGo.WorldPosition = backCenter;
+			_backGo.WorldRotation = Rotation.LookAt( fwd );
+			_created.Add( _backGo );
+			Vector3 cube = Model.Cube.Bounds.Size;
+			if ( cube.x <= 0f ) cube = Vector3.One;
+			var backRenderer = _backGo.AddComponent<ModelRenderer>();
+			if ( backRenderer != null ) backRenderer.Model = Model.Cube;
+			_backGo.WorldScale = new Vector3( 2f / cube.x, 300f / cube.y, 300f / cube.z );
+			var backCollider = _backGo.AddComponent<BoxCollider>();
+			if ( backCollider != null ) backCollider.Scale = cube;
+			var backBody = _backGo.AddComponent<Rigidbody>();
+			if ( backBody != null )
+			{
+				backBody.MotionEnabled = false;
+				backBody.Gravity = false;
+				backBody.MassOverride = 2000f;
+			}
+			AceArmor backArmor = _backGo.AddComponent<AceArmor>();
+			string backErr = "";
+			bool backOk = AceArmorActions.ApplyArmorWithThickness( backArmor, "Alum", 0f, 25f, Connection.Local, out backErr );
+			AceLog.Info( $"{Marker}: backplate applied={backOk} err='{backErr}' at {backCenter} front={_backFront}" );
+		}
 
 		Vector3 gunPos = eye + fwd * 150f;
 		GameObject gunGo = Scene.CreateObject( true );
@@ -219,6 +253,23 @@ public sealed class AceContainerMarkProbe : Component
 		AceLog.Info( $"{Marker}: direct SpawnImpactResult spawned={direct.Spawned} err='{direct.Error}' source='{direct.DecalSource}' usedDecal={direct.UsedRealDecal} visualDia={direct.VisualDiameterInches:0.#}in prims={direct.Primitives}" );
 		Check( direct.Primitives >= 3, "direct penetrating kinetic mark must build base discs (prims=" + direct.Primitives + ")" );
 		Check( !direct.UsedRealDecal, "kinetic metal must be procedural (no engine decal egg)" );
+
+		// Spall bullet holes: engine-decal marks on the back plate front face.
+		int spallHoles = 0;
+		foreach ( AceImpactMark mark in Scene.GetAllComponents<AceImpactMark>() )
+		{
+			if ( mark == null || !mark.IsValid() ) continue;
+			GameObject mgo = mark.GameObject;
+			if ( mgo == null || !mgo.IsValid() ) continue;
+			if ( ( mgo.WorldPosition - _backFront ).Length > 150f ) continue;
+			try
+			{
+				if ( mgo.GetComponentsInChildren<Decal>( true ).Length > 0 ) spallHoles++;
+			}
+			catch { }
+		}
+		AceLog.Info( $"{Marker}: spall bullet holes near back plate={spallHoles}" );
+		Check( spallHoles >= 1, "spall fragments must leave default bullet holes on the back plate (holes=" + spallHoles + ")" );
 	}
 
 	void Check( bool condition, string failure )

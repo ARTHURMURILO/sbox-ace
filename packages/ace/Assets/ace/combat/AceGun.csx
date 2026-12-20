@@ -1666,7 +1666,7 @@ public sealed class AceGun : AceEntity
 				record.SpallVelocity = spall.HasSpall ? spall.SpallVelocity : 0.0;
 				if ( spall.HasSpall && combat != null )
 				{
-					List<GameObject> spallIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, armor.GameObject );
+					List<GameObject> spallIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, hitGo );
 					combat.SpallAttacker = shotAttackerGo;
 					spallHits = AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, spall, spallIgnore, roundType + " penetration", GameObject );
 				}
@@ -1695,7 +1695,7 @@ public sealed class AceGun : AceEntity
 						round.FillerMass * AceDamageConstants.HEPower, round.Caliber, true, 1.0, 1.0 );
 					if ( heshSpall.HasSpall )
 					{
-						List<GameObject> heshIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, armor.GameObject );
+						List<GameObject> heshIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, hitGo );
 						combat.SpallAttacker = shotAttackerGo;
 						AceCombatEffects.SpawnSpall( Scene, combat, hitPos, dir, heshSpall, heshIgnore, "HESH shockwave (approx)", GameObject );
 					}
@@ -2281,7 +2281,10 @@ public sealed class AceGun : AceEntity
 	/// Spall fragment ignores: the shot ignores minus the shooter when the shooter
 	/// stands on the far side of the plate. The direct trace excludes the shooter
 	/// (muzzle self-hit guard), but spall has no shooter immunity in ACE: a gunner
-	/// behind the target plate must be hittable by his own fragments.
+	/// behind the target plate must be hittable by his own fragments. Only the
+	/// actual entry part (hitGo) is added, not the whole armor root: fragments
+	/// must still interact with a hollow prop's exit/interior walls instead of
+	/// phasing through the entire prop.
 	/// </summary>
 	List<GameObject> BuildSpallIgnores( List<GameObject> ignored, GameObject shotAttackerGo, Vector3 hitPos, Vector3 dir, GameObject armorGo )
 	{
