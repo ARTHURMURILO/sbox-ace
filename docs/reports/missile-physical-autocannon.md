@@ -299,5 +299,5 @@ with unsettled transforms.
 Fix: `AceImpactFx` disables all child ModelRenderers at spawn (both full marks and
 bullet holes); `AceImpactMark` re-enables them on its first update, by which time
 transforms have settled. Marks therefore appear one frame after impact instead of
-flashing unscaled primitives for one frame. Verified by user in play after rebuild
-(no probe re-run for this change, per user request).
+flashing unscaled primitives for one frame. Built to release at user
+request for visual verification in play (no probe re-run for this change).
