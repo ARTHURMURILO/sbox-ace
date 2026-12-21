@@ -592,3 +592,16 @@ Hold-to-fire: AceMissileRack.FireHeld ripples ready tubes at
 SalvoIntervalSeconds while held (ACE full-auto pods/racks). Both wire backends
 drive it from the Fire input level (Wirebox + Wiremod Port), cleared on
 driver disable. Per-tube launch origin already varied by fired tube.
+
+## 28. Sequential per-round tube loading (no bulk instant reloads)
+
+Placing/linking a rack or pressing wire Reload used to start every empty tube
+at once (all timers together, pod instantly full again after a dump). Loads
+are now sequential like ACE Reload(): one tube mounts per TubeLoadInterval
+(reloadspeed pacing, explicit load kicks the first), each round becoming
+ready after its own ReloadDelay measured from its own mount start -- per-round
+timers, exactly as ACE. The HUD/wire ReloadRemainingSeconds is the minimum
+over loading tubes (nearest ready). Wire Reload input now kicks off loading
+via LoadFromLinkedStore instead of instantly setting LoadedCount to full;
+unlinked manual racks no longer magic-refill (ACE: racks reload from crates).
+Verified: AceMissileProbe + AceLinkingProbe PASS.

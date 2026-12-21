@@ -738,6 +738,9 @@ public sealed class AceMissileRack : AceEntity
 		for ( int i = 0; i < _tubes.Count; i++ )
 		{
 			if ( _tubes[i].State != 0 ) continue;
+			// Sequential loading (ACE NextReload pacing): one tube mounts per
+			// TubeLoadInterval; an explicit load kicks the first one immediately.
+			if ( startedAny && Time.NowDouble < _nextTubeLoadAt ) break;
 			AceAmmoCrate drawn = TryDrawOneFromStores( false );
 			if ( drawn == null ) break;
 			StartTubeLoad( i, _tubes[i] );
@@ -772,7 +775,8 @@ public sealed class AceMissileRack : AceEntity
 		missile = null;
 		error = "";
 		if ( !Networking.IsHost ) { error = "not host"; return false; }
-		// Per-tube readiness gates firing now (bypassCooldown kept for signature compat; salvo legs consume ready tubes the same way).
+		// Per-round readiness (ACE): each tube fires when ITS reload delay elapsed;
+		// other tubes loading never block a ready tube.
 
 		AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
 		if ( spec == null ) { error = "unknown missile '" + MissileId + "'"; return false; }

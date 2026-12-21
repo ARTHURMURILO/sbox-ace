@@ -191,9 +191,9 @@ public static class AceWireActions
 		AceLog.Info( $"{source}: flare deployed={( flare != null )}" );
 	}
 
-	/// <summary>
-	/// Refill the rack to <paramref name="tubeCount"/>. Host only. Companion-side
-	/// because AceMissileRack has no reload API yet.
+	/// <summary>Kicks off sequential tube loading from linked crates (ACE Reload():
+	/// one missile mounts per cycle, paced by reloadspeed; each tube becomes
+	/// ready after its reload delay). tubeCount kept for signature compat. Host only.
 	/// </summary>
 	public static void ReloadRack( AceMissileRack rack, int tubeCount, string source )
 	{
@@ -207,9 +207,12 @@ public static class AceWireActions
 			return;
 		}
 
-		rack.LoadedCount = Math.Max( tubeCount, 0 );
-		rack.NotifyChanged( "wire-reload" );
-		AceLog.Info( $"{source}: reloaded to {rack.LoadedCount} ({rack.MissileId})" );
+		int loaded;
+		string error = "";
+		if ( rack.LoadFromLinkedStore( out loaded, out error ) )
+			AceLog.Info( $"{source}: reload kicked off ({loaded} ready now, {rack.LoadedCount}/{Math.Max( rack.Capacity, 1 )} ready, next in {rack.ReloadRemainingSeconds:0.#}s) ({rack.MissileId})" );
+		else
+			AceLog.Warning( $"{source}: reload failed: {error}" );
 	}
 
 	// ------------------------------------------------------------ explosive
