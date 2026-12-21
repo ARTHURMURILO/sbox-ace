@@ -452,3 +452,15 @@ at burnout/detonation. Combined with section 17's pass-by tracker, missiles now
 whoosh on launch, roar while burning, crack past your head, and whistle when
 incoming. `AceMissileProbe` PASS with the audio code live. Release rebuilt;
 in-play loudness/bucket tuning is the user's call.
+
+## 19. Motor loop follows the missile (SetParent) and stops cleanly (2026-12-20, later)
+
+Section 18's motor loop placed the voice with `Sound.Play` at the start position and
+chased it via `handle.Position` - which does not move the playing voice (the setter
+was silently failing in its try/catch), so the loop stayed parked near launch,
+loud, for the rest of its 6-14s sample after `Loopback=false` at burnout.
+Fix: handle is parented with `SoundHandle.SetParent(GameObject)` (documented:
+"follow this GameObject's position"), assigned before the parent call so a binding
+failure cannot retrigger voices every frame; volume 0.85 -> 0.55; stop now cuts
+volume to 0 first (there is no Stop() in this API), then unloops with a short fade.
+`AceMissileProbe` PASS with the audio code live (no exceptions).

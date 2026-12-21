@@ -391,11 +391,9 @@ public sealed class AceMissile : AceEntity
 		if ( _exhaustLight != null && _exhaustLight.IsValid() ) _exhaustLight.Enabled = thrusting;
 		if ( thrusting )
 		{
+			// The handle is parented to this GameObject (SetParent), so it follows
+			// the missile by itself; nothing to update per frame.
 			EnsureMotorSound();
-			if ( _motorSoundOn )
-			{
-				try { _motorSound.Position = PositionInches; } catch { }
-			}
 		}
 		else
 		{
@@ -595,10 +593,12 @@ public sealed class AceMissile : AceEntity
 			SoundHandle handle = Sound.Play( AceAudio.SourceToEventPath( src ), PositionInches );
 			if ( handle != null && handle.IsValid )
 			{
-				handle.Loopback = true;
-				handle.Volume = 0.85f;
 				_motorSound = handle;
 				_motorSoundOn = true;
+				try { handle.Loopback = true; handle.Volume = 0.55f; } catch { }
+				// Parent the voice to the missile so it follows the flight
+				// (setting handle.Position per frame does not move the voice).
+				try { handle.SetParent( GameObject ); } catch { }
 			}
 		}
 		catch { }
@@ -611,8 +611,11 @@ public sealed class AceMissile : AceEntity
 		_motorSoundOn = false;
 		try
 		{
+			// No Stop() in this API and the loops are 6-14s samples: cut volume
+			// first so nothing drones on after burnout/detonation.
+			_motorSound.Volume = 0f;
 			_motorSound.Loopback = false;
-			_motorSound.Fadeout = 0.25f;
+			_motorSound.Fadeout = 0.2f;
 		}
 		catch { }
 	}

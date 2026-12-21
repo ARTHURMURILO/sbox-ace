@@ -1,111 +1,111 @@
 # probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceMissileProbe'], 'until': 'AceMissileProbe\\] PASS \\(|AceMissileProbe\\] FAIL|Exception when calling', 'wait': 0.5, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_missile_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=1890134
-# probe-run: added ProbeRun_AceMissileProbe (AceMissileProbe) id=046a7832-b297-4f5c-bf94-f2a71e2f2404
+# pid=1898526
+# probe-run: added ProbeRun_AceMissileProbe (AceMissileProbe) id=d0fa9b2a-d8ef-4150-9666-9ac0d1aac30a
 # probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 1892947; play will load the modified scene
+# probe-run: relaunched editor pid 1899373; play will load the modified scene
 # probe-run: play started; collecting console...
-23:16:54 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-23:16:55 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.011s)
-23:16:55 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-23:16:56 [Generic] Warn: Borealis.Vulkan: Frame 1776 took 2.0 s; at 1.0 s: frame thread outside the device for 1044 ms; Graphics reached 23705 of 23705 flushed (23705 submitted), Compute reached 1415 of 1415 flushed (1415 submitted); since the frame began 0 driver allocations and 0 frees, reserved 651 -> 651 MiB
-23:16:56 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
-23:16:56 [Generic] Info: Gave back 376 MiB of the managed heap after a scene's load (1187 MiB committed, 110 ms)
-23:16:56 [Generic] Info: game.load success facepunch.sandbox 44488ms [start=0, teardown=8, reset=298, fetch=3, install=0, assemblies=77, resources=6213, fonts=18, scene=37868]
-23:16:56 [Generic] Info: 👋 Arthur has joined the game
-23:17:03 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
-23:17:03 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-23:17:03 [Generic] Info: [AceMissileProbe] begin (dumb-fire SPG-9 vs plate)
-23:17:03 [Generic] Warn: Borealis.Vulkan: Frame 1814 took 6.4 s; at 4.0 s: frame thread outside the device for 4001 ms; Graphics reached 24428 of 24428 flushed (24428 submitted), Compute reached 1455 of 1455 flushed (1455 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1143 -> 1143 MiB
-23:17:03 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-23:17:03 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-23:17:03 [Generic] Info: [AceMissileProbe] crate configured: capacity=162 ammo=162
-23:17:03 [Generic] Info: [AceMissileProbe] PASS setup rack + configured crate + plate at 3000in
-23:17:03 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-23:17:03 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-23:17:03 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-23:17:03 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-23:17:03 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-23:17:03 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-23:17:04 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-23:17:04 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-23:17:04 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (1 left on rack).
-23:17:04 [Generic] Info: [AceMissileProbe] launched=True missile=SPG-9 ASR
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-23:17:04 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=49 ricochets=49 holes=24 segments=99 velocity=85.4 shards=40
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-23:17:04 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-23:17:04 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
-23:17:04 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
-23:17:04 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-23:17:04 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=32 speed=12079.9in/s gravity=1200in/s2
-23:17:04 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=32
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-23:17:04 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-23:17:04 [Generic] Info: [AceMissileProbe] PASS dumb-fire impact detonation damaged plate (detonations=1, health=916.7/1023.4)
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-23:17:04 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-23:17:04 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-23:17:04 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
-23:17:04 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
-23:17:04 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-23:17:04 [Generic] Info: [AceMissileProbe] PASS rack empty + Refill link refusals
-23:17:04 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-23:17:04 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-23:17:05 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-23:17:05 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-23:17:05 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
-23:17:05 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-23:17:05 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-23:17:05 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-23:17:05 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-23:17:05 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (2 left on rack).
-23:17:05 [Generic] Info: [AceMissileProbe] salvo started: launched=1 remaining=2 loaded=2
-23:17:05 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-23:17:05 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (1 left on rack).
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-23:17:05 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-23:17:05 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-23:17:05 [Generic] Info: [AceMissileProbe] PASS salvo launched 3 missiles in sequence
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
-23:17:05 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-23:17:05 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=18 speed=12079.9in/s gravity=1200in/s2
-23:17:05 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=18
-23:17:05 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': deployed a decoy flare.
-23:17:05 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
-23:17:05 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-23:17:05 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=16 speed=12079.9in/s gravity=1200in/s2
-23:17:05 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=16
-23:17:05 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
-23:17:05 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-23:17:05 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=16 speed=12079.9in/s gravity=1200in/s2
-23:17:05 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=16
-23:17:06 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-23:17:06 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-23:17:08 [Generic] Info: [AceMissileProbe] PASS flare deployed, tagged, and expired after its life
-23:17:08 [Generic] Info: [AceMissileProbe] PASS (dumb-fire impact detonation, rack empty + Refill refusals, cleanup)
-# probe-run: marker matched (/AceMissileProbe\] PASS \(|AceMissileProbe\] FAIL|Exception when calling/): 23:17:08 [Generic] Info: [AceMissileProbe] PASS (dumb-fire impact detonation, rack empty + Refill refusals, cleanup); holding 0.5s
+23:27:26 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+23:27:28 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.037s)
+23:27:28 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+23:27:28 [Generic] Warn: Borealis.Vulkan: Frame 2652 took 2.0 s; at 2.0 s: frame thread outside the device for 2024 ms; Graphics reached 37611 of 37611 flushed (37611 submitted), Compute reached 2293 of 2293 flushed (2293 submitted); since the frame began 0 driver allocations and 0 frees, reserved 649 -> 649 MiB
+23:27:28 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+23:27:29 [Generic] Info: Gave back 368 MiB of the managed heap after a scene's load (1195 MiB committed, 146 ms)
+23:27:29 [Generic] Info: game.load success facepunch.sandbox 53332ms [start=0, teardown=8, reset=397, fetch=3, install=0, assemblies=66, resources=6598, fonts=25, scene=46231]
+23:27:29 [Generic] Info: 👋 Arthur has joined the game
+23:27:35 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+23:27:35 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+23:27:35 [Generic] Info: [AceMissileProbe] begin (dumb-fire SPG-9 vs plate)
+23:27:35 [Generic] Warn: Borealis.Vulkan: Frame 2673 took 6.0 s; at 4.0 s: frame thread outside the device for 4041 ms; Graphics reached 38024 of 38024 flushed (38024 submitted), Compute reached 2315 of 2315 flushed (2315 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1181 -> 1181 MiB
+23:27:35 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+23:27:35 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+23:27:36 [Generic] Info: [AceMissileProbe] crate configured: capacity=162 ammo=162
+23:27:36 [Generic] Info: [AceMissileProbe] PASS setup rack + configured crate + plate at 3000in
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+23:27:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+23:27:36 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+23:27:36 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+23:27:36 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+23:27:36 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (1 left on rack).
+23:27:36 [Generic] Info: [AceMissileProbe] launched=True missile=SPG-9 ASR
+23:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.155s ok=True
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+23:27:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=45 ricochets=45 holes=24 segments=95 velocity=85.4 shards=40
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+23:27:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+23:27:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+23:27:36 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+23:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.155s ok=True
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
+23:27:37 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+23:27:37 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=32 speed=12079.9in/s gravity=1200in/s2
+23:27:37 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=32
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+23:27:37 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+23:27:37 [Generic] Info: [AceMissileProbe] PASS dumb-fire impact detonation damaged plate (detonations=1, health=916.7/1023.4)
+23:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.155s ok=True
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+23:27:37 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+23:27:37 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+23:27:37 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+23:27:37 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+23:27:37 [Generic] Info: [AceMissileProbe] PASS rack empty + Refill link refusals
+23:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:27:37 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+23:27:37 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+23:27:37 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
+23:27:37 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+23:27:37 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+23:27:37 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+23:27:37 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+23:27:37 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (2 left on rack).
+23:27:37 [Generic] Info: [AceMissileProbe] salvo started: launched=1 remaining=2 loaded=2
+23:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+23:27:37 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (1 left on rack).
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+23:27:37 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+23:27:37 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+23:27:37 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+23:27:37 [Generic] Info: [AceMissileProbe] PASS salvo launched 3 missiles in sequence
+23:27:38 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
+23:27:38 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+23:27:38 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=18 speed=12079.9in/s gravity=1200in/s2
+23:27:38 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=18
+23:27:38 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': deployed a decoy flare.
+23:27:38 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+23:27:38 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
+23:27:38 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+23:27:38 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=16 speed=12079.9in/s gravity=1200in/s2
+23:27:38 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=16
+23:27:38 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2997.5,0,3958.979 (HE warhead, plunging=False, shellSpeed=589.7 m/s).
+23:27:38 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.16 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+23:27:38 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead]: shrapnel shards=20 speed=12079.9in/s gravity=1200in/s2
+23:27:38 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead]: filler=2.831kg frag=6.285kg blastPenMul=1 radius=444in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=1 shards=20
+23:27:38 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+23:27:39 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+23:27:41 [Generic] Info: [AceMissileProbe] PASS flare deployed, tagged, and expired after its life
+23:27:41 [Generic] Info: [AceMissileProbe] PASS (dumb-fire impact detonation, rack empty + Refill refusals, cleanup)
+# probe-run: marker matched (/AceMissileProbe\] PASS \(|AceMissileProbe\] FAIL|Exception when calling/): 23:27:41 [Generic] Info: [AceMissileProbe] PASS (dumb-fire impact detonation, rack empty + Refill refusals, cleanup); holding 0.5s
 # probe-run: play stopped
 # probe-run: removed ProbeRun_AceMissileProbe (Deleted 'ProbeRun_AceMissileProbe')
-23:17:24 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
-23:17:26 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
-# probe-run: timing: total 122.7s, editor-ready 2.4s, relaunch+play-start 85.5s, setup 0.0s, wait 21.3s, ui 1.9s, stop+cleanup 11.6s
+23:27:56 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+23:27:57 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+# probe-run: timing: total 238.3s, editor-ready 102.1s, relaunch+play-start 104.3s, setup 0.0s, wait 18.8s, ui 1.9s, stop+cleanup 11.2s
 # probe-run: RESULT OK (exit 0)
