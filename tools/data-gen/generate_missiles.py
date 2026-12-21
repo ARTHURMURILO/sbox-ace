@@ -21,7 +21,7 @@ DATA_CSX = ROOT / "packages" / "ace" / "Assets" / "ace" / "combat" / "AceMissile
 RACKS_FIXTURE = ROOT / "tests" / "fixtures" / "damage" / "racks.json"
 RACKS_CSX = ROOT / "packages" / "ace" / "Assets" / "ace" / "combat" / "AceRackData.csx"
 
-STRING_FIELDS = ["id", "name", "model", "gun_class_id", "class_type"]
+STRING_FIELDS = ["id", "name", "model", "sound", "effect", "gun_class_id", "class_type"]
 NUMBER_FIELDS = [
     "caliber_cm", "weight_kg", "length_cm", "model_diameter_cm", "max_length_cm",
     "prop_weight_kg", "armour_mm", "turn_rate", "fin_efficiency", "thruster_turn_rate",
@@ -30,7 +30,7 @@ NUMBER_FIELDS = [
     "drag_coef", "vel_mul", "round_vel_mul", "arm_delay_s",
 ]
 CS_NAME = {
-    "id": "Id", "name": "Name", "model": "Model", "gun_class_id": "GunClassId",
+    "id": "Id", "name": "Name", "model": "Model", "sound": "Sound", "effect": "Effect", "gun_class_id": "GunClassId",
     "class_type": "ClassType", "caliber_cm": "CaliberCm", "weight_kg": "WeightKg",
     "length_cm": "LengthCm", "model_diameter_cm": "ModelDiameterCm",
     "max_length_cm": "MaxLengthCm", "prop_weight_kg": "PropWeightKg",

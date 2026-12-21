@@ -136,6 +136,8 @@ public sealed class AceMissile : AceEntity
 	bool _launched;
 	float _accum;
 	AcePassByTracker _passBy = new AcePassByTracker();
+	SoundHandle _motorSound;
+	bool _motorSoundOn;
 	List<GameObject> _ignores = new List<GameObject>();
 
 	public override string AceType => TypeId;
@@ -226,6 +228,17 @@ public sealed class AceMissile : AceEntity
 			AceLog.Info( $"AceMissile '{MissileId}': visual {AceVisuals.DescribeBuild( visual )}" );
 		}
 		BuildMotorFx();
+
+		// Launch sound (per-spec ACE sound, RocketBasic fallback if missing).
+		if ( _spec != null && !string.IsNullOrEmpty( _spec.Sound ) )
+		{
+			var plan = new AceAudioPlay();
+			plan.RequestedSource = _spec.Sound;
+			plan.EventPath = AceAudio.SourceToEventPath( _spec.Sound );
+			plan.FallbackEventPath = AceAudio.SourceToEventPath( "acf_extra/ACE/missiles/Launch/RocketBasic.wav" );
+			plan.VolumeUsed = 1f;
+			AceAudio.PlayPlanned( plan, origin );
+		}
 
 		// Heat tag only, deliberately NO physics collider: flight is trace-based,
 		// and a real collider on the stepping body physically shoved props and
@@ -376,6 +389,18 @@ public sealed class AceMissile : AceEntity
 		if ( _motorTrail != null && _motorTrail.IsValid() ) _motorTrail.Emitting = thrusting;
 		if ( _smokeTrail != null && _smokeTrail.IsValid() ) _smokeTrail.Emitting = thrusting;
 		if ( _exhaustLight != null && _exhaustLight.IsValid() ) _exhaustLight.Enabled = thrusting;
+		if ( thrusting )
+		{
+			EnsureMotorSound();
+			if ( _motorSoundOn )
+			{
+				try { _motorSound.Position = PositionInches; } catch { }
+			}
+		}
+		else
+		{
+			StopMotorSound();
+		}
 	}
 
 	void ProcessSegment( Vector3 oldPos, Vector3 newPos )
@@ -558,11 +583,46 @@ public sealed class AceMissile : AceEntity
 		return kineticResult;
 	}
 
+	/// <summary>Starts the looped motor sound (caliber-bucketed ACE motor loops) if not running.</summary>
+	void EnsureMotorSound()
+	{
+		if ( _motorSoundOn || _spec == null ) return;
+		string src = _spec.CaliberCm < 12.0
+			? "acf_extra/ACE/missiles/Motor/MotorSmall.wav"
+			: (_spec.CaliberCm < 25.0 ? "acf_extra/ACE/missiles/Motor/MotorMedium.wav" : "acf_extra/ACE/missiles/Motor/MotorLarge.wav");
+		try
+		{
+			SoundHandle handle = Sound.Play( AceAudio.SourceToEventPath( src ), PositionInches );
+			if ( handle != null && handle.IsValid )
+			{
+				handle.Loopback = true;
+				handle.Volume = 0.85f;
+				_motorSound = handle;
+				_motorSoundOn = true;
+			}
+		}
+		catch { }
+	}
+
+	/// <summary>Stops the motor loop with a short fade (burnout/detonation).</summary>
+	void StopMotorSound()
+	{
+		if ( !_motorSoundOn ) return;
+		_motorSoundOn = false;
+		try
+		{
+			_motorSound.Loopback = false;
+			_motorSound.Fadeout = 0.25f;
+		}
+		catch { }
+	}
+
 	void Detonate( Vector3 pos, Vector3 normal, GameObject hitGo )
 	{
 		if ( HasDetonated ) return;
 		HasDetonated = true;
 		_launched = false;
+		StopMotorSound();
 
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		AceDamageRoundData round = _warheadRound;

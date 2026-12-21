@@ -1527,6 +1527,8 @@ local function missile_spec(gun)
 		name = gun.name or "",
 		desc = gun.desc or "",
 		model = gun.model or "",
+		sound = gun.sound or cls.sound or "",
+		effect = gun.effect or cls.effect or "",
 		gun_class_id = gun.gunclass or "",
 		class_type = cls.type or "",
 		caliber_cm = gun.caliber or 0,

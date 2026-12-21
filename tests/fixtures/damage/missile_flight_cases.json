@@ -193,6 +193,7 @@
           "default_rack": "1x SPG9",
           "desc": "A recoilless rocket launcher similar to an RPG or Grom.  The main charge ignites in the tube, while a rocket accelerates a small antitank grenade to the target, giving it a high initial velocity, smaller launch signature, and flatter trajectory than a conventional round but less accuracy.  A useful alternative to guided missiles, it is also quite capable as lightweight HE-slinging artillery for air-drop and expeditionary forces.",
           "drag_coef": 0.0015,
+          "effect": "Rocket_Smoke_Trail",
           "fin_efficiency": 0.20000000000000001,
           "fuse_time_s": 60,
           "fuses": {
@@ -217,6 +218,7 @@
             "1": "1x SPG9"
           },
           "round_vel_mul": 0,
+          "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 0,
           "thruster_turn_rate": 0,
           "turn_rate": 7,
@@ -419,6 +421,7 @@
           "default_rack": "1x SPG9",
           "desc": "A recoilless rocket launcher similar to an RPG or Grom.  The main charge ignites in the tube, while a rocket accelerates a small antitank grenade to the target, giving it a high initial velocity, smaller launch signature, and flatter trajectory than a conventional round but less accuracy.  A useful alternative to guided missiles, it is also quite capable as lightweight HE-slinging artillery for air-drop and expeditionary forces.",
           "drag_coef": 0.0015,
+          "effect": "Rocket_Smoke_Trail",
           "fin_efficiency": 0.20000000000000001,
           "fuse_time_s": 60,
           "fuses": {
@@ -443,6 +446,7 @@
             "1": "1x SPG9"
           },
           "round_vel_mul": 0,
+          "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 0,
           "thruster_turn_rate": 0,
           "turn_rate": 7,
@@ -745,6 +749,7 @@
           "default_rack": "1x FIM-92",
           "desc": "The FIM-92 Stinger is a lightweight and versatile close-range air defense missile.\nWith a seek cone of 15 degrees and a sharply limited range that makes it useless versus high-flying targets, it is best to aim before firing and choose shots carefully.\n\nInertial Guidance: Yes\nECCM: Yes\nDatalink: Yes\nTop Speed: 226 m/s",
           "drag_coef": 0.00014999999999999999,
+          "effect": "ACE_RocketBlackSmoke",
           "fin_efficiency": 0.40000000000000002,
           "fuse_time_s": 19,
           "fuses": {
@@ -775,6 +780,7 @@
             "3": "4x FIM-92"
           },
           "round_vel_mul": 0.10000000000000001,
+          "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 5,
           "thruster_turn_rate": 0,
           "turn_rate": 240,
@@ -1077,6 +1083,7 @@
           "default_rack": "1x FIM-92",
           "desc": "The FIM-92 Stinger is a lightweight and versatile close-range air defense missile.\nWith a seek cone of 15 degrees and a sharply limited range that makes it useless versus high-flying targets, it is best to aim before firing and choose shots carefully.\n\nInertial Guidance: Yes\nECCM: Yes\nDatalink: Yes\nTop Speed: 226 m/s",
           "drag_coef": 0.00014999999999999999,
+          "effect": "ACE_RocketBlackSmoke",
           "fin_efficiency": 0.40000000000000002,
           "fuse_time_s": 19,
           "fuses": {
@@ -1107,6 +1114,7 @@
             "3": "4x FIM-92"
           },
           "round_vel_mul": 0.10000000000000001,
+          "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 5,
           "thruster_turn_rate": 0,
           "turn_rate": 240,
@@ -1344,6 +1352,7 @@
           "default_rack": "1xRK",
           "desc": "The gold standard in airborne jousting sticks. Agile and reliable with a rather underwhelming effective range, this homing missile is the weapon of choice for dogfights.\n\nInertial Guidance: Yes\nECCM: Yes\nDatalink: No\nTop Speed: 183 m/s",
           "drag_coef": 0.00050000000000000001,
+          "effect": "ACE_MissileSmall",
           "fin_efficiency": 0.75,
           "fuse_time_s": 19,
           "fuses": {
@@ -1372,6 +1381,7 @@
             "4": "3xRK"
           },
           "round_vel_mul": 0.10000000000000001,
+          "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 60,
           "thruster_turn_rate": 0,
           "turn_rate": 120,
@@ -1609,6 +1619,7 @@
           "default_rack": "1xRK",
           "desc": "The gold standard in airborne jousting sticks. Agile and reliable with a rather underwhelming effective range, this homing missile is the weapon of choice for dogfights.\n\nInertial Guidance: Yes\nECCM: Yes\nDatalink: No\nTop Speed: 183 m/s",
           "drag_coef": 0.00050000000000000001,
+          "effect": "ACE_MissileSmall",
           "fin_efficiency": 0.75,
           "fuse_time_s": 19,
           "fuses": {
@@ -1637,6 +1648,7 @@
             "4": "3xRK"
           },
           "round_vel_mul": 0.10000000000000001,
+          "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 60,
           "thruster_turn_rate": 0,
           "turn_rate": 120,

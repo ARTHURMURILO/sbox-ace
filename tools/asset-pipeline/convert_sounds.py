@@ -62,6 +62,15 @@ EXTRA_SOUNDS = [
     "acf_other/impact/Metal/impact3.mp3",
 ]
 
+# Missile motor loops (ACE/missiles/Motor): played looped by AceMissile while
+# thrusting, bucketed by caliber; RocketMotor1 is the generic fallback.
+MISSILE_MOTOR_SOUNDS = [
+    "acf_extra/ACE/missiles/Motor/MotorSmall.wav",
+    "acf_extra/ACE/missiles/Motor/MotorMedium.wav",
+    "acf_extra/ACE/missiles/Motor/MotorLarge.wav",
+    "acf_extra/ACE/missiles/Motor/RocketMotor1.wav",
+]
+
 # ACE pass-by audio. The crack loader only registers the "close" distance
 # variants (lua/acf/shared/sh_ace_sound_loader.lua: Distance = { "close" }), so
 # the missile/other folders are intentionally not converted.
@@ -246,7 +255,7 @@ def main() -> int:
     out = Path(args.out)
     sound_root = ace / "sound"
     refs: list[tuple[str, str]] = []  # (source rel, kind)
-    for rel in ("ace/data/guns/AceGunDatabase.csx", "ace/data/guns/AceGunClassDatabase.csx"):
+    for rel in ("ace/data/guns/AceGunDatabase.csx", "ace/data/guns/AceGunClassDatabase.csx", "ace/combat/AceMissileData.csx"):
         p = out / rel
         if not p.exists():
             print(f"WARN missing generated table {p}", file=sys.stderr)
@@ -254,6 +263,9 @@ def main() -> int:
         for m in SOUND_RE.finditer(p.read_text(encoding="utf-8")):
             refs.append((m.group(1), "gun"))
     refs.append(("acf_extra/tankfx/reload.wav", "auto"))
+    refs.append(("acf_extra/ACE/missiles/Launch/RocketBasic.wav", "gun"))  # missile launch fallback
+    for extra in MISSILE_MOTOR_SOUNDS:
+        refs.append((extra, "motor"))
     for extra in EXTRA_SOUNDS:
         refs.append((extra, "explosion" if "explosions" in extra else "impact"))
 
@@ -282,6 +294,8 @@ def main() -> int:
             ev = make_event(event_render, "0.55", 12000)
         elif kind == "explosion":
             ev = make_event(event_render, "0.9", 30000)
+        elif kind == "motor":
+            ev = make_event(event_render, "0.8", 20000)
         else:
             ev = make_event(event_render, "0.55", 6000)
         event_path.write_text(json.dumps(ev, indent=2) + "\n", encoding="utf-8")

@@ -431,3 +431,24 @@ still not ported (no converted missile-launch assets in the package yet).
 Built to release for verification in play; `AceGuidanceProbe` (antimissile lock
 via the new enumeration) and `AceMissileProbe` re-runs queued pending an editor
 slot. `AceMissileQaProbe` collider expectation updated to the heat-tag contract.
+
+## 18. Missile launch + motor audio (2026-12-20, later)
+
+You were right - it was mostly plumbing. The fixture extractor now carries each
+missile's ACE `sound` (gun override or gun-class default) and `effect` through
+`missiles.json` into `AceMissileSpec.Sound/Effect` (damage suite still 66,111
+checks green). `convert_sounds.py` now also scans `AceMissileData.csx` and copies
+the missile sets: per-type launch sounds under `acf_extra/ACE/missiles/Launch/`
+(TOW, Javelin, SAM, Strela, Tor, MLRS, huge/basic), class defaults
+(`airfx/rocket_fire2.wav` etc.), `tankfx/clunk.wav` (bomb class), and the motor
+loops (`MotorSmall/Medium/Large`, `RocketMotor1`). `WT/Misc/bomb_drop.wav` is
+absent from the ACE checkout itself; the RocketBasic fallback covers it.
+
+Playback: launch is a planned one-shot at the rack (distance-delayed via
+AceAudio), and while thrusting a looped motor sound follows the missile
+(caliber-bucketed Small <12cm / Medium <25cm / Large; ACE effect names are
+particle effects, preserved in data but not yet mapped to sounds), fading out
+at burnout/detonation. Combined with section 17's pass-by tracker, missiles now
+whoosh on launch, roar while burning, crack past your head, and whistle when
+incoming. `AceMissileProbe` PASS with the audio code live. Release rebuilt;
+in-play loudness/bucket tuning is the user's call.

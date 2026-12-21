@@ -21,6 +21,10 @@ public sealed class AceMissileSpec
 	public string Name;
 	public string Desc;
 	public string Model;
+	/// <summary>Launch sound source path (ACE gun/class `sound`), empty when none.</summary>
+	public string Sound;
+	/// <summary>Motor/smoke effect name (ACE `effect`); informational in this port (motor audio buckets by caliber).</summary>
+	public string Effect;
 	public string GunClassId;
 	public string ClassType;
 	public double CaliberCm;
