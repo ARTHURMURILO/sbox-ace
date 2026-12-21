@@ -55,6 +55,8 @@ public sealed class AceMissileSpec
 	public double ReloadDelay;
 	/// <summary>Rack reload speed (upstream round.reloadspeed); informational.</summary>
 	public double ReloadSpeed;
+	/// <summary>Launch dispersion cone in degrees (ACE gun/class `spread`); perturbs the launch direction only.</summary>
+	public double SpreadDeg;
 	public string[] GuidanceNames;
 	public string[] FuseNames;
 	public string[] RackIds;
@@ -80,6 +82,8 @@ public sealed class AceRackDef
 	public float[] TubeOffsets;
 	/// <summary>Mountpoint scale directions (xyz triples, upstream scaledir): missile center offset direction from the mountpoint.</summary>
 	public float[] TubeDirs;
+	/// <summary>Launch dispersion cone in degrees (upstream rack gundef/gunclass `spread`).</summary>
+	public double SpreadDeg;
 }
 
 /// <summary>Dumb-fire flight state machine (pure, engine-independent).</summary>

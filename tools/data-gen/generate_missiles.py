@@ -27,7 +27,7 @@ NUMBER_FIELDS = [
     "prop_weight_kg", "armour_mm", "turn_rate", "fin_efficiency", "thruster_turn_rate",
     "thrust_mps2", "burn_time_s", "burn_delay_s", "launch_kick_mps",
     "boost_accel_mps2", "boost_time_s", "boost_delay_s", "fuse_time_s",
-    "drag_coef", "vel_mul", "round_vel_mul", "arm_delay_s", "reload_delay", "reload_speed",
+    "drag_coef", "vel_mul", "round_vel_mul", "arm_delay_s", "reload_delay", "reload_speed", "spread_deg",
 ]
 CS_NAME = {
     "id": "Id", "name": "Name", "model": "Model", "sound": "Sound", "effect": "Effect", "gun_class_id": "GunClassId",
@@ -40,7 +40,7 @@ CS_NAME = {
     "launch_kick_mps": "LaunchKickMps", "boost_accel_mps2": "BoostAccelMps2",
     "boost_time_s": "BoostTimeS", "boost_delay_s": "BoostDelayS",
     "fuse_time_s": "FuseTimeS", "drag_coef": "DragCoef", "vel_mul": "VelMul",
-    "round_vel_mul": "RoundVelMul", "arm_delay_s": "ArmDelayS", "reload_delay": "ReloadDelay", "reload_speed": "ReloadSpeed",
+    "round_vel_mul": "RoundVelMul", "arm_delay_s": "ArmDelayS", "reload_delay": "ReloadDelay", "reload_speed": "ReloadSpeed", "spread_deg": "SpreadDeg",
 }
 
 
@@ -137,6 +137,7 @@ def main():
         out.append(f'\t\t\tWeightKg = {float(r.get("weight_kg", 0.0))!r},')
         out.append(f'\t\t\tYear = {int(r.get("year", 0))},')
         out.append(f'\t\t\tMagSize = {int(r.get("mag_size", 1))},')
+        out.append(f'\t\t\tSpreadDeg = {float(r.get("spread_deg", 0.0))!r},')
         mounts = r.get("mountpoints") or []
         if isinstance(mounts, dict):
             mounts = [mounts[k] for k in sorted(mounts, key=lambda x: int(x))]

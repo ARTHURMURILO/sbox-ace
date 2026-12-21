@@ -1,391 +1,387 @@
 # probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceMissileQaProbe'], 'until': 'AceMissileQaProbe\\] PASS \\(|AceMissileQaProbe\\] FAIL|Exception when calling', 'wait': 0.5, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_missile_qa_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=88324
-# probe-run: added ProbeRun_AceMissileQaProbe (AceMissileQaProbe) id=8d467cc2-e206-4d69-a72d-ffa6852b8f6e
+# pid=223105
+# probe-run: added ProbeRun_AceMissileQaProbe (AceMissileQaProbe) id=28e8f03d-0f5d-4bed-ad82-2701fde2bc5b
 # probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 89424; play will load the modified scene
+# probe-run: relaunched editor pid 224115; play will load the modified scene
 # probe-run: play started; collecting console...
-13:02:54 [engine/ResourceSystem] Warn: Error loading resource file "materials/generic/rubber_a.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from hydraulics/tool_engine_spring_1m.vmdl
-13:02:57 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
-13:02:57 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-13:02:59 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.012s)
-13:02:59 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-13:02:59 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
-13:02:59 [Generic] Warn: Borealis.Vulkan: Frame 635 took 2.6 s; at 2.0 s: frame thread outside the device for 2000 ms; Graphics reached 6125 of 6125 flushed (6125 submitted), Compute reached 313 of 313 flushed (313 submitted); since the frame began 0 driver allocations and 0 frees, reserved 753 -> 753 MiB
-13:03:00 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
-13:03:00 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
-13:03:00 [Generic] Info: Gave back 382 MiB of the managed heap after a scene's load (1393 MiB committed, 128 ms)
-13:03:00 [Generic] Info: game.load success facepunch.sandbox 27863ms [start=0, teardown=9, reset=336, fetch=3, install=0, assemblies=60, resources=7367, fonts=20, scene=20064]
-13:03:01 [Generic] Info: 👋 Arthur has joined the game
-13:03:06 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
-13:03:06 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-13:03:07 [Generic] Warn: Borealis.Vulkan: Frame 655 took 6.2 s; at 4.0 s: frame thread outside the device for 4038 ms; Graphics reached 6520 of 6520 flushed (6520 submitted), Compute reached 334 of 334 flushed (334 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1181 -> 1181 MiB
-13:03:07 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-13:03:07 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-13:03:08 [Generic] Info: [AceMissileQaProbe] rack models: ok=56 bad=0
-13:03:08 [Generic] Info: [AceMissileQaProbe] missile models: ok=95 bad=0
-13:03:08 [Generic] Info: [AceMissileQaProbe] PASS audit: 95 missile specs, 56 rack models, 95 missile models, all guidance/fuse names supported
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-13:03:08 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-13:03:08 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-13:03:08 [Generic] Info: [ACE] AceMissile '1000kgBOMB': visual ModelRenderer asset='models/bombs/an_m66.vmdl' bones=0 anims=0 bounds=(-0.0107,0,-0)x(90.3918,29.862,31.8535)
-13:03:08 [Generic] Info: [ACE] AceMissile '1000kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:08 [Generic] Info: [ACE] AceMissileRack '1000kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:08 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-13:03:08 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.159s ok=True
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-13:03:08 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=46 ricochets=46 holes=24 segments=96 velocity=85.4 shards=40
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
-13:03:08 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-13:03:08 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-13:03:08 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-13:03:08 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-13:03:08 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.159s ok=True
-13:03:08 [Generic] Info: [ACE] AceMissile '100kgBOMB': visual ModelRenderer asset='models/bombs/fab100.vmdl' bones=0 anims=0 bounds=(0.1305,-0.1305,0.2832)x(44.0433,12.7911,13.1391)
-13:03:08 [Generic] Info: [ACE] AceMissile '100kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:08 [Generic] Info: [ACE] AceMissileRack '100kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-13:03:09 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-13:03:09 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-13:03:09 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.159s ok=True
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-13:03:09 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-13:03:09 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
-13:03:09 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
-13:03:09 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-13:03:09 [Generic] Info: [ACE] AceMissile '100kgGBOMB': visual SkinnedModelRenderer asset='models/missiles/micro.vmdl' bones=1 anims=1 bounds=(0.9826,0.0009,-0.0009)x(47.9848,11.4288,11.583)
-13:03:09 [Generic] Info: [ACE] AceMissile '100kgGBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:09 [Generic] Info: [ACE] AceMissileRack '100kgGBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:09 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-13:03:09 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-13:03:09 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-13:03:09 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
-13:03:09 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-13:03:09 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-13:03:09 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-13:03:09 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-13:03:09 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.159s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-13:03:09 [Generic] Info: [ACE] AceMissile '227kgGBU': visual ModelRenderer asset='models/bombs/gbu/gbu12.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(132.0804,14.9014,14.9014)
-13:03:09 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
-13:03:09 [Generic] Info: [ACE] AceMissile '227kgGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:09 [Generic] Info: [ACE] AceMissileRack '227kgGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:09 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-13:03:10 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-13:03:10 [Generic] Info: [ACE] AceMissile '250kgBOMB': visual ModelRenderer asset='models/bombs/fab250.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(82.8338,15.9954,16.9048)
-13:03:10 [Generic] Info: [ACE] AceMissile '250kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:10 [Generic] Info: [ACE] AceMissileRack '250kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:10 [Generic] Info: [ACE] AceMissile '250kgGBOMB': visual SkinnedModelRenderer asset='models/bombs/glide250.vmdl' bones=1 anims=1 bounds=(-0.2976,-0,0)x(66.6495,15.2921,15.2921)
-13:03:10 [Generic] Info: [ACE] AceMissile '250kgGBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:10 [Generic] Info: [ACE] AceMissileRack '250kgGBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:10 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-13:03:10 [Generic] Info: [ACE] AceMissile '3M-54 Kalibr': visual ModelRenderer asset='models/macc/Kalibr_small.vmdl' bones=0 anims=0 bounds=(6.745,-0.0022,-0.792)x(126.9413,59.5227,24.5315)
-13:03:10 [Generic] Info: [ACE] AceMissile '3M-54 Kalibr' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
-13:03:10 [Generic] Info: [ACE] AceMissileRack '3M-54 Kalibr': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:10 [Generic] Info: [ACE] AceMissile '40mmFFAR': visual ModelRenderer asset='models/missiles/launcher7_40mm.vmdl' bones=0 anims=0 bounds=(1.25,0,0.4126)x(28.5,6.7869,7.6251)
-13:03:10 [Generic] Info: [ACE] AceMissile '40mmFFAR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:10 [Generic] Info: [ACE] AceMissileRack '40mmFFAR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:11 [Generic] Info: [ACE] AceMissile '454kgGBU': visual ModelRenderer asset='models/bombs/gbu/gbu16.vmdl' bones=0 anims=0 bounds=(12.7906,0,0)x(145.3038,17.5128,17.5128)
-13:03:11 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
-13:03:11 [Generic] Info: [ACE] AceMissile '454kgGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:11 [Generic] Info: [ACE] AceMissileRack '454kgGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:11 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-13:03:11 [Generic] Info: [ACE] AceMissile '500kgBOMB': visual ModelRenderer asset='models/bombs/fab500.vmdl' bones=0 anims=0 bounds=(-0,-0.4899,0.3936)x(84.5702,19.7964,19.971)
-13:03:11 [Generic] Info: [ACE] AceMissile '500kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:11 [Generic] Info: [ACE] AceMissileRack '500kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:11 [Generic] Info: [ACE] AceMissile '50kgBOMB': visual ModelRenderer asset='models/bombs/fab50.vmdl' bones=0 anims=0 bounds=(0.0829,0,-0.1082)x(36.6791,9.4843,11.1476)
-13:03:11 [Generic] Info: [ACE] AceMissile '50kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:11 [Generic] Info: [ACE] AceMissileRack '50kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:12 [Generic] Info: [ACE] AceMissile '5V55 SAM': visual ModelRenderer asset='models/missiles/5V55.vmdl' bones=0 anims=0 bounds=(0.4841,0.1363,-0.0784)x(275.5699,30.7239,30.7333)
-13:03:12 [Generic] Info: [ACE] AceMissile '5V55 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:12 [Generic] Info: [ACE] AceMissileRack '5V55 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:12 [Generic] Info: [ACE] AceMissile '70mmFFAR': visual ModelRenderer asset='models/missiles/launcher7_70mm.vmdl' bones=0 anims=0 bounds=(2.1875,0,0.722)x(49.875,11.8771,13.344)
-13:03:12 [Generic] Info: [ACE] AceMissile '70mmFFAR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:12 [Generic] Info: [ACE] AceMissileRack '70mmFFAR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:12 [Generic] Info: [ACE] AceMissile '909kgGBU': visual ModelRenderer asset='models/bombs/gbu/gbu10.vmdl' bones=0 anims=0 bounds=(-0,-0.0003,-0.0026)x(166.4966,27.5431,27.1959)
-13:03:12 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
-13:03:12 [Generic] Info: [ACE] AceMissile '909kgGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:12 [Generic] Info: [ACE] AceMissileRack '909kgGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:12 [Generic] Info: [ACE] AceMissile '9M113 ATGM': visual SkinnedModelRenderer asset='models/missiles/9m113.vmdl' bones=1 anims=1 bounds=(-0.0477,0,0)x(38.876,13.472,13.472)
-13:03:12 [Generic] Info: [ACE] AceMissile '9M113 ATGM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:12 [Generic] Info: [ACE] AceMissileRack '9M113 ATGM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:12 [Generic] Info: [ACE] AceMissile '9M133 ASM': visual SkinnedModelRenderer asset='models/kali/weapons/kornet/parts/9m133 kornet missile.vmdl' bones=11 anims=1 bounds=(-3.6854,-0,-0)x(50.6566,12.9681,12.4328)
-13:03:12 [Generic] Info: [ACE] AceMissile '9M133 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:12 [Generic] Info: [ACE] AceMissileRack '9M133 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:12 [Generic] Info: [ACE] AceMissile '9M311 SAM': visual SkinnedModelRenderer asset='models/missiles/arend/9m311_unfolded.vmdl' bones=2 anims=1 bounds=(-0.0621,0,0)x(99.3976,18.7616,18.7616)
-13:03:12 [Generic] Info: [ACE] AceMissile '9M311 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:12 [Generic] Info: [ACE] AceMissileRack '9M311 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile '9M317ME SAM': visual ModelRenderer asset='models/macc/9M317ME_open_small.vmdl' bones=0 anims=0 bounds=(0.8508,-0.0398,-0.2339)x(69.7349,7.1801,7.8157)
-13:03:13 [Generic] Info: [ACE] AceMissile '9M317ME SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack '9M317ME SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile '9M331 SAM': visual SkinnedModelRenderer asset='models/missiles/arend/9m331_unfolded.vmdl' bones=2 anims=1 bounds=(5.9868,0,0)x(116.3353,18.6715,18.3189)
-13:03:13 [Generic] Info: [ACE] AceMissile '9M331 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack '9M331 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile '9M38M1 SAM': visual ModelRenderer asset='models/macc/9M38M1.vmdl' bones=0 anims=0 bounds=(-7.2766,0,0)x(218.9232,26.3813,31.3388)
-13:03:13 [Generic] Info: [ACE] AceMissile '9M38M1 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack '9M38M1 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile '9M79-1': visual SkinnedModelRenderer asset='models/missiles/9m79.vmdl' bones=1 anims=1 bounds=(21.7474,0.0436,-0.0817)x(261.0875,37.5409,36.9859)
-13:03:13 [Generic] Info: [ACE] AceMissile '9M79-1' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack '9M79-1': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-114 ASM': visual ModelRenderer asset='models/missiles/agm_114.vmdl' bones=0 anims=0 bounds=(2.6184,-0.1296,-0.0044)x(64.5024,8.787,8.7871)
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-114 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack 'AGM-114 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-122 ASM': visual ModelRenderer asset='models/missiles/aim9m.vmdl' bones=0 anims=0 bounds=(-0.0362,-0.0054,-0.0022)x(84.2423,13.5442,13.5442)
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-122 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack 'AGM-122 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-45 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/aim7f.vmdl' bones=2 anims=1 bounds=(-0.2626,0,0)x(146.6164,28.9064,28.9064)
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-45 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack 'AGM-45 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-65 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/agm65d.vmdl' bones=2 anims=1 bounds=(0.0322,0,0)x(99.2804,20.6176,20.6176)
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-65 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack 'AGM-65 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-84 Harpoon': visual ModelRenderer asset='models/missiles/1xagm84.vmdl' bones=0 anims=0 bounds=(-0.7352,0.5819,0.6234)x(149.9637,23.07,24.2298)
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-84 Harpoon' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack 'AGM-84 Harpoon': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-88 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/agm-88.vmdl' bones=2 anims=1 bounds=(0,0,0)x(159.8193,27.8288,27.8288)
-13:03:13 [Generic] Info: [ACE] AceMissile 'AGM-88 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:13 [Generic] Info: [ACE] AceMissileRack 'AGM-88 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-120 AAM': visual ModelRenderer asset='models/missiles/aim120c.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(129.1836,11.9436,11.9436)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-120 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AIM-120 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-54 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/aim54c.vmdl' bones=2 anims=1 bounds=(-0.0048,0.0414,0)x(154.3752,28.0685,27.9857)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-54 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AIM-54 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-7 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/aim7f.vmdl' bones=2 anims=1 bounds=(-0.2626,0,0)x(146.6164,28.9064,28.9064)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-7 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AIM-7 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-9 AAM': visual ModelRenderer asset='models/missiles/aim9m.vmdl' bones=0 anims=0 bounds=(-0.0362,-0.0054,-0.0022)x(84.2423,13.5442,13.5442)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AIM-9 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AIM-9 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AS-30 ASM': visual SkinnedModelRenderer asset='models/missiles/as30.vmdl' bones=1 anims=1 bounds=(8.8994,0,-0.1764)x(147.0236,28.3672,28.3672)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AS-30 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AS-30 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AT-2 ASM': visual ModelRenderer asset='models/missiles/at2.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(45.1218,25.3424,25.3424)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AT-2 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AT-2 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'AT-3 ASM': visual ModelRenderer asset='models/missiles/at3.vmdl' bones=0 anims=0 bounds=(-0,0,-0)x(34.0322,11.335,11.335)
-13:03:14 [Generic] Info: [ACE] AceMissile 'AT-3 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'AT-3 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'ATACMS RA': visual ModelRenderer asset='models/macc/MGM-140.vmdl' bones=0 anims=0 bounds=(16.902,-0,0)x(124.5998,28.3859,28.3859)
-13:03:14 [Generic] Info: [ACE] AceMissile 'ATACMS RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'ATACMS RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'Ataka ASM': visual ModelRenderer asset='models/missiles/9m120.vmdl' bones=0 anims=0 bounds=(-0,-0.0012,0)x(82.3,11.9565,11.8584)
-13:03:14 [Generic] Info: [ACE] AceMissile 'Ataka ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'Ataka ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:14 [Generic] Info: [ACE] AceMissile 'BGM-109 Tomahawk': visual ModelRenderer asset='models/macc/Tomahawk_Small.vmdl' bones=0 anims=0 bounds=(2.9009,0.0001,-0.01)x(98.1579,46.6729,17.782)
-13:03:14 [Generic] Info: [ACE] AceMissile 'BGM-109 Tomahawk' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
-13:03:14 [Generic] Info: [ACE] AceMissileRack 'BGM-109 Tomahawk': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'BGM-71E ASM': visual SkinnedModelRenderer asset='models/missiles/bgm_71e.vmdl' bones=1 anims=1 bounds=(6.3631,0,0)x(58.4302,17.336,17.336)
-13:03:15 [Generic] Info: [ACE] AceMissile 'BGM-71E ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'BGM-71E ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'Black Shark Torp': visual ModelRenderer asset='models/missiles/blacksharkwass_small.vmdl' bones=0 anims=0 bounds=(-0.134,0,0)x(93.012,7.2789,7.2789)
-13:03:15 [Generic] Info: [ACE] AceMissile 'Black Shark Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=130s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'Black Shark Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'FAB250-UPMP': visual SkinnedModelRenderer asset='models/bombs/gbu/fab250m62_umpk.vmdl' bones=1 anims=1 bounds=(-6.0042,-0.0114,-0.9158)x(81.5314,77.7307,21.8365)
-13:03:15 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
-13:03:15 [Generic] Info: [ACE] AceMissile 'FAB250-UPMP' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'FAB250-UPMP': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'FGM-148 ASM': visual ModelRenderer asset='models/mcace/Jevelinemissile.vmdl' bones=0 anims=0 bounds=(3.1013,-0.0005,0)x(40.6329,20.3884,20.3884)
-13:03:15 [Generic] Info: [ACE] AceMissile 'FGM-148 ASM' launched (HE warhead, fuse=Contact primer=1s lifetime=20s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'FGM-148 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM': visual ModelRenderer asset='models/missiles/fim_92.vmdl' bones=0 anims=0 bounds=(0.7358,0,0)x(59.0469,8.9272,8.9272)
-13:03:15 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'FIM-92 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'G7a Torp': visual ModelRenderer asset='models/macc/Torpedo_G7A_Small.vmdl' bones=0 anims=0 bounds=(0.0001,-0,0)x(95.2306,7.4593,7.0725)
-13:03:15 [Generic] Info: [ACE] AceMissile 'G7a Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=40s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'G7a Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:15 [Generic] Info: [ACE] AceMissile 'GBU-39': visual SkinnedModelRenderer asset='models/bombs/gbu/gbu39.vmdl' bones=1 anims=1 bounds=(-2.5928,-0,-0.3887)x(64.6585,54.823,11.5951)
-13:03:15 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
-13:03:15 [Generic] Info: [ACE] AceMissile 'GBU-39' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
-13:03:15 [Generic] Info: [ACE] AceMissileRack 'GBU-39': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'HVAR ASR': visual ModelRenderer asset='models/missiles/hvar.vmdl' bones=0 anims=0 bounds=(0.2551,0,0)x(68.1102,10.8012,10.8012)
-13:03:16 [Generic] Info: [ACE] AceMissile 'HVAR ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'HVAR ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-23 ASM': visual ModelRenderer asset='models/missiles/kh23.vmdl' bones=0 anims=0 bounds=(6.9325,0,0.3487)x(135.9368,21.792,21.792)
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-23 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'KH-23 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-25 ASM': visual ModelRenderer asset='models/missiles/kh25.vmdl' bones=0 anims=0 bounds=(-0.7174,-0.0002,0.2388)x(148.0944,21.7264,21.726)
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-25 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'KH-25 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-29 ASM': visual ModelRenderer asset='models/missiles/kh29.vmdl' bones=0 anims=0 bounds=(-5.6782,-0.0081,0.2937)x(158.0897,31.4946,31.4946)
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-29 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'KH-29 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-31 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/kh31.vmdl' bones=2 anims=1 bounds=(-0.445,0,0)x(184.3426,31.3995,31.3995)
-13:03:16 [Generic] Info: [ACE] AceMissile 'KH-31 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'KH-31 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'Kh-39 LMUR': visual ModelRenderer asset='models/missiles/unfolded_lmur.vmdl' bones=0 anims=0 bounds=(9.2086,0.1681,-0.1909)x(76.9302,18.6403,21.0501)
-13:03:16 [Generic] Info: [ACE] AceMissile 'Kh-39 LMUR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'Kh-39 LMUR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'M26 RA': visual ModelRenderer asset='models/missiles/gmlrs.vmdl' bones=0 anims=0 bounds=(1.7007,-0.002,-0.0757)x(154.9644,17.5987,17.4989)
-13:03:16 [Generic] Info: [ACE] AceMissile 'M26 RA' launched (HE warhead, fuse=Contact primer=0.2s lifetime=60s).
-13:03:16 [Generic] Info: [ACE] AceMissileRack 'M26 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:16 [Generic] Info: [ACE] AceMissile 'M31 RA': visual ModelRenderer asset='models/missiles/gmlrs.vmdl' bones=0 anims=0 bounds=(1.7007,-0.002,-0.0757)x(154.9644,17.5987,17.4989)
-13:03:17 [Generic] Info: [ACE] AceMissile 'M31 RA' launched (HE warhead, fuse=Contact primer=0.2s lifetime=60s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'M31 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'MGM-166': visual SkinnedModelRenderer asset='models/missiles/losat.vmdl' bones=1 anims=1 bounds=(-1.3556,0,0)x(114,14.04,14.04)
-13:03:17 [Generic] Info: [ACE] AceMissile 'MGM-166' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'MGM-166': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'MICA AAM': visual SkinnedModelRenderer asset='models/missiles/arend/mica_em.vmdl' bones=2 anims=1 bounds=(-0.1876,0,0)x(121.3047,14.5433,14.5433)
-13:03:17 [Generic] Info: [ACE] AceMissile 'MICA AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'MICA AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'MIM-146': visual SkinnedModelRenderer asset='models/missiles/mim146.vmdl' bones=1 anims=1 bounds=(9.7271,-0.0458,0.0176)x(88.0524,16.3324,17.1112)
-13:03:17 [Generic] Info: [ACE] AceMissile 'MIM-146' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'MIM-146': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'Magic AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r550magic.vmdl' bones=2 anims=1 bounds=(0.0002,-0,0)x(111.3092,18.9592,18.9576)
-13:03:17 [Generic] Info: [ACE] AceMissile 'Magic AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'Magic AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'Meteor AAM': visual SkinnedModelRenderer asset='models/missiles/arend/meteor.vmdl' bones=2 anims=1 bounds=(-0.0571,0,-0.0072)x(142.4833,18.446,18.4316)
-13:03:17 [Generic] Info: [ACE] AceMissile 'Meteor AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'Meteor AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mistral SAM': visual ModelRenderer asset='models/missiles/fim_92_folded.vmdl' bones=0 anims=0 bounds=(0.7358,-0,0)x(59.0469,2.756,2.6868)
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mistral SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'Mistral SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mk13 Torp': visual ModelRenderer asset='models/macc/Torpedo_MK13_Small.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(53.4913,7.425,7.425)
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mk13 Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=130s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'Mk13 Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mk54 Torp': visual ModelRenderer asset='models/macc/Torpedo_MK13_Small.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(53.4913,7.425,7.425)
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mk54 Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=70s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'Mk54 Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mk82Bomb': visual ModelRenderer asset='models/bombs/gbu/gbu12.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(132.0804,14.9014,14.9014)
-13:03:17 [Generic] Info: [ACE] AceMissile 'Mk82Bomb' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:17 [Generic] Info: [ACE] AceMissileRack 'Mk82Bomb': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:18 [Generic] Info: [ACE] AceMissile 'Mk83Bomb': visual ModelRenderer asset='models/bombs/gbu/gbu16.vmdl' bones=0 anims=0 bounds=(12.7906,0,0)x(145.3038,17.5128,17.5128)
-13:03:18 [Generic] Info: [ACE] AceMissile 'Mk83Bomb' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:18 [Generic] Info: [ACE] AceMissileRack 'Mk83Bomb': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:18 [Generic] Info: [ACE] AceMissile 'Mk84Bomb': visual ModelRenderer asset='models/bombs/gbu/gbu10.vmdl' bones=0 anims=0 bounds=(-0,-0.0003,-0.0026)x(166.4966,27.5431,27.1959)
-13:03:18 [Generic] Info: [ACE] AceMissile 'Mk84Bomb' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:18 [Generic] Info: [ACE] AceMissileRack 'Mk84Bomb': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-27 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r27t.vmdl' bones=2 anims=1 bounds=(21.0724,-0,-0)x(157.5168,27.504,27.504)
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-27 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'R-27 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-33 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r33.vmdl' bones=2 anims=1 bounds=(0.2363,0,0)x(163.8103,26.4987,26.4987)
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-33 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'R-33 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-60 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r60m.vmdl' bones=2 anims=1 bounds=(-0.0002,-0,0)x(85.5228,12.564,12.564)
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-60 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'R-60 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-73 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r73.vmdl' bones=2 anims=1 bounds=(-0.107,0,0)x(115.9452,15.1832,15.1832)
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-73 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'R-73 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-77 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r77.vmdl' bones=2 anims=1 bounds=(0,0,0)x(140.7474,25.8105,25.8105)
-13:03:19 [Generic] Info: [ACE] AceMissile 'R-77 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'R-77 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'RS82 ASR': visual ModelRenderer asset='models/missiles/rs82.vmdl' bones=0 anims=0 bounds=(-1.4257,-0.0012,0.0028)x(25.2115,5.4314,5.4314)
-13:03:19 [Generic] Info: [ACE] AceMissile 'RS82 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'RS82 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'RW61 RA': visual ModelRenderer asset='models/missiles/rw61m.vmdl' bones=0 anims=0 bounds=(0.2675,-0.0089,-0.0062)x(64.8194,16.4611,16.4611)
-13:03:19 [Generic] Info: [ACE] AceMissile 'RW61 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'RW61 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'S-24 ASR': visual ModelRenderer asset='models/missiles/s24.vmdl' bones=0 anims=0 bounds=(0.0029,-0.0003,0.0007)x(89.3128,16.4955,16.4956)
-13:03:19 [Generic] Info: [ACE] AceMissile 'S-24 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'S-24 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'S8KO': visual ModelRenderer asset='models/missiles/arend/s-8ko.vmdl' bones=0 anims=0 bounds=(2.2486,-0,0)x(60.6116,3.4424,3.4424)
-13:03:19 [Generic] Info: [ACE] AceMissile 'S8KO' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'S8KO': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:19 [Generic] Info: [ACE] AceMissile 'SAKR-10 RA': visual ModelRenderer asset='models/missiles/9m28f.vmdl' bones=0 anims=0 bounds=(20.3356,0,0)x(80.7083,5.186,5.186)
-13:03:19 [Generic] Info: [ACE] AceMissile 'SAKR-10 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:19 [Generic] Info: [ACE] AceMissileRack 'SAKR-10 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-13:03:20 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'SRAAM AAM': visual SkinnedModelRenderer asset='models/missiles/arend/sraam_unfolded.vmdl' bones=2 anims=1 bounds=(0,-0.0127,-0.0038)x(109.04,8.9892,10.0545)
-13:03:20 [Generic] Info: [ACE] AceMissile 'SRAAM AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=3s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'SRAAM AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'SS-40 RA': visual SkinnedModelRenderer asset='models/missiles/aim120.vmdl' bones=1 anims=1 bounds=(-0.2142,-0.0537,0.0288)x(151.0209,17.5962,17.5962)
-13:03:20 [Generic] Info: [ACE] AceMissile 'SS-40 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'SS-40 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled 3M-54 Kalibr': visual ModelRenderer asset='models/macc/Kalibr_small.vmdl' bones=0 anims=0 bounds=(6.745,-0.0022,-0.792)x(126.9413,59.5227,24.5315)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled 3M-54 Kalibr' launched (HE warhead, fuse=Contact primer=0.15s lifetime=130s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled 3M-54 Kalibr': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled 5V55 SAM': visual ModelRenderer asset='models/missiles/5v55_small.vmdl' bones=0 anims=0 bounds=(0.1815,0.0511,-0.0294)x(103.3387,11.5215,11.525)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled 5V55 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled 5V55 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled 9M317ME SAM': visual ModelRenderer asset='models/macc/9M317ME_open_small.vmdl' bones=0 anims=0 bounds=(0.8508,-0.0398,-0.2339)x(69.7349,7.1801,7.8157)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled 9M317ME SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled 9M317ME SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled AGM-84 Harpoon': visual ModelRenderer asset='models/missiles/1xagm84.vmdl' bones=0 anims=0 bounds=(-0.7352,0.5819,0.6234)x(149.9637,23.07,24.2298)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled AGM-84 Harpoon' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled AGM-84 Harpoon': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled BGM-109 Tomahawk': visual ModelRenderer asset='models/macc/Tomahawk_Small.vmdl' bones=0 anims=0 bounds=(2.9009,0.0001,-0.01)x(98.1579,46.6729,17.782)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled BGM-109 Tomahawk' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled BGM-109 Tomahawk': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled Black Shark Torp': visual ModelRenderer asset='models/missiles/blacksharkwass_small.vmdl' bones=0 anims=0 bounds=(-0.134,0,0)x(93.012,7.2789,7.2789)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled Black Shark Torp' launched (HE warhead, fuse=Contact primer=0.15s lifetime=130s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled Black Shark Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled G7a Torp': visual ModelRenderer asset='models/macc/Torpedo_G7A_Small.vmdl' bones=0 anims=0 bounds=(0.0001,-0,0)x(95.2306,7.4593,7.0725)
-13:03:20 [Generic] Info: [ACE] AceMissile 'Scaled G7a Torp' launched (HE warhead, fuse=Contact primer=0.15s lifetime=40s).
-13:03:20 [Generic] Info: [ACE] AceMissileRack 'Scaled G7a Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Scaled Mk13 Torp': visual ModelRenderer asset='models/macc/Torpedo_MK13_Small.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(53.4913,7.425,7.425)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Scaled Mk13 Torp' launched (HE warhead, fuse=Contact primer=0.15s lifetime=130s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Scaled Mk13 Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Scaled Storm Shadow ASM': visual ModelRenderer asset='models/macc/storm_shadow_open.vmdl' bones=0 anims=0 bounds=(6.9734,0.0049,-0.301)x(200.7924,108.1819,33.5116)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Scaled Storm Shadow ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Scaled Storm Shadow ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Spike-LR ASM': visual ModelRenderer asset='models/missiles/spikelr2.vmdl' bones=0 anims=0 bounds=(-0.0002,0.0011,-0.0213)x(66.7996,18.0211,17.986)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Spike-LR ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Spike-LR ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'StarstreakHVM': visual SkinnedModelRenderer asset='models/missiles/hvm_folded.vmdl' bones=1 anims=1 bounds=(3.5464,-0.1776,0.003)x(57.4448,7.0488,6.6796)
-13:03:21 [Generic] Info: [ACE] AceMissile 'StarstreakHVM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'StarstreakHVM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Storm Shadow ASM': visual ModelRenderer asset='models/macc/storm_shadow_open.vmdl' bones=0 anims=0 bounds=(6.9734,0.0049,-0.301)x(200.7924,108.1819,33.5116)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Storm Shadow ASM' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Storm Shadow ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Strela-1 SAM': visual ModelRenderer asset='models/missiles/9m31.vmdl' bones=0 anims=0 bounds=(-0,-0.0001,0)x(86.1586,9.9777,9.9776)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Strela-1 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Strela-1 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'TY-90 AAM': visual SkinnedModelRenderer asset='models/missiles/ty90.vmdl' bones=1 anims=1 bounds=(-0.063,0.0092,0.0224)x(74.606,6.7928,6.7928)
-13:03:21 [Generic] Info: [ACE] AceMissile 'TY-90 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'TY-90 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Type 63 RA': visual ModelRenderer asset='models/missiles/glatgm/mgm51.vmdl' bones=0 anims=0 bounds=(0.0299,-0.0226,0)x(49.4031,7.4727,7.4728)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Type 63 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Type 63 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'VT-1 SAM': visual SkinnedModelRenderer asset='models/missiles/arend/vt1.vmdl' bones=2 anims=1 bounds=(0,0.0047,0.0067)x(91.6,18.3703,18.3665)
-13:03:21 [Generic] Info: [ACE] AceMissile 'VT-1 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'VT-1 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:21 [Generic] Info: [ACE] AceMissile 'Vikhr ASM': visual SkinnedModelRenderer asset='models/missiles/9m127.vmdl' bones=1 anims=1 bounds=(5.088,0,0)x(110.1528,12.2697,12.0942)
-13:03:21 [Generic] Info: [ACE] AceMissile 'Vikhr ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
-13:03:21 [Generic] Info: [ACE] AceMissileRack 'Vikhr ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:22 [Generic] Info: [ACE] AceMissile 'WalleyeGBU': visual ModelRenderer asset='models/bombs/gbu/agm62.vmdl' bones=0 anims=0 bounds=(0.2368,0.0648,-0.0557)x(136.4257,37.6151,37.6152)
-13:03:22 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
-13:03:22 [Generic] Info: [ACE] AceMissile 'WalleyeGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
-13:03:22 [Generic] Info: [ACE] AceMissileRack 'WalleyeGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:22 [Generic] Info: [ACE] AceMissile 'Zuni ASR': visual SkinnedModelRenderer asset='models/ghosteh/zuni.vmdl' bones=1 anims=1 bounds=(2.6661,0.0008,-0.0008)x(117.2795,19.5873,19.5873)
-13:03:22 [Generic] Info: [ACE] AceMissile 'Zuni ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:22 [Generic] Info: [ACE] AceMissileRack 'Zuni ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
-13:03:22 [Generic] Info: [AceMissileQaProbe] launches: 95 ok, misaligned=0 noModel=0 noTrail=0 noCollider=0
-13:03:22 [Generic] Info: [AceMissileQaProbe] PASS all 95 missiles launch along their rack forward with model, trail, collider and heat tag
-13:03:22 [Generic] Warn: [ACE] AceSpawner: both Wirebox (BETA) and Wiremod Port are loaded; ACE wires with both. Unsubscribe one to avoid duplicate wire tools.
-13:03:22 [Generic] Info: [AceMissileQaProbe] rack picker: HVAR ASR -> RackId='4xRK' Capacity=4 options=[1xRK,1xRK_small,2xRK,3xRK,3xUARRK,4xRK]
-13:03:22 [Generic] Info: [AceMissileQaProbe] whitelist refusal: rack '4xRK' does not accept missile 'SPG-9 ASR'
-13:03:22 [Generic] Info: [AceMissileQaProbe] PASS rack picker spawn uses the chosen rack (HVAR ASR on 4xRK, capacity 4) and refuses invalid racks
-13:03:22 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
-13:03:22 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HEAT warhead, fuse=Contact primer=0.15s lifetime=60s).
-13:03:22 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HEAT fuse=Contact guidance=Dumb (0 left on rack).
-13:03:23 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2397.5,3600,4977.813 (HEAT warhead, plunging=False, shellSpeed=566.3 m/s).
-13:03:23 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' slug hit 'AceMissileQaProbe_HeatPlate': MV=1023.8m/s damage=10.218 loss=0.002 kill=False.
-13:03:23 [Generic] Info: [ACE] AceCombatEffects spall[HEAT missile penetration]: traces=73 hits=0 ricochets=0 holes=0 segments=73 velocity=36.2 shards=40
-13:03:23 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': HEAT penetration spall count=73 velocity=36.2 hits=0.
-13:03:23 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead boom]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=2.45 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-13:03:23 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead boom]: shrapnel shards=32 speed=4951.8in/s gravity=1200in/s2
-13:03:23 [Generic] Info: [ACE] AceArmor 'AceMissileQaProbe_HeatPlate': KILLED by HE damage=4330.067.
-13:03:23 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceMissileQaProbe_HeatPlate' (radius=150in, renderers=1, no collision, phases out).
-13:03:23 [Generic] Info: [ACE] AceArmor 'AceMissileQaProbe_HeatPlate': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-13:03:23 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead boom]: filler=0.569kg frag=7.518kg blastPenMul=1 radius=261.5in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=2 shards=32
-13:03:23 [Generic] Info: [AceMissileQaProbe] HEAT warhead: detonated=True plateHealth=2255.9/2266.2
-13:03:23 [Generic] Info: [AceMissileQaProbe] PASS HEAT warhead detonated and its shaped-charge slug damaged a 50mm RHA plate
-13:03:23 [Generic] Info: [AceMissileQaProbe] PASS (all missiles audited and launched, HEAT warhead verified)
-# probe-run: marker matched (/AceMissileQaProbe\] PASS \(|AceMissileQaProbe\] FAIL|Exception when calling/): 13:03:23 [Generic] Info: [AceMissileQaProbe] PASS (all missiles audited and launched, HEAT warhead verified); holding 0.5s
+19:27:27 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+19:27:28 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
+19:27:28 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+19:27:28 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+19:27:28 [Generic] Warn: Borealis.Vulkan: Frame 1516 took 1.6 s; at 1.0 s: frame thread outside the device for 1017 ms; Graphics reached 20823 of 20823 flushed (20823 submitted), Compute reached 1229 of 1229 flushed (1229 submitted); since the frame began 0 driver allocations and 0 frees, reserved 663 -> 663 MiB
+19:27:29 [Generic] Info: Gave back 374 MiB of the managed heap after a scene's load (1345 MiB committed, 129 ms)
+19:27:29 [Generic] Info: game.load success facepunch.sandbox 37225ms [start=0, teardown=8, reset=463, fetch=3, install=0, assemblies=64, resources=6269, fonts=28, scene=30386]
+19:27:29 [Generic] Info: 👋 Arthur has joined the game
+19:27:35 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+19:27:35 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+19:27:35 [Generic] Warn: Borealis.Vulkan: Frame 1540 took 5.9 s; at 4.0 s: frame thread outside the device for 4000 ms; Graphics reached 21290 of 21290 flushed (21290 submitted), Compute reached 1254 of 1254 flushed (1254 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1151 -> 1151 MiB
+19:27:35 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+19:27:35 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+19:27:36 [Generic] Info: [AceMissileQaProbe] rack models: ok=56 bad=0
+19:27:36 [Generic] Info: [AceMissileQaProbe] missile models: ok=95 bad=0
+19:27:36 [Generic] Info: [AceMissileQaProbe] PASS audit: 95 missile specs, 56 rack models, 95 missile models, all guidance/fuse names supported
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+19:27:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+19:27:36 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+19:27:36 [Generic] Info: [ACE] AceMissile '1000kgBOMB': visual ModelRenderer asset='models/bombs/an_m66.vmdl' bones=0 anims=0 bounds=(-0.0107,0,-0)x(90.3918,29.862,31.8535)
+19:27:36 [Generic] Info: [ACE] AceMissile '1000kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:36 [Generic] Info: [ACE] AceMissileRack '1000kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+19:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+19:27:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=43 ricochets=43 holes=24 segments=93 velocity=85.4 shards=40
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+19:27:36 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+19:27:36 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+19:27:36 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+19:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+19:27:36 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+19:27:36 [Generic] Info: [ACE] AceMissile '100kgBOMB': visual ModelRenderer asset='models/bombs/fab100.vmdl' bones=0 anims=0 bounds=(0.1305,-0.1305,0.2832)x(44.0433,12.7911,13.1391)
+19:27:36 [Generic] Info: [ACE] AceMissile '100kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:36 [Generic] Info: [ACE] AceMissileRack '100kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+19:27:37 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+19:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+19:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+19:27:37 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+19:27:37 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+19:27:37 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+19:27:37 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+19:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+19:27:37 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+19:27:37 [Generic] Info: [ACE] AceMissile '100kgGBOMB': visual SkinnedModelRenderer asset='models/missiles/micro.vmdl' bones=1 anims=1 bounds=(0.9826,0.0009,-0.0009)x(47.9848,11.4288,11.583)
+19:27:37 [Generic] Info: [ACE] AceMissile '100kgGBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:37 [Generic] Info: [ACE] AceMissileRack '100kgGBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+19:27:37 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+19:27:37 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+19:27:37 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+19:27:37 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+19:27:37 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+19:27:37 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+19:27:37 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+19:27:37 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+19:27:37 [Generic] Info: [ACE] AceMissile '227kgGBU': visual ModelRenderer asset='models/bombs/gbu/gbu12.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(132.0804,14.9014,14.9014)
+19:27:37 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
+19:27:37 [Generic] Info: [ACE] AceMissile '227kgGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:37 [Generic] Info: [ACE] AceMissileRack '227kgGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:38 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+19:27:38 [Generic] Info: [ACE] AceMissile '250kgBOMB': visual ModelRenderer asset='models/bombs/fab250.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(82.8338,15.9954,16.9048)
+19:27:38 [Generic] Info: [ACE] AceMissile '250kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:38 [Generic] Info: [ACE] AceMissileRack '250kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:38 [Generic] Info: [ACE] AceMissile '250kgGBOMB': visual SkinnedModelRenderer asset='models/bombs/glide250.vmdl' bones=1 anims=1 bounds=(-0.2976,-0,0)x(66.6495,15.2921,15.2921)
+19:27:38 [Generic] Info: [ACE] AceMissile '250kgGBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:38 [Generic] Info: [ACE] AceMissileRack '250kgGBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:38 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+19:27:38 [Generic] Info: [ACE] AceMissile '3M-54 Kalibr': visual ModelRenderer asset='models/macc/Kalibr_small.vmdl' bones=0 anims=0 bounds=(6.745,-0.0022,-0.792)x(126.9413,59.5227,24.5315)
+19:27:38 [Generic] Info: [ACE] AceMissile '3M-54 Kalibr' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
+19:27:38 [Generic] Info: [ACE] AceMissileRack '3M-54 Kalibr': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:39 [Generic] Info: [ACE] AceMissile '40mmFFAR': visual ModelRenderer asset='models/missiles/launcher7_40mm.vmdl' bones=0 anims=0 bounds=(1.25,0,0.4126)x(28.5,6.7869,7.6251)
+19:27:39 [Generic] Info: [ACE] AceMissile '40mmFFAR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:39 [Generic] Info: [ACE] AceMissileRack '40mmFFAR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:39 [Generic] Info: [ACE] AceMissile '454kgGBU': visual ModelRenderer asset='models/bombs/gbu/gbu16.vmdl' bones=0 anims=0 bounds=(12.7906,0,0)x(145.3038,17.5128,17.5128)
+19:27:39 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
+19:27:39 [Generic] Info: [ACE] AceMissile '454kgGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:39 [Generic] Info: [ACE] AceMissileRack '454kgGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:39 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+19:27:39 [Generic] Info: [ACE] AceMissile '500kgBOMB': visual ModelRenderer asset='models/bombs/fab500.vmdl' bones=0 anims=0 bounds=(-0,-0.4899,0.3936)x(84.5702,19.7964,19.971)
+19:27:39 [Generic] Info: [ACE] AceMissile '500kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:39 [Generic] Info: [ACE] AceMissileRack '500kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:39 [Generic] Info: [ACE] AceMissile '50kgBOMB': visual ModelRenderer asset='models/bombs/fab50.vmdl' bones=0 anims=0 bounds=(0.0829,0,-0.1082)x(36.6791,9.4843,11.1476)
+19:27:39 [Generic] Info: [ACE] AceMissile '50kgBOMB' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:39 [Generic] Info: [ACE] AceMissileRack '50kgBOMB': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:40 [Generic] Info: [ACE] AceMissile '5V55 SAM': visual ModelRenderer asset='models/missiles/5V55.vmdl' bones=0 anims=0 bounds=(0.4841,0.1363,-0.0784)x(275.5699,30.7239,30.7333)
+19:27:40 [Generic] Info: [ACE] AceMissile '5V55 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:40 [Generic] Info: [ACE] AceMissileRack '5V55 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:40 [Generic] Info: [ACE] AceMissile '70mmFFAR': visual ModelRenderer asset='models/missiles/launcher7_70mm.vmdl' bones=0 anims=0 bounds=(2.1875,0,0.722)x(49.875,11.8771,13.344)
+19:27:40 [Generic] Info: [ACE] AceMissile '70mmFFAR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:40 [Generic] Info: [ACE] AceMissileRack '70mmFFAR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:40 [Generic] Info: [ACE] AceMissile '909kgGBU': visual ModelRenderer asset='models/bombs/gbu/gbu10.vmdl' bones=0 anims=0 bounds=(-0,-0.0003,-0.0026)x(166.4966,27.5431,27.1959)
+19:27:40 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
+19:27:40 [Generic] Info: [ACE] AceMissile '909kgGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:40 [Generic] Info: [ACE] AceMissileRack '909kgGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:40 [Generic] Info: [ACE] AceMissile '9M113 ATGM': visual SkinnedModelRenderer asset='models/missiles/9m113.vmdl' bones=1 anims=1 bounds=(-0.0477,0,0)x(38.876,13.472,13.472)
+19:27:40 [Generic] Info: [ACE] AceMissile '9M113 ATGM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:40 [Generic] Info: [ACE] AceMissileRack '9M113 ATGM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:40 [Generic] Info: [ACE] AceMissile '9M133 ASM': visual SkinnedModelRenderer asset='models/kali/weapons/kornet/parts/9m133 kornet missile.vmdl' bones=11 anims=1 bounds=(-3.6854,-0,-0)x(50.6566,12.9681,12.4328)
+19:27:40 [Generic] Info: [ACE] AceMissile '9M133 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:40 [Generic] Info: [ACE] AceMissileRack '9M133 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile '9M311 SAM': visual SkinnedModelRenderer asset='models/missiles/arend/9m311_unfolded.vmdl' bones=2 anims=1 bounds=(-0.0621,0,0)x(99.3976,18.7616,18.7616)
+19:27:41 [Generic] Info: [ACE] AceMissile '9M311 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack '9M311 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile '9M317ME SAM': visual ModelRenderer asset='models/macc/9M317ME_open_small.vmdl' bones=0 anims=0 bounds=(0.8508,-0.0398,-0.2339)x(69.7349,7.1801,7.8157)
+19:27:41 [Generic] Info: [ACE] AceMissile '9M317ME SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack '9M317ME SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile '9M331 SAM': visual SkinnedModelRenderer asset='models/missiles/arend/9m331_unfolded.vmdl' bones=2 anims=1 bounds=(5.9868,0,0)x(116.3353,18.6715,18.3189)
+19:27:41 [Generic] Info: [ACE] AceMissile '9M331 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack '9M331 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile '9M38M1 SAM': visual ModelRenderer asset='models/macc/9M38M1.vmdl' bones=0 anims=0 bounds=(-7.2766,0,0)x(218.9232,26.3813,31.3388)
+19:27:41 [Generic] Info: [ACE] AceMissile '9M38M1 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack '9M38M1 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile '9M79-1': visual SkinnedModelRenderer asset='models/missiles/9m79.vmdl' bones=1 anims=1 bounds=(21.7474,0.0436,-0.0817)x(261.0875,37.5409,36.9859)
+19:27:41 [Generic] Info: [ACE] AceMissile '9M79-1' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack '9M79-1': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-114 ASM': visual ModelRenderer asset='models/missiles/agm_114.vmdl' bones=0 anims=0 bounds=(2.6184,-0.1296,-0.0044)x(64.5024,8.787,8.7871)
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-114 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack 'AGM-114 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-122 ASM': visual ModelRenderer asset='models/missiles/aim9m.vmdl' bones=0 anims=0 bounds=(-0.0362,-0.0054,-0.0022)x(84.2423,13.5442,13.5442)
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-122 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack 'AGM-122 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-45 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/aim7f.vmdl' bones=2 anims=1 bounds=(-0.2626,0,0)x(146.6164,28.9064,28.9064)
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-45 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack 'AGM-45 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-65 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/agm65d.vmdl' bones=2 anims=1 bounds=(0.0322,0,0)x(99.2804,20.6176,20.6176)
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-65 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack 'AGM-65 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-84 Harpoon': visual ModelRenderer asset='models/missiles/1xagm84.vmdl' bones=0 anims=0 bounds=(-0.7352,0.5819,0.6234)x(149.9637,23.07,24.2298)
+19:27:41 [Generic] Info: [ACE] AceMissile 'AGM-84 Harpoon' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
+19:27:41 [Generic] Info: [ACE] AceMissileRack 'AGM-84 Harpoon': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AGM-88 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/agm-88.vmdl' bones=2 anims=1 bounds=(0,0,0)x(159.8193,27.8288,27.8288)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AGM-88 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AGM-88 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-120 AAM': visual ModelRenderer asset='models/missiles/aim120c.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(129.1836,11.9436,11.9436)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-120 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AIM-120 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-54 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/aim54c.vmdl' bones=2 anims=1 bounds=(-0.0048,0.0414,0)x(154.3752,28.0685,27.9857)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-54 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AIM-54 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-7 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/aim7f.vmdl' bones=2 anims=1 bounds=(-0.2626,0,0)x(146.6164,28.9064,28.9064)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-7 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AIM-7 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-9 AAM': visual ModelRenderer asset='models/missiles/aim9m.vmdl' bones=0 anims=0 bounds=(-0.0362,-0.0054,-0.0022)x(84.2423,13.5442,13.5442)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AIM-9 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AIM-9 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AS-30 ASM': visual SkinnedModelRenderer asset='models/missiles/as30.vmdl' bones=1 anims=1 bounds=(8.8994,0,-0.1764)x(147.0236,28.3672,28.3672)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AS-30 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AS-30 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AT-2 ASM': visual ModelRenderer asset='models/missiles/at2.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(45.1218,25.3424,25.3424)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AT-2 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AT-2 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'AT-3 ASM': visual ModelRenderer asset='models/missiles/at3.vmdl' bones=0 anims=0 bounds=(-0,0,-0)x(34.0322,11.335,11.335)
+19:27:42 [Generic] Info: [ACE] AceMissile 'AT-3 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'AT-3 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'ATACMS RA': visual ModelRenderer asset='models/macc/MGM-140.vmdl' bones=0 anims=0 bounds=(16.902,-0,0)x(124.5998,28.3859,28.3859)
+19:27:42 [Generic] Info: [ACE] AceMissile 'ATACMS RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'ATACMS RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:42 [Generic] Info: [ACE] AceMissile 'Ataka ASM': visual ModelRenderer asset='models/missiles/9m120.vmdl' bones=0 anims=0 bounds=(-0,-0.0012,0)x(82.3,11.9565,11.8584)
+19:27:42 [Generic] Info: [ACE] AceMissile 'Ataka ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:42 [Generic] Info: [ACE] AceMissileRack 'Ataka ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'BGM-109 Tomahawk': visual ModelRenderer asset='models/macc/Tomahawk_Small.vmdl' bones=0 anims=0 bounds=(2.9009,0.0001,-0.01)x(98.1579,46.6729,17.782)
+19:27:43 [Generic] Info: [ACE] AceMissile 'BGM-109 Tomahawk' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'BGM-109 Tomahawk': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'BGM-71E ASM': visual SkinnedModelRenderer asset='models/missiles/bgm_71e.vmdl' bones=1 anims=1 bounds=(6.3631,0,0)x(58.4302,17.336,17.336)
+19:27:43 [Generic] Info: [ACE] AceMissile 'BGM-71E ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'BGM-71E ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'Black Shark Torp': visual ModelRenderer asset='models/missiles/blacksharkwass_small.vmdl' bones=0 anims=0 bounds=(-0.134,0,0)x(93.012,7.2789,7.2789)
+19:27:43 [Generic] Info: [ACE] AceMissile 'Black Shark Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=130s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'Black Shark Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'FAB250-UPMP': visual SkinnedModelRenderer asset='models/bombs/gbu/fab250m62_umpk.vmdl' bones=1 anims=1 bounds=(-6.0042,-0.0114,-0.9158)x(81.5314,77.7307,21.8365)
+19:27:43 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
+19:27:43 [Generic] Info: [ACE] AceMissile 'FAB250-UPMP' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'FAB250-UPMP': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'FGM-148 ASM': visual ModelRenderer asset='models/mcace/Jevelinemissile.vmdl' bones=0 anims=0 bounds=(3.1013,-0.0005,0)x(40.6329,20.3884,20.3884)
+19:27:43 [Generic] Info: [ACE] AceMissile 'FGM-148 ASM' launched (HE warhead, fuse=Contact primer=1s lifetime=20s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'FGM-148 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM': visual ModelRenderer asset='models/missiles/fim_92.vmdl' bones=0 anims=0 bounds=(0.7358,0,0)x(59.0469,8.9272,8.9272)
+19:27:43 [Generic] Info: [ACE] AceMissile 'FIM-92 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'FIM-92 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:43 [Generic] Info: [ACE] AceMissile 'G7a Torp': visual ModelRenderer asset='models/macc/Torpedo_G7A_Small.vmdl' bones=0 anims=0 bounds=(0.0001,-0,0)x(95.2306,7.4593,7.0725)
+19:27:43 [Generic] Info: [ACE] AceMissile 'G7a Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=40s).
+19:27:43 [Generic] Info: [ACE] AceMissileRack 'G7a Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'GBU-39': visual SkinnedModelRenderer asset='models/bombs/gbu/gbu39.vmdl' bones=1 anims=1 bounds=(-2.5928,-0,-0.3887)x(64.6585,54.823,11.5951)
+19:27:44 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
+19:27:44 [Generic] Info: [ACE] AceMissile 'GBU-39' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'GBU-39': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'HVAR ASR': visual ModelRenderer asset='models/missiles/hvar.vmdl' bones=0 anims=0 bounds=(0.2551,0,0)x(68.1102,10.8012,10.8012)
+19:27:44 [Generic] Info: [ACE] AceMissile 'HVAR ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'HVAR ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-23 ASM': visual ModelRenderer asset='models/missiles/kh23.vmdl' bones=0 anims=0 bounds=(6.9325,0,0.3487)x(135.9368,21.792,21.792)
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-23 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'KH-23 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-25 ASM': visual ModelRenderer asset='models/missiles/kh25.vmdl' bones=0 anims=0 bounds=(-0.7174,-0.0002,0.2388)x(148.0944,21.7264,21.726)
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-25 ASM' launched (HE warhead, fuse=Contact primer=0s lifetime=40s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'KH-25 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-29 ASM': visual ModelRenderer asset='models/missiles/kh29.vmdl' bones=0 anims=0 bounds=(-5.6782,-0.0081,0.2937)x(158.0897,31.4946,31.4946)
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-29 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'KH-29 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-31 ASM': visual SkinnedModelRenderer asset='models/missiles/arend/kh31.vmdl' bones=2 anims=1 bounds=(-0.445,0,0)x(184.3426,31.3995,31.3995)
+19:27:44 [Generic] Info: [ACE] AceMissile 'KH-31 ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'KH-31 ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:44 [Generic] Info: [ACE] AceMissile 'Kh-39 LMUR': visual ModelRenderer asset='models/missiles/unfolded_lmur.vmdl' bones=0 anims=0 bounds=(9.2086,0.1681,-0.1909)x(76.9302,18.6403,21.0501)
+19:27:44 [Generic] Info: [ACE] AceMissile 'Kh-39 LMUR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:44 [Generic] Info: [ACE] AceMissileRack 'Kh-39 LMUR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'M26 RA': visual ModelRenderer asset='models/missiles/gmlrs.vmdl' bones=0 anims=0 bounds=(1.7007,-0.002,-0.0757)x(154.9644,17.5987,17.4989)
+19:27:45 [Generic] Info: [ACE] AceMissile 'M26 RA' launched (HE warhead, fuse=Contact primer=0.2s lifetime=60s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'M26 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'M31 RA': visual ModelRenderer asset='models/missiles/gmlrs.vmdl' bones=0 anims=0 bounds=(1.7007,-0.002,-0.0757)x(154.9644,17.5987,17.4989)
+19:27:45 [Generic] Info: [ACE] AceMissile 'M31 RA' launched (HE warhead, fuse=Contact primer=0.2s lifetime=60s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'M31 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'MGM-166': visual SkinnedModelRenderer asset='models/missiles/losat.vmdl' bones=1 anims=1 bounds=(-1.3556,0,0)x(114,14.04,14.04)
+19:27:45 [Generic] Info: [ACE] AceMissile 'MGM-166' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'MGM-166': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'MICA AAM': visual SkinnedModelRenderer asset='models/missiles/arend/mica_em.vmdl' bones=2 anims=1 bounds=(-0.1876,0,0)x(121.3047,14.5433,14.5433)
+19:27:45 [Generic] Info: [ACE] AceMissile 'MICA AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'MICA AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'MIM-146': visual SkinnedModelRenderer asset='models/missiles/mim146.vmdl' bones=1 anims=1 bounds=(9.7271,-0.0458,0.0176)x(88.0524,16.3324,17.1112)
+19:27:45 [Generic] Info: [ACE] AceMissile 'MIM-146' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'MIM-146': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'Magic AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r550magic.vmdl' bones=2 anims=1 bounds=(0.0002,-0,0)x(111.3092,18.9592,18.9576)
+19:27:45 [Generic] Info: [ACE] AceMissile 'Magic AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'Magic AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'Meteor AAM': visual SkinnedModelRenderer asset='models/missiles/arend/meteor.vmdl' bones=2 anims=1 bounds=(-0.0571,0,-0.0072)x(142.4833,18.446,18.4316)
+19:27:45 [Generic] Info: [ACE] AceMissile 'Meteor AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'Meteor AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'Mistral SAM': visual ModelRenderer asset='models/missiles/fim_92_folded.vmdl' bones=0 anims=0 bounds=(0.7358,-0,0)x(59.0469,2.756,2.6868)
+19:27:45 [Generic] Info: [ACE] AceMissile 'Mistral SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'Mistral SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'Mk13 Torp': visual ModelRenderer asset='models/macc/Torpedo_MK13_Small.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(53.4913,7.425,7.425)
+19:27:45 [Generic] Info: [ACE] AceMissile 'Mk13 Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=130s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'Mk13 Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:45 [Generic] Info: [ACE] AceMissile 'Mk54 Torp': visual ModelRenderer asset='models/macc/Torpedo_MK13_Small.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(53.4913,7.425,7.425)
+19:27:45 [Generic] Info: [ACE] AceMissile 'Mk54 Torp' launched (HE warhead, fuse=Contact primer=0.3s lifetime=70s).
+19:27:45 [Generic] Info: [ACE] AceMissileRack 'Mk54 Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:46 [Generic] Info: [ACE] AceMissile 'Mk82Bomb': visual ModelRenderer asset='models/bombs/gbu/gbu12.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(132.0804,14.9014,14.9014)
+19:27:46 [Generic] Info: [ACE] AceMissile 'Mk82Bomb' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:46 [Generic] Info: [ACE] AceMissileRack 'Mk82Bomb': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:46 [Generic] Info: [ACE] AceMissile 'Mk83Bomb': visual ModelRenderer asset='models/bombs/gbu/gbu16.vmdl' bones=0 anims=0 bounds=(12.7906,0,0)x(145.3038,17.5128,17.5128)
+19:27:46 [Generic] Info: [ACE] AceMissile 'Mk83Bomb' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:46 [Generic] Info: [ACE] AceMissileRack 'Mk83Bomb': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:46 [Generic] Info: [ACE] AceMissile 'Mk84Bomb': visual ModelRenderer asset='models/bombs/gbu/gbu10.vmdl' bones=0 anims=0 bounds=(-0,-0.0003,-0.0026)x(166.4966,27.5431,27.1959)
+19:27:46 [Generic] Info: [ACE] AceMissile 'Mk84Bomb' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:46 [Generic] Info: [ACE] AceMissileRack 'Mk84Bomb': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-27 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r27t.vmdl' bones=2 anims=1 bounds=(21.0724,-0,-0)x(157.5168,27.504,27.504)
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-27 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'R-27 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-33 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r33.vmdl' bones=2 anims=1 bounds=(0.2363,0,0)x(163.8103,26.4987,26.4987)
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-33 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'R-33 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-60 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r60m.vmdl' bones=2 anims=1 bounds=(-0.0002,-0,0)x(85.5228,12.564,12.564)
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-60 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'R-60 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-73 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r73.vmdl' bones=2 anims=1 bounds=(-0.107,0,0)x(115.9452,15.1832,15.1832)
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-73 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'R-73 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-77 AAM': visual SkinnedModelRenderer asset='models/missiles/arend/r77.vmdl' bones=2 anims=1 bounds=(0,0,0)x(140.7474,25.8105,25.8105)
+19:27:47 [Generic] Info: [ACE] AceMissile 'R-77 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'R-77 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'RS82 ASR': visual ModelRenderer asset='models/missiles/rs82.vmdl' bones=0 anims=0 bounds=(-1.4257,-0.0012,0.0028)x(25.2115,5.4314,5.4314)
+19:27:47 [Generic] Info: [ACE] AceMissile 'RS82 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'RS82 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'RW61 RA': visual ModelRenderer asset='models/missiles/rw61m.vmdl' bones=0 anims=0 bounds=(0.2675,-0.0089,-0.0062)x(64.8194,16.4611,16.4611)
+19:27:47 [Generic] Info: [ACE] AceMissile 'RW61 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'RW61 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'S-24 ASR': visual ModelRenderer asset='models/missiles/s24.vmdl' bones=0 anims=0 bounds=(0.0029,-0.0003,0.0007)x(89.3128,16.4955,16.4956)
+19:27:47 [Generic] Info: [ACE] AceMissile 'S-24 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'S-24 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:47 [Generic] Info: [ACE] AceMissile 'S8KO': visual ModelRenderer asset='models/missiles/arend/s-8ko.vmdl' bones=0 anims=0 bounds=(2.2486,-0,0)x(60.6116,3.4424,3.4424)
+19:27:47 [Generic] Info: [ACE] AceMissile 'S8KO' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:47 [Generic] Info: [ACE] AceMissileRack 'S8KO': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'SAKR-10 RA': visual ModelRenderer asset='models/missiles/9m28f.vmdl' bones=0 anims=0 bounds=(20.3356,0,0)x(80.7083,5.186,5.186)
+19:27:48 [Generic] Info: [ACE] AceMissile 'SAKR-10 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'SAKR-10 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+19:27:48 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'SRAAM AAM': visual SkinnedModelRenderer asset='models/missiles/arend/sraam_unfolded.vmdl' bones=2 anims=1 bounds=(0,-0.0127,-0.0038)x(109.04,8.9892,10.0545)
+19:27:48 [Generic] Info: [ACE] AceMissile 'SRAAM AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=3s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'SRAAM AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'SS-40 RA': visual SkinnedModelRenderer asset='models/missiles/aim120.vmdl' bones=1 anims=1 bounds=(-0.2142,-0.0537,0.0288)x(151.0209,17.5962,17.5962)
+19:27:48 [Generic] Info: [ACE] AceMissile 'SS-40 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'SS-40 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled 3M-54 Kalibr': visual ModelRenderer asset='models/macc/Kalibr_small.vmdl' bones=0 anims=0 bounds=(6.745,-0.0022,-0.792)x(126.9413,59.5227,24.5315)
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled 3M-54 Kalibr' launched (HE warhead, fuse=Contact primer=0.15s lifetime=130s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'Scaled 3M-54 Kalibr': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled 5V55 SAM': visual ModelRenderer asset='models/missiles/5v55_small.vmdl' bones=0 anims=0 bounds=(0.1815,0.0511,-0.0294)x(103.3387,11.5215,11.525)
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled 5V55 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'Scaled 5V55 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled 9M317ME SAM': visual ModelRenderer asset='models/macc/9M317ME_open_small.vmdl' bones=0 anims=0 bounds=(0.8508,-0.0398,-0.2339)x(69.7349,7.1801,7.8157)
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled 9M317ME SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'Scaled 9M317ME SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled AGM-84 Harpoon': visual ModelRenderer asset='models/missiles/1xagm84.vmdl' bones=0 anims=0 bounds=(-0.7352,0.5819,0.6234)x(149.9637,23.07,24.2298)
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled AGM-84 Harpoon' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'Scaled AGM-84 Harpoon': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled BGM-109 Tomahawk': visual ModelRenderer asset='models/macc/Tomahawk_Small.vmdl' bones=0 anims=0 bounds=(2.9009,0.0001,-0.01)x(98.1579,46.6729,17.782)
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled BGM-109 Tomahawk' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'Scaled BGM-109 Tomahawk': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled Black Shark Torp': visual ModelRenderer asset='models/missiles/blacksharkwass_small.vmdl' bones=0 anims=0 bounds=(-0.134,0,0)x(93.012,7.2789,7.2789)
+19:27:48 [Generic] Info: [ACE] AceMissile 'Scaled Black Shark Torp' launched (HE warhead, fuse=Contact primer=0.15s lifetime=130s).
+19:27:48 [Generic] Info: [ACE] AceMissileRack 'Scaled Black Shark Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Scaled G7a Torp': visual ModelRenderer asset='models/macc/Torpedo_G7A_Small.vmdl' bones=0 anims=0 bounds=(0.0001,-0,0)x(95.2306,7.4593,7.0725)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Scaled G7a Torp' launched (HE warhead, fuse=Contact primer=0.15s lifetime=40s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Scaled G7a Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Scaled Mk13 Torp': visual ModelRenderer asset='models/macc/Torpedo_MK13_Small.vmdl' bones=0 anims=0 bounds=(-0,0,0)x(53.4913,7.425,7.425)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Scaled Mk13 Torp' launched (HE warhead, fuse=Contact primer=0.15s lifetime=130s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Scaled Mk13 Torp': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Scaled Storm Shadow ASM': visual ModelRenderer asset='models/macc/storm_shadow_open.vmdl' bones=0 anims=0 bounds=(6.9734,0.0049,-0.301)x(200.7924,108.1819,33.5116)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Scaled Storm Shadow ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Scaled Storm Shadow ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Spike-LR ASM': visual ModelRenderer asset='models/missiles/spikelr2.vmdl' bones=0 anims=0 bounds=(-0.0002,0.0011,-0.0213)x(66.7996,18.0211,17.986)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Spike-LR ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Spike-LR ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'StarstreakHVM': visual SkinnedModelRenderer asset='models/missiles/hvm_folded.vmdl' bones=1 anims=1 bounds=(3.5464,-0.1776,0.003)x(57.4448,7.0488,6.6796)
+19:27:49 [Generic] Info: [ACE] AceMissile 'StarstreakHVM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'StarstreakHVM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Storm Shadow ASM': visual ModelRenderer asset='models/macc/storm_shadow_open.vmdl' bones=0 anims=0 bounds=(6.9734,0.0049,-0.301)x(200.7924,108.1819,33.5116)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Storm Shadow ASM' launched (HE warhead, fuse=Contact primer=0.3s lifetime=19s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Storm Shadow ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Strela-1 SAM': visual ModelRenderer asset='models/missiles/9m31.vmdl' bones=0 anims=0 bounds=(-0,-0.0001,0)x(86.1586,9.9777,9.9776)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Strela-1 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Strela-1 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'TY-90 AAM': visual SkinnedModelRenderer asset='models/missiles/ty90.vmdl' bones=1 anims=1 bounds=(-0.063,0.0092,0.0224)x(74.606,6.7928,6.7928)
+19:27:49 [Generic] Info: [ACE] AceMissile 'TY-90 AAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'TY-90 AAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'Type 63 RA': visual ModelRenderer asset='models/missiles/glatgm/mgm51.vmdl' bones=0 anims=0 bounds=(0.0299,-0.0226,0)x(49.4031,7.4727,7.4728)
+19:27:49 [Generic] Info: [ACE] AceMissile 'Type 63 RA' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'Type 63 RA': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:49 [Generic] Info: [ACE] AceMissile 'VT-1 SAM': visual SkinnedModelRenderer asset='models/missiles/arend/vt1.vmdl' bones=2 anims=1 bounds=(0,0.0047,0.0067)x(91.6,18.3703,18.3665)
+19:27:49 [Generic] Info: [ACE] AceMissile 'VT-1 SAM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=19s).
+19:27:49 [Generic] Info: [ACE] AceMissileRack 'VT-1 SAM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:50 [Generic] Info: [ACE] AceMissile 'Vikhr ASM': visual SkinnedModelRenderer asset='models/missiles/9m127.vmdl' bones=1 anims=1 bounds=(5.088,0,0)x(110.1528,12.2697,12.0942)
+19:27:50 [Generic] Info: [ACE] AceMissile 'Vikhr ASM' launched (HE warhead, fuse=Contact primer=0.15s lifetime=20s).
+19:27:50 [Generic] Info: [ACE] AceMissileRack 'Vikhr ASM': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:50 [Generic] Info: [ACE] AceMissile 'WalleyeGBU': visual ModelRenderer asset='models/bombs/gbu/agm62.vmdl' bones=0 anims=0 bounds=(0.2368,0.0648,-0.0557)x(136.4257,37.6151,37.6152)
+19:27:50 [Generic] Info: Couldn't find sound event sounds/WT/Misc/bomb_drop.sound
+19:27:50 [Generic] Info: [ACE] AceMissile 'WalleyeGBU' launched (HE warhead, fuse=Contact primer=0s lifetime=20s).
+19:27:50 [Generic] Info: [ACE] AceMissileRack 'WalleyeGBU': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:50 [Generic] Info: [ACE] AceMissile 'Zuni ASR': visual SkinnedModelRenderer asset='models/ghosteh/zuni.vmdl' bones=1 anims=1 bounds=(2.6661,0.0008,-0.0008)x(117.2795,19.5873,19.5873)
+19:27:50 [Generic] Info: [ACE] AceMissile 'Zuni ASR' launched (HE warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:50 [Generic] Info: [ACE] AceMissileRack 'Zuni ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+19:27:50 [Generic] Info: [AceMissileQaProbe] launches: 95 ok, misaligned=0 noModel=0 noTrail=0 noCollider=0
+19:27:50 [Generic] Info: [AceMissileQaProbe] PASS all 95 missiles launch along their rack forward with model, trail, collider and heat tag
+19:27:50 [Generic] Warn: [ACE] AceSpawner: both Wirebox (BETA) and Wiremod Port are loaded; ACE wires with both. Unsubscribe one to avoid duplicate wire tools.
+19:27:50 [Generic] Info: [AceMissileQaProbe] rack picker: HVAR ASR -> RackId='4xRK' Capacity=4 options=[1xRK,1xRK_small,2xRK,3xRK,3xUARRK,4xRK]
+19:27:50 [Generic] Info: [AceMissileQaProbe] whitelist refusal: rack '4xRK' does not accept missile 'SPG-9 ASR'
+19:27:50 [Generic] Info: [AceMissileQaProbe] PASS rack picker spawn uses the chosen rack (HVAR ASR on 4xRK, capacity 4) and refuses invalid racks
+19:27:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+19:27:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HEAT warhead, fuse=Contact primer=0.15s lifetime=60s).
+19:27:51 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HEAT fuse=Contact guidance=Dumb (0 left on rack).
+19:27:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' detonated at 2397.5,3598.753,4963.425 (HEAT warhead, plunging=False, shellSpeed=566.3 m/s).
+19:27:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' slug hit 'AceMissileQaProbe_HeatPlate': MV=1023.8m/s damage=10.218 loss=0.002 kill=False.
+19:27:51 [Generic] Info: [ACE] AceCombatEffects spall[HEAT missile penetration]: traces=73 hits=0 ricochets=0 holes=0 segments=73 velocity=36.2 shards=40
+19:27:51 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': HEAT penetration spall count=73 velocity=36.2 hits=0.
+19:27:51 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead boom]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=2.45 sound=event='sounds/acf_other/explosions/ambient/medium/close/close4.sound' source='acf_other/explosions/ambient/medium/close/close4.mp3' ok=True
+19:27:51 [Generic] Info: [ACE] AceCombatEffects [SPG-9 ASR warhead boom]: shrapnel shards=32 speed=4951.8in/s gravity=1200in/s2
+19:27:51 [Generic] Info: [ACE] AceArmor 'AceMissileQaProbe_HeatPlate': KILLED by HE damage=4199.803.
+19:27:51 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'AceMissileQaProbe_HeatPlate' (radius=150in, renderers=1, no collision, phases out).
+19:27:51 [Generic] Info: [ACE] AceArmor 'AceMissileQaProbe_HeatPlate': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+19:27:51 [Generic] Info: [ACE] AceCombatEffects HE[SPG-9 ASR warhead boom]: filler=0.569kg frag=7.518kg blastPenMul=1 radius=261.5in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='none' iterations=2 shards=32
+19:27:51 [Generic] Info: [AceMissileQaProbe] HEAT warhead: detonated=True plateHealth=2255.9/2266.2
+19:27:51 [Generic] Info: [AceMissileQaProbe] PASS HEAT warhead detonated and its shaped-charge slug damaged a 50mm RHA plate
+19:27:51 [Generic] Info: [AceMissileQaProbe] PASS (all missiles audited and launched, HEAT warhead verified)
+# probe-run: marker matched (/AceMissileQaProbe\] PASS \(|AceMissileQaProbe\] FAIL|Exception when calling/): 19:27:51 [Generic] Info: [AceMissileQaProbe] PASS (all missiles audited and launched, HEAT warhead verified); holding 0.5s
 # probe-run: play stopped
 # probe-run: removed ProbeRun_AceMissileQaProbe (Deleted 'ProbeRun_AceMissileQaProbe')
-13:03:41 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
-# probe-run: timing: total 109.4s, editor-ready 2.0s, relaunch+play-start 61.0s, setup 0.0s, wait 31.8s, ui 3.6s, stop+cleanup 10.9s
+19:28:04 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 104.0s, editor-ready 2.1s, relaunch+play-start 62.5s, setup 0.0s, wait 27.4s, ui 1.8s, stop+cleanup 10.4s
 # probe-run: RESULT OK (exit 0)

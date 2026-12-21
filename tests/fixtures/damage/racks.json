@@ -63,6 +63,7 @@
         }
       },
       "name": "5.0 Inch Zuni Pod",
+      "spread_deg": 0.5,
       "weight_kg": 100,
       "year": 1957
     },
@@ -88,6 +89,7 @@
         }
       },
       "name": "9M113 Single Tube",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1970
     },
@@ -113,6 +115,7 @@
         }
       },
       "name": "Single 9M311 Launch Tube",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1982
     },
@@ -138,6 +141,7 @@
         }
       },
       "name": "Single Munition 9M120 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1968
     },
@@ -163,6 +167,7 @@
         }
       },
       "name": "BGM-71E Single Tube",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1970
     },
@@ -188,6 +193,7 @@
         }
       },
       "name": "Single Munition FIM-92 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1984
     },
@@ -213,6 +219,7 @@
         }
       },
       "name": "HVM Single Tube",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1970
     },
@@ -238,6 +245,7 @@
         }
       },
       "name": "FGM-148 Javelin Launch Tube",
+      "spread_deg": 0.5,
       "weight_kg": 6.4000000000000004,
       "year": 1989
     },
@@ -263,6 +271,7 @@
         }
       },
       "name": "Kornet Launch Tube",
+      "spread_deg": 0.5,
       "weight_kg": 30,
       "year": 1994
     },
@@ -288,6 +297,7 @@
         }
       },
       "name": "1x LMUR ATGM",
+      "spread_deg": 1,
       "weight_kg": 50,
       "year": 1984
     },
@@ -313,6 +323,7 @@
         }
       },
       "name": "SPG-9 Launch Tube",
+      "spread_deg": 0.10000000000000001,
       "weight_kg": 90,
       "year": 1968
     },
@@ -338,6 +349,7 @@
         }
       },
       "name": "Single Munition 9M31 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1968
     },
@@ -363,6 +375,7 @@
         }
       },
       "name": "VT-1 Single Tube",
+      "spread_deg": 0.5,
       "weight_kg": 10,
       "year": 1970
     },
@@ -388,6 +401,7 @@
         }
       },
       "name": "9M331 Pod",
+      "spread_deg": 0.5,
       "weight_kg": 100,
       "year": 1986
     },
@@ -413,6 +427,7 @@
         }
       },
       "name": "Single AT-3 Missile Rack",
+      "spread_deg": 1,
       "weight_kg": 30,
       "year": 1969
     },
@@ -438,6 +453,7 @@
         }
       },
       "name": "Single AT-3 Missile Rack designed for AFV",
+      "spread_deg": 1,
       "weight_kg": 40,
       "year": 1972
     },
@@ -463,6 +479,7 @@
         }
       },
       "name": "Single Universal Rack",
+      "spread_deg": 1,
       "weight_kg": 50,
       "year": 1915
     },
@@ -488,6 +505,7 @@
         }
       },
       "name": "Single Small Universal Rack",
+      "spread_deg": 1,
       "weight_kg": 50,
       "year": 1915
     },
@@ -513,6 +531,7 @@
         }
       },
       "name": "1x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -538,6 +557,7 @@
         }
       },
       "name": "1x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -563,6 +583,7 @@
         }
       },
       "name": "1x Vertical Launch Cell",
+      "spread_deg": 0.5,
       "weight_kg": 1200,
       "year": 1960
     },
@@ -588,6 +609,7 @@
         }
       },
       "name": "1x Mini Vertical Launch Cell",
+      "spread_deg": 0.5,
       "weight_kg": 600,
       "year": 1960
     },
@@ -803,6 +825,7 @@
         }
       },
       "name": "S-8KO Rocket Pod",
+      "spread_deg": 0.5,
       "weight_kg": 100,
       "year": 1970
     },
@@ -838,6 +861,7 @@
         }
       },
       "name": "Dual AGM-114 Rack",
+      "spread_deg": 1,
       "weight_kg": 50,
       "year": 1984
     },
@@ -873,6 +897,7 @@
         }
       },
       "name": "BGM-71E 2x Rack",
+      "spread_deg": 0.5,
       "weight_kg": 60,
       "year": 1970
     },
@@ -908,6 +933,7 @@
         }
       },
       "name": "Double Munition FIM-92 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 30,
       "year": 1984
     },
@@ -943,6 +969,7 @@
         }
       },
       "name": "Kornet Launch Tube",
+      "spread_deg": 0.5,
       "weight_kg": 60,
       "year": 1994
     },
@@ -978,6 +1005,7 @@
         }
       },
       "name": "2x LMUR ATGM",
+      "spread_deg": 1,
       "weight_kg": 50,
       "year": 1984
     },
@@ -1013,6 +1041,7 @@
         }
       },
       "name": "SRAAM Launcher",
+      "spread_deg": 1,
       "weight_kg": 100,
       "year": 1970
     },
@@ -1048,6 +1077,7 @@
         }
       },
       "name": "Double Munition 9M31 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 30,
       "year": 1968
     },
@@ -1083,6 +1113,7 @@
         }
       },
       "name": "Dual Universal Rack",
+      "spread_deg": 1,
       "weight_kg": 75,
       "year": 1915
     },
@@ -1118,6 +1149,7 @@
         }
       },
       "name": "2x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -1153,6 +1185,7 @@
         }
       },
       "name": "2x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -1178,6 +1211,7 @@
         }
       },
       "name": "380mm rocket asisted mortar",
+      "spread_deg": 0.5,
       "weight_kg": 600,
       "year": 1945
     },
@@ -1223,6 +1257,7 @@
         }
       },
       "name": "BRU-42 Rack",
+      "spread_deg": 1,
       "weight_kg": 100,
       "year": 1936
     },
@@ -1268,6 +1303,7 @@
         }
       },
       "name": "3x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -1313,6 +1349,7 @@
         }
       },
       "name": "3x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -1358,6 +1395,7 @@
         }
       },
       "name": "A-20 3x HVAR Rocket pod",
+      "spread_deg": 0.5,
       "weight_kg": 150,
       "year": 1941
     },
@@ -1443,6 +1481,7 @@
         }
       },
       "name": "7x 40mm FFAR Pod",
+      "spread_deg": 0.5,
       "weight_kg": 20,
       "year": 1940
     },
@@ -1498,6 +1537,7 @@
         }
       },
       "name": "Quad AGM-114 Rack",
+      "spread_deg": 1,
       "weight_kg": 100,
       "year": 1984
     },
@@ -1553,6 +1593,7 @@
         }
       },
       "name": "BGM-71E 4x Rack",
+      "spread_deg": 0.5,
       "weight_kg": 100,
       "year": 1970
     },
@@ -1608,6 +1649,7 @@
         }
       },
       "name": "Quad Munition FIM-92 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 30,
       "year": 1984
     },
@@ -1663,6 +1705,7 @@
         }
       },
       "name": "Kornet Launch Tube",
+      "spread_deg": 0.5,
       "weight_kg": 120,
       "year": 1994
     },
@@ -1718,6 +1761,7 @@
         }
       },
       "name": "Quad Munition 9M31 Rack",
+      "spread_deg": 0.5,
       "weight_kg": 50,
       "year": 1968
     },
@@ -1773,6 +1817,7 @@
         }
       },
       "name": "Quad Universal Rack",
+      "spread_deg": 1,
       "weight_kg": 125,
       "year": 1936
     },
@@ -1828,6 +1873,7 @@
         }
       },
       "name": "4x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -1883,6 +1929,7 @@
         }
       },
       "name": "4x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -1938,6 +1985,7 @@
         }
       },
       "name": "4x Vertical Launch Cell",
+      "spread_deg": 0.5,
       "weight_kg": 4800,
       "year": 1960
     },
@@ -1993,6 +2041,7 @@
         }
       },
       "name": "4x Mini Vertical Launch Cell",
+      "spread_deg": 0.5,
       "weight_kg": 2400,
       "year": 1960
     },
@@ -2058,6 +2107,7 @@
         }
       },
       "name": "5x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -2123,6 +2173,7 @@
         }
       },
       "name": "5x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -2198,6 +2249,7 @@
         }
       },
       "name": "9K121 Vikhr Rack",
+      "spread_deg": 1,
       "weight_kg": 100,
       "year": 1984
     },
@@ -2273,6 +2325,7 @@
         }
       },
       "name": "6x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -2348,6 +2401,7 @@
         }
       },
       "name": "6x 533mm Torpedo Rack",
+      "spread_deg": 0.5,
       "weight_kg": 700,
       "year": 1889
     },
@@ -2423,6 +2477,7 @@
         }
       },
       "name": "M270 6x Artillery Launcher",
+      "spread_deg": 0.5,
       "weight_kg": 600,
       "year": 1980
     },
@@ -2508,6 +2563,7 @@
         }
       },
       "name": "7x 70mm FFAR Pod",
+      "spread_deg": 0.5,
       "weight_kg": 40,
       "year": 1940
     }

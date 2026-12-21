@@ -142,6 +142,8 @@ public sealed class AceMissileRack : AceEntity
 	int _readyCount;
 	int _lastLoadedSync = -1;
 	double _nextTubeLoadAt;
+	readonly System.Random _spreadRandom = new System.Random();
+	const float GunInaccuracyBias = 2f; // ACE.GunInaccuracyBias (mirrors AceGun)
 	double _nextHeldShotAt;
 
 	/// <summary>True while any tube is loading its missile.</summary>
@@ -782,6 +784,33 @@ public sealed class AceMissileRack : AceEntity
 	/// the missile spec, rack whitelist (when RackId is set), link, and loaded count
 	/// before consuming a round. Returns the spawned AceMissile on success.
 	/// </summary>
+	/// <summary>Effective launch dispersion: rack gundef/gunclass spread wins (ACE
+	/// Rack.Inaccuracy), falling back to the missile class spread.</summary>
+	double EffectiveSpreadDeg( AceMissileSpec spec )
+	{
+		AceRackDef def = AceRackDatabase.Find( RackId );
+		if ( def != null && def.SpreadDeg > 0.0 ) return def.SpreadDeg;
+		return spec != null ? spec.SpreadDeg : 0.0;
+	}
+
+	/// <summary>ACE rack launch cone (acf_rack ShootVec): uniform-square random in the
+	/// missile frame, biased toward center by GunInaccuracyBias, scaled by tan(cone).</summary>
+	Vector3 ApplyLaunchSpread( Vector3 direction, float coneDegrees )
+	{
+		Vector3 dir = direction.Normal;
+		Vector3 up = Vector3.Cross( dir, Vector3.Up );
+		if ( up.LengthSquared < 0.0001f ) up = Vector3.Cross( dir, Vector3.Right );
+		up = up.Normal;
+		Vector3 right = Vector3.Cross( dir, up ).Normal;
+		float coneAng = MathF.Tan( coneDegrees * MathF.PI / 180f );
+		Vector3 randUnitSquare = up * ( 2f * (float)_spreadRandom.NextDouble() - 1f )
+			+ right * ( 2f * (float)_spreadRandom.NextDouble() - 1f );
+		if ( randUnitSquare.LengthSquared < 0.0001f ) return dir;
+		float biasDraw = MathF.Pow( (float)_spreadRandom.NextDouble(), 1f / Math.Clamp( GunInaccuracyBias, 0.5f, 4f ) );
+		Vector3 spread = randUnitSquare.Normal * coneAng * biasDraw;
+		return (dir + spread).Normal;
+	}
+
 	public bool TryLaunch( out AceMissile missile, out string error )
 	{
 		return TryLaunchCore( out missile, out error, false );
@@ -910,7 +939,10 @@ public sealed class AceMissileRack : AceEntity
 			}
 		}
 
-		if ( !missile.Launch( origin, GameObject.WorldRotation.Forward, GameObject, out error ) )
+		Vector3 launchDir = GameObject.WorldRotation.Forward;
+		double spreadDeg = EffectiveSpreadDeg( spec );
+		if ( spreadDeg > 0.0 ) launchDir = ApplyLaunchSpread( launchDir, (float)spreadDeg );
+		if ( !missile.Launch( origin, launchDir, GameObject, out error ) )
 		{
 			go.Destroy();
 			missile = null;

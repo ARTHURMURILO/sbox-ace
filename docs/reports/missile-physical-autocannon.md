@@ -605,3 +605,16 @@ over loading tubes (nearest ready). Wire Reload input now kicks off loading
 via LoadFromLinkedStore instead of instantly setting LoadedCount to full;
 unlinked manual racks no longer magic-refill (ACE: racks reload from crates).
 Verified: AceMissileProbe + AceLinkingProbe PASS.
+
+## 29. Launch dispersion (ACE rack spread)
+
+Missiles launched laser-straight: upstream applies the rack's Inaccuracy cone
+at fire time (uniform-square random in the missile frame, center-biased by
+GunInaccuracyBias=2, scaled by tan(cone)). Cone source precedence matches
+acf_rack: per-rack gundef spread, else rack gunclass spread (RK 1deg, POD
+0.5deg, SPG9 pod rack 0.1deg), falling back to the missile class spread
+(UAR 0.2deg, most 1deg) -- both extracted through the generator
+(AceRackDef.SpreadDeg / AceMissileSpec.SpreadDeg). Perturbation applies to
+the launch direction (kick, thrust, body initial dir); guidance corrects it
+in flight as in ACE. Verified: AceGuidanceProbe, AceMissileProbe,
+AceMissileQaProbe 95/95 (launch-dot checks tolerate <=1.4deg cones) all PASS.
