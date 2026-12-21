@@ -657,20 +657,20 @@ public sealed class AceMissileRack : AceEntity
 			Vector3 scaleDir = GetTubeDir( index );
 			Vector3 size = build != null ? build.ColliderSize : Vector3.Zero;
 			float halfExtent = (Math.Abs( scaleDir.x ) * size.x + Math.Abs( scaleDir.y ) * size.y + Math.Abs( scaleDir.z ) * size.z) * 0.5f;
-			// X-centering correction: upstream mountpoints were authored against
-			// GMod rack model origins; our converted rack models may sit centered
-			// differently (e.g. BGM tube racks). Align the missile center with the
-			// rack renderers' actual bounds center in X when available.
-			float fwdCorrection = 0f;
+			// Mount-centering correction: upstream mountpoints were authored against
+			// GMod rack-model origins; our converted rack models can sit offset
+			// from those origins (e.g. BGM tube racks, Javelin launcher whose tube
+			// axis is ~3in from its origin). Base the missile center on the rack
+			// renderers' actual bounds center (converted to rack-local space),
+			// keeping the mountpoint's lateral/vertical grid offsets, so missiles
+			// sit coaxial with their tubes/rails at any rack rotation.
+			Vector3 desiredCenter = mount + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			Vector3 rackCenterWorld;
 			if ( TryGetRackBoundsCenter( out rackCenterWorld ) )
 			{
-				// Bounds are world-space; the mountpoint is rack-local. Convert
-				// through the rack transform so rotated racks center correctly.
 				Vector3 rackCenterLocal = GameObject.WorldTransform.PointToLocal( rackCenterWorld );
-				fwdCorrection = rackCenterLocal.x - mount.x;
+				desiredCenter = new Vector3( rackCenterLocal.x, rackCenterLocal.y + mount.y, rackCenterLocal.z + mount.z ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			}
-			Vector3 desiredCenter = mount + new Vector3( fwdCorrection, 0f, 0f ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			go.LocalPosition = desiredCenter - ( build != null ? build.ColliderCenter : Vector3.Zero );
 			tube.Visual = go;
 			tube.VisualRenderers.Clear();

@@ -641,3 +641,14 @@ off its tube (user screenshot: BGM floating out of the launcher). Correction
 now converts the rack bounds center through the rack's WorldTransform to
 local space first. AceTubeVisualProbe gained a yaw-rotated BGM rack with
 basis-relative center checks: fwd/lat/vert errors all 0in.
+
+## 32. Tube centering in Y/Z from rack bounds (Javelin launcher)
+
+X-only correction left rail missiles off-axis where the converted rack model's
+origin isn't on the tube axis (Javelin launcher: tube axis ~3in from origin,
+missile fins breached the tube wall). Desired center now bases all axes on the
+rack renderers' bounds center (local space) plus the mountpoint's lateral/
+vertical grid offsets and scaledir hang offset. AceTubeVisualProbe gained a
+Javelin envelope check (missile bounds inside rack bounds): lateral -1.6in,
+vertical -2.2in margins, PASS. (Screenshot protrusions under the Javelin tube
+are the launcher's own bipod, not missile fins.)
