@@ -236,7 +236,7 @@ public sealed class AceMissile : AceEntity
 			plan.RequestedSource = _spec.Sound;
 			plan.EventPath = AceAudio.SourceToEventPath( _spec.Sound );
 			plan.FallbackEventPath = AceAudio.SourceToEventPath( "acf_extra/ACE/missiles/Launch/RocketBasic.wav" );
-			plan.VolumeUsed = 0.6f; // launch whoosh sits under the gunfire (user tuning)
+			plan.VolumeUsed = 0.3f; // launch whoosh sits under the gunfire (user tuning)
 			AceAudio.PlayPlanned( plan, origin );
 		}
 
