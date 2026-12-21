@@ -109,6 +109,10 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Salvo interval (s)" )]
 	public float SalvoIntervalSeconds { get; set; } = 0.25f;
 
+	/// <summary>Reload cooldown between launches in seconds (-1 = spec ReloadDelay, ACE NextFire). Salvo-internal launches bypass it; a new salvo/TryLaunch must wait it out (reload clunk on ready).</summary>
+	[Property, Title( "Reload cooldown override (s)" )]
+	public float ReloadCooldownSeconds { get; set; } = -1f;
+
 	/// <summary>Missiles launched by the current salvo (multi-launch sequencing on pods).</summary>
 	public int SalvoLaunched { get; set; }
 
@@ -116,6 +120,8 @@ public sealed class AceMissileRack : AceEntity
 	public int SalvoRemaining { get; set; }
 
 	double _nextSalvoTime;
+	double _nextLaunchAt;
+	bool _reloadReadySignaled = true;
 
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
@@ -373,6 +379,11 @@ public sealed class AceMissileRack : AceEntity
 	{
 		if ( !Networking.IsHost ) return 0;
 		if ( SalvoRemaining > 0 ) return 0;
+		if ( Time.NowDouble < _nextLaunchAt )
+		{
+			AceLog.Info( $"AceMissileRack '{MissileId}': reloading ({_nextLaunchAt - Time.NowDouble:0.#}s left), salvo refused." );
+			return 0;
+		}
 
 		SalvoRemaining = Math.Clamp( SalvoSize, 1, Math.Max( LoadedCount, 1 ) );
 		SalvoLaunched = 0;
@@ -385,7 +396,7 @@ public sealed class AceMissileRack : AceEntity
 
 		AceMissile missile;
 		string error = "";
-		bool launched = TryLaunch( out missile, out error );
+		bool launched = TryLaunchCore( out missile, out error, true );
 		SalvoRemaining--;
 		_nextSalvoTime = Time.NowDouble + Math.Max( SalvoIntervalSeconds, 0.0 );
 		if ( !launched ) AceLog.Warning( $"AceMissileRack '{MissileId}': salvo launch failed: {error}" );
@@ -397,6 +408,17 @@ public sealed class AceMissileRack : AceEntity
 	{
 		if ( !Networking.IsHost ) return;
 		CheckLinkBreaks();
+		if ( !_reloadReadySignaled && _nextLaunchAt > 0.0 && Time.NowDouble >= _nextLaunchAt )
+		{
+			_reloadReadySignaled = true;
+			try
+			{
+				SoundHandle ready = Sound.Play( AceAudio.SourceToEventPath( "acf_extra/tankfx/reload.wav" ), GameObject.WorldPosition );
+				if ( ready != null && ready.IsValid ) ready.Volume = 0.8f;
+			}
+			catch { }
+			AceLog.Info( $"AceMissileRack '{MissileId}': reload complete, ready to fire." );
+		}
 		if ( SalvoRemaining <= 0 ) return;
 		if ( Time.NowDouble < _nextSalvoTime ) return;
 		LaunchNextInSalvo();
@@ -503,9 +525,19 @@ public sealed class AceMissileRack : AceEntity
 	/// </summary>
 	public bool TryLaunch( out AceMissile missile, out string error )
 	{
+		return TryLaunchCore( out missile, out error, false );
+	}
+
+	bool TryLaunchCore( out AceMissile missile, out string error, bool bypassCooldown )
+	{
 		missile = null;
 		error = "";
 		if ( !Networking.IsHost ) { error = "not host"; return false; }
+		if ( !bypassCooldown && Time.NowDouble < _nextLaunchAt )
+		{
+			error = $"reloading ({_nextLaunchAt - Time.NowDouble:0.#}s)";
+			return false;
+		}
 
 		AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
 		if ( spec == null ) { error = "unknown missile '" + MissileId + "'"; return false; }
@@ -621,6 +653,9 @@ public sealed class AceMissileRack : AceEntity
 		}
 
 		LoadedCount--;
+		double cooldown = ReloadCooldownSeconds >= 0f ? ReloadCooldownSeconds : Math.Max( spec.ReloadDelay, 0.2 );
+		_nextLaunchAt = Time.NowDouble + cooldown;
+		_reloadReadySignaled = false;
 		NotifyChanged( "missile-launched" );
 		AceLog.Info( $"AceMissileRack '{MissileId}': launched round={roundType} fuse={fuseMode} guidance={( attachGuidance ? ResolveSeekerType( guidanceName ) : "Dumb" )} ({LoadedCount} left on rack)." );
 		return true;

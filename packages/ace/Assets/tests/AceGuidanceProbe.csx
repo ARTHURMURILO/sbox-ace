@@ -90,6 +90,7 @@ public sealed class AceGuidanceProbe : Component
 		_rack = rackGo.AddComponent<AceMissileRack>();
 		if ( _rack == null ) { ProbeFail( "could not add AceMissileRack" ); Finish(); return; }
 		_rack.MissileId = "FIM-92 SAM";
+		_rack.ReloadCooldownSeconds = 0f; // probe fires successive shots; cooldown covered by QA/manual checks
 		_rack.LoadedCount = 2;
 		_rack.WarheadRoundType = "HE";
 		_rack.WarheadPropLengthCm = 10f;

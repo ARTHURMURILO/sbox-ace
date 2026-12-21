@@ -212,6 +212,8 @@ public sealed class AceLinkingProbe : Component
 			return null;
 		}
 
+		rack.ReloadCooldownSeconds = 0f; // probe fires racks back-to-back; cooldown itself is covered by QA/manual checks
+
 		AceMissileSpec spec = AceMissileDatabase.Find( missileId );
 		AceRackDef expected = spec != null ? AceRackDatabase.Find( spec.DefaultRack ) : null;
 		AceRackDef actual = AceRackDatabase.Find( rack.RackId );

@@ -501,3 +501,31 @@ the preview and spawn capacity paths, auto-fit uses the same physical dims,
 and the loadout write-back caps projectile slider at the physical length for
 missile crates. Verified numerically: 1000kgBOMB autofit 90x11x11in capacity 1,
 max crate 1152; Mk84/909kgGBU autofit 126x8x8 capacity 1.
+
+## 22. Rack reload cooldown + ready sound (2026-12-21)
+
+Racks could fire full-auto (click/wire spam ignored any reload). Upstream ACE uses
+a rack-global NextFire cooldown: ReloadDelay from the missile's round table
+(SPG-9 7s, TOW 13s, Stinger 20s, 1000kg bomb 100s), floor 0.2s. Ported via the
+generator (round.reloaddelay/reloadspeed now extracted into
+AceMissileSpec.ReloadDelay/ReloadSpeed): `AceMissileRack` gates TryLaunch and
+salvo starts on `_nextLaunchAt` (salvo-internal shots bypass), plays the
+converted tankfx reload clunk when the tube cycles ready, and exposes
+`ReloadCooldownSeconds` (-1 = spec; probes set 0 where they reuse racks).
+Per-tube parallel reload queues are not modeled (upstream is rack-global too).
+
+## 23. Armor wear wash + destroyed props stop blocking (2026-12-21)
+
+Wear: `AceArmor.RefreshWear` tints the part's renderers toward dust grey-brown
+as integrity (min of health/armour fractions) drops, captured original tints
+restored proportionally; destroyed parts keep the slag look instead.
+
+Destroyed props: the kill path already disabled colliders, but the slag wreck
+re-enabled them and woke the body for its whole lifetime, so wrecks blocked
+shots/props for 30s; and `AceGun` explicitly stopped shots on destroyed armor.
+Now the wreck stays frozen with colliders disabled (shots/missiles trace
+straight through, props phase through, slag texture + phase-out unchanged),
+and the gun resolver passes through destroyed armor instead of blocking.
+Missile flight segments likewise only meet disabled colliders on wrecks.
+`AceDebrisProbe` updated to the new semantics and PASS (no live colliders,
+frozen body, phases out, ceramic shatter intact).

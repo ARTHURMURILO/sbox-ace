@@ -1553,6 +1553,8 @@ local function missile_spec(gun)
 		vel_mul = gun.velmul or 3,
 		round_vel_mul = round.velmul or 0,
 		arm_delay_s = gun.armdelay or 0,
+		reload_delay = round.reloaddelay or 0,
+		reload_speed = round.reloadspeed or 0,
 		guidance = guidance,
 		fuses = fuses,
 		racks = racks,

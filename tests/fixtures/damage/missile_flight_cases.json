@@ -217,6 +217,8 @@
           "racks": {
             "1": "1x SPG9"
           },
+          "reload_delay": 7,
+          "reload_speed": 0.29999999999999999,
           "round_vel_mul": 0,
           "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 0,
@@ -445,6 +447,8 @@
           "racks": {
             "1": "1x SPG9"
           },
+          "reload_delay": 7,
+          "reload_speed": 0.29999999999999999,
           "round_vel_mul": 0,
           "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 0,
@@ -779,6 +783,8 @@
             "2": "2x FIM-92",
             "3": "4x FIM-92"
           },
+          "reload_delay": 20,
+          "reload_speed": 8,
           "round_vel_mul": 0.10000000000000001,
           "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 5,
@@ -1113,6 +1119,8 @@
             "2": "2x FIM-92",
             "3": "4x FIM-92"
           },
+          "reload_delay": 20,
+          "reload_speed": 8,
           "round_vel_mul": 0.10000000000000001,
           "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 5,
@@ -1380,6 +1388,8 @@
             "3": "2xRK",
             "4": "3xRK"
           },
+          "reload_delay": 30,
+          "reload_speed": 1.5,
           "round_vel_mul": 0.10000000000000001,
           "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 60,
@@ -1647,6 +1657,8 @@
             "3": "2xRK",
             "4": "3xRK"
           },
+          "reload_delay": 30,
+          "reload_speed": 1.5,
           "round_vel_mul": 0.10000000000000001,
           "sound": "acf_extra/airfx/rocket_fire2.wav",
           "thrust_mps2": 60,

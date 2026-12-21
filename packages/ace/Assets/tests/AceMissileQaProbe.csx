@@ -278,6 +278,7 @@ public sealed class AceMissileQaProbe : Component
 		_rack.HasTargetPos = false;
 		_rack.AttachGuidance = false;
 		_rack.SalvoRemaining = 0;
+		_rack.ReloadCooldownSeconds = 0f; // QA reuses one rack for 95 launches
 		_rackForward = _rackRoot.WorldRotation.Forward;
 		bool launched = _rack.TryLaunch( out AceMissile missile, out string error );
 		if ( !launched || missile == null )

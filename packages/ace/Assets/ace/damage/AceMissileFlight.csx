@@ -49,6 +49,10 @@ public sealed class AceMissileSpec
 	public double VelMul;
 	public double RoundVelMul;
 	public double ArmDelayS;
+	/// <summary>Rack reload delay after launch (upstream round.reloaddelay, seconds).</summary>
+	public double ReloadDelay;
+	/// <summary>Rack reload speed (upstream round.reloadspeed); informational.</summary>
+	public double ReloadSpeed;
 	public string[] GuidanceNames;
 	public string[] FuseNames;
 	public string[] RackIds;
