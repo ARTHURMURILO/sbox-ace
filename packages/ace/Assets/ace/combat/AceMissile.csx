@@ -119,6 +119,9 @@ public sealed class AceMissile : AceEntity
 	/// <summary>Current flight position in Source inches (pure-model state).</summary>
 	public Vector3 PositionInches => new Vector3( (float)_state.PosXIn, (float)_state.PosYIn, (float)_state.PosZIn );
 
+	/// <summary>Current flight velocity in in/s (pure-model state; zero before launch).</summary>
+	public Vector3 VelocityInPerSec => new Vector3( (float)(_state.VelX * 39.37), (float)(_state.VelY * 39.37), (float)(_state.VelZ * 39.37) );
+
 	AceMissileFlightState _state = new AceMissileFlightState();
 	AceMissileFuse _fuse = new AceMissileFuse();
 	AceDamageRoundData _warheadRound;
@@ -132,6 +135,7 @@ public sealed class AceMissile : AceEntity
 	PointLight _exhaustLight;
 	bool _launched;
 	float _accum;
+	AcePassByTracker _passBy = new AcePassByTracker();
 	List<GameObject> _ignores = new List<GameObject>();
 
 	public override string AceType => TypeId;
@@ -209,6 +213,7 @@ public sealed class AceMissile : AceEntity
 		if ( GameObject != null && GameObject.IsValid() ) _ignores.Add( GameObject );
 
 		_guidance = GetComponent<AceGuidance>();
+		_passBy = new AcePassByTracker();
 		_launched = true;
 		_accum = 0f;
 		HasDetonated = false;
@@ -222,14 +227,10 @@ public sealed class AceMissile : AceEntity
 		}
 		BuildMotorFx();
 
-		// Give the flying body a collider and a heat tag so seekers, radar and
-		// explosions can see it (the flight itself is trace-based and ignores itself).
-		if ( GetComponent<Collider>() == null && GetComponentInChildren<Collider>( true ) == null )
-		{
-			var collider = GameObject.AddComponent<BoxCollider>();
-			if ( collider != null )
-				collider.Scale = new Vector3( Math.Max( (float)_spec.LengthCm * 0.6f, 20f ), 8f, 8f );
-		}
+		// Heat tag only, deliberately NO physics collider: flight is trace-based,
+		// and a real collider on the stepping body physically shoved props and
+		// players (and pushed them out of the damage segment). Seekers/radar
+		// enumerate AceMissile components directly (see AceGuidance).
 		if ( !GameObject.Tags.Has( AceCombatTags.Heat ) ) GameObject.Tags.Add( AceCombatTags.Heat );
 		AceLog.Info( $"AceMissile '{MissileId}' launched ({WarheadRoundType} warhead, fuse={FuseMode} primer={_fuse.PrimerSeconds:0.###}s lifetime={_fuse.LifetimeSeconds:0.#}s)." );
 		return true;
@@ -379,6 +380,7 @@ public sealed class AceMissile : AceEntity
 
 	void ProcessSegment( Vector3 oldPos, Vector3 newPos )
 	{
+		if ( _passBy != null ) _passBy.Step( oldPos, newPos, (float)(_state.SpeedMps * 39.37), (float)_spec.CaliberCm, false );
 		var trace = Scene.Trace.Ray( oldPos, newPos ).UseHitPosition( true );
 		foreach ( GameObject ignored in _ignores )
 		{

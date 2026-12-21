@@ -405,3 +405,29 @@ skinning. Reconverted flat (`s1convert.py` default fbx route): 0 bones, 0
 animations, sane bounds with length on X, materials regenerated (roughness factor
 normalized). Numeric verification: bounds 125.6x35.5x23.5in, length on X, loads
 with no fallback; in-play visual check by user on reopen.
+
+## 17. Missile pass-by audio; no physics collider on flying missiles (2026-12-20, later)
+
+Two playtest reports: (1) no audio when a missile zooms past; (2) missiles feel
+"bouncy" - they physically shove/fling props and players on contact while only
+direct trace strikes deal damage.
+
+(2) Root cause: `AceMissile.Launch` added a real BoxCollider to the flying body so
+seekers/radar could see it. The body teleports along its trace path every substep,
+so the static collider repeatedly landed inside props/players and the physics
+solver spat them out (and often pushed the player out of the damage segment
+entirely). There is no script-accessible trigger/group-rule API to make that
+collider trace-only, so the collider is gone: flight is trace-based, the heat tag
+remains, and `AceGuidance` now enumerates in-flight `AceMissile` components
+directly as seeker candidates (with real lead velocity via a new
+`VelocityInPerSec` accessor). Side effect: bullets/fragments now trace through
+missile bodies instead of striking them (missiles have no health model; their
+own fuse/guidance is unaffected).
+
+(1) Missiles now feed the existing `AcePassByTracker` per flight segment (sonic
+crack + incoming whistle near the listener, same as shells). Launch/motor sounds
+still not ported (no converted missile-launch assets in the package yet).
+
+Built to release for verification in play; `AceGuidanceProbe` (antimissile lock
+via the new enumeration) and `AceMissileProbe` re-runs queued pending an editor
+slot. `AceMissileQaProbe` collider expectation updated to the heat-tag contract.

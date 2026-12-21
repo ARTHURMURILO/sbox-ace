@@ -488,6 +488,44 @@ public sealed class AceGuidance : AceEntity
 			_liveCandidateGos.Add( go );
 		}
 
+		// In-flight missiles carry no physics collider (trace-based flight;
+		// a real collider shoved props/players). Enumerate them directly so
+		// antimissile/radar/IR seekers still see them with lead velocity.
+		foreach ( AceMissile other in Scene.GetAllComponents<AceMissile>() )
+		{
+			if ( other == null || !other.IsValid() || other.HasDetonated ) continue;
+			GameObject go = other.GameObject;
+			if ( go == null || !go.IsValid() ) continue;
+			if ( !seen.Add( go.Id ) ) continue;
+			if ( missile != null && go == missile.GameObject ) continue;
+			if ( missile != null && missile.Ignores( go ) ) continue;
+
+			double heat;
+			if ( radar )
+			{
+				heat = 1000.0;
+			}
+			else
+			{
+				// Motor heat: friction component from its own velocity plus the
+				// warm-tag (60C) and airborne (+150C) terms, same shape as the
+				// collider-path computation above.
+				double frictionHeat = other.VelocityInPerSec.Length / 35.2;
+				heat = frictionHeat + AmbientTempC + 60.0 + 150.0;
+			}
+			AceSeekerCandidate candidate = new AceSeekerCandidate();
+			candidate.PosXIn = go.WorldPosition.x;
+			candidate.PosYIn = go.WorldPosition.y;
+			candidate.PosZIn = go.WorldPosition.z;
+			Vector3 mvel = other.VelocityInPerSec;
+			candidate.VelXInPerSec = mvel.x;
+			candidate.VelYInPerSec = mvel.y;
+			candidate.VelZInPerSec = mvel.z;
+			candidate.HeatTempC = heat;
+			cands.Add( candidate );
+			_liveCandidateGos.Add( go );
+		}
+
 		candidates = cands.ToArray();
 		flares = flareList.Count > 0 ? flareList.ToArray() : null;
 	}

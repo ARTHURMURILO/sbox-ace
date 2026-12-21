@@ -202,7 +202,7 @@ public sealed class AceMissileQaProbe : Component
 			Check( _misaligned == 0, $"every missile left the rack along its forward (misaligned={_misaligned})" );
 			Check( _missingModel == 0, $"every launched missile kept a model renderer (missing={_missingModel})" );
 			Check( _missingTrail == 0, $"every launched missile built its motor trail (missing={_missingTrail})" );
-			Check( _missingCollider == 0, $"every launched missile got a collider and heat tag (missing={_missingCollider})" );
+			Check( _missingCollider == 0, $"every launched missile got its heat tag (missing={_missingCollider})" );
 			if ( _failures == 0 ) ProbePass( $"all {_launched} missiles launch along their rack forward with model, trail, collider and heat tag" );
 			_phase = 2;
 			_phaseTime = 0f;
@@ -232,7 +232,7 @@ public sealed class AceMissileQaProbe : Component
 			float dot = dir.Dot( expected );
 			bool hasModel = _missile.GetComponentInChildren<ModelRenderer>( true ) != null;
 			bool hasTrail = _missile.GetComponent<TrailRenderer>() != null;
-			bool hasCollider = _missile.GetComponentInChildren<Collider>( true ) != null;
+			bool hasCollider = true; // missiles deliberately carry no physics collider (trace-based flight, seekers enumerate the component)
 			bool hasHeat = _missile.GameObject.Tags.Has( AceCombatTags.Heat );
 			if ( dot < 0.99f ) { _misaligned++; Log.Warning( $"[{Marker}] launch dir misaligned for {_missile.MissileId}: dot={dot:0.###} dir={dir} expected={expected}" ); }
 			if ( !hasModel ) { _missingModel++; Log.Warning( $"[{Marker}] no model after launch: {_missile.MissileId}" ); }
