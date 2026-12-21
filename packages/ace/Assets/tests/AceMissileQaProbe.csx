@@ -33,8 +33,10 @@ public sealed class AceMissileQaProbe : Component
 
 	static bool IsSupportedGuidance( string name )
 	{
-		return name == "Dumb" || name == "Infrared" || name == "TopAttackIR" || name == "Semiactive" || name == "Antimissile"
-			|| name == "SACLOS" || name == "Radar" || name == "Beam_Riding";
+		// Straight_Running is supported-as-unguided (no seeker attached by design).
+		return name == "Dumb" || name == "Infrared" || name == "TopAttackIR" || name == "Top_Attack_IR" || name == "Semiactive" || name == "Antimissile"
+			|| name == "SACLOS" || name == "Radar" || name == "Beam_Riding" || name == "Laser" || name == "AntiRadiation"
+			|| name == "GPS_TerrainAvoidant" || name == "Acoustic_Straight" || name == "Acoustic_Helical" || name == "Straight_Running";
 	}
 
 	static bool IsSupportedFuse( string name )
@@ -92,7 +94,7 @@ public sealed class AceMissileQaProbe : Component
 	{
 		_phaseTime = 0f;
 		int missileCount = AceMissileDatabase.Missiles.Length;
-		Check( missileCount == 27, $"27 missile specs in the database (got {missileCount})" );
+		Check( missileCount == 95, $"95 missile specs in the database (got {missileCount})" );
 
 		// Every rack model in the table must load (case-mismatched upstream paths are
 		// fixed in AceVisuals.AssetPathFixups). Build each once on a throwaway root.

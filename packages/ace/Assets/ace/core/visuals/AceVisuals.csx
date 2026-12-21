@@ -66,6 +66,7 @@ public static class AceVisuals
 		{ "models/missiles/kornetrack2.vmdl", "models/missiles/KornetRack2.vmdl" },
 		{ "models/missiles/kornetrack4.vmdl", "models/missiles/KornetRack4.vmdl" },
 		{ "models/launcher/rw61.vmdl", "models/launcher/rw61.vmdl" },
+		{ "models/missiles/rw61m.vmdl", "models/missiles/rw61m.vmdl" },
 		// Torpedo launchers: upstream data uses lower-case "torpedolaunchers" and
 		// lower-case size prefixes; the packaged assets are mixed-case.
 		{ "models/golem/torpedolaunchers/375x1xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x1xTorpedoLauncher.vmdl" },

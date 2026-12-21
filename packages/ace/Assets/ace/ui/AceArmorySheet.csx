@@ -742,6 +742,14 @@ public sealed class AceArmorySheet : Panel
 	{
 		if ( groupId == "AAM" ) return "[AAM] Air-to-Air";
 		if ( groupId == "SAM" ) return "[SAM] Surface-to-Air";
+		if ( groupId == "ATGM" ) return "[ATGM] Anti-Tank Guided";
+		if ( groupId == "ASM" ) return "[ASM] Air-to-Surface";
+		if ( groupId == "ARTY" ) return "[ARTY] Artillery Rockets";
+		if ( groupId == "BOMB" ) return "[BOMB] Bombs";
+		if ( groupId == "GBU" ) return "[GBU] Guided Bombs";
+		if ( groupId == "NAV" ) return "[NAV] Naval";
+		if ( groupId == "mNAV" ) return "[mNAV] Mini Naval";
+		if ( groupId == "FFAR" ) return "[FFAR] Folding-Fin Rockets";
 		if ( groupId == "UAR" ) return "[UAR] Unguided";
 		return "[" + groupId + "]";
 	}

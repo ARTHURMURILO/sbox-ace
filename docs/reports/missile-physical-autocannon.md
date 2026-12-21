@@ -346,3 +346,20 @@ trail width) by local camera distance (x1 at 700in to x3.5 far, capped 6in; frag
 size clamp raised 3in -> 6in to allow it) and bright bursts use a hotter tint
 (warm 1.0 -> 1.35). Counts, speeds, lifetimes and gravity unchanged. Built to
 release for visual verification in play.
+
+## 14. All upstream missile classes generated (2026-12-20, later)
+
+Why only SAM/AAM/UAR before: the fixture generator hardcoded
+`{missile_uar, missile_sam, missile_aam}` when loading ACE missile files.
+Extended to all eleven (`atgm`, `asm`, `arty`, `bomb`, `gbu`, `naval`,
+`mininaval`, `pod` added) and regenerated: 27 -> 95 specs (ATGM 13, ASM 9,
+ARTY 8, BOMB 10, GBU 6, NAV 9, mNAV 9, FFAR 4 added; racks unchanged at 56,
+only missiles.json changed in fixtures). New guidance names mapped:
+Laser -> Command (target-point steering), AntiRadiation -> Radar,
+GPS_TerrainAvoidant -> Command, Acoustic_* -> Infrared (live signatures),
+Top_Attack_IR -> Infrared; Straight_Running deliberately launches unguided
+(no seeker attached, no warning). Menu folders added for all new classes.
+One model case fixup (RW61M). QA probe updated to 95 specs; full probe
+re-run pending an editor slot. Known broken asset: the M270 MLRS rack
+model renders as exploded black shards in play (reported by user;
+model loads but geometry is corrupt - separate asset fix).

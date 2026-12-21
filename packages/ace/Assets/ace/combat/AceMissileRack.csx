@@ -226,17 +226,21 @@ public sealed class AceMissileRack : AceEntity
 		// Radar-homing: Radar (live radar seeker), Semiactive (tracking radar lock / radar fallback).
 		// Line-of-sight: Beam_Riding (follow the launcher forward line).
 		// Heat homing: Infrared, Antimissile (live IR seeker; missiles carry the heat tag).
-		return name == "Infrared" || name == "TopAttackIR" || name == "SACLOS" || name == "Command"
-			|| name == "Wire" || name == "GPS" || name == "Antimissile"
-			|| name == "Radar" || name == "Semiactive" || name == "Beam_Riding" || name == "BeamRiding";
+		// Laser steers at the designator/target point (Command), AntiRadiation rides
+		// the radar seeker, acoustic torpedo homing uses the live IR signature set.
+		// Straight_Running is deliberately absent: unguided launch IS straight running.
+		return name == "Infrared" || name == "TopAttackIR" || name == "Top_Attack_IR" || name == "SACLOS" || name == "Command"
+			|| name == "Wire" || name == "GPS" || name == "GPS_TerrainAvoidant" || name == "Antimissile"
+			|| name == "Radar" || name == "Semiactive" || name == "Beam_Riding" || name == "BeamRiding"
+			|| name == "Laser" || name == "AntiRadiation" || name == "Acoustic_Straight" || name == "Acoustic_Helical";
 	}
 
 	/// <summary>Maps an ACE guidance name to the AceGuidance seeker type that implements it.</summary>
 	static string ResolveSeekerType( string name )
 	{
 		if ( name == "SACLOS" ) return "SACLOS";
-		if ( name == "Command" || name == "Wire" || name == "GPS" ) return "Command";
-		if ( name == "Radar" ) return "Radar";
+		if ( name == "Command" || name == "Wire" || name == "GPS" || name == "GPS_TerrainAvoidant" || name == "Laser" ) return "Command";
+		if ( name == "Radar" || name == "AntiRadiation" ) return "Radar";
 		if ( name == "Semiactive" ) return "Semiactive";
 		if ( name == "Beam_Riding" || name == "BeamRiding" ) return "BeamRiding";
 		// Infrared, TopAttackIR and Antimissile all use the IR seeker (live).
@@ -423,7 +427,7 @@ public sealed class AceMissileRack : AceEntity
 			if ( !string.IsNullOrEmpty( store.RoundType ) ) roundType = store.RoundType;
 			guidanceName = store.GuidanceName ?? "";
 			attachGuidance = GuidanceSupported( guidanceName );
-			if ( !string.IsNullOrEmpty( store.GuidanceName ) && store.GuidanceName != "Dumb" && !attachGuidance )
+			if ( !string.IsNullOrEmpty( store.GuidanceName ) && store.GuidanceName != "Dumb" && store.GuidanceName != "Straight_Running" && !attachGuidance )
 				AceLog.Warning( $"AceMissileRack '{MissileId}': guidance '{store.GuidanceName}' is not ported; launching unguided." );
 			fuseMode = ResolveFuseMode( store.FuseName );
 			if ( !string.IsNullOrEmpty( store.FuseName ) && fuseMode != store.FuseName )

@@ -61,7 +61,7 @@ for _, name in ipairs({ "roundap", "roundhe", "roundaphe", "roundheat", "roundhe
 end
 if ACE.DefineModelData == nil then ACE.DefineModelData = function() end end
 load_rel("lua/acf/shared/ammocrates/ammocrates.lua")
-for _, name in ipairs({ "missile_uar", "missile_sam", "missile_aam" }) do
+for _, name in ipairs({ "missile_uar", "missile_sam", "missile_aam", "missile_atgm", "missile_asm", "missile_arty", "missile_bomb", "missile_gbu", "missile_naval", "missile_mininaval", "missile_pod" }) do
 	load_rel("lua/acf/shared/missiles/" .. name .. ".lua")
 end
 -- Rack definitions (used by the missile menu: a selected missile spawns its
@@ -1572,7 +1572,7 @@ do
 	end
 	write_fixture("missiles.json", {
 		meta = make_meta({
-			description = "Missile gun definitions (class type missile) from lua/acf/shared/missiles/{missile_uar,missile_sam,missile_aam}.lua; vel_mul is effective MissileVelocityMul fallback chain top. default_rack is the missile's preferred rack; allowed_rounds applies ACE.AmmoBlacklist for the missile class.",
+			description = "Missile gun definitions (class type missile) from lua/acf/shared/missiles/*.lua (uar/sam/aam/atgm/asm/arty/bomb/gbu/naval/mininaval/pod); vel_mul is effective MissileVelocityMul fallback chain top. default_rack is the missile's preferred rack; allowed_rounds applies ACE.AmmoBlacklist for the missile class.",
 		}),
 		missiles = json.array(specs),
 	}, true)
