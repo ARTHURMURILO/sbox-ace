@@ -572,3 +572,23 @@ tube visuals now sit ahead of the mount by half-length and hang along
 scaledir by half-extent (1.5in embed). Launch origin follows the fired tube's
 visual. Verified visually (profile shot: bomb hangs under the mount hooks,
 tail at the rail) and AceMissileProbe PASS.
+
+## 27. Centered tube placement, mount delay, hold-to-fire (2026-12-21)
+
+First tube pass offset missiles half-length forward of the mountpoint, which
+poked pod rockets out of their tubes and off-centered rail missiles. Upstream
+places the missile entity origin AT the mountpoint (pod/Javelin mounts have
+scaledir 0, x=0), so tube visuals now center at mount + scaledir*half-extent
+only. New AceTubeVisualProbe (in-play numeric bounds): Spike lateral err
+2.8in / vertical 1.7in; S-8KO rockets tucked 7.7in inside the pod mouth.
+
+Mount delay: a loading missile visibly mounts after MountDelaySeconds
+(default 0.4s, crew putting it on the rack) instead of popping in; ready
+transitions always show it. Per-tube sequential loading was already the model
+(one tube mounts at a time, paced by reloadspeed, each ready after its own
+reloaddelay).
+
+Hold-to-fire: AceMissileRack.FireHeld ripples ready tubes at
+SalvoIntervalSeconds while held (ACE full-auto pods/racks). Both wire backends
+drive it from the Fire input level (Wirebox + Wiremod Port), cleared on
+driver disable. Per-tube launch origin already varied by fired tube.

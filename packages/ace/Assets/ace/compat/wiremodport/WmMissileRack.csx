@@ -50,6 +50,12 @@ public sealed class WmMissileRack : Component
 		PushState( part );
 	}
 
+	protected override void OnDisabled()
+	{
+		AceMissileRack rack = GetComponent<AceMissileRack>();
+		if ( rack != null && rack.IsValid() ) rack.FireHeld = false;
+	}
+
 	protected override void OnUpdate() => _guard.Restore();
 
 	/// <summary>Called by the "acerack" part definition when an input value changes (host).</summary>
@@ -63,8 +69,9 @@ public sealed class WmMissileRack : Component
 
 		if ( name == "Fire" )
 		{
+			// Hold-to-fire gate (ACE behaviour): rack ripples ready tubes while held.
 			bool on = part.InNum( "Fire" ) > 0.0;
-			if ( on && !_lastFire ) AceWireActions.LaunchRack( rack, "WmMissileRack" );
+			if ( rack != null && rack.IsValid() ) rack.FireHeld = on;
 			_lastFire = on;
 		}
 		else if ( name == "Reload" )

@@ -13,6 +13,8 @@ public sealed class AceMissileTubeState
 {
 	public int State; // 0 empty, 1 loading, 2 ready
 	public double ReadyAt;
+	public double VisualAt; // when the missile visibly mounts during loading
+	public bool VisualShown;
 	public GameObject Visual;
 	public List<ModelRenderer> VisualRenderers = new List<ModelRenderer>();
 }
@@ -122,6 +124,13 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Reload cooldown override (s)" )]
 	public float ReloadCooldownSeconds { get; set; } = -1f;
 
+	/// <summary>Delay before a loading missile visibly mounts on its tube (the crew putting it on the rack).</summary>
+	[Property, Title( "Mount delay (s)" )]
+	public float MountDelaySeconds { get; set; } = 0.4f;
+
+	/// <summary>Hold-to-fire gate (wire Fire input / tool): while true the rack ripples ready tubes at SalvoIntervalSeconds.</summary>
+	public bool FireHeld { get; set; }
+
 	/// <summary>Missiles launched by the current salvo (multi-launch sequencing on pods).</summary>
 	public int SalvoLaunched { get; set; }
 
@@ -133,6 +142,7 @@ public sealed class AceMissileRack : AceEntity
 	int _readyCount;
 	int _lastLoadedSync = -1;
 	double _nextTubeLoadAt;
+	double _nextHeldShotAt;
 
 	/// <summary>True while any tube is loading its missile.</summary>
 	public bool IsReloading
@@ -446,6 +456,14 @@ public sealed class AceMissileRack : AceEntity
 		if ( !Networking.IsHost ) return;
 		CheckLinkBreaks();
 		UpdateTubes();
+		// Hold-to-fire gate: ripple ready tubes while held (ACE full-auto racks/pods).
+		if ( FireHeld && _readyCount > 0 && Time.NowDouble >= _nextHeldShotAt )
+		{
+			AceMissile heldMissile;
+			string heldError = "";
+			if ( TryLaunchCore( out heldMissile, out heldError, true ) )
+				_nextHeldShotAt = Time.NowDouble + Math.Max( SalvoIntervalSeconds, 0.05f );
+		}
 		if ( SalvoRemaining <= 0 ) return;
 		if ( Time.NowDouble < _nextSalvoTime ) return;
 		LaunchNextInSalvo();
@@ -587,15 +605,15 @@ public sealed class AceMissileRack : AceEntity
 			go.LocalPosition = mount;
 			go.LocalRotation = Rotation.Identity;
 			AceVisualBuild build = AceVisuals.BuildMissileVisual( go, spec );
-			// Sit the missile ON the mount: center forward of the mountpoint by half
-			// its length and offset along the mount's scaledir by its half-extent
-			// (bombs hang below the hooks on scaledir (0,0,-1) racks), instead of
-			// centered on the mountpoint where it swallows the rack model.
-			float len = build != null && build.ColliderSize.x > 0f ? build.ColliderSize.x : 60f;
+			// Sit the missile ON the mount like upstream (entity origin at the
+			// mountpoint): our converted models are center-origin, so the center
+			// goes at the mountpoint plus the scaledir offset by half-extent
+			// (bombs hang below the hooks on scaledir (0,0,-1) racks; pods with
+			// scaledir 0 keep missiles tucked inside their tubes).
 			Vector3 scaleDir = GetTubeDir( index );
 			Vector3 size = build != null ? build.ColliderSize : Vector3.Zero;
 			float halfExtent = (Math.Abs( scaleDir.x ) * size.x + Math.Abs( scaleDir.y ) * size.y + Math.Abs( scaleDir.z ) * size.z) * 0.5f;
-			Vector3 desiredCenter = mount + new Vector3( Math.Max( len * 0.5f - 6f, 0f ), 0f, 0f ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
+			Vector3 desiredCenter = mount + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			go.LocalPosition = desiredCenter - ( build != null ? build.ColliderCenter : Vector3.Zero );
 			tube.Visual = go;
 			tube.VisualRenderers.Clear();
@@ -608,6 +626,7 @@ public sealed class AceMissileRack : AceEntity
 		}
 		foreach ( ModelRenderer r in tube.VisualRenderers )
 			if ( r != null && r.IsValid() ) r.Enabled = visible;
+		tube.VisualShown = visible;
 	}
 
 	/// <summary>Draws one missile from the first supplying linked crate (validates + adopts its config).
@@ -635,7 +654,8 @@ public sealed class AceMissileRack : AceEntity
 		AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
 		tube.State = 1;
 		tube.ReadyAt = Time.NowDouble + TubeReloadDuration( spec );
-		SetTubeVisualVisible( index, tube, true );
+		tube.VisualAt = Time.NowDouble + Math.Max( MountDelaySeconds, 0f );
+		if ( MountDelaySeconds <= 0f ) SetTubeVisualVisible( index, tube, true );
 		_nextTubeLoadAt = Time.NowDouble + TubeLoadInterval( spec );
 		try
 		{
@@ -655,11 +675,13 @@ public sealed class AceMissileRack : AceEntity
 		bool changed = false;
 		foreach ( AceMissileTubeState t in _tubes )
 		{
+			if ( t.State == 1 && !t.VisualShown && now >= t.VisualAt ) SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
 			if ( t.State == 1 && now >= t.ReadyAt )
 			{
 				t.State = 2;
 				_readyCount++;
 				changed = true;
+				if ( !t.VisualShown ) SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
 			}
 		}
 		if ( now >= _nextTubeLoadAt )

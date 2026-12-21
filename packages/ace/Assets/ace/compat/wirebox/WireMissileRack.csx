@@ -56,9 +56,11 @@ public sealed class WireMissileRack : Component
 		if ( node == null ) return;
 		if ( input == "Fire" )
 		{
-			bool on = node.InputNumber( "Fire" ) > 0.0;
-			if ( on && !_lastFire ) FireOnce();
-			_lastFire = on;
+			// Hold-to-fire gate: rack ripples ready tubes while held (ACE behaviour);
+			// a tap still fires the first ready missile immediately.
+			AceMissileRack fireRack = GetComponent<AceMissileRack>();
+			if ( fireRack != null && fireRack.IsValid() ) fireRack.FireHeld = node.InputNumber( "Fire" ) > 0.0;
+			_lastFire = node.InputNumber( "Fire" ) > 0.0;
 			PushState();
 		}
 		else if ( input == "Reload" )
@@ -88,6 +90,12 @@ public sealed class WireMissileRack : Component
 			rack.HasTargetPos = valid;
 			if ( valid ) rack.TargetPosInches = target;
 		}
+	}
+
+	protected override void OnDisabled()
+	{
+		AceMissileRack rack = GetComponent<AceMissileRack>();
+		if ( rack != null && rack.IsValid() ) rack.FireHeld = false;
 	}
 
 	protected override void OnUpdate()
