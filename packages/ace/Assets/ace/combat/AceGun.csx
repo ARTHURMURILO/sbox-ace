@@ -253,6 +253,9 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Linked ammo store" )]
 	public GameObject LinkedStore { get; set; }
 
+	/// <summary>All linked ammo crates (host-side list, link order; LinkedStore is the synced primary/first). Multiple crates of the same type aggregate supply; per-crate Active selects which supply.</summary>
+	public List<GameObject> LinkedStores { get; set; } = new List<GameObject>();
+
 	/// <summary>Base link range in inches before the ACE caliber factor (512 * max(caliberCm/10,1)^1.2).</summary>
 	[Property, Title( "Link range (in)" )]
 	public float LinkRangeInches { get; set; } = 512f;
@@ -453,9 +456,9 @@ public sealed class AceGun : AceEntity
 		AceAmmoCrate store;
 		if ( !ValidateLink( out store, out error ) ) return false;
 		if ( AmmoCount > 0 ) return true;
-		if ( store != null && store.AmmoCount > 0 ) return true;
-		if ( store != null && !store.SupplyActive ) error = "linked ammo crate is inactive";
-		else error = store != null ? "no ammo: linked ammo store empty" : "no ammo";
+		AceAmmoCrate supplying = FindSupplyingStore( out string supplyError );
+		if ( supplying != null ) return true;
+		error = supplyError;
 		return false;
 	}
 
@@ -516,18 +519,33 @@ public sealed class AceGun : AceEntity
 		if ( AmmoCount <= 0 ) { error = "no rounds to unload"; return false; }
 
 		int returning = AmmoCount;
-		AceAmmoCrate store;
-		if ( !ValidateLink( out store, out error ) ) return false;
-		if ( store != null && store.SupplyActive )
+		var unloadStores = ResolveLinkedStores();
+		if ( unloadStores.Count > 0 )
 		{
+			bool anyValid = false;
+			string firstError = "";
 			int remaining = returning;
-			if ( remaining > 0 && store.AmmoCount < store.Capacity )
+			foreach ( AceAmmoCrate store0 in unloadStores )
 			{
-				int room = store.Capacity - store.AmmoCount;
-				int stow = Math.Min( remaining, room );
-				store.TryStow( stow );
-				remaining -= stow;
+				AceAmmoCrate validated;
+				string verr = "";
+				if ( !ValidateStore( store0.GameObject, out validated, out verr ) || validated == null )
+				{
+					if ( firstError == "" ) firstError = verr;
+					continue;
+				}
+				anyValid = true;
+				if ( !validated.SupplyActive ) continue;
+				if ( remaining > 0 && validated.AmmoCount < validated.Capacity )
+				{
+					int room = validated.Capacity - validated.AmmoCount;
+					int stow = Math.Min( remaining, room );
+					validated.TryStow( stow );
+					remaining -= stow;
+				}
+				if ( remaining <= 0 ) break;
 			}
+			if ( !anyValid ) { error = firstError; return false; }
 		}
 		AmmoCount = 0;
 		_magSpent = false;
@@ -552,8 +570,10 @@ public sealed class AceGun : AceEntity
 		AceAmmoCrate store;
 		if ( !ValidateLink( out store, out error ) ) return false;
 		if ( AmmoCount >= MaxAmmo ) { error = "already full"; return false; }
-		if ( store != null && !store.SupplyActive ) { error = "linked ammo crate is inactive"; return false; }
-		if ( store != null && store.AmmoCount <= 0 ) { error = "no ammo: linked ammo store empty"; return false; }
+		// Any linked active crate with rounds can supply (multi-crate: first in link order).
+		AceAmmoCrate supplying = FindSupplyingStore( out string supplyError );
+		if ( ResolveLinkedStores().Count > 0 && supplying == null ) { error = supplyError; return false; }
+		store = supplying;
 
 		// First load of an empty gun (link, unload, crate ran dry) pays only the base
 		// reload; the MagReload swap penalty applies after the magazine was fired.
@@ -593,6 +613,7 @@ public sealed class AceGun : AceEntity
 		if ( store != null )
 		{
 			int moved = TransferFromStore( store );
+			if ( AmmoCount < MaxAmmo ) moved += TransferFromLinkedStores();
 			if ( moved <= 0 )
 			{
 				error = "no ammo: linked ammo store empty";
@@ -671,6 +692,8 @@ public sealed class AceGun : AceEntity
 	{
 		if ( !Networking.IsHost ) return;
 
+		CheckLinkBreaks();
+
 		// In-flight shells (visible projectile travel): resolve each impact when its
 		// shell arrives, in fire order. The gun keeps reloading/firing meanwhile.
 		if ( _pendingShots.Count > 0 )
@@ -731,15 +754,14 @@ public sealed class AceGun : AceEntity
 				{
 					// Unlink/relink during a timed reload: the crate captured at start must
 					// still be the gun's current valid link when the reload completes.
-					AceAmmoCrate currentStore = ResolveLinkedStore();
 					AceAmmoCrate validatedStore = null;
 					string linkError = "";
-					if ( currentStore == null || currentStore.GameObject != store.GameObject )
+					if ( !HasLinkedStore( store.GameObject ) )
 					{
 						ok = false;
 						reloadError = "ammo link changed during reload";
 					}
-					else if ( !ValidateLink( out validatedStore, out linkError ) || validatedStore == null || validatedStore.GameObject != store.GameObject )
+					else if ( !ValidateStore( store.GameObject, out validatedStore, out linkError ) || validatedStore == null || validatedStore.GameObject != store.GameObject )
 					{
 						ok = false;
 						reloadError = string.IsNullOrEmpty( linkError ) ? "ammo link changed during reload" : linkError;
@@ -938,17 +960,20 @@ public sealed class AceGun : AceEntity
 				result.FailureReason = _lastFireError;
 				return null;
 			}
-			if ( AmmoCount <= 0 && linkedStore != null )
-			{
-				int moved = TransferFromStore( linkedStore );
-				if ( moved > 0 )
-					AceLog.Info( $"AceGun '{GunId}': auto-loaded {moved} rounds from linked crate ({linkedStore.AmmoCount} left in store)." );
-			}
 		}
 		if ( AmmoCount <= 0 )
 		{
-			if ( linkedStore != null && !linkedStore.SupplyActive ) _lastFireError = "linked ammo crate is inactive";
-			else _lastFireError = linkedStore != null ? "no ammo: linked ammo store empty" : "no ammo";
+			int movedAny = TransferFromLinkedStores();
+			if ( movedAny > 0 )
+				AceLog.Info( $"AceGun '{GunId}': auto-loaded {movedAny} rounds from linked crate(s) ({AmmoCount}/{MaxAmmo} ready)." );
+		}
+		if ( AmmoCount <= 0 )
+		{
+			var linkedStoresNow = ResolveLinkedStores();
+			bool anyActive = false;
+			foreach ( AceAmmoCrate s0 in linkedStoresNow ) if ( s0 != null && s0.SupplyActive ) anyActive = true;
+			if ( linkedStoresNow.Count > 0 && !anyActive ) _lastFireError = "linked ammo crate is inactive";
+			else _lastFireError = linkedStoresNow.Count > 0 ? "no ammo: linked ammo store empty" : "no ammo";
 			result.FailureReason = _lastFireError;
 			return null;
 		}
@@ -2007,10 +2032,10 @@ public sealed class AceGun : AceEntity
 		bool magazine = IsMagazineGun();
 		if ( AmmoCount <= 0 && ( ReloadSeconds > 0f || MagReloadSeconds > 0f ) )
 		{
-			AceAmmoCrate autoStore = null;
 			string autoLinkError = "";
-			bool linkOk = ValidateLink( out autoStore, out autoLinkError );
-			if ( linkOk && autoStore != null && autoStore.SupplyActive && autoStore.AmmoCount > 0 )
+			AceAmmoCrate autoStore = FindSupplyingStore( out autoLinkError );
+			bool linkOk = autoStore != null;
+			if ( linkOk )
 			{
 				string autoError = "";
 				bool magazineSwap = magazine && _magSpent;
@@ -2053,13 +2078,156 @@ public sealed class AceGun : AceEntity
 		return fuseSeconds * flightLen;
 	}
 
-	/// <summary>Resolves the linked AceAmmoCrate (on LinkedStore or a child), or null when unlinked/unresolvable.</summary>
-	public AceAmmoCrate ResolveLinkedStore()
+	/// <summary>Resolves the AceAmmoCrate on a store GameObject (itself or a child), or null.</summary>
+	public static AceAmmoCrate ResolveStoreGo( GameObject storeGo )
 	{
-		if ( LinkedStore == null || !LinkedStore.IsValid() ) return null;
-		AceAmmoCrate store = LinkedStore.GetComponent<AceAmmoCrate>();
-		if ( store == null ) store = LinkedStore.GetComponentInChildren<AceAmmoCrate>( true );
+		if ( storeGo == null || !storeGo.IsValid() ) return null;
+		AceAmmoCrate store = storeGo.GetComponent<AceAmmoCrate>();
+		if ( store == null ) store = storeGo.GetComponentInChildren<AceAmmoCrate>( true );
 		return store;
+	}
+
+	/// <summary>Resolves the primary linked AceAmmoCrate (LinkedStore or a child), or null when unlinked/unresolvable.</summary>
+	public AceAmmoCrate ResolveLinkedStore() => ResolveStoreGo( LinkedStore );
+
+	/// <summary>All linked crates in link order (primary first, then LinkedStores), unresolved/invalid skipped.</summary>
+	public List<AceAmmoCrate> ResolveLinkedStores()
+	{
+		var result = new List<AceAmmoCrate>();
+		var seen = new HashSet<Guid>();
+		if ( LinkedStore != null && LinkedStore.IsValid() && seen.Add( LinkedStore.Id ) )
+		{
+			AceAmmoCrate primary = ResolveStoreGo( LinkedStore );
+			if ( primary != null ) result.Add( primary );
+		}
+		foreach ( GameObject go in LinkedStores )
+		{
+			if ( go == null || !go.IsValid() || !seen.Add( go.Id ) ) continue;
+			AceAmmoCrate store = ResolveStoreGo( go );
+			if ( store != null ) result.Add( store );
+		}
+		return result;
+	}
+
+	/// <summary>True when this crate GameObject (or its root) is among the linked stores.</summary>
+	public bool HasLinkedStore( GameObject crateGo )
+	{
+		if ( crateGo == null || !crateGo.IsValid() ) return false;
+		if ( LinkedStore != null && LinkedStore.IsValid() && ( LinkedStore == crateGo || LinkedStore.Root == crateGo.Root ) ) return true;
+		foreach ( GameObject go in LinkedStores )
+		{
+			if ( go != null && go.IsValid() && ( go == crateGo || go.Root == crateGo.Root ) ) return true;
+		}
+		return false;
+	}
+
+	public void AddLinkedStore( GameObject crateGo )
+	{
+		if ( crateGo == null || !crateGo.IsValid() ) return;
+		if ( !LinkedStores.Contains( crateGo ) ) LinkedStores.Add( crateGo );
+		SyncPrimaryStore();
+	}
+
+	public bool RemoveLinkedStore( GameObject crateGo )
+	{
+		if ( crateGo == null || !crateGo.IsValid() ) return false;
+		bool removed = false;
+		for ( int i = LinkedStores.Count - 1; i >= 0; i-- )
+		{
+			GameObject go = LinkedStores[i];
+			if ( go != null && go.IsValid() && ( go == crateGo || go.Root == crateGo.Root ) )
+			{
+				LinkedStores.RemoveAt( i );
+				removed = true;
+			}
+		}
+		if ( LinkedStore != null && LinkedStore.IsValid() && ( LinkedStore == crateGo || LinkedStore.Root == crateGo.Root ) )
+		{
+			LinkedStore = null;
+			removed = true;
+		}
+		SyncPrimaryStore();
+		return removed;
+	}
+
+	void SyncPrimaryStore()
+	{
+		for ( int i = LinkedStores.Count - 1; i >= 0; i-- )
+			if ( LinkedStores[i] == null || !LinkedStores[i].IsValid() ) LinkedStores.RemoveAt( i );
+		if ( LinkedStores.Count > 0 ) LinkedStore = LinkedStores[0];
+		else if ( LinkedStore != null && !LinkedStore.IsValid() ) LinkedStore = null;
+	}
+
+	/// <summary>Transfers from every valid active linked store in link order until the gun is full.</summary>
+	int TransferFromLinkedStores()
+	{
+		int movedTotal = 0;
+		foreach ( AceAmmoCrate store0 in ResolveLinkedStores() )
+		{
+			if ( AmmoCount >= MaxAmmo ) break;
+			if ( store0 == null || !store0.SupplyActive || store0.AmmoCount <= 0 ) continue;
+			AceAmmoCrate validated;
+			string verr = "";
+			if ( !ValidateStore( store0.GameObject, out validated, out verr ) || validated == null ) continue;
+			movedTotal += TransferFromStore( validated );
+		}
+		return movedTotal;
+	}
+
+	/// <summary>First linked store that validates, is active and has rounds; null when none can supply.</summary>
+	AceAmmoCrate FindSupplyingStore( out string error )
+	{
+		error = "";
+		var stores = ResolveLinkedStores();
+		bool anyActive = false;
+		foreach ( AceAmmoCrate store0 in stores )
+		{
+			AceAmmoCrate validated;
+			string verr = "";
+			if ( !ValidateStore( store0.GameObject, out validated, out verr ) || validated == null )
+			{
+				if ( error == "" ) error = verr;
+				continue;
+			}
+			if ( !validated.SupplyActive ) continue;
+			anyActive = true;
+			if ( validated.AmmoCount > 0 ) return validated;
+		}
+		if ( error == "" )
+			error = stores.Count > 0 && !anyActive ? "linked ammo crate is inactive" : ( stores.Count > 0 ? "no ammo: linked ammo store empty" : "no ammo" );
+		return null;
+	}
+
+	/// <summary>ACE link maintenance: a linked crate yanked beyond link range snaps
+	/// free with a clank (BreakGunLink upstream), instead of silently not working.</summary>
+	void CheckLinkBreaks()
+	{
+		if ( LinkedStores.Count == 0 && ( LinkedStore == null || !LinkedStore.IsValid() ) ) return;
+		var all = new List<GameObject>( LinkedStores );
+		if ( LinkedStore != null && LinkedStore.IsValid() && !all.Contains( LinkedStore ) ) all.Add( LinkedStore );
+		double range = LinkRangeInches * Math.Pow( Math.Max( LinkedCaliberCm() / 10.0, 1.0 ), 1.2 );
+		foreach ( GameObject go in all )
+		{
+			if ( go == null || !go.IsValid() )
+			{
+				RemoveLinkedStore( go );
+				continue;
+			}
+			AceAmmoCrate store = ResolveStoreGo( go );
+			if ( store == null ) continue;
+			double dist = (store.GameObject.WorldPosition - GameObject.WorldPosition).Length;
+			if ( dist > range )
+			{
+				RemoveLinkedStore( go );
+				AceLog.Info( $"AceGun '{GunId}': ammo link to '{store.CrateId}' broken (too far {dist:0.#}in > {range:0.#}in)." );
+				try
+				{
+					SoundHandle snap = Sound.Play( AceAudio.SourceToEventPath( "acf_extra/tankfx/clunk.wav" ), GameObject.WorldPosition );
+					if ( snap != null && snap.IsValid ) snap.Volume = 0.9f;
+				}
+				catch { }
+			}
+		}
 	}
 
 	/// <summary>
@@ -2070,11 +2238,17 @@ public sealed class AceGun : AceEntity
 	/// </summary>
 	public bool ValidateLink( out AceAmmoCrate store, out string error )
 	{
+		return ValidateStore( LinkedStore, out store, out error );
+	}
+
+	/// <summary>Validates one explicit store link against the same rules as ValidateLink.</summary>
+	public bool ValidateStore( GameObject storeGo, out AceAmmoCrate store, out string error )
+	{
 		store = null;
 		error = "";
-		if ( LinkedStore == null || !LinkedStore.IsValid() ) return true;
+		if ( storeGo == null || !storeGo.IsValid() ) return true;
 
-		store = ResolveLinkedStore();
+		store = ResolveStoreGo( storeGo );
 		if ( store == null )
 		{
 			error = "linked object has no AceAmmoCrate";

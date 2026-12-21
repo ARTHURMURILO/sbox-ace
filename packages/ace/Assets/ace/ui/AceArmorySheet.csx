@@ -301,6 +301,14 @@ public sealed class AceArmorySheet : Panel
 		if ( def == null || round == null ) return;
 		float needLength = (float)Math.Ceiling( ( round.PropLength + round.ProjLength ) / AceDamageConstants.AmmoLengthMul / 2.54 + 0.01 );
 		float needWidth = (float)Math.Ceiling( def.CaliberCm / AceDamageConstants.AmmoWidthMul / 2.54 + 0.01 );
+		AceMissileSpec fitSpec = AceMissileDatabase.Find( _tool.CrateWeaponId );
+		if ( fitSpec != null && fitSpec.LengthCm > 0.0 )
+		{
+			// Missile crates pack by physical missile length/diameter (see AceInfo preview).
+			needLength = (float)Math.Ceiling( fitSpec.LengthCm / 2.54 + 0.01 );
+			double fitDiam = fitSpec.ModelDiameterCm > 0.0 ? fitSpec.ModelDiameterCm : fitSpec.CaliberCm;
+			needWidth = (float)Math.Ceiling( fitDiam / AceDamageConstants.AmmoWidthMul / 2.54 + 0.01 );
+		}
 		if ( needLength > 250f || needWidth > 250f || needLength <= 0f || needWidth <= 0f ) return;
 		_tool.CrateLengthIn = Math.Clamp( Math.Max( _tool.CrateLengthIn, needLength ), 5f, 250f );
 		_tool.CrateWidthIn = Math.Clamp( Math.Max( _tool.CrateWidthIn, needWidth ), 5f, 250f );
@@ -1275,6 +1283,12 @@ public sealed class AceArmorySheet : Panel
 		// Mirror the converter's clamps back into the tool so the sliders never lie.
 		_tool.PropLengthCm = (float)data.PropLength;
 		_tool.ProjLengthCm = (float)data.ProjLength;
+		// Missile crates: the HE converter derives projectile length from filler
+		// volume (hundreds of cm for bombs); the physical missile length is the
+		// sane slider ceiling there.
+		AceMissileSpec loadoutSpec = CratesConfiguredMissile();
+		if ( loadoutSpec != null && loadoutSpec.LengthCm > 0.0 && _tool.ProjLengthCm > loadoutSpec.LengthCm )
+			_tool.ProjLengthCm = (float)loadoutSpec.LengthCm;
 		if ( round == AceDamageRoundTypes.HP ) _tool.FillerVolume = (float)data.CavVol;
 		else if ( AceLoadoutRules.IsFillerRound( round ) ) _tool.FillerVolume = (float)data.FillerVol;
 		if ( AceLoadoutRules.IsSubcaliberRound( round ) ) _tool.SubCaliberMult = (float)data.SCalMult;

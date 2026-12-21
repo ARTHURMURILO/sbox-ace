@@ -28,6 +28,9 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Linked ammo store" )]
 	public GameObject LinkedStore { get; set; }
 
+	/// <summary>All linked ammo crates (host-side list, link order; LinkedStore is the primary/first).</summary>
+	public List<GameObject> LinkedStores { get; set; } = new List<GameObject>();
+
 	[Property, Title( "Link range (in)" )]
 	public float LinkRangeInches { get; set; } = 512f;
 
@@ -117,12 +120,114 @@ public sealed class AceMissileRack : AceEntity
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
 
-	public AceAmmoCrate ResolveLinkedStore()
+	public static AceAmmoCrate ResolveStoreGo( GameObject storeGo )
 	{
-		if ( LinkedStore == null || !LinkedStore.IsValid() ) return null;
-		AceAmmoCrate store = LinkedStore.GetComponent<AceAmmoCrate>();
-		if ( store == null ) store = LinkedStore.GetComponentInChildren<AceAmmoCrate>( true );
+		if ( storeGo == null || !storeGo.IsValid() ) return null;
+		AceAmmoCrate store = storeGo.GetComponent<AceAmmoCrate>();
+		if ( store == null ) store = storeGo.GetComponentInChildren<AceAmmoCrate>( true );
 		return store;
+	}
+
+	public AceAmmoCrate ResolveLinkedStore() => ResolveStoreGo( LinkedStore );
+
+	/// <summary>All linked crates in link order (primary first, then LinkedStores).</summary>
+	public List<AceAmmoCrate> ResolveLinkedStores()
+	{
+		var result = new List<AceAmmoCrate>();
+		var seen = new HashSet<Guid>();
+		if ( LinkedStore != null && LinkedStore.IsValid() && seen.Add( LinkedStore.Id ) )
+		{
+			AceAmmoCrate primary = ResolveStoreGo( LinkedStore );
+			if ( primary != null ) result.Add( primary );
+		}
+		foreach ( GameObject go in LinkedStores )
+		{
+			if ( go == null || !go.IsValid() || !seen.Add( go.Id ) ) continue;
+			AceAmmoCrate store = ResolveStoreGo( go );
+			if ( store != null ) result.Add( store );
+		}
+		return result;
+	}
+
+	public bool HasLinkedStore( GameObject crateGo )
+	{
+		if ( crateGo == null || !crateGo.IsValid() ) return false;
+		if ( LinkedStore != null && LinkedStore.IsValid() && ( LinkedStore == crateGo || LinkedStore.Root == crateGo.Root ) ) return true;
+		foreach ( GameObject go in LinkedStores )
+		{
+			if ( go != null && go.IsValid() && ( go == crateGo || go.Root == crateGo.Root ) ) return true;
+		}
+		return false;
+	}
+
+	public void AddLinkedStore( GameObject crateGo )
+	{
+		if ( crateGo == null || !crateGo.IsValid() ) return;
+		if ( !LinkedStores.Contains( crateGo ) ) LinkedStores.Add( crateGo );
+		SyncPrimaryStore();
+	}
+
+	public bool RemoveLinkedStore( GameObject crateGo )
+	{
+		if ( crateGo == null || !crateGo.IsValid() ) return false;
+		bool removed = false;
+		for ( int i = LinkedStores.Count - 1; i >= 0; i-- )
+		{
+			GameObject go = LinkedStores[i];
+			if ( go != null && go.IsValid() && ( go == crateGo || go.Root == crateGo.Root ) )
+			{
+				LinkedStores.RemoveAt( i );
+				removed = true;
+			}
+		}
+		if ( LinkedStore != null && LinkedStore.IsValid() && ( LinkedStore == crateGo || LinkedStore.Root == crateGo.Root ) )
+		{
+			LinkedStore = null;
+			removed = true;
+		}
+		SyncPrimaryStore();
+		return removed;
+	}
+
+	void SyncPrimaryStore()
+	{
+		for ( int i = LinkedStores.Count - 1; i >= 0; i-- )
+			if ( LinkedStores[i] == null || !LinkedStores[i].IsValid() ) LinkedStores.RemoveAt( i );
+		if ( LinkedStores.Count > 0 ) LinkedStore = LinkedStores[0];
+		else if ( LinkedStore != null && !LinkedStore.IsValid() ) LinkedStore = null;
+	}
+
+	/// <summary>ACE link maintenance: a crate yanked beyond link range snaps free with a clank.</summary>
+	void CheckLinkBreaks()
+	{
+		if ( LinkedStores.Count == 0 && ( LinkedStore == null || !LinkedStore.IsValid() ) ) return;
+		var all = new List<GameObject>( LinkedStores );
+		if ( LinkedStore != null && LinkedStore.IsValid() && !all.Contains( LinkedStore ) ) all.Add( LinkedStore );
+		AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
+		double caliberCm = spec != null ? spec.CaliberCm : 10.0;
+		double range = LinkRangeInches * Math.Pow( Math.Max( caliberCm / 10.0, 1.0 ), 1.2 );
+		foreach ( GameObject go in all )
+		{
+			if ( go == null || !go.IsValid() )
+			{
+				RemoveLinkedStore( go );
+				continue;
+			}
+			AceAmmoCrate store = ResolveStoreGo( go );
+			if ( store == null ) continue;
+			double dist = (store.GameObject.WorldPosition - GameObject.WorldPosition).Length;
+			if ( dist > range )
+			{
+				RemoveLinkedStore( go );
+				AceLog.Info( $"AceMissileRack '{MissileId}': ammo link to '{store.CrateId}' broken (too far {dist:0.#}in > {range:0.#}in)." );
+				try
+				{
+					SoundHandle snap = Sound.Play( AceAudio.SourceToEventPath( "acf_extra/tankfx/clunk.wav" ), GameObject.WorldPosition );
+					if ( snap != null && snap.IsValid ) snap.Volume = 0.9f;
+				}
+				catch { }
+			}
+		}
 	}
 
 	/// <summary>
@@ -148,11 +253,17 @@ public sealed class AceMissileRack : AceEntity
 	/// <summary>ACE ammo-link validation adapted for racks (see AceGun.ValidateLink).</summary>
 	public bool ValidateLink( out AceAmmoCrate store, out string error )
 	{
+		return ValidateStore( LinkedStore, out store, out error );
+	}
+
+	/// <summary>Validates one explicit store link against the same rules as ValidateLink.</summary>
+	public bool ValidateStore( GameObject storeGo, out AceAmmoCrate store, out string error )
+	{
 		store = null;
 		error = "";
-		if ( LinkedStore == null || !LinkedStore.IsValid() ) return true;
+		if ( storeGo == null || !storeGo.IsValid() ) return true;
 
-		store = ResolveLinkedStore();
+		store = ResolveStoreGo( storeGo );
 		if ( store == null )
 		{
 			error = "linked object has no AceAmmoCrate";
@@ -285,6 +396,7 @@ public sealed class AceMissileRack : AceEntity
 	protected override void OnUpdate()
 	{
 		if ( !Networking.IsHost ) return;
+		CheckLinkBreaks();
 		if ( SalvoRemaining <= 0 ) return;
 		if ( Time.NowDouble < _nextSalvoTime ) return;
 		LaunchNextInSalvo();
@@ -347,27 +459,42 @@ public sealed class AceMissileRack : AceEntity
 		error = "";
 		if ( !Networking.IsHost ) { error = "not host"; return false; }
 
-		AceAmmoCrate store;
-		if ( !ValidateLink( out store, out error ) ) return false;
-		if ( store == null ) { error = "no linked ammo crate"; return false; }
+		var stores = ResolveLinkedStores();
+		if ( stores.Count == 0 ) { error = "no linked ammo crate"; return false; }
 
 		int capacity = Math.Max( Capacity, 1 );
 		int want = capacity - LoadedCount;
 		if ( want <= 0 ) { error = "rack already full"; return false; }
 
-		int taken = 0;
-		if ( !store.TryDraw( want, out taken ) || taken <= 0 )
+		string firstError = "";
+		foreach ( AceAmmoCrate store0 in stores )
 		{
-			error = "linked ammo crate is empty";
+			AceAmmoCrate validated;
+			string verr = "";
+			if ( !ValidateStore( store0.GameObject, out validated, out verr ) || validated == null )
+			{
+				if ( firstError == "" ) firstError = verr;
+				continue;
+			}
+			if ( !validated.SupplyActive ) continue;
+			int taken = 0;
+			if ( !validated.TryDraw( want, out taken ) || taken <= 0 ) continue;
+			LoadedCount += taken;
+			loaded += taken;
+			want -= taken;
+			AdoptStore( validated );
+			if ( want <= 0 ) break;
+		}
+		if ( loaded <= 0 )
+		{
+			error = firstError != "" ? firstError : "linked ammo crate is empty";
 			return false;
 		}
-		LoadedCount += taken;
-		loaded = taken;
-		AdoptStore( store );
 		NotifyChanged( "missiles-loaded" );
-		AceLog.Info( $"AceMissileRack '{MissileId}': loaded {taken} missile(s) from linked crate ({LoadedCount}/{capacity}, round={WarheadRoundType})." );
+		AceLog.Info( $"AceMissileRack '{MissileId}': loaded {loaded} missile(s) from linked crate(s) ({LoadedCount}/{capacity}, round={WarheadRoundType})." );
 		return true;
 	}
+
 
 	/// <summary>
 	/// Host-only launch of one loaded missile along this rack's forward. Validates

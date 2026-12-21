@@ -1,6 +1,8 @@
 // Host-side ACE ammo linking (the GMod ACE menu's stage-1 link/unlink, exposed
-// through the ACE Menu tool's Reload key). One ACE gun or missile rack links to
-// one ACE ammo crate. The crate owns the ammo type/loadout/guidance/fuse; the
+// through the ACE Menu tool's Reload key). A gun/rack links to one or more
+// ammo crates (upstream AmmoLink list): same-type crates aggregate supply and
+// draw happens in link order from active crates. The crate owns the ammo
+// type/loadout/guidance/fuse; the
 // weapon adopts them on link/load (upstream first-load behaviour). Host only.
 using System;
 
@@ -93,15 +95,19 @@ public static class AceAmmoLink
 				return false;
 			}
 
-			GameObject previousStore = gun.LinkedStore;
+			if ( gun.HasLinkedStore( crate.GameObject ) )
+			{
+				error = "that crate is already linked to this gun";
+				return false;
+			}
 			string previousRound = gun.RoundType;
 			gun.RoundType = crate.RoundType;
-			gun.LinkedStore = crate.GameObject;
+			gun.AddLinkedStore( crate.GameObject );
 			AceAmmoCrate resolved;
 			string linkError = "";
-			if ( !gun.ValidateLink( out resolved, out linkError ) )
+			if ( !gun.ValidateStore( crate.GameObject, out resolved, out linkError ) )
 			{
-				gun.LinkedStore = previousStore;
+				gun.RemoveLinkedStore( crate.GameObject );
 				gun.RoundType = previousRound;
 				error = linkError;
 				return false;
@@ -135,14 +141,18 @@ public static class AceAmmoLink
 			return false;
 		}
 
-		GameObject previousRackStore = rack.LinkedStore;
+		if ( rack.HasLinkedStore( crate.GameObject ) )
+		{
+			error = "that crate is already linked to this rack";
+			return false;
+		}
 		string previousRackRound = rack.WarheadRoundType;
-		rack.LinkedStore = crate.GameObject;
+		rack.AddLinkedStore( crate.GameObject );
 		AceAmmoCrate resolvedRack;
 		string rackLinkError = "";
-		if ( !rack.ValidateLink( out resolvedRack, out rackLinkError ) )
+		if ( !rack.ValidateStore( crate.GameObject, out resolvedRack, out rackLinkError ) )
 		{
-			rack.LinkedStore = previousRackStore;
+			rack.RemoveLinkedStore( crate.GameObject );
 			rack.WarheadRoundType = previousRackRound;
 			error = rackLinkError;
 			return false;
@@ -180,12 +190,12 @@ public static class AceAmmoLink
 		AceGun gun = weaponRoot.GetComponentInParent<AceGun>( true );
 		if ( gun != null && gun.IsValid() )
 		{
-			if ( gun.LinkedStore == null || !gun.LinkedStore.IsValid() || ( gun.LinkedStore != crate.GameObject && gun.LinkedStore.Root != crate.GameObject.Root ) )
+			if ( !gun.HasLinkedStore( crate.GameObject ) )
 			{
 				error = "that gun is not linked to this crate";
 				return false;
 			}
-			gun.LinkedStore = null;
+			gun.RemoveLinkedStore( crate.GameObject );
 			AceLog.Info( $"AceAmmoLink: unlinked gun '{gun.GunId}' from crate '{crate.CrateId}'." );
 			return true;
 		}
@@ -193,12 +203,12 @@ public static class AceAmmoLink
 		AceMissileRack rack = weaponRoot.GetComponentInParent<AceMissileRack>( true );
 		if ( rack != null && rack.IsValid() )
 		{
-			if ( rack.LinkedStore == null || !rack.LinkedStore.IsValid() || ( rack.LinkedStore != crate.GameObject && rack.LinkedStore.Root != crate.GameObject.Root ) )
+			if ( !rack.HasLinkedStore( crate.GameObject ) )
 			{
 				error = "that rack is not linked to this crate";
 				return false;
 			}
-			rack.LinkedStore = null;
+			rack.RemoveLinkedStore( crate.GameObject );
 			AceLog.Info( $"AceAmmoLink: unlinked rack '{rack.MissileId}' from crate '{crate.CrateId}'." );
 			return true;
 		}

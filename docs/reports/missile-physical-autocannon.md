@@ -488,3 +488,16 @@ First run caught a wrong field name in the continuation input
 fixed and re-verified: `AceGuidanceProbe` PASS, `AceMissileProbe` PASS.
 Known remaining simplification: jet vs world/non-armor surfaces stops the
 continuation (no world digging for warhead jets), THEAT second slug not simulated.
+
+## 21. Missile crates pack by physical missile dimensions (2026-12-21)
+
+Bombs over ~100kg could not fit any crate, even 250in cubed. Cause chain: the HE
+converter derives projectile length from filler volume, and the filler prefill
+sets it to the case maximum, so a 1000kg bomb's "round" became 697cm of
+projectile (274in) - longer than the largest crate, capacity 0 at any size, and
+the auto-fit guard refused to grow past 250in. Missile crates now pack by the
+missile's physical length/diameter (spec LengthCm / ModelDiameterCm) in both
+the preview and spawn capacity paths, auto-fit uses the same physical dims,
+and the loadout write-back caps projectile slider at the physical length for
+missile crates. Verified numerically: 1000kgBOMB autofit 90x11x11in capacity 1,
+max crate 1152; Mk84/909kgGBU autofit 126x8x8 capacity 1.

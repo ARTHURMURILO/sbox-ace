@@ -257,6 +257,17 @@ public sealed class AceAmmoCrate : AceEntity
 		{
 			double shellWidthIn = gunDef.CaliberCm / AceDamageConstants.AmmoWidthMul / 2.54;
 			double shellLengthIn = (round.PropLength + round.ProjLength) / AceDamageConstants.AmmoLengthMul / 2.54;
+			if ( gunDef.ClassType == "missile" )
+			{
+				// Pack missiles by their physical dims (see AceInfo.PreviewCrateCore).
+				AceMissileSpec spec = AceMissileDatabase.Find( gunId );
+				if ( spec != null )
+				{
+					if ( spec.LengthCm > 0.0 ) shellLengthIn = spec.LengthCm / 2.54;
+					double diamCm = spec.ModelDiameterCm > 0.0 ? spec.ModelDiameterCm : spec.CaliberCm;
+					if ( diamCm > 0.0 ) shellWidthIn = diamCm / AceDamageConstants.AmmoWidthMul / 2.54;
+				}
+			}
 			AceAmmoCapacityResult result = AceAmmoCapacity.Compute(
 				lengthIn, widthIn, heightIn,
 				shellWidthIn, shellLengthIn,
@@ -390,11 +401,11 @@ public sealed class AceAmmoCrate : AceEntity
 
 		foreach ( AceGun gun in Scene.GetAllComponents<AceGun>() )
 		{
-			if ( gun == null || !gun.IsValid() || !IsLinkedToThis( gun.LinkedStore ) ) continue;
+			if ( gun == null || !gun.IsValid() || !gun.HasLinkedStore( GameObject ) ) continue;
 			bool incompatible = weaponChanged || !AceInfo.IsWeaponRoundAllowed( gun.GunId, newRound );
 			if ( incompatible )
 			{
-				gun.LinkedStore = null;
+				gun.RemoveLinkedStore( GameObject );
 				unlinked++;
 				AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': unlinked gun '{gun.GunId}' ({( weaponChanged ? "crate weapon changed" : "round not allowed" )})." );
 			}
@@ -406,12 +417,12 @@ public sealed class AceAmmoCrate : AceEntity
 
 		foreach ( AceMissileRack rack in Scene.GetAllComponents<AceMissileRack>() )
 		{
-			if ( rack == null || !rack.IsValid() || !IsLinkedToThis( rack.LinkedStore ) ) continue;
+			if ( rack == null || !rack.IsValid() || !rack.HasLinkedStore( GameObject ) ) continue;
 			AceMissileSpec spec = AceMissileDatabase.Find( rack.MissileId );
 			bool incompatible = weaponChanged || ( spec != null && !AceInfo.IsMissileRoundAllowed( spec, newRound ) );
 			if ( incompatible )
 			{
-				rack.LinkedStore = null;
+				rack.RemoveLinkedStore( GameObject );
 				unlinked++;
 				AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': unlinked rack '{rack.MissileId}' ({( weaponChanged ? "crate weapon changed" : "round not allowed" )})." );
 			}

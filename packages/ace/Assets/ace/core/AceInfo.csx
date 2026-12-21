@@ -544,6 +544,15 @@ public static class AceInfo
 			}
 			double shellWidthIn = gunDef.CaliberCm / AceDamageConstants.AmmoWidthMul / 2.54;
 			double shellLengthIn = ( roundData.PropLength + roundData.ProjLength ) / AceDamageConstants.AmmoLengthMul / 2.54;
+			if ( missileSpec != null )
+			{
+				// Missiles are physical objects: pack by the missile's own length/diameter,
+				// not the gun-style loadout lengths (the HE converter derives projectile
+				// length from filler volume, which balloons past any crate for bombs).
+				if ( missileSpec.LengthCm > 0.0 ) shellLengthIn = missileSpec.LengthCm / 2.54;
+				double diamCm = missileSpec.ModelDiameterCm > 0.0 ? missileSpec.ModelDiameterCm : missileSpec.CaliberCm;
+				if ( diamCm > 0.0 ) shellWidthIn = diamCm / AceDamageConstants.AmmoWidthMul / 2.54;
+			}
 			AceAmmoCapacityResult result = AceAmmoCapacity.Compute(
 				lengthIn, widthIn, heightIn,
 				shellWidthIn, shellLengthIn,
@@ -585,17 +594,19 @@ public static class AceInfo
 	{
 		if ( gun == null || !gun.IsValid() ) return false;
 		if ( gun.AmmoCount > 0 ) return true;
-		AceAmmoCrate linked = gun.ResolveLinkedStore();
-		return linked != null && linked.SupplyActive && linked.AmmoCount > 0;
+		foreach ( AceAmmoCrate linked in gun.ResolveLinkedStores() )
+			if ( linked != null && linked.SupplyActive && linked.AmmoCount > 0 ) return true;
+		return false;
 	}
 
-	/// <summary>Rounds available in the gun's linked crate (0 when unlinked or supply inactive).</summary>
+	/// <summary>Rounds available across the gun's active linked crates (0 when unlinked or supply inactive).</summary>
 	public static int LinkedStoreAmmo( AceGun gun )
 	{
 		if ( gun == null || !gun.IsValid() ) return 0;
-		AceAmmoCrate linked = gun.ResolveLinkedStore();
-		if ( linked == null || !linked.SupplyActive ) return 0;
-		return linked.AmmoCount;
+		int total = 0;
+		foreach ( AceAmmoCrate linked in gun.ResolveLinkedStores() )
+			if ( linked != null && linked.SupplyActive ) total += linked.AmmoCount;
+		return total;
 	}
 
 	/// <summary>True for guns with a real magazine (autoloaders, GLs, HMGs, SA...); false for direct-feed guns.</summary>
