@@ -18,6 +18,7 @@ public static class AceRackDatabase
 			Year = 1957,
 			MagSize = 4,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -30,6 +31,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 1,
 			TubeOffsets = new float[] { 17.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -42,6 +44,7 @@ public static class AceRackDatabase
 			Year = 1982,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -54,6 +57,7 @@ public static class AceRackDatabase
 			Year = 1968,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 3.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -66,6 +70,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 1,
 			TubeOffsets = new float[] { 15.759f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -78,6 +83,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -90,6 +96,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -102,6 +109,7 @@ public static class AceRackDatabase
 			Year = 1989,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -114,6 +122,7 @@ public static class AceRackDatabase
 			Year = 1994,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -126,6 +135,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 1,
 			TubeOffsets = new float[] { -17.4f, 0.0f, -6.8f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -138,6 +148,7 @@ public static class AceRackDatabase
 			Year = 1968,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -150,6 +161,7 @@ public static class AceRackDatabase
 			Year = 1968,
 			MagSize = 1,
 			TubeOffsets = new float[] { 44.124f, 2.646f, 0.132f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -162,6 +174,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -174,6 +187,7 @@ public static class AceRackDatabase
 			Year = 1986,
 			MagSize = 1,
 			TubeOffsets = new float[] { -8.3f, 0.0f, -6.2f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -186,6 +200,7 @@ public static class AceRackDatabase
 			Year = 1969,
 			MagSize = 1,
 			TubeOffsets = new float[] { 3.5f, -0.2f, -2.55f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 1.0f },
 		},
 		new AceRackDef
 		{
@@ -198,6 +213,7 @@ public static class AceRackDatabase
 			Year = 1972,
 			MagSize = 1,
 			TubeOffsets = new float[] { 21.225f, -0.2f, 2.6f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 1.0f },
 		},
 		new AceRackDef
 		{
@@ -210,6 +226,7 @@ public static class AceRackDatabase
 			Year = 1915,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 3.65f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -222,6 +239,7 @@ public static class AceRackDatabase
 			Year = 1915,
 			MagSize = 1,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 3.6f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -234,6 +252,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 1,
 			TubeOffsets = new float[] { 4.5f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -246,6 +265,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 1,
 			TubeOffsets = new float[] { 12.0f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -258,6 +278,7 @@ public static class AceRackDatabase
 			Year = 1960,
 			MagSize = 1,
 			TubeOffsets = new float[] { 134.0f, 0.0f, -2.25f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -270,6 +291,7 @@ public static class AceRackDatabase
 			Year = 1960,
 			MagSize = 1,
 			TubeOffsets = new float[] { 50.25f, 0.0f, -0.84375f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -282,6 +304,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 20,
 			TubeOffsets = new float[] { 0.0f, -3.6086f, 6.968f, 0.0f, 3.525f, -3.435f, 0.0f, 3.6086f, 6.968f, 0.0f, -3.525f, -3.435f, 0.0f, 6.493f, 4.704f, 0.0f, -6.493f, 4.704f, 0.0f, 6.488f, -5.649f, 0.0f, -6.488f, -5.649f, 0.0f, 2.286f, 3.424f, 0.0f, -3.594f, -7.954f, 0.0f, -2.286f, 3.424f, 0.0f, 3.594f, -7.954f, 0.0f, -8.047f, 1.336f, 0.0f, 0.0f, -5.04f, 0.0f, 8.047f, 1.336f, 0.0f, -4.4812f, 0.288f, 0.0f, 8.047f, -2.351f, 0.0f, -8.047f, -2.351f, 0.0f, 4.4812f, 0.288f, 0.0f, 0.0f, -8.824f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -294,6 +317,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 2,
 			TubeOffsets = new float[] { 0.0f, -7.9f, 5.7f, 0.0f, 7.9f, 5.7f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -306,6 +330,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 2,
 			TubeOffsets = new float[] { 23.639f, 4.728f, 0.0f, 23.639f, -4.728f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -318,6 +343,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 2,
 			TubeOffsets = new float[] { 0.0f, 3.35f, 0.45f, 0.0f, -3.35f, 0.45f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -330,6 +356,7 @@ public static class AceRackDatabase
 			Year = 1994,
 			MagSize = 2,
 			TubeOffsets = new float[] { 2.0f, -7.3f, -1.0f, 2.0f, 7.3f, -1.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -342,6 +369,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 2,
 			TubeOffsets = new float[] { -6.4f, -8.1f, -8.3f, -6.4f, 8.1f, -8.3f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -354,6 +382,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 2,
 			TubeOffsets = new float[] { 0.0f, 5.0f, 0.0f, 0.0f, -5.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -366,6 +395,7 @@ public static class AceRackDatabase
 			Year = 1968,
 			MagSize = 2,
 			TubeOffsets = new float[] { 44.119f, -5.592f, 0.132f, 44.119f, 10.967f, 0.132f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -378,6 +408,7 @@ public static class AceRackDatabase
 			Year = 1915,
 			MagSize = 2,
 			TubeOffsets = new float[] { 4.0f, -12.6f, -1.7f, 4.0f, 12.6f, -1.7f },
+			TubeDirs = new float[] { 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -390,6 +421,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 2,
 			TubeOffsets = new float[] { 10.5f, 0.0f, 0.0f, 10.5f, -9.375f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -402,6 +434,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 2,
 			TubeOffsets = new float[] { 28.0f, 0.0f, 0.0f, 28.0f, -25.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -414,6 +447,7 @@ public static class AceRackDatabase
 			Year = 1945,
 			MagSize = 1,
 			TubeOffsets = new float[] { 8.387f, 0.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -426,6 +460,7 @@ public static class AceRackDatabase
 			Year = 1936,
 			MagSize = 3,
 			TubeOffsets = new float[] { 1.9f, 0.0f, -7.7f, 2.3f, 3.2f, 0.4f, 2.3f, -3.2f, 0.4f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, -1.0f, 0.0f, -1.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -438,6 +473,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 3,
 			TubeOffsets = new float[] { 10.5f, 9.375f, 0.0f, 10.5f, 0.0f, 0.0f, 10.5f, -9.375f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -450,6 +486,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 3,
 			TubeOffsets = new float[] { 28.0f, 25.0f, 0.0f, 28.0f, 0.0f, 0.0f, 28.0f, -25.0f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -462,6 +499,7 @@ public static class AceRackDatabase
 			Year = 1941,
 			MagSize = 3,
 			TubeOffsets = new float[] { -6.759f, 0.0f, 9.09f, -6.759f, 3.188f, 3.475f, -6.759f, -3.209f, 3.475f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -474,6 +512,7 @@ public static class AceRackDatabase
 			Year = 1940,
 			MagSize = 7,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, -2.0f, 0.0f, 0.0f, -1.0f, -1.733f, 0.0f, 1.0f, -1.733f, 0.0f, 2.0f, 0.0f, 0.0f, 1.0f, 1.736f, 0.0f, -1.0f, 1.736f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -486,6 +525,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 4,
 			TubeOffsets = new float[] { 0.0f, -7.9f, 5.7f, 0.0f, 7.9f, 5.7f, 0.0f, -7.9f, -12.1f, 0.0f, 7.9f, -12.1f },
+			TubeDirs = new float[] { 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -498,6 +538,7 @@ public static class AceRackDatabase
 			Year = 1970,
 			MagSize = 4,
 			TubeOffsets = new float[] { 23.639f, 4.728f, 0.0f, 23.639f, -4.728f, 0.0f, 23.639f, 4.728f, -11.426f, 23.639f, -4.728f, -11.426f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -510,6 +551,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 4,
 			TubeOffsets = new float[] { 0.0f, 2.6f, 2.65f, 0.0f, -2.6f, 2.65f, 0.0f, 2.6f, -3.6f, 0.0f, -2.6f, -3.6f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -522,6 +564,7 @@ public static class AceRackDatabase
 			Year = 1994,
 			MagSize = 4,
 			TubeOffsets = new float[] { -1.0f, -7.3f, 4.5f, -1.0f, 7.3f, 4.5f, -1.0f, -7.3f, -6.5f, -1.0f, 7.3f, -6.5f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -534,6 +577,7 @@ public static class AceRackDatabase
 			Year = 1968,
 			MagSize = 4,
 			TubeOffsets = new float[] { 43.668f, -42.664f, 3.738f, 43.668f, -26.105f, 3.738f, 43.668f, 25.983f, 3.738f, 43.668f, 42.541f, 3.738f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -546,6 +590,7 @@ public static class AceRackDatabase
 			Year = 1936,
 			MagSize = 4,
 			TubeOffsets = new float[] { 0.0f, 12.0f, 9.0f, 0.0f, -12.0f, 9.0f, 0.0f, -12.6f, -3.4f, 0.0f, 12.6f, -3.4f },
+			TubeDirs = new float[] { 0.0f, 1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -1.0f },
 		},
 		new AceRackDef
 		{
@@ -558,6 +603,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 4,
 			TubeOffsets = new float[] { 4.5f, -13.96875f, 0.0f, 4.5f, -4.74375f, 0.0f, 4.5f, 4.74375f, 0.0f, 4.5f, 13.96875f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -570,6 +616,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 4,
 			TubeOffsets = new float[] { 12.0f, -37.25f, 0.0f, 12.0f, -12.65f, 0.0f, 12.0f, 12.65f, 0.0f, 12.0f, 37.25f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -582,6 +629,7 @@ public static class AceRackDatabase
 			Year = 1960,
 			MagSize = 4,
 			TubeOffsets = new float[] { 134.0f, 98.0f, -2.25f, 134.0f, 32.5f, -2.25f, 134.0f, -32.5f, -2.25f, 134.0f, -98.0f, -2.25f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -594,6 +642,7 @@ public static class AceRackDatabase
 			Year = 1960,
 			MagSize = 1,
 			TubeOffsets = new float[] { 50.25f, 36.75f, -0.84375f, 50.25f, 12.1875f, -0.84375f, 50.25f, -12.1875f, -0.84375f, 50.25f, -36.75f, -0.84375f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -606,6 +655,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 4,
 			TubeOffsets = new float[] { 4.5f, 13.96875f, 0.0f, 4.5f, 4.6875f, 0.0f, 4.5f, -4.6875f, 0.0f, 4.5f, -13.96875f, 0.0f, 4.5f, -23.34375f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -618,6 +668,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 4,
 			TubeOffsets = new float[] { 12.0f, 37.25f, 0.0f, 12.0f, 12.5f, 0.0f, 12.0f, -12.5f, 0.0f, 12.0f, -37.25f, 0.0f, 12.0f, -62.25f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -630,6 +681,7 @@ public static class AceRackDatabase
 			Year = 1984,
 			MagSize = 6,
 			TubeOffsets = new float[] { -9.582f, 6.612f, 5.098f, -9.582f, -6.653f, 5.098f, -9.582f, -9.539f, -6.896f, -9.582f, -3.19f, -6.896f, -9.582f, 3.227f, -6.896f, -9.582f, 9.531f, -6.896f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -642,6 +694,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 4,
 			TubeOffsets = new float[] { 4.5f, 23.34375f, 0.0f, 4.5f, 13.875f, 0.0f, 4.5f, 4.6875f, 0.0f, 4.5f, -4.6875f, 0.0f, 4.5f, -13.875f, 0.0f, 4.5f, -23.34375f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -654,6 +707,7 @@ public static class AceRackDatabase
 			Year = 1889,
 			MagSize = 4,
 			TubeOffsets = new float[] { 12.0f, 62.25f, 0.0f, 12.0f, 37.0f, 0.0f, 12.0f, 12.5f, 0.0f, 12.0f, -12.5f, 0.0f, 12.0f, -37.0f, 0.0f, 12.0f, -62.25f, 0.0f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -666,6 +720,7 @@ public static class AceRackDatabase
 			Year = 1980,
 			MagSize = 6,
 			TubeOffsets = new float[] { 0.0f, -11.158f, 5.581f, 0.0f, 0.129f, 5.581f, 0.0f, 11.279f, 5.581f, 0.0f, -11.159f, -5.512f, 0.0f, 0.129f, -5.512f, 0.0f, 11.279f, -5.512f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 		new AceRackDef
 		{
@@ -678,6 +733,7 @@ public static class AceRackDatabase
 			Year = 1940,
 			MagSize = 7,
 			TubeOffsets = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, -3.5f, 0.0f, 0.0f, -1.75f, -3.033f, 0.0f, 1.75f, -3.033f, 0.0f, 3.5f, 0.0f, 0.0f, 1.75f, 3.038f, 0.0f, -1.75f, 3.038f },
+			TubeDirs = new float[] { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 		},
 	};
 	public static AceRackDef Find( string id )

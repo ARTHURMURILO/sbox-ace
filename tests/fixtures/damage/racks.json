@@ -18,6 +18,28 @@
       "mag_size": 4,
       "model": "models/ghosteh/lau10.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -51,6 +73,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/9m113_launcher.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 17,
@@ -69,6 +98,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/9m311_tube.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -87,6 +123,13 @@
       "mag_size": 1,
       "model": "models/missiles/9m120_rk1.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -105,6 +148,13 @@
       "mag_size": 1,
       "model": "models/missiles/bgm_71e_round.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 15.759,
@@ -123,6 +173,13 @@
       "mag_size": 1,
       "model": "models/missiles/fim_92_1xrk.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -141,6 +198,13 @@
       "mag_size": 1,
       "model": "models/missiles/hvm_tube.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -159,6 +223,13 @@
       "mag_size": 1,
       "model": "models/mac/Javelin_straight.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -177,6 +248,13 @@
       "mag_size": 1,
       "model": "models/kali/weapons/kornet/parts/9m133 kornet tube.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -195,6 +273,13 @@
       "mag_size": 1,
       "model": "models/missiles/lmur_rack1x.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": -17.399999999999999,
@@ -213,6 +298,13 @@
       "mag_size": 1,
       "model": "models/spg9/spg9.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -231,6 +323,13 @@
       "mag_size": 1,
       "model": "models/missiles/9m31_rk1.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 44.124000000000002,
@@ -249,6 +348,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/vt1_launcher.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -267,6 +373,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/9m331_launcher_4_v2.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": -8.3000000000000007,
@@ -285,6 +398,13 @@
       "mag_size": 1,
       "model": "models/missiles/at3rk.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 3.5,
@@ -303,6 +423,13 @@
       "mag_size": 1,
       "model": "models/missiles/at3rs.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 21.225000000000001,
@@ -321,6 +448,13 @@
       "mag_size": 1,
       "model": "models/missiles/rkx1.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -339,6 +473,13 @@
       "mag_size": 1,
       "model": "models/missiles/rkx1_sml.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -357,6 +498,13 @@
       "mag_size": 1,
       "model": "models/golem/torpedolaunchers/375x1xtorpedolauncher.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 4.5,
@@ -375,6 +523,13 @@
       "mag_size": 1,
       "model": "models/golem/torpedolaunchers/1x1xtorpedolauncher.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 12,
@@ -393,6 +548,13 @@
       "mag_size": 1,
       "model": "models/macc/VLS_SingleBase.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 134,
@@ -411,6 +573,13 @@
       "mag_size": 1,
       "model": "models/macc/VLS_SingleBase_Small.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 50.25,
@@ -429,6 +598,108 @@
       "mag_size": 20,
       "model": "models/missiles/arend/s8kolauncher.mdl",
       "mount_count": 20,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "7": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "8": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "9": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "10": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "11": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "12": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "13": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "14": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "15": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "16": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "17": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "18": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "19": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "20": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -542,6 +813,18 @@
       "mag_size": 2,
       "model": "models/missiles/agm_114_2xrk.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -565,6 +848,18 @@
       "mag_size": 2,
       "model": "models/missiles/bgm_71e_2xrk.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 23.638999999999999,
@@ -588,6 +883,18 @@
       "mag_size": 2,
       "model": "models/missiles/fim_92_2xrk.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -611,6 +918,18 @@
       "mag_size": 2,
       "model": "models/missiles/kornetrack2.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 2,
@@ -634,6 +953,18 @@
       "mag_size": 2,
       "model": "models/missiles/lmur_rack2x.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": -6.4000000000000004,
@@ -657,6 +988,18 @@
       "mag_size": 2,
       "model": "models/missiles/arend/sraam_rack.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -680,6 +1023,18 @@
       "mag_size": 2,
       "model": "models/missiles/9m31_rk2.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 44.119,
@@ -703,6 +1058,18 @@
       "mag_size": 2,
       "model": "models/missiles/rack_double.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": -1,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 1,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 4,
@@ -726,6 +1093,18 @@
       "mag_size": 2,
       "model": "models/golem/torpedolaunchers/375x2xtorpedolauncher.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 10.5,
@@ -749,6 +1128,18 @@
       "mag_size": 2,
       "model": "models/golem/torpedolaunchers/1x2xtorpedolauncher.mdl",
       "mount_count": 2,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 28,
@@ -772,6 +1163,13 @@
       "mag_size": 1,
       "model": "models/launcher/RW61.mdl",
       "mount_count": 1,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 8.3870000000000005,
@@ -790,6 +1188,23 @@
       "mag_size": 3,
       "model": "models/missiles/bomb_3xrk.mdl",
       "mount_count": 3,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "2": {
+          "1": 0,
+          "2": 1,
+          "3": -1
+        },
+        "3": {
+          "1": 0,
+          "2": -1,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 1.8999999999999999,
@@ -818,6 +1233,23 @@
       "mag_size": 3,
       "model": "models/golem/torpedolaunchers/375x3xtorpedolauncher.mdl",
       "mount_count": 3,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 10.5,
@@ -846,6 +1278,23 @@
       "mag_size": 3,
       "model": "models/golem/TorpedoLaunchers/1x3xTorpedoLauncher.mdl",
       "mount_count": 3,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 28,
@@ -874,6 +1323,23 @@
       "mag_size": 3,
       "model": "models/missiles/rk3uar.mdl",
       "mount_count": 3,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": -6.7590000000000003,
@@ -902,6 +1368,43 @@
       "mag_size": 7,
       "model": "models/missiles/launcher7_40mm.mdl",
       "mount_count": 7,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "7": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -950,6 +1453,28 @@
       "mag_size": 4,
       "model": "models/missiles/agm_114_4xrk.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -983,6 +1508,28 @@
       "mag_size": 4,
       "model": "models/missiles/bgm_71e_4xrk.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 23.638999999999999,
@@ -1016,6 +1563,28 @@
       "mag_size": 4,
       "model": "models/missiles/fim_92_4xrk.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -1049,6 +1618,28 @@
       "mag_size": 4,
       "model": "models/missiles/kornetrack4.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": -1,
@@ -1082,6 +1673,28 @@
       "mag_size": 4,
       "model": "models/missiles/9m31_rk4.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 43.667999999999999,
@@ -1115,6 +1728,28 @@
       "mag_size": 4,
       "model": "models/missiles/rack_quad.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 1,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": -1,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": -1
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -1148,6 +1783,28 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x4xtorpedolauncher.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 4.5,
@@ -1181,6 +1838,28 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/1x4xtorpedolauncher.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 12,
@@ -1214,6 +1893,28 @@
       "mag_size": 4,
       "model": "models/macc/VLS_4X.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 134,
@@ -1247,6 +1948,28 @@
       "mag_size": 1,
       "model": "models/macc/VLS_4X_Small.mdl",
       "mount_count": 4,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 50.25,
@@ -1280,6 +2003,33 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x5xtorpedolauncher.mdl",
       "mount_count": 5,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 4.5,
@@ -1318,6 +2068,33 @@
       "mag_size": 4,
       "model": "models/golem/TorpedoLaunchers/1x5xTorpedoLauncher.mdl",
       "mount_count": 5,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 12,
@@ -1356,6 +2133,38 @@
       "mag_size": 6,
       "model": "models/missiles/arend/9k121_rack.mdl",
       "mount_count": 6,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": -9.5820000000000007,
@@ -1399,6 +2208,38 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x6xtorpedolauncher.mdl",
       "mount_count": 6,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 4.5,
@@ -1442,6 +2283,38 @@
       "mag_size": 4,
       "model": "models/golem/TorpedoLaunchers/1x6xTorpedoLauncher.mdl",
       "mount_count": 6,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 12,
@@ -1485,6 +2358,38 @@
       "mag_size": 6,
       "model": "models/missiles/6pod_rk.mdl",
       "mount_count": 6,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,
@@ -1528,6 +2433,43 @@
       "mag_size": 7,
       "model": "models/missiles/launcher7_70mm.mdl",
       "mount_count": 7,
+      "mountdirs": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "5": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "7": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "mountpoints": {
         "1": {
           "1": 0,

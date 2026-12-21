@@ -78,6 +78,8 @@ public sealed class AceRackDef
 	public int MagSize;
 	/// <summary>Tube mountpoint offsets (inches, xyz triples in rack-local space) from upstream gundef.mountpoints; null when absent (grid fallback).</summary>
 	public float[] TubeOffsets;
+	/// <summary>Mountpoint scale directions (xyz triples, upstream scaledir): missile center offset direction from the mountpoint.</summary>
+	public float[] TubeDirs;
 }
 
 /// <summary>Dumb-fire flight state machine (pure, engine-independent).</summary>

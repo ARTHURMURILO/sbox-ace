@@ -148,6 +148,17 @@ def main():
                 flat += [float(m[0]), float(m[1]), float(m[2])]
         if flat:
             out.append(f'\t\t\tTubeOffsets = new float[] {{ {", ".join(repr(float(v)) + "f" for v in flat)} }},')
+        dirs = r.get("mountdirs") or []
+        if isinstance(dirs, dict):
+            dirs = [dirs[k] for k in sorted(dirs, key=lambda x: int(x))]
+        flatd = []
+        for m in dirs:
+            if isinstance(m, dict):
+                flatd += [float(m.get("1", 0.0)), float(m.get("2", 0.0)), float(m.get("3", 0.0))]
+            elif isinstance(m, list) and len(m) >= 3:
+                flatd += [float(m[0]), float(m[1]), float(m[2])]
+        if flatd:
+            out.append(f'\t\t\tTubeDirs = new float[] {{ {", ".join(repr(float(v)) + "f" for v in flatd)} }},')
         out.append("\t\t},")
     out.append("\t};")
     out.append("\tpublic static AceRackDef Find( string id )")

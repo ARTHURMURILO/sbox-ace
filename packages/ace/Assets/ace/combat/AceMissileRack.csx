@@ -560,6 +560,18 @@ public sealed class AceMissileRack : AceEntity
 		return new Vector3( 0f, (float)((col - (cols - 1) * 0.5) * diaIn), (float)((row - (rows - 1) * 0.5) * diaIn) );
 	}
 
+	/// <summary>Mountpoint scaledir (unit, zero when centered): direction from mountpoint to missile center.</summary>
+	Vector3 GetTubeDir( int index )
+	{
+		AceRackDef def = AceRackDatabase.Find( RackId );
+		if ( def != null && def.TubeDirs != null && index * 3 + 2 < def.TubeDirs.Length )
+		{
+			var d = new Vector3( def.TubeDirs[index * 3], def.TubeDirs[index * 3 + 1], def.TubeDirs[index * 3 + 2] );
+			return d.LengthSquared > 0.001f ? d.Normal : Vector3.Zero;
+		}
+		return Vector3.Zero;
+	}
+
 	/// <summary>Shows/hides a tube's mounted missile visual (built lazily; colliders disabled so it never blocks shots/props).</summary>
 	void SetTubeVisualVisible( int index, AceMissileTubeState tube, bool visible )
 	{
@@ -571,9 +583,20 @@ public sealed class AceMissileRack : AceEntity
 			go.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
 			go.NetworkMode = NetworkMode.Never;
 			go.Parent = GameObject;
-			go.LocalPosition = GetTubeLocalPos( index, spec );
+			Vector3 mount = GetTubeLocalPos( index, spec );
+			go.LocalPosition = mount;
 			go.LocalRotation = Rotation.Identity;
-			AceVisuals.BuildMissileVisual( go, spec );
+			AceVisualBuild build = AceVisuals.BuildMissileVisual( go, spec );
+			// Sit the missile ON the mount: center forward of the mountpoint by half
+			// its length and offset along the mount's scaledir by its half-extent
+			// (bombs hang below the hooks on scaledir (0,0,-1) racks), instead of
+			// centered on the mountpoint where it swallows the rack model.
+			float len = build != null && build.ColliderSize.x > 0f ? build.ColliderSize.x : 60f;
+			Vector3 scaleDir = GetTubeDir( index );
+			Vector3 size = build != null ? build.ColliderSize : Vector3.Zero;
+			float halfExtent = (Math.Abs( scaleDir.x ) * size.x + Math.Abs( scaleDir.y ) * size.y + Math.Abs( scaleDir.z ) * size.z) * 0.5f;
+			Vector3 desiredCenter = mount + new Vector3( Math.Max( len * 0.5f - 6f, 0f ), 0f, 0f ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
+			go.LocalPosition = desiredCenter - ( build != null ? build.ColliderCenter : Vector3.Zero );
 			tube.Visual = go;
 			tube.VisualRenderers.Clear();
 			ModelRenderer own = go.GetComponent<ModelRenderer>();
@@ -794,7 +817,9 @@ public sealed class AceMissileRack : AceEntity
 		GameObject go = Scene.CreateObject( true );
 		if ( go == null ) { error = "could not create missile object"; return false; }
 		go.Name = "ACE_Missile_" + MissileId;
-		Vector3 origin = GameObject.WorldPosition + GameObject.WorldRotation * (GetTubeLocalPos( launchTube, spec ) + new Vector3( 10f, 0f, 0f ));
+		Vector3 origin = firedTube.Visual != null && firedTube.Visual.IsValid()
+			? firedTube.Visual.WorldPosition + GameObject.WorldRotation.Forward * 10f
+			: GameObject.WorldPosition + GameObject.WorldRotation * (GetTubeLocalPos( launchTube, spec ) + new Vector3( 10f, 0f, 0f ));
 		go.WorldPosition = origin;
 		go.WorldRotation = GameObject.WorldRotation;
 

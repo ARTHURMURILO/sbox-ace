@@ -1593,11 +1593,12 @@ do
 		local mounts = {}
 		for key, mp in pairs(rack.mountpoints or {}) do
 			local n = tonumber(string.match(tostring(key), "%d+")) or 0
-			mounts[#mounts + 1] = { n = n, x = (mp.pos and mp.pos.x) or 0, y = (mp.pos and mp.pos.y) or 0, z = (mp.pos and mp.pos.z) or 0 }
+			mounts[#mounts + 1] = { n = n, x = (mp.pos and mp.pos.x) or 0, y = (mp.pos and mp.pos.y) or 0, z = (mp.pos and mp.pos.z) or 0, sx = (mp.scaledir and mp.scaledir.x) or 0, sy = (mp.scaledir and mp.scaledir.y) or 0, sz = (mp.scaledir and mp.scaledir.z) or 0 }
 		end
 		table.sort(mounts, function(a, b) return a.n < b.n end)
 		local mountpoints = {}
-		for i, m in ipairs(mounts) do mountpoints[i] = { m.x, m.y, m.z } end
+		local mountdirs = {}
+		for i, m in ipairs(mounts) do mountpoints[i] = { m.x, m.y, m.z }; mountdirs[i] = { m.sx, m.sy, m.sz } end
 		racks[#racks + 1] = {
 			id = id,
 			name = rack.name or "",
@@ -1609,6 +1610,7 @@ do
 			mag_size = mag_size,
 			mount_count = mount_count,
 			mountpoints = mountpoints,
+			mountdirs = mountdirs,
 		}
 	end
 	table.sort(racks, function(a, b) return a.id < b.id end)

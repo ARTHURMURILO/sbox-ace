@@ -560,3 +560,15 @@ follows body direction. Lua flight goldens mirror the new step order; damage
 suite tolerance loosened to 1e-7 relative for cross-runtime acos divergence
 through the fin force. Verified: AceGuidanceProbe (intercept/SACLOS/plunging/
 antimissile), AceMissileProbe, AceMissileQaProbe 95/95 all PASS.
+
+## 26. Tube missiles hang from their mounts (scaledir placement)
+
+First tube-visual pass centered the missile on the mountpoint, which swallowed
+small rails (1000kg bomb on 1xRK visibly replaced the rack). Upstream
+mountpoints carry a scaledir: the missile center offsets from the mount along
+it by its half-extent (bombs hang below the hooks on (0,0,-1) racks; a few
+mount side/up). Extracted scaledir through the generator (AceRackDef.TubeDirs);
+tube visuals now sit ahead of the mount by half-length and hang along
+scaledir by half-extent (1.5in embed). Launch origin follows the fired tube's
+visual. Verified visually (profile shot: bomb hangs under the mount hooks,
+tail at the rail) and AceMissileProbe PASS.
