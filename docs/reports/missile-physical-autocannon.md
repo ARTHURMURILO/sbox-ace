@@ -529,3 +529,17 @@ and the gun resolver passes through destroyed armor instead of blocking.
 Missile flight segments likewise only meet disabled colliders on wrecks.
 `AceDebrisProbe` updated to the new semantics and PASS (no live colliders,
 frozen body, phases out, ceramic shatter intact).
+
+## 24. Per-tube mountpoint visuals + loading-visible reload (2026-12-21)
+
+Open racks now show their missiles: each tube mounts a missile visual at its
+upstream mountpoint (extracted from gundef.mountpoints through the generator
+into AceRackDef.TubeOffsets, grid fallback) the moment loading starts, and it
+becomes ready after the per-tube reload delay (spec ReloadDelay; ACE
+AddMissile + NextFire). Tubes load sequentially paced by reloadspeed
+(NextReload), draw from the first supplying configured crate in link order,
+and fire from the fired tube's mountpoint. LoadedCount counts ready tubes
+(manual sets reconcile tube states for spawner/probe compatibility). HUD rack
+card shows a RELOADING badge + countdown; Wirebox/Wiremod racks gained a
+ReloadTime output. Verified: AceMissileProbe, AceLinkingProbe (expectations
+updated to continuous ACE reload), AceGuidanceProbe all PASS.

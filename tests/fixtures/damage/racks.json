@@ -18,6 +18,28 @@
       "mag_size": 4,
       "model": "models/ghosteh/lau10.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "4": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "5.0 Inch Zuni Pod",
       "weight_kg": 100,
       "year": 1957
@@ -29,6 +51,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/9m113_launcher.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 17,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "9M113 Single Tube",
       "weight_kg": 10,
       "year": 1970
@@ -40,6 +69,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/9m311_tube.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "Single 9M311 Launch Tube",
       "weight_kg": 10,
       "year": 1982
@@ -51,6 +87,13 @@
       "mag_size": 1,
       "model": "models/missiles/9m120_rk1.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 3
+        }
+      },
       "name": "Single Munition 9M120 Rack",
       "weight_kg": 10,
       "year": 1968
@@ -62,6 +105,13 @@
       "mag_size": 1,
       "model": "models/missiles/bgm_71e_round.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 15.759,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "BGM-71E Single Tube",
       "weight_kg": 10,
       "year": 1970
@@ -73,6 +123,13 @@
       "mag_size": 1,
       "model": "models/missiles/fim_92_1xrk.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "Single Munition FIM-92 Rack",
       "weight_kg": 10,
       "year": 1984
@@ -84,6 +141,13 @@
       "mag_size": 1,
       "model": "models/missiles/hvm_tube.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "HVM Single Tube",
       "weight_kg": 10,
       "year": 1970
@@ -95,6 +159,13 @@
       "mag_size": 1,
       "model": "models/mac/Javelin_straight.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "FGM-148 Javelin Launch Tube",
       "weight_kg": 6.4000000000000004,
       "year": 1989
@@ -106,6 +177,13 @@
       "mag_size": 1,
       "model": "models/kali/weapons/kornet/parts/9m133 kornet tube.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "Kornet Launch Tube",
       "weight_kg": 30,
       "year": 1994
@@ -117,6 +195,13 @@
       "mag_size": 1,
       "model": "models/missiles/lmur_rack1x.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": -17.399999999999999,
+          "2": 0,
+          "3": -6.7999999999999998
+        }
+      },
       "name": "1x LMUR ATGM",
       "weight_kg": 50,
       "year": 1984
@@ -128,6 +213,13 @@
       "mag_size": 1,
       "model": "models/spg9/spg9.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "SPG-9 Launch Tube",
       "weight_kg": 90,
       "year": 1968
@@ -139,6 +231,13 @@
       "mag_size": 1,
       "model": "models/missiles/9m31_rk1.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 44.124000000000002,
+          "2": 2.6459999999999999,
+          "3": 0.13200000000000001
+        }
+      },
       "name": "Single Munition 9M31 Rack",
       "weight_kg": 10,
       "year": 1968
@@ -150,6 +249,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/vt1_launcher.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "VT-1 Single Tube",
       "weight_kg": 10,
       "year": 1970
@@ -161,6 +267,13 @@
       "mag_size": 1,
       "model": "models/missiles/arend/9m331_launcher_4_v2.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": -8.3000000000000007,
+          "2": 0,
+          "3": -6.2000000000000002
+        }
+      },
       "name": "9M331 Pod",
       "weight_kg": 100,
       "year": 1986
@@ -172,6 +285,13 @@
       "mag_size": 1,
       "model": "models/missiles/at3rk.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 3.5,
+          "2": -0.20000000000000001,
+          "3": -2.5499999999999998
+        }
+      },
       "name": "Single AT-3 Missile Rack",
       "weight_kg": 30,
       "year": 1969
@@ -183,6 +303,13 @@
       "mag_size": 1,
       "model": "models/missiles/at3rs.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 21.225000000000001,
+          "2": -0.20000000000000001,
+          "3": 2.6000000000000001
+        }
+      },
       "name": "Single AT-3 Missile Rack designed for AFV",
       "weight_kg": 40,
       "year": 1972
@@ -194,6 +321,13 @@
       "mag_size": 1,
       "model": "models/missiles/rkx1.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 3.6499999999999999
+        }
+      },
       "name": "Single Universal Rack",
       "weight_kg": 50,
       "year": 1915
@@ -205,6 +339,13 @@
       "mag_size": 1,
       "model": "models/missiles/rkx1_sml.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 3.6000000000000001
+        }
+      },
       "name": "Single Small Universal Rack",
       "weight_kg": 50,
       "year": 1915
@@ -216,6 +357,13 @@
       "mag_size": 1,
       "model": "models/golem/torpedolaunchers/375x1xtorpedolauncher.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 4.5,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "1x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -227,6 +375,13 @@
       "mag_size": 1,
       "model": "models/golem/torpedolaunchers/1x1xtorpedolauncher.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 12,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "1x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -238,6 +393,13 @@
       "mag_size": 1,
       "model": "models/macc/VLS_SingleBase.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 134,
+          "2": 0,
+          "3": -2.25
+        }
+      },
       "name": "1x Vertical Launch Cell",
       "weight_kg": 1200,
       "year": 1960
@@ -249,6 +411,13 @@
       "mag_size": 1,
       "model": "models/macc/VLS_SingleBase_Small.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 50.25,
+          "2": 0,
+          "3": -0.84375
+        }
+      },
       "name": "1x Mini Vertical Launch Cell",
       "weight_kg": 600,
       "year": 1960
@@ -260,6 +429,108 @@
       "mag_size": 20,
       "model": "models/missiles/arend/s8kolauncher.mdl",
       "mount_count": 20,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": -3.6086,
+          "3": 6.968
+        },
+        "2": {
+          "1": 0,
+          "2": 3.5249999999999999,
+          "3": -3.4350000000000001
+        },
+        "3": {
+          "1": 0,
+          "2": 3.6086,
+          "3": 6.968
+        },
+        "4": {
+          "1": 0,
+          "2": -3.5249999999999999,
+          "3": -3.4350000000000001
+        },
+        "5": {
+          "1": 0,
+          "2": 6.4930000000000003,
+          "3": 4.7039999999999997
+        },
+        "6": {
+          "1": 0,
+          "2": -6.4930000000000003,
+          "3": 4.7039999999999997
+        },
+        "7": {
+          "1": 0,
+          "2": 6.4880000000000004,
+          "3": -5.649
+        },
+        "8": {
+          "1": 0,
+          "2": -6.4880000000000004,
+          "3": -5.649
+        },
+        "9": {
+          "1": 0,
+          "2": 2.286,
+          "3": 3.4239999999999999
+        },
+        "10": {
+          "1": 0,
+          "2": -3.5939999999999999,
+          "3": -7.9539999999999997
+        },
+        "11": {
+          "1": 0,
+          "2": -2.286,
+          "3": 3.4239999999999999
+        },
+        "12": {
+          "1": 0,
+          "2": 3.5939999999999999,
+          "3": -7.9539999999999997
+        },
+        "13": {
+          "1": 0,
+          "2": -8.0470000000000006,
+          "3": 1.3360000000000001
+        },
+        "14": {
+          "1": 0,
+          "2": 0,
+          "3": -5.04
+        },
+        "15": {
+          "1": 0,
+          "2": 8.0470000000000006,
+          "3": 1.3360000000000001
+        },
+        "16": {
+          "1": 0,
+          "2": -4.4812000000000003,
+          "3": 0.28799999999999998
+        },
+        "17": {
+          "1": 0,
+          "2": 8.0470000000000006,
+          "3": -2.351
+        },
+        "18": {
+          "1": 0,
+          "2": -8.0470000000000006,
+          "3": -2.351
+        },
+        "19": {
+          "1": 0,
+          "2": 4.4812000000000003,
+          "3": 0.28799999999999998
+        },
+        "20": {
+          "1": 0,
+          "2": 0,
+          "3": -8.8239999999999998
+        }
+      },
       "name": "S-8KO Rocket Pod",
       "weight_kg": 100,
       "year": 1970
@@ -271,6 +542,18 @@
       "mag_size": 2,
       "model": "models/missiles/agm_114_2xrk.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": -7.9000000000000004,
+          "3": 5.7000000000000002
+        },
+        "2": {
+          "1": 0,
+          "2": 7.9000000000000004,
+          "3": 5.7000000000000002
+        }
+      },
       "name": "Dual AGM-114 Rack",
       "weight_kg": 50,
       "year": 1984
@@ -282,6 +565,18 @@
       "mag_size": 2,
       "model": "models/missiles/bgm_71e_2xrk.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 23.638999999999999,
+          "2": 4.7279999999999998,
+          "3": 0
+        },
+        "2": {
+          "1": 23.638999999999999,
+          "2": -4.7279999999999998,
+          "3": 0
+        }
+      },
       "name": "BGM-71E 2x Rack",
       "weight_kg": 60,
       "year": 1970
@@ -293,6 +588,18 @@
       "mag_size": 2,
       "model": "models/missiles/fim_92_2xrk.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 3.3500000000000001,
+          "3": 0.45000000000000001
+        },
+        "2": {
+          "1": 0,
+          "2": -3.3500000000000001,
+          "3": 0.45000000000000001
+        }
+      },
       "name": "Double Munition FIM-92 Rack",
       "weight_kg": 30,
       "year": 1984
@@ -304,6 +611,18 @@
       "mag_size": 2,
       "model": "models/missiles/kornetrack2.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 2,
+          "2": -7.2999999999999998,
+          "3": -1
+        },
+        "2": {
+          "1": 2,
+          "2": 7.2999999999999998,
+          "3": -1
+        }
+      },
       "name": "Kornet Launch Tube",
       "weight_kg": 60,
       "year": 1994
@@ -315,6 +634,18 @@
       "mag_size": 2,
       "model": "models/missiles/lmur_rack2x.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": -6.4000000000000004,
+          "2": -8.0999999999999996,
+          "3": -8.3000000000000007
+        },
+        "2": {
+          "1": -6.4000000000000004,
+          "2": 8.0999999999999996,
+          "3": -8.3000000000000007
+        }
+      },
       "name": "2x LMUR ATGM",
       "weight_kg": 50,
       "year": 1984
@@ -326,6 +657,18 @@
       "mag_size": 2,
       "model": "models/missiles/arend/sraam_rack.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 5,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": -5,
+          "3": 0
+        }
+      },
       "name": "SRAAM Launcher",
       "weight_kg": 100,
       "year": 1970
@@ -337,6 +680,18 @@
       "mag_size": 2,
       "model": "models/missiles/9m31_rk2.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 44.119,
+          "2": -5.5919999999999996,
+          "3": 0.13200000000000001
+        },
+        "2": {
+          "1": 44.119,
+          "2": 10.967000000000001,
+          "3": 0.13200000000000001
+        }
+      },
       "name": "Double Munition 9M31 Rack",
       "weight_kg": 30,
       "year": 1968
@@ -348,6 +703,18 @@
       "mag_size": 2,
       "model": "models/missiles/rack_double.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 4,
+          "2": -12.6,
+          "3": -1.7
+        },
+        "2": {
+          "1": 4,
+          "2": 12.6,
+          "3": -1.7
+        }
+      },
       "name": "Dual Universal Rack",
       "weight_kg": 75,
       "year": 1915
@@ -359,6 +726,18 @@
       "mag_size": 2,
       "model": "models/golem/torpedolaunchers/375x2xtorpedolauncher.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 10.5,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 10.5,
+          "2": -9.375,
+          "3": 0
+        }
+      },
       "name": "2x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -370,6 +749,18 @@
       "mag_size": 2,
       "model": "models/golem/torpedolaunchers/1x2xtorpedolauncher.mdl",
       "mount_count": 2,
+      "mountpoints": {
+        "1": {
+          "1": 28,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 28,
+          "2": -25,
+          "3": 0
+        }
+      },
       "name": "2x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -381,6 +772,13 @@
       "mag_size": 1,
       "model": "models/launcher/RW61.mdl",
       "mount_count": 1,
+      "mountpoints": {
+        "1": {
+          "1": 8.3870000000000005,
+          "2": 0,
+          "3": 0
+        }
+      },
       "name": "380mm rocket asisted mortar",
       "weight_kg": 600,
       "year": 1945
@@ -392,6 +790,23 @@
       "mag_size": 3,
       "model": "models/missiles/bomb_3xrk.mdl",
       "mount_count": 3,
+      "mountpoints": {
+        "1": {
+          "1": 1.8999999999999999,
+          "2": 0,
+          "3": -7.7000000000000002
+        },
+        "2": {
+          "1": 2.2999999999999998,
+          "2": 3.2000000000000002,
+          "3": 0.40000000000000002
+        },
+        "3": {
+          "1": 2.2999999999999998,
+          "2": -3.2000000000000002,
+          "3": 0.40000000000000002
+        }
+      },
       "name": "BRU-42 Rack",
       "weight_kg": 100,
       "year": 1936
@@ -403,6 +818,23 @@
       "mag_size": 3,
       "model": "models/golem/torpedolaunchers/375x3xtorpedolauncher.mdl",
       "mount_count": 3,
+      "mountpoints": {
+        "1": {
+          "1": 10.5,
+          "2": 9.375,
+          "3": 0
+        },
+        "2": {
+          "1": 10.5,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 10.5,
+          "2": -9.375,
+          "3": 0
+        }
+      },
       "name": "3x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -414,6 +846,23 @@
       "mag_size": 3,
       "model": "models/golem/TorpedoLaunchers/1x3xTorpedoLauncher.mdl",
       "mount_count": 3,
+      "mountpoints": {
+        "1": {
+          "1": 28,
+          "2": 25,
+          "3": 0
+        },
+        "2": {
+          "1": 28,
+          "2": 0,
+          "3": 0
+        },
+        "3": {
+          "1": 28,
+          "2": -25,
+          "3": 0
+        }
+      },
       "name": "3x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -425,6 +874,23 @@
       "mag_size": 3,
       "model": "models/missiles/rk3uar.mdl",
       "mount_count": 3,
+      "mountpoints": {
+        "1": {
+          "1": -6.7590000000000003,
+          "2": 0,
+          "3": 9.0899999999999999
+        },
+        "2": {
+          "1": -6.7590000000000003,
+          "2": 3.1880000000000002,
+          "3": 3.4750000000000001
+        },
+        "3": {
+          "1": -6.7590000000000003,
+          "2": -3.2090000000000001,
+          "3": 3.4750000000000001
+        }
+      },
       "name": "A-20 3x HVAR Rocket pod",
       "weight_kg": 150,
       "year": 1941
@@ -436,6 +902,43 @@
       "mag_size": 7,
       "model": "models/missiles/launcher7_40mm.mdl",
       "mount_count": 7,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": -2,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": -1,
+          "3": -1.7330000000000001
+        },
+        "4": {
+          "1": 0,
+          "2": 1,
+          "3": -1.7330000000000001
+        },
+        "5": {
+          "1": 0,
+          "2": 2,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 1,
+          "3": 1.736
+        },
+        "7": {
+          "1": 0,
+          "2": -1,
+          "3": 1.736
+        }
+      },
       "name": "7x 40mm FFAR Pod",
       "weight_kg": 20,
       "year": 1940
@@ -447,6 +950,28 @@
       "mag_size": 4,
       "model": "models/missiles/agm_114_4xrk.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": -7.9000000000000004,
+          "3": 5.7000000000000002
+        },
+        "2": {
+          "1": 0,
+          "2": 7.9000000000000004,
+          "3": 5.7000000000000002
+        },
+        "3": {
+          "1": 0,
+          "2": -7.9000000000000004,
+          "3": -12.1
+        },
+        "4": {
+          "1": 0,
+          "2": 7.9000000000000004,
+          "3": -12.1
+        }
+      },
       "name": "Quad AGM-114 Rack",
       "weight_kg": 100,
       "year": 1984
@@ -458,6 +983,28 @@
       "mag_size": 4,
       "model": "models/missiles/bgm_71e_4xrk.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 23.638999999999999,
+          "2": 4.7279999999999998,
+          "3": 0
+        },
+        "2": {
+          "1": 23.638999999999999,
+          "2": -4.7279999999999998,
+          "3": 0
+        },
+        "3": {
+          "1": 23.638999999999999,
+          "2": 4.7279999999999998,
+          "3": -11.426
+        },
+        "4": {
+          "1": 23.638999999999999,
+          "2": -4.7279999999999998,
+          "3": -11.426
+        }
+      },
       "name": "BGM-71E 4x Rack",
       "weight_kg": 100,
       "year": 1970
@@ -469,6 +1016,28 @@
       "mag_size": 4,
       "model": "models/missiles/fim_92_4xrk.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 2.6000000000000001,
+          "3": 2.6499999999999999
+        },
+        "2": {
+          "1": 0,
+          "2": -2.6000000000000001,
+          "3": 2.6499999999999999
+        },
+        "3": {
+          "1": 0,
+          "2": 2.6000000000000001,
+          "3": -3.6000000000000001
+        },
+        "4": {
+          "1": 0,
+          "2": -2.6000000000000001,
+          "3": -3.6000000000000001
+        }
+      },
       "name": "Quad Munition FIM-92 Rack",
       "weight_kg": 30,
       "year": 1984
@@ -480,6 +1049,28 @@
       "mag_size": 4,
       "model": "models/missiles/kornetrack4.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": -1,
+          "2": -7.2999999999999998,
+          "3": 4.5
+        },
+        "2": {
+          "1": -1,
+          "2": 7.2999999999999998,
+          "3": 4.5
+        },
+        "3": {
+          "1": -1,
+          "2": -7.2999999999999998,
+          "3": -6.5
+        },
+        "4": {
+          "1": -1,
+          "2": 7.2999999999999998,
+          "3": -6.5
+        }
+      },
       "name": "Kornet Launch Tube",
       "weight_kg": 120,
       "year": 1994
@@ -491,6 +1082,28 @@
       "mag_size": 4,
       "model": "models/missiles/9m31_rk4.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 43.667999999999999,
+          "2": -42.664000000000001,
+          "3": 3.738
+        },
+        "2": {
+          "1": 43.667999999999999,
+          "2": -26.105,
+          "3": 3.738
+        },
+        "3": {
+          "1": 43.667999999999999,
+          "2": 25.983000000000001,
+          "3": 3.738
+        },
+        "4": {
+          "1": 43.667999999999999,
+          "2": 42.540999999999997,
+          "3": 3.738
+        }
+      },
       "name": "Quad Munition 9M31 Rack",
       "weight_kg": 50,
       "year": 1968
@@ -502,6 +1115,28 @@
       "mag_size": 4,
       "model": "models/missiles/rack_quad.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 12,
+          "3": 9
+        },
+        "2": {
+          "1": 0,
+          "2": -12,
+          "3": 9
+        },
+        "3": {
+          "1": 0,
+          "2": -12.6,
+          "3": -3.3999999999999999
+        },
+        "4": {
+          "1": 0,
+          "2": 12.6,
+          "3": -3.3999999999999999
+        }
+      },
       "name": "Quad Universal Rack",
       "weight_kg": 125,
       "year": 1936
@@ -513,6 +1148,28 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x4xtorpedolauncher.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 4.5,
+          "2": -13.96875,
+          "3": 0
+        },
+        "2": {
+          "1": 4.5,
+          "2": -4.7437500000000004,
+          "3": 0
+        },
+        "3": {
+          "1": 4.5,
+          "2": 4.7437500000000004,
+          "3": 0
+        },
+        "4": {
+          "1": 4.5,
+          "2": 13.96875,
+          "3": 0
+        }
+      },
       "name": "4x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -524,6 +1181,28 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/1x4xtorpedolauncher.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 12,
+          "2": -37.25,
+          "3": 0
+        },
+        "2": {
+          "1": 12,
+          "2": -12.65,
+          "3": 0
+        },
+        "3": {
+          "1": 12,
+          "2": 12.65,
+          "3": 0
+        },
+        "4": {
+          "1": 12,
+          "2": 37.25,
+          "3": 0
+        }
+      },
       "name": "4x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -535,6 +1214,28 @@
       "mag_size": 4,
       "model": "models/macc/VLS_4X.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 134,
+          "2": 98,
+          "3": -2.25
+        },
+        "2": {
+          "1": 134,
+          "2": 32.5,
+          "3": -2.25
+        },
+        "3": {
+          "1": 134,
+          "2": -32.5,
+          "3": -2.25
+        },
+        "4": {
+          "1": 134,
+          "2": -98,
+          "3": -2.25
+        }
+      },
       "name": "4x Vertical Launch Cell",
       "weight_kg": 4800,
       "year": 1960
@@ -546,6 +1247,28 @@
       "mag_size": 1,
       "model": "models/macc/VLS_4X_Small.mdl",
       "mount_count": 4,
+      "mountpoints": {
+        "1": {
+          "1": 50.25,
+          "2": 36.75,
+          "3": -0.84375
+        },
+        "2": {
+          "1": 50.25,
+          "2": 12.1875,
+          "3": -0.84375
+        },
+        "3": {
+          "1": 50.25,
+          "2": -12.1875,
+          "3": -0.84375
+        },
+        "4": {
+          "1": 50.25,
+          "2": -36.75,
+          "3": -0.84375
+        }
+      },
       "name": "4x Mini Vertical Launch Cell",
       "weight_kg": 2400,
       "year": 1960
@@ -557,6 +1280,33 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x5xtorpedolauncher.mdl",
       "mount_count": 5,
+      "mountpoints": {
+        "1": {
+          "1": 4.5,
+          "2": 13.96875,
+          "3": 0
+        },
+        "2": {
+          "1": 4.5,
+          "2": 4.6875,
+          "3": 0
+        },
+        "3": {
+          "1": 4.5,
+          "2": -4.6875,
+          "3": 0
+        },
+        "4": {
+          "1": 4.5,
+          "2": -13.96875,
+          "3": 0
+        },
+        "5": {
+          "1": 4.5,
+          "2": -23.34375,
+          "3": 0
+        }
+      },
       "name": "5x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -568,6 +1318,33 @@
       "mag_size": 4,
       "model": "models/golem/TorpedoLaunchers/1x5xTorpedoLauncher.mdl",
       "mount_count": 5,
+      "mountpoints": {
+        "1": {
+          "1": 12,
+          "2": 37.25,
+          "3": 0
+        },
+        "2": {
+          "1": 12,
+          "2": 12.5,
+          "3": 0
+        },
+        "3": {
+          "1": 12,
+          "2": -12.5,
+          "3": 0
+        },
+        "4": {
+          "1": 12,
+          "2": -37.25,
+          "3": 0
+        },
+        "5": {
+          "1": 12,
+          "2": -62.25,
+          "3": 0
+        }
+      },
       "name": "5x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -579,6 +1356,38 @@
       "mag_size": 6,
       "model": "models/missiles/arend/9k121_rack.mdl",
       "mount_count": 6,
+      "mountpoints": {
+        "1": {
+          "1": -9.5820000000000007,
+          "2": 6.6120000000000001,
+          "3": 5.0979999999999999
+        },
+        "2": {
+          "1": -9.5820000000000007,
+          "2": -6.6529999999999996,
+          "3": 5.0979999999999999
+        },
+        "3": {
+          "1": -9.5820000000000007,
+          "2": -9.5389999999999997,
+          "3": -6.8959999999999999
+        },
+        "4": {
+          "1": -9.5820000000000007,
+          "2": -3.1899999999999999,
+          "3": -6.8959999999999999
+        },
+        "5": {
+          "1": -9.5820000000000007,
+          "2": 3.2269999999999999,
+          "3": -6.8959999999999999
+        },
+        "6": {
+          "1": -9.5820000000000007,
+          "2": 9.5310000000000006,
+          "3": -6.8959999999999999
+        }
+      },
       "name": "9K121 Vikhr Rack",
       "weight_kg": 100,
       "year": 1984
@@ -590,6 +1399,38 @@
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x6xtorpedolauncher.mdl",
       "mount_count": 6,
+      "mountpoints": {
+        "1": {
+          "1": 4.5,
+          "2": 23.34375,
+          "3": 0
+        },
+        "2": {
+          "1": 4.5,
+          "2": 13.875,
+          "3": 0
+        },
+        "3": {
+          "1": 4.5,
+          "2": 4.6875,
+          "3": 0
+        },
+        "4": {
+          "1": 4.5,
+          "2": -4.6875,
+          "3": 0
+        },
+        "5": {
+          "1": 4.5,
+          "2": -13.875,
+          "3": 0
+        },
+        "6": {
+          "1": 4.5,
+          "2": -23.34375,
+          "3": 0
+        }
+      },
       "name": "6x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -601,6 +1442,38 @@
       "mag_size": 4,
       "model": "models/golem/TorpedoLaunchers/1x6xTorpedoLauncher.mdl",
       "mount_count": 6,
+      "mountpoints": {
+        "1": {
+          "1": 12,
+          "2": 62.25,
+          "3": 0
+        },
+        "2": {
+          "1": 12,
+          "2": 37,
+          "3": 0
+        },
+        "3": {
+          "1": 12,
+          "2": 12.5,
+          "3": 0
+        },
+        "4": {
+          "1": 12,
+          "2": -12.5,
+          "3": 0
+        },
+        "5": {
+          "1": 12,
+          "2": -37,
+          "3": 0
+        },
+        "6": {
+          "1": 12,
+          "2": -62.25,
+          "3": 0
+        }
+      },
       "name": "6x 533mm Torpedo Rack",
       "weight_kg": 700,
       "year": 1889
@@ -612,6 +1485,38 @@
       "mag_size": 6,
       "model": "models/missiles/6pod_rk.mdl",
       "mount_count": 6,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": -11.157999999999999,
+          "3": 5.5810000000000004
+        },
+        "2": {
+          "1": 0,
+          "2": 0.129,
+          "3": 5.5810000000000004
+        },
+        "3": {
+          "1": 0,
+          "2": 11.279,
+          "3": 5.5810000000000004
+        },
+        "4": {
+          "1": 0,
+          "2": -11.159000000000001,
+          "3": -5.5119999999999996
+        },
+        "5": {
+          "1": 0,
+          "2": 0.129,
+          "3": -5.5119999999999996
+        },
+        "6": {
+          "1": 0,
+          "2": 11.279,
+          "3": -5.5119999999999996
+        }
+      },
       "name": "M270 6x Artillery Launcher",
       "weight_kg": 600,
       "year": 1980
@@ -623,6 +1528,43 @@
       "mag_size": 7,
       "model": "models/missiles/launcher7_70mm.mdl",
       "mount_count": 7,
+      "mountpoints": {
+        "1": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "2": {
+          "1": 0,
+          "2": -3.5,
+          "3": 0
+        },
+        "3": {
+          "1": 0,
+          "2": -1.75,
+          "3": -3.0329999999999999
+        },
+        "4": {
+          "1": 0,
+          "2": 1.75,
+          "3": -3.0329999999999999
+        },
+        "5": {
+          "1": 0,
+          "2": 3.5,
+          "3": 0
+        },
+        "6": {
+          "1": 0,
+          "2": 1.75,
+          "3": 3.0379999999999998
+        },
+        "7": {
+          "1": 0,
+          "2": -1.75,
+          "3": 3.0379999999999998
+        }
+      },
       "name": "7x 70mm FFAR Pod",
       "weight_kg": 40,
       "year": 1940

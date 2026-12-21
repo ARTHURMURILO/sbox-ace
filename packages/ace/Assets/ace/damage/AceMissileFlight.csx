@@ -74,6 +74,8 @@ public sealed class AceRackDef
 	public int Year;
 	/// <summary>Maximum missiles carried on the rack (magsize / mount points); the rack itself decides this, not the player.</summary>
 	public int MagSize;
+	/// <summary>Tube mountpoint offsets (inches, xyz triples in rack-local space) from upstream gundef.mountpoints; null when absent (grid fallback).</summary>
+	public float[] TubeOffsets;
 }
 
 /// <summary>Dumb-fire flight state machine (pure, engine-independent).</summary>

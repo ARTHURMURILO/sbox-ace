@@ -137,6 +137,17 @@ def main():
         out.append(f'\t\t\tWeightKg = {float(r.get("weight_kg", 0.0))!r},')
         out.append(f'\t\t\tYear = {int(r.get("year", 0))},')
         out.append(f'\t\t\tMagSize = {int(r.get("mag_size", 1))},')
+        mounts = r.get("mountpoints") or []
+        if isinstance(mounts, dict):
+            mounts = [mounts[k] for k in sorted(mounts, key=lambda x: int(x))]
+        flat = []
+        for m in mounts:
+            if isinstance(m, dict):
+                flat += [float(m.get("1", 0.0)), float(m.get("2", 0.0)), float(m.get("3", 0.0))]
+            elif isinstance(m, list) and len(m) >= 3:
+                flat += [float(m[0]), float(m[1]), float(m[2])]
+        if flat:
+            out.append(f'\t\t\tTubeOffsets = new float[] {{ {", ".join(repr(float(v)) + "f" for v in flat)} }},')
         out.append("\t\t},")
     out.append("\t};")
     out.append("\tpublic static AceRackDef Find( string id )")

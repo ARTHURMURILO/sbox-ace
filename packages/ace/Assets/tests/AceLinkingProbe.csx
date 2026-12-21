@@ -146,8 +146,18 @@ public sealed class AceLinkingProbe : Component
 			ProbeFail( "could not create root for scalable crate " + name );
 			return null;
 		}
+		// Missile crates pack by physical missile length/diameter now: size up so
+		// long missiles (5V55/SRAAM) fit the probe crate.
+		float sizeIn = CrateSizeIn;
+		AceMissileSpec sizeSpec = AceMissileDatabase.Find( weaponId );
+		if ( sizeSpec != null && sizeSpec.LengthCm > 0.0 )
+		{
+			float needLen = (float)Math.Ceiling( sizeSpec.LengthCm / 2.54 + 2.0 );
+			float needWid = (float)Math.Ceiling( Math.Max( sizeSpec.ModelDiameterCm, sizeSpec.CaliberCm ) / 2.54 + 2.0 );
+			sizeIn = Math.Max( sizeIn, Math.Max( needLen, needWid ) );
+		}
 		AceSpawnResult res = AceSpawner.SpawnAmmoCrateScalable(
-			root, CrateSizeIn, CrateSizeIn, CrateSizeIn,
+			root, sizeIn, sizeIn, sizeIn,
 			weaponId, roundType, propLen, projLen, filler, guidance, fuse, _owner );
 		if ( res == null || !res.Success )
 		{
@@ -799,14 +809,14 @@ public sealed class AceLinkingProbe : Component
 		// unguided/Contact fallback when they were unported).
 		_fimCrate.GuidanceName = "Antimissile";
 		_fimCrate.FuseName = "Overshoot";
-		Check( _fimRack.LoadedCount == 0, "FIM-92 rack empty before second auto-draw (LoadedCount=" + _fimRack.LoadedCount + ")" );
+		Check( _fimRack.LoadedCount == 1, "FIM-92 tube auto-reloaded from linked crate before second launch (LoadedCount=" + _fimRack.LoadedCount + ")" );
 		int crateBefore = _fimCrate.AmmoCount;
 
 		AceMissile missile = null;
 		string launchError = "";
 		bool launched = _fimRack.TryLaunch( out missile, out launchError );
 		Check( launched, "FIM-92 empty rack auto-draws from linked LoadoutConfigured crate and launches: '" + launchError + "'" );
-		Check( _fimCrate.AmmoCount == crateBefore - 1, "FIM-92 auto-draw consumed 1 missile (" + crateBefore + " -> " + _fimCrate.AmmoCount + ")" );
+		Check( _fimCrate.AmmoCount == crateBefore, "FIM-92 second launch consumed the auto-reloaded tube without drawing at launch (" + crateBefore + " -> " + _fimCrate.AmmoCount + ")" );
 		if ( missile != null )
 		{
 			_created.Add( missile.GameObject );
@@ -916,12 +926,13 @@ public sealed class AceLinkingProbe : Component
 			Check( second.GetComponent<AceGuidance>() == null, "SRAAM Dumb guidance: no AceGuidance on second missile" );
 			DestroyGo( second.GameObject );
 		}
-		Check( _sraamRack.LoadedCount == 0, "SRAAM LoadedCount 0 after second launch (got " + _sraamRack.LoadedCount + ")" );
+		Check( _sraamRack.LoadedCount == 1, "SRAAM LoadedCount 1 after second launch (remaining tube auto-reloaded, got " + _sraamRack.LoadedCount + ")" );
 		Check( firstOk && secondOk, "SRAAM capacity-2 rack launched two missiles" );
-		Check( _sraamCrate.AmmoCount == crateAmmo, "SRAAM crate ammo unchanged across both launches" );
+		Check( _sraamCrate.AmmoCount < crateAmmo, "SRAAM crate fed auto-reload draws across both launches (" + crateAmmo + " -> " + _sraamCrate.AmmoCount + ")" );
 
-		// Third launch with empty crate: auto-draw fails, rack-empty denial.
+		// Third launch with empty crate: rack manually emptied + crate dry, denial.
 		_sraamCrate.AmmoCount = 0;
+		_sraamRack.LoadedCount = 0;
 		AceMissile third = null;
 		string thirdError = "";
 		bool thirdLaunch = _sraamRack.TryLaunch( out third, out thirdError );

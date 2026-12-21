@@ -91,6 +91,7 @@ public static class WmAceParts
 			p.AddInput( "Target Position", WmWireType.Vector );
 			p.AddInput( "Deploy Flare", WmWireType.Normal );
 			p.AddOutput( "ReadyCount", WmWireType.Normal );
+			p.AddOutput( "ReloadTime", WmWireType.Normal );
 			p.AddOutput( "LoadedType", WmWireType.String );
 			p.AddOutput( "Entity", WmWireType.Entity );
 		};

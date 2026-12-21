@@ -161,12 +161,15 @@ public sealed class AceMissileProbe : Component
 
 	void RackRefusals()
 	{
-		// Empty rack denial (link restored to the valid crate first).
+		// Empty rack denial with a legacy (non-configured) crate: configured crates
+		// continuously feed tubes (ACE Reload), manual crates never auto-draw.
 		_rack.LinkedStore = _crate.GameObject;
+		_crate.LoadoutConfigured = false;
 		_rack.LoadedCount = 0;
 		bool launchedEmpty = _rack.TryLaunch( out AceMissile m1, out string emptyError );
 		Check( !launchedEmpty, "empty rack launch should be denied" );
 		Check( emptyError != null && emptyError.Contains( "rack empty" ), $"expected rack-empty denial, got '{emptyError}'" );
+		_crate.LoadoutConfigured = true;
 
 		// Refill link refusal.
 		var refillGo = Scene.CreateObject( true );
@@ -217,8 +220,10 @@ public sealed class AceMissileProbe : Component
 		}
 
 		Check( _rack.SalvoLaunched == 3, $"salvo launched {_rack.SalvoLaunched}, expected 3" );
-		Check( _rack.LoadedCount == 0, $"rack LoadedCount {_rack.LoadedCount} after salvo, expected 0" );
-		if ( _rack.SalvoLaunched == 3 && _rack.LoadedCount == 0 )
+		// ACE continuous reload: fired tubes are replaced from the configured crate
+		// during/after the salvo (exact ready count is timing-dependent at zero cooldown).
+		Check( _rack.LoadedCount >= 2, $"rack LoadedCount {_rack.LoadedCount} after salvo, expected >=2 (auto-reloaded tubes)" );
+		if ( _rack.SalvoLaunched == 3 && _rack.LoadedCount >= 2 )
 			ProbePass( "salvo launched 3 missiles in sequence" );
 		_phase = 6;
 	}

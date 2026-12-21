@@ -600,8 +600,11 @@ public sealed class AceHudPanel : Panel
 	{
 		AceMissileSpec spec = AceMissileDatabase.Find( rack.MissileId );
 		bool empty = rack.LoadedCount <= 0;
-		bool linked = rack.LinkedStore != null && rack.LinkedStore.IsValid();
-		SetBadge( empty ? "EMPTY" : "ARMED", empty && linked, empty && !linked );
+		bool linked = rack.HasAnyLinkedStore();
+		bool reloading = rack.IsReloading;
+		if ( !empty ) SetBadge( "ARMED", false, false );
+		else if ( reloading ) SetBadge( "RELOADING", true, false );
+		else SetBadge( "EMPTY", linked, !linked );
 
 		_aimTitle.Text = spec != null && !string.IsNullOrEmpty( spec.Name ) ? spec.Name : rack.MissileId;
 		string rackLabel = !string.IsNullOrEmpty( rack.RackId ) ? rack.RackId : ( spec != null ? spec.GunClassId : "missile" );
@@ -609,8 +612,13 @@ public sealed class AceHudPanel : Panel
 
 		_ammoValue.Text = rack.LoadedCount + " / " + Math.Max( rack.Capacity, 1 );
 		_ammoUnit.Text = "loaded";
-		// Warhead round type is already in the Warhead stat; no duplicate pill.
-		_ammoNote.SetClass( "hidden", true );
+		// Reload countdown while a tube is loading (mirrors the gun reload timer).
+		if ( reloading )
+		{
+			_ammoNote.Text = "reloading " + rack.ReloadRemainingSeconds.ToString( "0.#" ) + "s";
+			_ammoNote.SetClass( "hidden", false );
+		}
+		else _ammoNote.SetClass( "hidden", true );
 
 		SetStat( 0, "Warhead", string.IsNullOrEmpty( rack.WarheadRoundType ) ? "—" : rack.WarheadRoundType );
 		SetStat( 1, "Calibre", spec != null ? spec.CaliberCm.ToString( "0.#" ) + " cm" : "—" );

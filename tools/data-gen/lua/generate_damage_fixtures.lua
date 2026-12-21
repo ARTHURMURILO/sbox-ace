@@ -1590,6 +1590,14 @@ do
 		for _ in pairs(rack.mountpoints or {}) do mount_count = mount_count + 1 end
 		local mag_size = tonumber(rack.magsize) or mount_count
 		if mag_size < 1 then mag_size = 1 end
+		local mounts = {}
+		for key, mp in pairs(rack.mountpoints or {}) do
+			local n = tonumber(string.match(tostring(key), "%d+")) or 0
+			mounts[#mounts + 1] = { n = n, x = (mp.pos and mp.pos.x) or 0, y = (mp.pos and mp.pos.y) or 0, z = (mp.pos and mp.pos.z) or 0 }
+		end
+		table.sort(mounts, function(a, b) return a.n < b.n end)
+		local mountpoints = {}
+		for i, m in ipairs(mounts) do mountpoints[i] = { m.x, m.y, m.z } end
 		racks[#racks + 1] = {
 			id = id,
 			name = rack.name or "",
@@ -1600,6 +1608,7 @@ do
 			year = rack.year or 0,
 			mag_size = mag_size,
 			mount_count = mount_count,
+			mountpoints = mountpoints,
 		}
 	end
 	table.sort(racks, function(a, b) return a.id < b.id end)

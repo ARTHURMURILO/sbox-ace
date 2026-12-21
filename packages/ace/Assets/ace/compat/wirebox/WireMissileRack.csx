@@ -33,6 +33,7 @@ public sealed class WireMissileRack : Component
 		node.AddInput( "Target Position", WireType.Vector, "Command/target position for SACLOS/RADAR guidance and Altitude/Overshoot fuses" );
 		node.AddInput( "Deploy Flare", WireType.Number, "Deploy a decoy flare on a rising edge (1)" );
 		node.AddOutput( "ReadyCount", WireType.Number, "Loaded missiles remaining" );
+		node.AddOutput( "ReloadTime", WireType.Number, "Seconds until the next missile is ready (0 when none loading)" );
 		node.AddOutput( "LoadedType", WireType.String, "Configured missile id" );
 		node.AddOutput( "Entity", WireType.Entity, "The rack GameObject this adapter drives" );
 	}
@@ -129,6 +130,7 @@ public sealed class WireMissileRack : Component
 		if ( rack == null || !rack.IsValid() ) return;
 
 		node.SetOutput( "ReadyCount", (double)rack.LoadedCount );
+		node.SetOutput( "ReloadTime", rack.ReloadRemainingSeconds );
 		node.SetOutput( "LoadedType", rack.MissileId ?? "" );
 		node.SetOutput( "Entity", GameObject );
 	}

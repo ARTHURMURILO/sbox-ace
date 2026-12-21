@@ -8,6 +8,15 @@
 using System;
 
 /// <summary>Missile rack: validates its ammo link, then launches configured AceMissiles.</summary>
+/// <summary>One physical tube/mountpoint on a rack: empty, loading (missile visibly mounted, not yet ready), or ready.</summary>
+public sealed class AceMissileTubeState
+{
+	public int State; // 0 empty, 1 loading, 2 ready
+	public double ReadyAt;
+	public GameObject Visual;
+	public List<ModelRenderer> VisualRenderers = new List<ModelRenderer>();
+}
+
 public sealed class AceMissileRack : AceEntity
 {
 	public const string TypeId = "AceMissileRack";
@@ -109,7 +118,7 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Salvo interval (s)" )]
 	public float SalvoIntervalSeconds { get; set; } = 0.25f;
 
-	/// <summary>Reload cooldown between launches in seconds (-1 = spec ReloadDelay, ACE NextFire). Salvo-internal launches bypass it; a new salvo/TryLaunch must wait it out (reload clunk on ready).</summary>
+	/// <summary>Per-tube reload time in seconds (-1 = spec ReloadDelay): a freshly mounted missile becomes ready after this delay (ACE mountpoint loading).</summary>
 	[Property, Title( "Reload cooldown override (s)" )]
 	public float ReloadCooldownSeconds { get; set; } = -1f;
 
@@ -120,8 +129,35 @@ public sealed class AceMissileRack : AceEntity
 	public int SalvoRemaining { get; set; }
 
 	double _nextSalvoTime;
-	double _nextLaunchAt;
-	bool _reloadReadySignaled = true;
+	readonly List<AceMissileTubeState> _tubes = new List<AceMissileTubeState>();
+	int _readyCount;
+	int _lastLoadedSync = -1;
+	double _nextTubeLoadAt;
+
+	/// <summary>True while any tube is loading its missile.</summary>
+	public bool IsReloading
+	{
+		get { foreach ( AceMissileTubeState t in _tubes ) if ( t.State == 1 ) return true; return false; }
+	}
+
+	/// <summary>Seconds until the next tube becomes ready (0 when none loading).</summary>
+	public double ReloadRemainingSeconds
+	{
+		get
+		{
+			double best = 0.0;
+			double now = Time.NowDouble;
+			foreach ( AceMissileTubeState t in _tubes )
+			{
+				if ( t.State != 1 ) continue;
+				double r = t.ReadyAt - now;
+				if ( r > 0.0 && ( best == 0.0 || r < best ) ) best = r;
+			}
+			return best;
+		}
+	}
+
+	public bool HasAnyLinkedStore() => LinkedStores.Count > 0 || ( LinkedStore != null && LinkedStore.IsValid() );
 
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
@@ -379,9 +415,10 @@ public sealed class AceMissileRack : AceEntity
 	{
 		if ( !Networking.IsHost ) return 0;
 		if ( SalvoRemaining > 0 ) return 0;
-		if ( Time.NowDouble < _nextLaunchAt )
+		UpdateTubes();
+		if ( _readyCount <= 0 )
 		{
-			AceLog.Info( $"AceMissileRack '{MissileId}': reloading ({_nextLaunchAt - Time.NowDouble:0.#}s left), salvo refused." );
+			AceLog.Info( $"AceMissileRack '{MissileId}': {( IsReloading ? $"reloading ({ReloadRemainingSeconds:0.#}s left)" : "rack empty" )}, salvo refused." );
 			return 0;
 		}
 
@@ -408,17 +445,7 @@ public sealed class AceMissileRack : AceEntity
 	{
 		if ( !Networking.IsHost ) return;
 		CheckLinkBreaks();
-		if ( !_reloadReadySignaled && _nextLaunchAt > 0.0 && Time.NowDouble >= _nextLaunchAt )
-		{
-			_reloadReadySignaled = true;
-			try
-			{
-				SoundHandle ready = Sound.Play( AceAudio.SourceToEventPath( "acf_extra/tankfx/reload.wav" ), GameObject.WorldPosition );
-				if ( ready != null && ready.IsValid ) ready.Volume = 0.8f;
-			}
-			catch { }
-			AceLog.Info( $"AceMissileRack '{MissileId}': reload complete, ready to fire." );
-		}
+		UpdateTubes();
 		if ( SalvoRemaining <= 0 ) return;
 		if ( Time.NowDouble < _nextSalvoTime ) return;
 		LaunchNextInSalvo();
@@ -470,6 +497,171 @@ public sealed class AceMissileRack : AceEntity
 		return go;
 	}
 
+	/// <summary>Per-tube reload duration: override property when set, else spec ReloadDelay (ACE NextFire per mountpoint), floor 0.2s.</summary>
+	double TubeReloadDuration( AceMissileSpec spec )
+	{
+		if ( ReloadCooldownSeconds >= 0f ) return ReloadCooldownSeconds;
+		return spec != null ? Math.Max( spec.ReloadDelay, 0.2 ) : 1.0;
+	}
+
+	/// <summary>Pacing between successive tube load starts (ACE NextReload = reloadspeed).</summary>
+	double TubeLoadInterval( AceMissileSpec spec )
+	{
+		if ( ReloadCooldownSeconds >= 0f ) return ReloadCooldownSeconds;
+		if ( spec != null && spec.ReloadSpeed > 0.0 ) return Math.Max( spec.ReloadSpeed, 0.05 );
+		return TubeReloadDuration( spec );
+	}
+
+	void EnsureTubes( int desired )
+	{
+		if ( desired < 1 ) desired = 1;
+		while ( _tubes.Count < desired ) _tubes.Add( new AceMissileTubeState() );
+		while ( _tubes.Count > desired ) _tubes.RemoveAt( _tubes.Count - 1 );
+	}
+
+	/// <summary>External LoadedCount sets (spawner/probes/manual) rebuild tube states to match.</summary>
+	void ReconcileExternalLoaded()
+	{
+		if ( LoadedCount == _lastLoadedSync ) return;
+		EnsureTubes( Math.Max( LoadedCount, 1 ) );
+		_readyCount = 0;
+		for ( int i = 0; i < _tubes.Count; i++ )
+		{
+			bool ready = i < LoadedCount;
+			_tubes[i].State = ready ? 2 : 0;
+			_tubes[i].ReadyAt = 0.0;
+			SetTubeVisualVisible( i, _tubes[i], ready );
+			if ( ready ) _readyCount++;
+		}
+		LoadedCount = _readyCount;
+		_lastLoadedSync = _readyCount;
+	}
+
+	void SyncLoadedCount( string note )
+	{
+		LoadedCount = _readyCount;
+		_lastLoadedSync = _readyCount;
+		NotifyChanged( note );
+	}
+
+	/// <summary>Tube mountpoint in rack-local inches: upstream mountpoints when present, else a centered grid fallback.</summary>
+	Vector3 GetTubeLocalPos( int index, AceMissileSpec spec )
+	{
+		AceRackDef def = AceRackDatabase.Find( RackId );
+		if ( def != null && def.TubeOffsets != null && index * 3 + 2 < def.TubeOffsets.Length )
+			return new Vector3( def.TubeOffsets[index * 3], def.TubeOffsets[index * 3 + 1], def.TubeOffsets[index * 3 + 2] );
+		int cap = Math.Max( _tubes.Count, 1 );
+		double diaIn = Math.Max( spec != null ? Math.Max( spec.ModelDiameterCm, spec.CaliberCm ) : 10.0, 5.0 ) / 2.54 * 1.2;
+		int cols = (int)Math.Ceiling( Math.Sqrt( (double)cap ) );
+		if ( cols < 1 ) cols = 1;
+		int col = index % cols;
+		int row = index / cols;
+		int rows = (cap + cols - 1) / cols;
+		return new Vector3( 0f, (float)((col - (cols - 1) * 0.5) * diaIn), (float)((row - (rows - 1) * 0.5) * diaIn) );
+	}
+
+	/// <summary>Shows/hides a tube's mounted missile visual (built lazily; colliders disabled so it never blocks shots/props).</summary>
+	void SetTubeVisualVisible( int index, AceMissileTubeState tube, bool visible )
+	{
+		if ( tube == null ) return;
+		if ( visible && ( tube.Visual == null || !tube.Visual.IsValid() ) )
+		{
+			AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
+			var go = new GameObject( true, "ACE_TubeMissile" );
+			go.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
+			go.NetworkMode = NetworkMode.Never;
+			go.Parent = GameObject;
+			go.LocalPosition = GetTubeLocalPos( index, spec );
+			go.LocalRotation = Rotation.Identity;
+			AceVisuals.BuildMissileVisual( go, spec );
+			tube.Visual = go;
+			tube.VisualRenderers.Clear();
+			ModelRenderer own = go.GetComponent<ModelRenderer>();
+			if ( own != null ) tube.VisualRenderers.Add( own );
+			foreach ( ModelRenderer r in go.GetComponentsInChildren<ModelRenderer>( true ) )
+				if ( r != null && !tube.VisualRenderers.Contains( r ) ) tube.VisualRenderers.Add( r );
+			foreach ( Collider c in go.GetComponentsInChildren<Collider>( true ) )
+				if ( c != null ) c.Enabled = false;
+		}
+		foreach ( ModelRenderer r in tube.VisualRenderers )
+			if ( r != null && r.IsValid() ) r.Enabled = visible;
+	}
+
+	/// <summary>Draws one missile from the first supplying linked crate (validates + adopts its config).
+	/// configuredOnly restricts automatic tube loading to Crate-Config-configured crates;
+	/// legacy manual crates only feed explicit LoadFromLinkedStore calls (probe/legacy semantics).</summary>
+	AceAmmoCrate TryDrawOneFromStores( bool configuredOnly )
+	{
+		foreach ( AceAmmoCrate store0 in ResolveLinkedStores() )
+		{
+			if ( configuredOnly && !store0.LoadoutConfigured ) continue;
+			AceAmmoCrate validated;
+			string verr = "";
+			if ( !ValidateStore( store0.GameObject, out validated, out verr ) || validated == null ) continue;
+			if ( !validated.SupplyActive ) continue;
+			int taken = 0;
+			if ( !validated.TryDraw( 1, out taken ) || taken <= 0 ) continue;
+			AdoptStore( validated );
+			return validated;
+		}
+		return null;
+	}
+
+	void StartTubeLoad( int index, AceMissileTubeState tube )
+	{
+		AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
+		tube.State = 1;
+		tube.ReadyAt = Time.NowDouble + TubeReloadDuration( spec );
+		SetTubeVisualVisible( index, tube, true );
+		_nextTubeLoadAt = Time.NowDouble + TubeLoadInterval( spec );
+		try
+		{
+			SoundHandle clunk = Sound.Play( AceAudio.SourceToEventPath( "acf_extra/tankfx/reload.wav" ), GameObject.WorldPosition );
+			if ( clunk != null && clunk.IsValid ) clunk.Volume = 0.8f;
+		}
+		catch { }
+	}
+
+	/// <summary>Advances tube states: completions become ready, and the next empty tube starts loading when a crate supplies it (ACE Reload()).</summary>
+	void UpdateTubes()
+	{
+		if ( !Networking.IsHost ) return;
+		ReconcileExternalLoaded();
+		EnsureTubes( Math.Max( Math.Max( Capacity, _readyCount ), 1 ) );
+		double now = Time.NowDouble;
+		bool changed = false;
+		foreach ( AceMissileTubeState t in _tubes )
+		{
+			if ( t.State == 1 && now >= t.ReadyAt )
+			{
+				t.State = 2;
+				_readyCount++;
+				changed = true;
+			}
+		}
+		if ( now >= _nextTubeLoadAt )
+		{
+			for ( int i = 0; i < _tubes.Count; i++ )
+			{
+				if ( _tubes[i].State != 0 ) continue;
+				AceAmmoCrate drawn = TryDrawOneFromStores( true );
+				if ( drawn != null )
+				{
+					StartTubeLoad( i, _tubes[i] );
+					// Zero-duration tubes complete in the same pass.
+					if ( _tubes[i].State == 1 && now >= _tubes[i].ReadyAt )
+					{
+						_tubes[i].State = 2;
+						_readyCount++;
+						changed = true;
+					}
+				}
+				break;
+			}
+		}
+		if ( changed ) SyncLoadedCount( "missiles-loaded" );
+	}
+
 	/// <summary>
 	/// Host-only load from the linked ammo crate: draws up to Capacity-LoadedCount
 	/// missiles (ACE rack loading). Used by the link action and by TryLaunch when an
@@ -482,40 +674,42 @@ public sealed class AceMissileRack : AceEntity
 		if ( !Networking.IsHost ) { error = "not host"; return false; }
 
 		var stores = ResolveLinkedStores();
-		if ( stores.Count == 0 ) { error = "no linked ammo crate"; return false; }
-
-		int capacity = Math.Max( Capacity, 1 );
-		int want = capacity - LoadedCount;
-		if ( want <= 0 ) { error = "rack already full"; return false; }
-
+		// Surface the first link-validation error (round mismatch etc.) when nothing can load.
 		string firstError = "";
+		bool anyValid = false;
 		foreach ( AceAmmoCrate store0 in stores )
 		{
-			AceAmmoCrate validated;
-			string verr = "";
-			if ( !ValidateStore( store0.GameObject, out validated, out verr ) || validated == null )
-			{
-				if ( firstError == "" ) firstError = verr;
-				continue;
-			}
-			if ( !validated.SupplyActive ) continue;
-			int taken = 0;
-			if ( !validated.TryDraw( want, out taken ) || taken <= 0 ) continue;
-			LoadedCount += taken;
-			loaded += taken;
-			want -= taken;
-			AdoptStore( validated );
-			if ( want <= 0 ) break;
+			AceAmmoCrate validated0;
+			string verr0 = "";
+			if ( ValidateStore( store0.GameObject, out validated0, out verr0 ) && validated0 != null ) { anyValid = true; break; }
+			if ( firstError == "" ) firstError = verr0;
 		}
-		if ( loaded <= 0 )
+		UpdateTubes();
+		int before = _readyCount;
+		// Start loading every empty tube the linked crates can supply. The missile
+		// mounts visibly at once (ACE AddMissile) and becomes ready after the tube
+		// reload delay; with a zero cooldown override it completes immediately.
+		bool startedAny = false;
+		for ( int i = 0; i < _tubes.Count; i++ )
 		{
-			error = firstError != "" ? firstError : "linked ammo crate is empty";
-			return false;
+			if ( _tubes[i].State != 0 ) continue;
+			AceAmmoCrate drawn = TryDrawOneFromStores( false );
+			if ( drawn == null ) break;
+			StartTubeLoad( i, _tubes[i] );
+			startedAny = true;
 		}
-		NotifyChanged( "missiles-loaded" );
-		AceLog.Info( $"AceMissileRack '{MissileId}': loaded {loaded} missile(s) from linked crate(s) ({LoadedCount}/{capacity}, round={WarheadRoundType})." );
-		return true;
+		UpdateTubes();
+		loaded = _readyCount - before;
+		if ( loaded > 0 )
+		{
+			AceLog.Info( $"AceMissileRack '{MissileId}': loaded {loaded} missile(s) from linked crate(s) ({LoadedCount}/{Math.Max( Capacity, 1 )}, round={WarheadRoundType})." );
+			return true;
+		}
+		if ( startedAny ) { loaded = 0; return true; } // tubes loading; ready after their delay
+		error = stores.Count == 0 ? "no linked ammo crate" : ( !anyValid && firstError != "" ? firstError : "linked ammo crate is empty" );
+		return false;
 	}
+
 
 
 	/// <summary>
@@ -533,11 +727,7 @@ public sealed class AceMissileRack : AceEntity
 		missile = null;
 		error = "";
 		if ( !Networking.IsHost ) { error = "not host"; return false; }
-		if ( !bypassCooldown && Time.NowDouble < _nextLaunchAt )
-		{
-			error = $"reloading ({_nextLaunchAt - Time.NowDouble:0.#}s)";
-			return false;
-		}
+		// Per-tube readiness gates firing now (bypassCooldown kept for signature compat; salvo legs consume ready tubes the same way).
 
 		AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
 		if ( spec == null ) { error = "unknown missile '" + MissileId + "'"; return false; }
@@ -551,24 +741,31 @@ public sealed class AceMissileRack : AceEntity
 		AceAmmoCrate store;
 		if ( !ValidateLink( out store, out error ) ) return false;
 
-		if ( store != null )
+		if ( store != null ) AdoptStore( store );
+		UpdateTubes();
+		if ( _readyCount <= 0 && store != null && store.LoadoutConfigured )
 		{
-			AdoptStore( store );
-			// Menu-configured crates feed the rack: an empty rack pulls its
-			// magazine from the linked crate before launching. Legacy direct
+			// Menu-configured crates feed the rack: kick tube loads now (ready
+			// instantly only with a zero cooldown override). Legacy direct
 			// setups keep the manual LoadedCount path.
-			if ( LoadedCount <= 0 && store.LoadoutConfigured )
-			{
-				int loaded = 0;
-				string loadError = "";
-				if ( !LoadFromLinkedStore( out loaded, out loadError ) )
-				{
-					error = "rack empty: " + loadError;
-					return false;
-				}
-			}
+			int loaded = 0;
+			string loadError = "";
+			LoadFromLinkedStore( out loaded, out loadError );
 		}
-		if ( LoadedCount <= 0 ) { error = "rack empty"; return false; }
+		if ( _readyCount <= 0 )
+		{
+			error = IsReloading ? $"reloading ({ReloadRemainingSeconds:0.#}s)" : "rack empty";
+			return false;
+		}
+		int launchTube = -1;
+		for ( int i = 0; i < _tubes.Count; i++ )
+			if ( _tubes[i].State == 2 ) { launchTube = i; break; }
+		if ( launchTube < 0 )
+		{
+			error = IsReloading ? $"reloading ({ReloadRemainingSeconds:0.#}s)" : "rack empty";
+			return false;
+		}
+		AceMissileTubeState firedTube = _tubes[launchTube];
 
 		// Ammo values come from the linked crate when it was configured by the
 		// Crate Config (round type, loadout, guidance, fuse).
@@ -597,7 +794,7 @@ public sealed class AceMissileRack : AceEntity
 		GameObject go = Scene.CreateObject( true );
 		if ( go == null ) { error = "could not create missile object"; return false; }
 		go.Name = "ACE_Missile_" + MissileId;
-		Vector3 origin = GameObject.WorldPosition + GameObject.WorldRotation * new Vector3( 10f, 0f, 0f );
+		Vector3 origin = GameObject.WorldPosition + GameObject.WorldRotation * (GetTubeLocalPos( launchTube, spec ) + new Vector3( 10f, 0f, 0f ));
 		go.WorldPosition = origin;
 		go.WorldRotation = GameObject.WorldRotation;
 
@@ -652,11 +849,11 @@ public sealed class AceMissileRack : AceEntity
 			return false;
 		}
 
-		LoadedCount--;
-		double cooldown = ReloadCooldownSeconds >= 0f ? ReloadCooldownSeconds : Math.Max( spec.ReloadDelay, 0.2 );
-		_nextLaunchAt = Time.NowDouble + cooldown;
-		_reloadReadySignaled = false;
-		NotifyChanged( "missile-launched" );
+		firedTube.State = 0;
+		firedTube.ReadyAt = 0.0;
+		SetTubeVisualVisible( launchTube, firedTube, false );
+		_readyCount--;
+		SyncLoadedCount( "missile-launched" );
 		AceLog.Info( $"AceMissileRack '{MissileId}': launched round={roundType} fuse={fuseMode} guidance={( attachGuidance ? ResolveSeekerType( guidanceName ) : "Dumb" )} ({LoadedCount} left on rack)." );
 		return true;
 	}

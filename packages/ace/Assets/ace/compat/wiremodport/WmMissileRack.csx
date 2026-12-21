@@ -98,6 +98,7 @@ public sealed class WmMissileRack : Component
 		if ( rack == null || !rack.IsValid() ) return;
 
 		part.SetOutput( "ReadyCount", (double)rack.LoadedCount );
+		part.SetOutput( "ReloadTime", rack.ReloadRemainingSeconds );
 		part.SetOutput( "LoadedType", rack.MissileId ?? "" );
 		part.SetOutput( "Entity", GameObject );
 	}

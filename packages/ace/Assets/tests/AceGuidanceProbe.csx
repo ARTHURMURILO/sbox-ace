@@ -112,6 +112,7 @@ public sealed class AceGuidanceProbe : Component
 		if ( crate == null ) { ProbeFail( "could not add AceAmmoCrate" ); Finish(); return; }
 		_crate = crate;
 		crate.CrateId = "AmmoMedium";
+		crate.LengthIn = 80f; crate.WidthIn = 80f; crate.HeightIn = 80f; // fits the physical FIM-92 (59in)
 
 		AceMissileSpec spec = AceMissileDatabase.Find( "FIM-92 SAM" );
 		Check( spec != null, "FIM-92 SAM spec missing" );
