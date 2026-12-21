@@ -35,7 +35,7 @@ public sealed class AceMissileQaProbe : Component
 	{
 		// Straight_Running is supported-as-unguided (no seeker attached by design).
 		return name == "Dumb" || name == "Infrared" || name == "TopAttackIR" || name == "Top_Attack_IR" || name == "Semiactive" || name == "Antimissile"
-			|| name == "SACLOS" || name == "Radar" || name == "Beam_Riding" || name == "Laser" || name == "AntiRadiation"
+			|| name == "SACLOS" || name == "Command" || name == "Wire" || name == "GPS" || name == "Radar" || name == "Beam_Riding" || name == "Laser" || name == "AntiRadiation"
 			|| name == "GPS_TerrainAvoidant" || name == "Acoustic_Straight" || name == "Acoustic_Helical" || name == "Straight_Running";
 	}
 
@@ -212,11 +212,21 @@ public sealed class AceMissileQaProbe : Component
 		double now = Time.NowDouble;
 		if ( _missile != null )
 		{
-			if ( now < _launchAt + 0.07 )
+			// Unpowered drop weapons need several gravity steps before they have
+			// measurably moved (and editor frames can be seconds long under load).
+			AceMissileSpec earlySpec = AceMissileDatabase.Find( _missile.MissileId );
+			bool earlyUnpowered = earlySpec != null && earlySpec.LaunchKickMps == 0.0 && earlySpec.ThrustMps2 == 0.0 && earlySpec.BoostAccelMps2 == 0.0;
+			double judgeAfter = earlyUnpowered ? 0.35 : 0.07;
+			if ( now < _launchAt + judgeAfter )
 			{
 				// Wait for a few simulation substeps before judging the flight direction.
 				return;
 			}
+			// Poll until the missile has actually moved: delayed-boost specs
+			// (soft-launch motors, ejection delays) and unpowered bombs sit
+			// still for their first steps, and editor frames can be seconds
+			// long under load, so a fixed-instant judgement misfires.
+			if ( (_missile.PositionInches - _missileStart).Length < 0.05f && now < _launchAt + 3.0 ) return;
 			Vector3 expected = _rackForward;
 			Vector3 dir = _missile.LaunchDirection;
 			float dot = dir.Dot( expected );
@@ -231,7 +241,17 @@ public sealed class AceMissileQaProbe : Component
 			// Verify the GameObject actually moved along the rack forward since launch.
 			Vector3 moved = _missile.PositionInches - _missileStart;
 			float movedDot = moved.LengthSquared > 0.0001f ? moved.Normal.Dot( expected ) : 0f;
-			if ( moved.Length < 0.05f || movedDot < 0.9f ) { _misaligned++; Log.Warning( $"[{Marker}] {_missile.MissileId} did not move along rack forward: moved={moved} dot={movedDot:0.###}" ); }
+			// Unpowered drop weapons (kick/thrust/boost all zero upstream: bombs/GBUs)
+			// inherit carrier velocity in ACE; from this static rack they correctly
+			// just fall, so judge them on downward motion instead of forward.
+			AceMissileSpec launchedSpec = AceMissileDatabase.Find( _missile.MissileId );
+			bool unpowered = launchedSpec != null && launchedSpec.LaunchKickMps == 0f && launchedSpec.ThrustMps2 == 0f && launchedSpec.BoostAccelMps2 == 0f;
+			if ( unpowered )
+			{
+				float downDot = moved.LengthSquared > 0.0001f ? moved.Normal.Dot( Vector3.Down ) : 0f;
+				if ( moved.Length < 0.05f || downDot < 0.5f ) { _misaligned++; Log.Warning( $"[{Marker}] unpowered {_missile.MissileId} did not drop: moved={moved} downDot={downDot:0.###}" ); }
+			}
+			else if ( moved.Length < 0.05f || movedDot < 0.9f ) { _misaligned++; Log.Warning( $"[{Marker}] {_missile.MissileId} did not move along rack forward: moved={moved} dot={movedDot:0.###}" ); }
 			_launched++;
 			if ( _missile.GameObject != null && _missile.GameObject.IsValid() ) _missile.GameObject.Destroy();
 			_missile = null;

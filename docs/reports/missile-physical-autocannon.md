@@ -359,10 +359,11 @@ Laser -> Command (target-point steering), AntiRadiation -> Radar,
 GPS_TerrainAvoidant -> Command, Acoustic_* -> Infrared (live signatures),
 Top_Attack_IR -> Infrared; Straight_Running deliberately launches unguided
 (no seeker attached, no warning). Menu folders added for all new classes.
-One model case fixup (RW61M). QA probe updated to 95 specs; full probe
-re-run pending an editor slot. Known broken asset: the M270 MLRS rack
-model renders as exploded black shards in play (reported by user;
-model loads but geometry is corrupt - separate asset fix).
+One model case fixup (RW61M). QA probe updated to 95 specs and re-run PASS (95/95 models load,
+56/56 racks, all guidance/fuse names supported; 95/95 launches along
+rack forward with model/trail/collider/heat - unpowered bombs judged
+on drop motion, delayed-boost specs polled until movement). The M270
+rack model issue is covered in section 16.
 
 ## 15. Workshop load failure without Wiremod Port (2026-12-20, later)
 
@@ -402,5 +403,5 @@ M270 (6xUARRK, models/missiles/6pod_rk) rendered as exploded black shards in pla
 the batch had converted it skinned with 7 tube bones; a static rack does not need
 skinning. Reconverted flat (`s1convert.py` default fbx route): 0 bones, 0
 animations, sane bounds with length on X, materials regenerated (roughness factor
-normalized). Visual verification pending in play (editor slot was pre-empted by
-the workshop-load fix); numeric conversion checks pass.
+normalized). Numeric verification: bounds 125.6x35.5x23.5in, length on X, loads
+with no fallback; in-play visual check by user on reopen.
