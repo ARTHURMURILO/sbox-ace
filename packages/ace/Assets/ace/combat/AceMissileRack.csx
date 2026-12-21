@@ -126,7 +126,7 @@ public sealed class AceMissileRack : AceEntity
 
 	/// <summary>Delay before a loading missile visibly mounts on its tube (the crew putting it on the rack).</summary>
 	[Property, Title( "Mount delay (s)" )]
-	public float MountDelaySeconds { get; set; } = 0.8f;
+	public float MountDelaySeconds { get; set; } = 1f;
 
 	/// <summary>Hold-to-fire gate (wire Fire input / tool): while true the rack ripples ready tubes at SalvoIntervalSeconds.</summary>
 	public bool FireHeld { get; set; }
@@ -655,12 +655,16 @@ public sealed class AceMissileRack : AceEntity
 		tube.State = 1;
 		tube.ReadyAt = Time.NowDouble + TubeReloadDuration( spec );
 		tube.VisualAt = Time.NowDouble + Math.Max( MountDelaySeconds, 0f );
-		if ( MountDelaySeconds <= 0f ) SetTubeVisualVisible( index, tube, true );
+		if ( MountDelaySeconds <= 0f ) { SetTubeVisualVisible( index, tube, true ); PlayRackSound( "acf_extra/tankfx/gnomefather/reload12.wav", 0.8f ); }
 		_nextTubeLoadAt = Time.NowDouble + TubeLoadInterval( spec );
+	}
+
+	void PlayRackSound( string sourcePath, float volume )
+	{
 		try
 		{
-			SoundHandle clunk = Sound.Play( AceAudio.SourceToEventPath( "acf_extra/tankfx/reload.wav" ), GameObject.WorldPosition );
-			if ( clunk != null && clunk.IsValid ) clunk.Volume = 0.8f;
+			SoundHandle h = Sound.Play( AceAudio.SourceToEventPath( sourcePath ), GameObject.WorldPosition );
+			if ( h != null && h.IsValid ) h.Volume = volume;
 		}
 		catch { }
 	}
@@ -675,13 +679,23 @@ public sealed class AceMissileRack : AceEntity
 		bool changed = false;
 		foreach ( AceMissileTubeState t in _tubes )
 		{
-			if ( t.State == 1 && !t.VisualShown && now >= t.VisualAt ) SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
+			if ( t.State == 1 && !t.VisualShown && now >= t.VisualAt )
+			{
+				SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
+				PlayRackSound( "acf_extra/tankfx/gnomefather/reload12.wav", 0.8f );
+			}
 			if ( t.State == 1 && now >= t.ReadyAt )
 			{
 				t.State = 2;
 				_readyCount++;
 				changed = true;
-				if ( !t.VisualShown ) SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
+				if ( !t.VisualShown )
+				{
+					SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
+					PlayRackSound( "acf_extra/tankfx/gnomefather/reload12.wav", 0.8f );
+				}
+				// ACE ready chime (satellite_target blip when Ready flips true).
+				PlayRackSound( "acf_extra/airfx/satellite_target.wav", 0.7f );
 			}
 		}
 		if ( now >= _nextTubeLoadAt )
@@ -699,6 +713,7 @@ public sealed class AceMissileRack : AceEntity
 						_tubes[i].State = 2;
 						_readyCount++;
 						changed = true;
+						PlayRackSound( "acf_extra/airfx/satellite_target.wav", 0.7f );
 					}
 				}
 				break;

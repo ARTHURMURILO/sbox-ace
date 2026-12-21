@@ -264,6 +264,8 @@ def main() -> int:
             refs.append((m.group(1), "gun"))
     refs.append(("acf_extra/tankfx/reload.wav", "auto"))
     refs.append(("acf_extra/ACE/missiles/Launch/RocketBasic.wav", "gun"))  # missile launch fallback
+    refs.append(("acf_extra/tankfx/gnomefather/reload12.wav", "motor"))  # rack load clunk (ACE Reload())
+    refs.append(("acf_extra/airfx/satellite_target.wav", "motor"))  # rack ready chime (ACE Ready=true)
     for extra in MISSILE_MOTOR_SOUNDS:
         refs.append((extra, "motor"))
     for extra in EXTRA_SOUNDS:
