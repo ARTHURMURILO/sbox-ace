@@ -70,7 +70,8 @@ public sealed class AceArmorySheet : Panel
 	Label _crateCost;
 	Panel _crateNoteBox;
 	Label _crateNote;
-	Label _crateAimNote;
+	Label _crateMissileSpeed;
+	Panel _crateMissileSpeedRow;
 	Label _loadoutSummary;
 	Panel _tracerToggle;
 	IconPanel _tracerToggleIcon;
@@ -147,13 +148,6 @@ public sealed class AceArmorySheet : Panel
 			}
 		}
 
-		// Cheap live hint: crate mode aimed at an existing crate updates in place.
-		if ( _crateAimNote != null && _crateAimNote.IsValid() && _tool != null )
-		{
-			string aimNote = _tool.AimedCrateSummary;
-			if ( _crateAimNote.Text != aimNote ) _crateAimNote.Text = aimNote;
-			_crateAimNote.SetClass( "hidden", string.IsNullOrEmpty( aimNote ) );
-		}
 	}
 
 	// ------------------------------------------------------------------ helpers
@@ -839,7 +833,8 @@ public sealed class AceArmorySheet : Panel
 		_crateCost = null;
 		_crateNoteBox = null;
 		_crateNote = null;
-		_crateAimNote = null;
+		_crateMissileSpeed = null;
+		_crateMissileSpeedRow = null;
 		_loadoutSummary = null;
 		_tracerToggle = null;
 		_tracerToggleIcon = null;
@@ -1113,9 +1108,6 @@ public sealed class AceArmorySheet : Panel
 
 		AddIdentity( "ammo", "inventory_2", "Crate Config", "Round " + round + " · " + weaponName, "" );
 
-		_crateAimNote = AddLabel( _detailPane, "detail-note", "" );
-		_crateAimNote.SetClass( "hidden", true );
-
 		// Capacity warning/error banner sits above the crate dimensions so a
 		// too-small crate is obvious before the user starts dragging sliders
 		// (it used to sit below the stats, where it was easy to miss).
@@ -1218,7 +1210,7 @@ public sealed class AceArmorySheet : Panel
 		// Capacity + round ballistics computed from geometry/loadout.
 		Panel stats = _detailPane.AddChild<Panel>( "stats" );
 		_crateCapacity = AddStatRow( stats, "Capacity", "—" );
-		_crateSpeed = AddStatRow( stats, missile != null ? "Filler mass" : "Muzzle velocity", "—" );
+		_crateSpeed = AddStatRow( stats, "Muzzle velocity", "—" );
 		Panel penRow = stats.AddChild<Panel>( "stat-row" );
 		_cratePenName = AddLabel( penRow, "stat-name", "Max penetration" );
 		_cratePen = AddLabel( penRow, "stat-value", "—" );
@@ -1227,6 +1219,10 @@ public sealed class AceArmorySheet : Panel
 		_cratePen2 = AddLabel( _cratePen2Row, "stat-value", "—" );
 		_cratePen2Row.SetClass( "hidden", true );
 		_crateCost = AddStatRow( stats, "Base cost", "—" );
+		_crateMissileSpeedRow = stats.AddChild<Panel>( "stat-row" );
+		AddLabel( _crateMissileSpeedRow, "stat-name", "Missile top speed" );
+		_crateMissileSpeed = AddLabel( _crateMissileSpeedRow, "stat-value", "—" );
+		_crateMissileSpeedRow.SetClass( "hidden", true );
 
 		// Ammo loadout (ACE Crate Config): the 1:1 per-round slider set. Ranges
 		// and readouts are rebuilt live from the converter on every change.
@@ -1470,6 +1466,25 @@ public sealed class AceArmorySheet : Panel
 		return Math.Round( kg * 1000.0 ).ToString( "0", CultureInfo.InvariantCulture ) + " g";
 	}
 
+	/// <summary>Peak flight speed (m/s) of the spec motor simulated on the pure flight
+	/// model (kick + boost + motor, drag/gravity): the number players gauge
+	/// propellant/motor choices against in Crate Config.</summary>
+	static double MissileTopSpeedMps( AceMissileSpec spec )
+	{
+		if ( spec == null ) return 0.0;
+		var state = new AceMissileFlightState();
+		state.Init( 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, spec );
+		double top = spec.LaunchKickMps;
+		double limit = spec.BurnDelayS + spec.BurnTimeS + spec.BoostDelayS + spec.BoostTimeS + 2.0;
+		const double dt = 1.0 / 60.0;
+		for ( int i = 0; i < 60 * 240 && state.Time < limit; i++ )
+		{
+			state.Step( dt, spec );
+			if ( state.SpeedMps > top ) top = state.SpeedMps;
+		}
+		return top;
+	}
+
 	void RefreshCrateStats()
 	{
 		if ( _tool == null ) return;
@@ -1485,16 +1500,23 @@ public sealed class AceArmorySheet : Panel
 			SetLabelText( _crateSpeed, "—" );
 			SetLabelText( _cratePen, "—" );
 			SetLabelText( _crateCost, "—" );
+			if ( _crateMissileSpeedRow != null ) _crateMissileSpeedRow.SetClass( "hidden", true );
 			string err = preview == null ? "unavailable" : ( !string.IsNullOrEmpty( preview.Error ) ? preview.Error : ( preview.Round != null ? preview.Round.Error : "unavailable" ) );
 			SetCrateNote( "Crate unavailable: " + err );
 			return;
 		}
 
-		bool missileAmmo = CratesConfiguredMissile() != null;
+		AceMissileSpec missileSpec = CratesConfiguredMissile();
+		bool missileAmmo = missileSpec != null;
 		SetLabelText( _crateCapacity, preview.Capacity + " rds" );
-		SetLabelText( _crateSpeed, missileAmmo
-			? preview.Round.FillerMassKg.ToString( "0.##" ) + " kg"
-			: preview.Round.MuzzleVelMps.ToString( "0" ) + " m/s" );
+		// Warhead velocity responds to the propellant slider (incl. HEAT slug MV
+		// via the converted round); shown for missiles too, not just filler mass.
+		SetLabelText( _crateSpeed, preview.Round.MuzzleVelMps.ToString( "0" ) + " m/s" );
+		if ( _crateMissileSpeedRow != null )
+		{
+			_crateMissileSpeedRow.SetClass( "hidden", !missileAmmo );
+			if ( missileAmmo ) SetLabelText( _crateMissileSpeed, MissileTopSpeedMps( missileSpec ).ToString( "0" ) + " m/s" );
+		}
 		string type = _tool.RoundType ?? "AP";
 		bool theat = AceLoadoutRules.IsTheatRound( type );
 		SetLabelText( _cratePenName, theat ? "Penetration (1st)" : ( type == AceDamageRoundTypes.HE ? "Max penetration (est.)" : "Max penetration" ) );

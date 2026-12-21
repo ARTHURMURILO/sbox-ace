@@ -115,19 +115,6 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	/// <summary>The crate currently under the crosshair (null when none).</summary>
 	public AceAmmoCrate AimedCrate => _aimedCrate != null && _aimedCrate.IsValid() ? _aimedCrate : null;
 
-	/// <summary>Short Crate Config hint when the tool would update a placed crate instead of spawning.</summary>
-	public string AimedCrateSummary
-	{
-		get
-		{
-			AceAmmoCrate crate = AimedCrate;
-			if ( crate == null ) return "";
-			string gun = string.IsNullOrEmpty( crate.GunId ) ? "unconfigured" : crate.GunId;
-			string round = string.IsNullOrEmpty( crate.RoundType ) ? "?" : crate.RoundType;
-			return "Aiming at a placed crate (" + gun + "/" + round + "): left click updates it in place.";
-		}
-	}
-
 	public override string SecondaryAction => "Select / link (hold E to unlink)";
 
 	public override string ReloadAction => "Clear link selection";
