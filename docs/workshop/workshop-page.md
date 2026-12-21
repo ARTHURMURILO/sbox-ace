@@ -38,6 +38,19 @@ v0.2.0 - Combat feedback and polish update
 - Still early alpha: no vehicles, no infantry weapons, some round and guidance types missing.
 ```
 
+## Change log (v0.3 update, next upload)
+
+```
+v0.3.0 - Ballistics overhaul update
+- Every gun now fires real physical shells, even autocannons at full auto - no more hitscan shortcuts.
+- Autocannon recoil/load animation fixed: it now cycles at full-auto speed instead of stuttering at the start of the shot.
+- Tracers and impact sparks reworked: readable at distance, no giant ribbons, and spall now stops at walls instead of flying through them.
+- Massive bullet-hole budget (1024 max, oldest fade out first), so full-auto fire actually peppers walls.
+- No more owner immunity: standing in front of any firing gun, even your own, will get you killed.
+- Missiles: all 27 types and their racks now spawn and launch correctly in the ACE Menu (previously broken), with a rack picker, full guidance and fuses. Barely working beats not working - still early, missile bodies are host-only in multiplayer for now.
+- Still early alpha: no vehicles, no infantry weapons, guidance/rendering still being polished.
+```
+
 ## Change log (first upload)
 
 ```
