@@ -10,10 +10,10 @@ using System;
 /// </summary>
 public sealed class WmAceAmmoCrate : Component
 {
-	WmWirePart _part;
+	Component _part; // WmWirePart when present (see Part below)
 	readonly WmAceVisualGuard _guard = new WmAceVisualGuard();
 
-	WmWirePart Part
+	Component Part
 	{
 		get
 		{
@@ -30,7 +30,7 @@ public sealed class WmAceAmmoCrate : Component
 
 	protected override void OnStart()
 	{
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 		part.PartKind = WmAceParts.CrateKind;
 		_guard.Capture( GameObject, part );
@@ -46,7 +46,7 @@ public sealed class WmAceAmmoCrate : Component
 	protected override void OnFixedUpdate()
 	{
 		if ( !WmWireLib.IsAuthority() ) return;
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 		PushState( part );
 	}
@@ -57,7 +57,7 @@ public sealed class WmAceAmmoCrate : Component
 	public void OnWireInput( string name )
 	{
 		if ( name != "Active" ) return;
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 
 		AceAmmoCrate crate = GetComponent<AceAmmoCrate>();
@@ -67,8 +67,10 @@ public sealed class WmAceAmmoCrate : Component
 		PushState( part );
 	}
 
-	void PushState( WmWirePart part )
+	void PushState( Component partObj )
 	{
+		var part = partObj as WmWirePart;
+		if ( part == null || !part.IsValid() ) return;
 		AceAmmoCrate crate = GetComponent<AceAmmoCrate>();
 		if ( crate == null || !crate.IsValid() ) return;
 

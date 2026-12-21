@@ -363,3 +363,22 @@ One model case fixup (RW61M). QA probe updated to 95 specs; full probe
 re-run pending an editor slot. Known broken asset: the M270 MLRS rack
 model renders as exploded black shards in play (reported by user;
 model loads but geometry is corrupt - separate asset fix).
+
+## 15. Workshop load failure without Wiremod Port (2026-12-20, later)
+
+Workshop download with Wiremod Port absent logged "'WmAceGun' requires unavailable
+type 'WmWirePart'" (x5 files) and surfaced "addon failed to load", although core ACE
+loaded (AceWorld ready, tool active). Ours, not the user's environment: the Wiremod
+drivers referenced `WmWirePart` at declaration level (fields, the `Part` property
+type, `PushState(WmWirePart)` / `Capture(..., WmWirePart)` signatures), which Breen
+resolves at declaration compile. Bodies were already deferred-safe and drivers are
+only created when the part exists (AceSpawner TypeLibrary gate), and
+`WmAceParts.csx` already loaded clean via deferred bodies + runtime guard.
+
+Fix: declaration-level types are now `Component` (fields, Part property, PushState/
+Capture parameters) with `as WmWirePart` casts at the top of deferred bodies.
+Zero behavior change when Wiremod Port is present. Wirebox drivers still inherit
+`WireComponent` by design (task-41; WireNode.Device is get-only WireComponent, so
+sibling pattern cannot receive callbacks): without Wirebox those four files warn
+but core is unaffected - restructuring them to input polling is a follow-up if
+zero-warning-without-Wirebox is wanted.

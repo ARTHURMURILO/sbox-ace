@@ -18,7 +18,7 @@ using System;
 public sealed class WmAceVisualGuard
 {
 	GameObject _root;
-	WmWirePart _part;
+	Component _part; // WmWirePart when present
 
 	ModelRenderer _renderer;
 	Model _model;
@@ -31,10 +31,10 @@ public sealed class WmAceVisualGuard
 
 	bool _done;
 
-	public void Capture( GameObject root, WmWirePart part )
+	public void Capture( GameObject root, Component partObj )
 	{
 		_root = root;
-		_part = part;
+		_part = partObj;
 		_done = false;
 		if ( root == null || !root.IsValid() ) return;
 
@@ -61,7 +61,8 @@ public sealed class WmAceVisualGuard
 
 		// The part definition may register after the companion started (scene systems
 		// are created lazily), so resolve it on demand instead of only at capture.
-		WmPartDef def = _part != null && _part.IsValid() ? _part.PartDef : null;
+		var part = _part as WmWirePart;
+		WmPartDef def = part != null && part.IsValid() ? part.PartDef : null;
 		if ( def == null ) return;
 
 		bool changed = false;

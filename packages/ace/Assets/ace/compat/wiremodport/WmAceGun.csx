@@ -12,7 +12,7 @@ using System;
 /// </summary>
 public sealed class WmAceGun : Component
 {
-	WmWirePart _part;
+	Component _part; // WmWirePart when present (see Part below)
 	readonly WmAceVisualGuard _guard = new WmAceVisualGuard();
 
 	bool _lastFire;
@@ -20,7 +20,7 @@ public sealed class WmAceGun : Component
 	bool _lastUnload;
 	bool _fireHeld;
 
-	WmWirePart Part
+	Component Part
 	{
 		get
 		{
@@ -38,7 +38,7 @@ public sealed class WmAceGun : Component
 
 	protected override void OnStart()
 	{
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 		part.PartKind = WmAceParts.GunKind;
 		_guard.Capture( GameObject, part );
@@ -47,7 +47,7 @@ public sealed class WmAceGun : Component
 	protected override void OnFixedUpdate()
 	{
 		if ( !WmWireLib.IsAuthority() ) return;
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 
 		if ( _fireHeld ) AceWireActions.HeldFireGun( GetComponent<AceGun>(), "WmAceGun" );
@@ -59,7 +59,7 @@ public sealed class WmAceGun : Component
 	/// <summary>Called by the "acegun" part definition when an input value changes (host).</summary>
 	public void OnWireInput( string name )
 	{
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 
 		if ( name == "Fire" )
@@ -95,8 +95,10 @@ public sealed class WmAceGun : Component
 		PushState( part );
 	}
 
-	void PushState( WmWirePart part )
+	void PushState( Component partObj )
 	{
+		var part = partObj as WmWirePart;
+		if ( part == null || !part.IsValid() ) return;
 		AceGun gun = GetComponent<AceGun>();
 		if ( gun == null || !gun.IsValid() ) return;
 

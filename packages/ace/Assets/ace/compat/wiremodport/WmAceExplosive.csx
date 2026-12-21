@@ -8,14 +8,14 @@ using System;
 /// </summary>
 public sealed class WmAceExplosive : Component
 {
-	WmWirePart _part;
+	Component _part; // WmWirePart when present (see Part below)
 	readonly WmAceVisualGuard _guard = new WmAceVisualGuard();
 
 	bool _lastArm;
 	bool _lastDisarm;
 	bool _lastDetonate;
 
-	WmWirePart Part
+	Component Part
 	{
 		get
 		{
@@ -32,7 +32,7 @@ public sealed class WmAceExplosive : Component
 
 	protected override void OnStart()
 	{
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 		part.PartKind = WmAceParts.ExplosiveKind;
 		_guard.Capture( GameObject, part );
@@ -41,7 +41,7 @@ public sealed class WmAceExplosive : Component
 	protected override void OnFixedUpdate()
 	{
 		if ( !WmWireLib.IsAuthority() ) return;
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 		PushState( part );
 	}
@@ -51,7 +51,7 @@ public sealed class WmAceExplosive : Component
 	/// <summary>Called by the "aceexplosive" part definition when an input value changes (host).</summary>
 	public void OnWireInput( string name )
 	{
-		var part = Part;
+		var part = Part as WmWirePart;
 		if ( part == null ) return;
 
 		AceExplosive explosive = GetComponent<AceExplosive>();
@@ -79,8 +79,10 @@ public sealed class WmAceExplosive : Component
 		PushState( part );
 	}
 
-	void PushState( WmWirePart part )
+	void PushState( Component partObj )
 	{
+		var part = partObj as WmWirePart;
+		if ( part == null || !part.IsValid() ) return;
 		AceExplosive explosive = GetComponent<AceExplosive>();
 		if ( explosive == null || !explosive.IsValid() ) return;
 
