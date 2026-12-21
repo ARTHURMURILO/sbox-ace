@@ -1166,9 +1166,21 @@ public sealed class AceArmorySheet : Panel
 			if ( choices.Count > 0 )
 			{
 				var caliberValues = new List<string>();
-				var caliberTitles = AceWeaponCatalog.CaliberOptionLabels( choices );
 				for ( int i = 0; i < choices.Count; i++ ) caliberValues.Add( choices[i].Id );
-				AddDropdown( _detailPane, "Caliber", caliberValues, caliberTitles, weaponId, ChangeCrateWeapon );
+				if ( HasMissileInGroup( categoryId ) )
+				{
+					// Missiles are picked by name, never by calibre: calibre grouping
+					// collapsed distinct missiles sharing a diameter into one entry
+					// (and showed gun-style mm labels that mean nothing for a missile).
+					var missileTitles = new List<string>();
+					for ( int i = 0; i < choices.Count; i++ ) missileTitles.Add( choices[i].Name );
+					AddDropdown( _detailPane, "Missile", caliberValues, missileTitles, weaponId, ChangeCrateWeapon );
+				}
+				else
+				{
+					var caliberTitles = AceWeaponCatalog.CaliberOptionLabels( choices );
+					AddDropdown( _detailPane, "Caliber", caliberValues, caliberTitles, weaponId, ChangeCrateWeapon );
+				}
 			}
 		}
 
