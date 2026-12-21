@@ -126,7 +126,7 @@ public sealed class AceMissileRack : AceEntity
 
 	/// <summary>Delay before a loading missile visibly mounts on its tube (the crew putting it on the rack).</summary>
 	[Property, Title( "Mount delay (s)" )]
-	public float MountDelaySeconds { get; set; } = 0.4f;
+	public float MountDelaySeconds { get; set; } = 0.8f;
 
 	/// <summary>Hold-to-fire gate (wire Fire input / tool): while true the rack ripples ready tubes at SalvoIntervalSeconds.</summary>
 	public bool FireHeld { get; set; }
