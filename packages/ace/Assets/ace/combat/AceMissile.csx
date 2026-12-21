@@ -385,7 +385,7 @@ public sealed class AceMissile : AceEntity
 				GameObject.WorldRotation = Rotation.LookAt( velDir, Vector3.Up );
 		}
 
-		bool thrusting = MotorThrusting();
+		bool thrusting = _launched && !HasDetonated && MotorThrusting();
 		if ( _motorTrail != null && _motorTrail.IsValid() ) _motorTrail.Emitting = thrusting;
 		if ( _smokeTrail != null && _smokeTrail.IsValid() ) _smokeTrail.Emitting = thrusting;
 		if ( _exhaustLight != null && _exhaustLight.IsValid() ) _exhaustLight.Enabled = thrusting;
@@ -620,6 +620,136 @@ public sealed class AceMissile : AceEntity
 		catch { }
 	}
 
+	/// <summary>Remaining speed (m/s) from remaining kinetic energy (ACE units), mirroring AceGun.</summary>
+	static double SpeedMpsFromRemainingKinetic( double remainingKinetic, double massKg, double factor )
+	{
+		if ( remainingKinetic <= 0.0 || massKg <= 0.0 ) return 0.0;
+		return Math.Sqrt( remainingKinetic * factor * 2000.0 / massKg );
+	}
+
+	static Vector3 ReflectDir( Vector3 dir, Vector3 normal )
+	{
+		Vector3 d = dir - normal * dir.Dot( normal ) * 2f;
+		return d.LengthSquared > 0.0001f ? d.Normal : dir;
+	}
+
+	/// <summary>HEAT slug travel budget in inches (mirrors AceGun SlugBudgetInches stage 1).</summary>
+	double WarheadSlugBudgetInches( AceDamageRoundData round, double carrierSpeedInPerSec )
+	{
+		double flightLen = round.SlugMV * 39.37;
+		if ( flightLen <= 0.0 ) return 0.0;
+		double fuseSeconds;
+		if ( WarheadRoundType == AceDamageRoundTypes.HEATFS || WarheadRoundType == AceDamageRoundTypes.THEATFS )
+			fuseSeconds = 0.1 + 10.0 / (flightLen * 0.0254);
+		else
+			fuseSeconds = 0.005 + 40.0 / ((carrierSpeedInPerSec + flightLen) * 0.0254);
+		return fuseSeconds * flightLen;
+	}
+
+	/// <summary>
+	/// Warhead continuation after the first hit, mirroring AceGun: a penetrating
+	/// HEAT slug crosses air gaps (with ACE air-gap decay and a fuse-time travel
+	/// budget) and kinetic penetrators keep going through successive plates with
+	/// their remaining energy, instead of the whole warhead being eaten by the
+	/// first surface. Penetrated armor joins the ignore list (gun behaviour), so a
+	/// hollow prop's far wall is passed by the jet and interior damage comes from
+	/// spall. World/non-armor surfaces consume the jet. THEAT second slug not
+	/// simulated (existing limitation).
+	/// </summary>
+	void ContinueWarheadHits( AceArmorHitResult first, Vector3 firstHitPos, Vector3 dir, AceDamageRoundData round, bool heatSlug, double firstSpeedMps, double carrierSpeedInPerSec, GameObject firstArmorGo )
+	{
+		if ( first == null || round == null || Scene == null ) return;
+		var ignored = new List<GameObject>( _ignores );
+		if ( firstArmorGo != null && firstArmorGo.IsValid() ) ignored.Add( firstArmorGo );
+		double budget = heatSlug ? WarheadSlugBudgetInches( round, carrierSpeedInPerSec ) : 30000.0;
+		double slugTravel = 0.0;
+		double speedMps = firstSpeedMps;
+		Vector3 pos = firstHitPos;
+		Vector3 curDir = dir.LengthSquared > 0.0001f ? dir.Normal : VelocityDir();
+		Vector3 lastNormal = Vector3.Up;
+		AceArmorHitResult result = first;
+		int ricochets = 0;
+
+		for ( int surface = 0; surface < 8; surface++ )
+		{
+			if ( result.Ricochet )
+			{
+				if ( heatSlug || ricochets >= 3 ) break;
+				ricochets++;
+				curDir = ReflectDir( curDir, lastNormal );
+				speedMps = SpeedMpsFromRemainingKinetic( result.Impact.PostPenetration.RemainingKinetic, round.ProjMass, 1.0 );
+				if ( speedMps <= 0.0 ) break;
+				pos = pos + lastNormal * 2f + curDir * 2f;
+			}
+			else if ( result.Continued )
+			{
+				speedMps = SpeedMpsFromRemainingKinetic( result.Impact.PostPenetration.RemainingKinetic, heatSlug ? round.SlugMass : round.ProjMass, heatSlug ? AceDamageConstants.HEATPenLayerMul : 1.0 );
+				if ( speedMps <= 0.0 ) break;
+				pos = pos + curDir * 2f;
+			}
+			else break;
+
+			if ( heatSlug && speedMps > 0.0 )
+			{
+				double decay = 1.0 - Math.Min( AceDamageConstants.HEATAirGapFactor * (slugTravel / 39.37), 0.99 );
+				if ( decay < 1.0 ) speedMps *= decay;
+			}
+
+			double travelCap = Math.Min( budget, 30000.0 );
+			if ( travelCap <= 0.0 ) break;
+			Vector3 end = pos + curDir * (float)travelCap;
+			var trace = Scene.Trace.Ray( pos, end ).UseHitPosition( true );
+			foreach ( GameObject ig in ignored )
+			{
+				if ( ig != null && ig.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( ig );
+			}
+			SceneTraceResult hit = trace.Run();
+			if ( !hit.Hit ) break;
+			double segLen = (hit.HitPosition - pos).Length;
+			slugTravel += segLen;
+			budget -= segLen;
+
+			AceArmor armor2 = hit.GameObject != null && hit.GameObject.IsValid() ? hit.GameObject.GetComponentInParent<AceArmor>( true ) : null;
+			if ( armor2 == null || armor2.IsDestroyed )
+			{
+				// Jet/penetrator consumed by world or non-armor mass.
+				break;
+			}
+			lastNormal = hit.Normal;
+			if ( heatSlug )
+			{
+				double angle2 = AceDamageMath.GetHitAngleDegrees( hit.Normal.x, hit.Normal.y, hit.Normal.z, curDir.x, curDir.y, curDir.z );
+				AceDamageRoundImpactInput input2 = new AceDamageRoundImpactInput();
+				input2.PenArea = round.SlugPenArea;
+				input2.AngleDegrees = angle2;
+				input2.RoundType = WarheadRoundType;
+				input2.Energy = AceDamageMath.Kinetic( speedMps * 39.37, round.SlugMass, 999999.0 );
+				input2.SpeedInchesPerSecond = speedMps * 39.37;
+				input2.BulletCaliber = round.SlugCaliber;
+				input2.BulletHasRicochetAngle = true;
+				input2.BulletRicochetAngle = round.SlugRicochet;
+				input2.BulletHasLimitVelocity = true;
+				input2.BulletLimitVelocityMps = 999999.0;
+				input2.BulletHasDetonatorAngle = round.HasDetonatorAngle;
+				input2.BulletDetonatorAngle = round.DetonatorAngle;
+				input2.BulletShovePower = round.ShovePower;
+				input2.GunIsMissile = true;
+				armor2.ApplyRoundImpact( input2, out AceArmorHitResult result2 );
+				AceLog.Info( $"AceMissile '{MissileId}' slug continuation hit '{armor2.GameObject.Name}': damage={result2.Damage:0.###} kill={result2.Kill} continued={result2.Continued}." );
+				result = result2;
+				SpawnMissileSpall( armor2, result, hit.HitPosition, curDir, round, true );
+			}
+			else
+			{
+				result = ApplyKineticWarheadHit( armor2, hit.Normal, curDir, round, speedMps );
+				SpawnMissileSpall( armor2, result, hit.HitPosition, curDir, round, false );
+			}
+			if ( result == null ) break;
+			pos = hit.HitPosition;
+			ignored.Add( armor2.GameObject );
+		}
+	}
+
 	void Detonate( Vector3 pos, Vector3 normal, GameObject hitGo )
 	{
 		if ( HasDetonated ) return;
@@ -678,6 +808,7 @@ public sealed class AceMissile : AceEntity
 				armor.ApplyRoundImpact( input, out AceArmorHitResult slugResult );
 				AceLog.Info( $"AceMissile '{MissileId}' slug hit '{armor.GameObject.Name}': MV={slugSpeedMps:0.#}m/s damage={slugResult.Damage:0.###} loss={slugResult.Loss:0.###} kill={slugResult.Kill}." );
 				SpawnMissileSpall( armor, slugResult, hitPos, dir, round, true );
+				ContinueWarheadHits( slugResult, hitPos, dir, round, true, slugSpeedMps, shellSpeedMps * 39.37, armor.GameObject );
 			}
 		}
 		else if ( kineticWarhead )
@@ -688,6 +819,7 @@ public sealed class AceMissile : AceEntity
 			if ( armor == null && plunging ) FindSurfaceBelow( pos, out armor, out hitNormal, out hitPos );
 			AceArmorHitResult kineticResult = ApplyKineticWarheadHit( armor, hitNormal, dir, round, shellSpeedMps );
 			SpawnMissileSpall( armor, kineticResult, hitPos, dir, round, false );
+			ContinueWarheadHits( kineticResult, hitPos, dir, round, false, shellSpeedMps, shellSpeedMps * 39.37, armor != null ? armor.GameObject : null );
 			// APHE: kinetic penetration plus the filler blast; HE/HP/APDS/APFSDS/HVAP only
 			// have filler for HE (HP) or none at all (AP/APDS/APFSDS/HVAP).
 			if ( round.FillerMass > 0.0 && ( WarheadRoundType == AceDamageRoundTypes.APHE || WarheadRoundType == AceDamageRoundTypes.HP ) )
@@ -706,6 +838,7 @@ public sealed class AceMissile : AceEntity
 			if ( armor == null && plunging ) FindSurfaceBelow( pos, out armor, out hitNormal, out hitPos );
 			AceArmorHitResult kineticResult = ApplyKineticWarheadHit( armor, hitNormal, dir, round, shellSpeedMps );
 			SpawnMissileSpall( armor, kineticResult, hitPos, dir, round, false );
+			ContinueWarheadHits( kineticResult, hitPos, dir, round, false, shellSpeedMps, shellSpeedMps * 39.37, armor != null ? armor.GameObject : null );
 		}
 
 		if ( combat != null ) combat.ProcessExplosions();

@@ -464,3 +464,27 @@ Fix: handle is parented with `SoundHandle.SetParent(GameObject)` (documented:
 failure cannot retrigger voices every frame; volume 0.85 -> 0.55; stop now cuts
 volume to 0 first (there is no Stop() in this API), then unloops with a short fade.
 `AceMissileProbe` PASS with the audio code live (no exceptions).
+
+## 20. Warhead continuation + exhaust light stuck on (2026-12-20, later)
+
+Two playtest reports: ATGMs were "eaten" by raw unarmored props (container took
+surface damage, no penetration), and spent missiles left persistent glowing
+pools on the ground.
+
+Light: `Detonate` disables the exhaust light/trails, but the same frame's thrust
+toggle (computed from the motor window, not `_launched`) immediately re-enabled
+them, and post-detonation updates early-return before the toggle could correct
+it - light stayed on forever at the detonation point. Thrusting now requires
+`_launched && !HasDetonated`.
+
+Warheads: missile HEAT/kinetic branches applied exactly one hit and stopped,
+unlike guns whose slugs/penetrator continue through successive plates with
+remaining energy. `ContinueWarheadHits` now mirrors AceGun: penetrating slug
+crosses air gaps with ACE decay and a fuse-time travel budget, kinetic
+penetrators continue with remaining-kinetic speed (ricochets reflect, max 3),
+penetrated armor joins the ignores (hollow-prop interiors take spall, as guns).
+First run caught a wrong field name in the continuation input
+(`SpeedInPerSec` vs `SpeedInchesPerSecond`, deferred-compile exception);
+fixed and re-verified: `AceGuidanceProbe` PASS, `AceMissileProbe` PASS.
+Known remaining simplification: jet vs world/non-armor surfaces stops the
+continuation (no world digging for warhead jets), THEAT second slug not simulated.
