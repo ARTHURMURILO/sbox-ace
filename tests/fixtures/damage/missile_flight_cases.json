@@ -214,6 +214,7 @@
           "model_diameter_cm": 5,
           "name": "SPG-9 Rocket",
           "prop_weight_kg": 1,
+          "rack_model": "models/munitions/round_100mm_mortar_shot.mdl",
           "racks": {
             "1": "1x SPG9"
           },
@@ -445,6 +446,7 @@
           "model_diameter_cm": 5,
           "name": "SPG-9 Rocket",
           "prop_weight_kg": 1,
+          "rack_model": "models/munitions/round_100mm_mortar_shot.mdl",
           "racks": {
             "1": "1x SPG9"
           },
@@ -780,6 +782,7 @@
           "model_diameter_cm": 3,
           "name": "FIM-92 Missile",
           "prop_weight_kg": 0.29999999999999999,
+          "rack_model": "models/missiles/fim_92_folded.mdl",
           "racks": {
             "1": "1x FIM-92",
             "2": "2x FIM-92",
@@ -1117,6 +1120,7 @@
           "model_diameter_cm": 3,
           "name": "FIM-92 Missile",
           "prop_weight_kg": 0.29999999999999999,
+          "rack_model": "models/missiles/fim_92_folded.mdl",
           "racks": {
             "1": "1x FIM-92",
             "2": "2x FIM-92",
@@ -1386,6 +1390,7 @@
           "model_diameter_cm": 13.66,
           "name": "AIM-9 Sidewinder",
           "prop_weight_kg": 2,
+          "rack_model": "models/missiles/aim9m.mdl",
           "racks": {
             "1": "1xRK",
             "2": "1xRK_small",
@@ -1656,6 +1661,7 @@
           "model_diameter_cm": 13.66,
           "name": "AIM-9 Sidewinder",
           "prop_weight_kg": 2,
+          "rack_model": "models/missiles/aim9m.mdl",
           "racks": {
             "1": "1xRK",
             "2": "1xRK_small",

@@ -23,6 +23,8 @@ public sealed class AceMissileSpec
 	public string Name;
 	public string Desc;
 	public string Model;
+	/// <summary>Mounted-on-rack model (ACE round.rackmdl, often a folded variant); empty = use Model.</summary>
+	public string RackModel;
 	/// <summary>Launch sound source path (ACE gun/class `sound`), empty when none.</summary>
 	public string Sound;
 	/// <summary>Motor/smoke effect name (ACE `effect`); informational in this port (motor audio buckets by caliber).</summary>

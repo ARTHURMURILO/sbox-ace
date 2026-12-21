@@ -54,6 +54,7 @@
       "model_diameter_cm": 26,
       "name": "1000kg Free Falling Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/an_m66.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -111,6 +112,7 @@
       "model_diameter_cm": 13,
       "name": "100kg Free Falling Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/fab100.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -172,6 +174,7 @@
       "model_diameter_cm": 13,
       "name": "100kg Glide Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/missiles/micro.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -234,6 +237,7 @@
       "model_diameter_cm": 12,
       "name": "227kg GBU-12 Paveway II",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu12.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -293,6 +297,7 @@
       "model_diameter_cm": 15,
       "name": "250kg Free Falling Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/fab250.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -354,6 +359,7 @@
       "model_diameter_cm": 15.289999999999999,
       "name": "250kg Glide Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/glide250.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -419,6 +425,7 @@
       "model_diameter_cm": 30,
       "name": "3M-54 Kalibr",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Kalibr_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xTorpedo",
@@ -485,6 +492,7 @@
       "model_diameter_cm": 1.6000000000000001,
       "name": "40mm Pod Rocket",
       "prop_weight_kg": 0.20000000000000001,
+      "rack_model": "models/missiles/ffar_40mm_closed.mdl",
       "racks": {
         "1": "40mm7xPOD"
       },
@@ -543,6 +551,7 @@
       "model_diameter_cm": 13,
       "name": "454kg GBU-16 Paveway II",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu16.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -601,6 +610,7 @@
       "model_diameter_cm": 18,
       "name": "500kg Free Falling Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/fab500.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -659,6 +669,7 @@
       "model_diameter_cm": 11.15,
       "name": "50kg Free Falling Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/fab50.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -722,6 +733,7 @@
       "model_diameter_cm": 32,
       "name": "5V55 S-300 SAM",
       "prop_weight_kg": 20,
+      "rack_model": "models/missiles/5v55.mdl",
       "racks": {
         "1": "1xVLS",
         "2": "4xVLS"
@@ -781,6 +793,7 @@
       "model_diameter_cm": 2.8999999999999999,
       "name": "70mm Pod Rocket",
       "prop_weight_kg": 0.69999999999999996,
+      "rack_model": "models/missiles/ffar_70mm_closed.mdl",
       "racks": {
         "1": "70mm7xPOD"
       },
@@ -839,6 +852,7 @@
       "model_diameter_cm": 20,
       "name": "909kg GBU-10 Paveway II",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu10.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -899,6 +913,7 @@
       "model_diameter_cm": 6,
       "name": "9M113 Konkurs Missile",
       "prop_weight_kg": 1,
+      "rack_model": "models/missiles/arend/9m113_folded.mdl",
       "racks": {
         "1": "1x 9M113"
       },
@@ -959,6 +974,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "9M133 Kornet Missile",
       "prop_weight_kg": 1,
+      "rack_model": "models/kali/weapons/kornet/parts/9m133 kornet missile.mdl",
       "racks": {
         "1": "1x Kornet",
         "2": "2x Kornet",
@@ -1019,6 +1035,7 @@
       "model_diameter_cm": 7,
       "name": "9M311 Tunguska",
       "prop_weight_kg": 2,
+      "rack_model": "models/missiles/arend/9m311_folded.mdl",
       "racks": {
         "1": "1x 9m311",
         "2": "1xVLS",
@@ -1082,6 +1099,7 @@
       "model_diameter_cm": 32,
       "name": "9M317ME Navalized BUK",
       "prop_weight_kg": 15,
+      "rack_model": "models/macc/9m317me_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xVLS",
@@ -1143,6 +1161,7 @@
       "model_diameter_cm": 10,
       "name": "9M331 TOR",
       "prop_weight_kg": 1,
+      "rack_model": "models/missiles/arend/9m331_folded.mdl",
       "racks": {
         "1": "1x9M331 Pod",
         "2": "1xVLS",
@@ -1204,6 +1223,7 @@
       "model_diameter_cm": 32,
       "name": "9M38M1 BUK",
       "prop_weight_kg": 15,
+      "rack_model": "models/macc/9m38m1.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -1263,6 +1283,7 @@
       "model_diameter_cm": 30,
       "name": "9M79-1 Tochka-U",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/9m79.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -1323,6 +1344,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "AGM-114 Hellfire Missile",
       "prop_weight_kg": 1,
+      "rack_model": "models/missiles/agm_114.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xmVLS",
@@ -1388,6 +1410,7 @@
       "model_diameter_cm": 6.75,
       "name": "AGM-122 Sidearm Missile",
       "prop_weight_kg": 4,
+      "rack_model": "models/missiles/aim9m.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -1453,6 +1476,7 @@
       "model_diameter_cm": 30,
       "name": "AGM-45 Shrike Missile",
       "prop_weight_kg": 3,
+      "rack_model": "models/missiles/arend/aim7f.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -1513,6 +1537,7 @@
       "model_diameter_cm": 21,
       "name": "AGM-65 Maverick Missile",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/arend/agm65d.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -1571,6 +1596,7 @@
       "model_diameter_cm": 25,
       "name": "AGM-84 Harpoon",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/missiles/1xagm84.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xTorpedo",
@@ -1640,6 +1666,7 @@
       "model_diameter_cm": 28,
       "name": "AGM-88 HARM",
       "prop_weight_kg": 3,
+      "rack_model": "models/missiles/arend/agm-88.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -1696,6 +1723,7 @@
       "model_diameter_cm": 20.41,
       "name": "AIM-120 AMRAAM",
       "prop_weight_kg": 3,
+      "rack_model": "models/missiles/aim120c.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -1752,6 +1780,7 @@
       "model_diameter_cm": 30,
       "name": "AIM-54 Phoenix",
       "prop_weight_kg": 10,
+      "rack_model": "models/missiles/arend/aim54c.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -1808,6 +1837,7 @@
       "model_diameter_cm": 30,
       "name": "AIM-7 Sparrow",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/arend/aim7f.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -1864,6 +1894,7 @@
       "model_diameter_cm": 13.66,
       "name": "AIM-9 Sidewinder",
       "prop_weight_kg": 2,
+      "rack_model": "models/missiles/aim9m.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -1927,6 +1958,7 @@
       "model_diameter_cm": 12,
       "name": "AS-30 Missile",
       "prop_weight_kg": 0,
+      "rack_model": "models/missiles/as30.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -1988,6 +2020,7 @@
       "model_diameter_cm": 7.1119999999999992,
       "name": "AT-2 Fleyta Missile",
       "prop_weight_kg": 1.2,
+      "rack_model": "models/missiles/at2.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -2054,6 +2087,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "AT-3 Sagger Missile",
       "prop_weight_kg": 1.2,
+      "rack_model": "models/missiles/at3.mdl",
       "racks": {
         "1": "1xAT3RK",
         "2": "1xAT3RKS",
@@ -2117,6 +2151,7 @@
       "model_diameter_cm": 25,
       "name": "MGM-140 ATACMS",
       "prop_weight_kg": 5,
+      "rack_model": "models/macc/mgm-140_closed.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -2179,6 +2214,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "9M120 Ataka Missile",
       "prop_weight_kg": 1.7,
+      "rack_model": "models/missiles/9m120.mdl",
       "racks": {
         "1": "1x Ataka",
         "2": "1xRK",
@@ -2244,6 +2280,7 @@
       "model_diameter_cm": 30,
       "name": "BGM-109 Tomahawk",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/tomahawk_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xTorpedo",
@@ -2313,6 +2350,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "BGM-71E Missile",
       "prop_weight_kg": 1.2,
+      "rack_model": "models/missiles/bgm_71e.mdl",
       "racks": {
         "1": "1x BGM-71E",
         "2": "2x BGM-71E",
@@ -2376,6 +2414,7 @@
       "model_diameter_cm": 30,
       "name": "533mm Black Shark Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/missiles/blacksharkwass.mdl",
       "racks": {
         "1": "1xSmallTorpedo",
         "2": "1xTorpedo",
@@ -2445,6 +2484,7 @@
       "model_diameter_cm": 12,
       "name": "FAB-250 UPMP Glide Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/fab250m62_umpk_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -2507,6 +2547,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "FGM-148 Javelin Missile",
       "prop_weight_kg": 1,
+      "rack_model": "models/mcace/Jevelinemissile.mdl",
       "racks": {
         "1": "1x Javelin"
       },
@@ -2565,6 +2606,7 @@
       "model_diameter_cm": 3,
       "name": "FIM-92 Missile",
       "prop_weight_kg": 0.29999999999999999,
+      "rack_model": "models/missiles/fim_92_folded.mdl",
       "racks": {
         "1": "1x FIM-92",
         "2": "2x FIM-92",
@@ -2626,6 +2668,7 @@
       "model_diameter_cm": 30,
       "name": "533mm G7a Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Torpedo_G7A.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xTorpedo",
@@ -2690,6 +2733,7 @@
       "model_diameter_cm": 12,
       "name": "GBU-39 Small Diameter Glide Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu39_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -2752,6 +2796,7 @@
       "model_diameter_cm": 12,
       "name": "HVAR Rocket",
       "prop_weight_kg": 3,
+      "rack_model": "models/missiles/hvar_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -2817,6 +2862,7 @@
       "model_diameter_cm": 12,
       "name": "KH-23 Missile",
       "prop_weight_kg": 0,
+      "rack_model": "models/missiles/kh23.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -2883,6 +2929,7 @@
       "model_diameter_cm": 12,
       "name": "KH-25 Missile",
       "prop_weight_kg": 0,
+      "rack_model": "models/missiles/kh25.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -2946,6 +2993,7 @@
       "model_diameter_cm": 33,
       "name": "KH-29 Missile",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/kh29.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -3006,6 +3054,7 @@
       "model_diameter_cm": 32,
       "name": "KH-31A",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/arend/kh31.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xVLS"
@@ -3068,6 +3117,7 @@
       "model_diameter_cm": 7,
       "name": "Kh-39 LMUR Missile",
       "prop_weight_kg": 1,
+      "rack_model": "models/missiles/unfolded_lmur.mdl",
       "racks": {
         "1": "1x LMUR",
         "2": "1xRK",
@@ -3134,6 +3184,7 @@
       "model_diameter_cm": 10,
       "name": "M26 MLRS",
       "prop_weight_kg": 4,
+      "rack_model": "models/missiles/GMLRS_M26.mdl",
       "racks": {
         "1": "6xUARRK"
       },
@@ -3193,6 +3244,7 @@
       "model_diameter_cm": 10,
       "name": "M31 GMLRS",
       "prop_weight_kg": 4,
+      "rack_model": "models/missiles/gmlrs.mdl",
       "racks": {
         "1": "6xUARRK"
       },
@@ -3249,6 +3301,7 @@
       "model_diameter_cm": 7.6200000000000001,
       "name": "MGM-166 LOSAT",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/missiles/losat.mdl",
       "racks": {
         "1": "6xUARRK"
       },
@@ -3306,6 +3359,7 @@
       "model_diameter_cm": 15,
       "name": "MICA Missile",
       "prop_weight_kg": 1.5,
+      "rack_model": "models/missiles/arend/mica_em.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -3371,6 +3425,7 @@
       "model_diameter_cm": 8,
       "name": "MIM-146 ADATS",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/arend/vt1_folded.mdl",
       "racks": {
         "1": "1x VT-1"
       },
@@ -3426,6 +3481,7 @@
       "model_diameter_cm": 20,
       "name": "R-550 Magic",
       "prop_weight_kg": 2,
+      "rack_model": "models/missiles/arend/r550magic.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -3484,6 +3540,7 @@
       "model_diameter_cm": 19,
       "name": "Meteor Missile",
       "prop_weight_kg": 4,
+      "rack_model": "models/missiles/arend/meteor.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -3543,6 +3600,7 @@
       "model_diameter_cm": 3,
       "name": "Mistral Missile",
       "prop_weight_kg": 0.5,
+      "rack_model": "models/missiles/fim_92_folded.mdl",
       "racks": {
         "1": "1x FIM-92",
         "2": "2x FIM-92",
@@ -3604,6 +3662,7 @@
       "model_diameter_cm": 30,
       "name": "570mm Mk 13 Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Torpedo_MK13.mdl",
       "racks": {
         "1": "1xSmallTorpedo",
         "2": "1xTorpedo",
@@ -3676,6 +3735,7 @@
       "model_diameter_cm": 30,
       "name": "324mm Mk 54 Lightweight Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Torpedo_MK13.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xTorpedo",
@@ -3739,6 +3799,7 @@
       "model_diameter_cm": 12,
       "name": "MK-82 General Purpose Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu12.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -3799,6 +3860,7 @@
       "model_diameter_cm": 13,
       "name": "MK-83 General Purpose Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu16.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -3858,6 +3920,7 @@
       "model_diameter_cm": 20,
       "name": "MK-84 General Purpose Bomb",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/gbu10.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -3916,6 +3979,7 @@
       "model_diameter_cm": 28,
       "name": "R-27 Alamo",
       "prop_weight_kg": 3,
+      "rack_model": "models/missiles/arend/r27t.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -3972,6 +4036,7 @@
       "model_diameter_cm": 27,
       "name": "R-33 Amos",
       "prop_weight_kg": 5,
+      "rack_model": "models/missiles/arend/r33.mdl",
       "racks": {
         "1": "1xRK"
       },
@@ -4027,6 +4092,7 @@
       "model_diameter_cm": 13,
       "name": "R-60 Aphid",
       "prop_weight_kg": 0.10000000000000001,
+      "rack_model": "models/missiles/arend/r60m.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -4086,6 +4152,7 @@
       "model_diameter_cm": 15,
       "name": "R-73 Archer",
       "prop_weight_kg": 1,
+      "rack_model": "models/missiles/arend/r73.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -4145,6 +4212,7 @@
       "model_diameter_cm": 13,
       "name": "R-77 Adder",
       "prop_weight_kg": 2.7000000000000002,
+      "rack_model": "models/missiles/arend/r77.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK"
@@ -4204,6 +4272,7 @@
       "model_diameter_cm": 4,
       "name": "RS-82 Rocket",
       "prop_weight_kg": 0.69999999999999996,
+      "rack_model": "models/missiles/rs82.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -4267,6 +4336,7 @@
       "model_diameter_cm": 16,
       "name": "Raketwerfer-61",
       "prop_weight_kg": 7,
+      "rack_model": "models/missiles/RW61M.mdl",
       "racks": {
         "1": "380mmRW61"
       },
@@ -4325,6 +4395,7 @@
       "model_diameter_cm": 18,
       "name": "S-24 Rocket",
       "prop_weight_kg": 20,
+      "rack_model": "models/missiles/s24.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -4386,6 +4457,7 @@
       "model_diameter_cm": 3.2999999999999998,
       "name": "S-8KO Unguided Rockets",
       "prop_weight_kg": 0.69999999999999996,
+      "rack_model": "models/missiles/arend/s-8ko.mdl",
       "racks": {
         "1": "20x S8KO"
       },
@@ -4444,6 +4516,7 @@
       "model_diameter_cm": 10,
       "name": "SAKR-10 Rocket",
       "prop_weight_kg": 4,
+      "rack_model": "models/missiles/9m28f.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -4506,6 +4579,7 @@
       "model_diameter_cm": 5,
       "name": "SPG-9 Rocket",
       "prop_weight_kg": 1,
+      "rack_model": "models/munitions/round_100mm_mortar_shot.mdl",
       "racks": {
         "1": "1x SPG9"
       },
@@ -4562,6 +4636,7 @@
       "model_diameter_cm": 8,
       "name": "SRAAM",
       "prop_weight_kg": 2,
+      "rack_model": "models/missiles/arend/sraam_folded.mdl",
       "racks": {
         "1": "2x SRAAM"
       },
@@ -4621,6 +4696,7 @@
       "model_diameter_cm": 10.16,
       "name": "SS-40 Rocket",
       "prop_weight_kg": 4,
+      "rack_model": "models/missiles/aim120.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -4686,6 +4762,7 @@
       "model_diameter_cm": 15,
       "name": "3M-54 Kalibr",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Kalibr_folded_small.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xSmallTorpedo",
@@ -4755,6 +4832,7 @@
       "model_diameter_cm": 15,
       "name": "5V55 S-300 SAM",
       "prop_weight_kg": 20,
+      "rack_model": "models/missiles/5v55_small.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xmVLS",
@@ -4816,6 +4894,7 @@
       "model_diameter_cm": 15,
       "name": "9M317ME Navalized BUK",
       "prop_weight_kg": 15,
+      "rack_model": "models/macc/9m317me_folded.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xmVLS",
@@ -4876,6 +4955,7 @@
       "model_diameter_cm": 12.5,
       "name": "AGM-84 Harpoon",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/missiles/375xagm84.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xSmallTorpedo",
@@ -4945,6 +5025,7 @@
       "model_diameter_cm": 15,
       "name": "BGM-109 Tomahawk",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Tomahawk_Folded_Small.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xSmallTorpedo",
@@ -5014,6 +5095,7 @@
       "model_diameter_cm": 15,
       "name": "533mm Black Shark Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/missiles/blacksharkwass_small.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xSmallTorpedo",
@@ -5079,6 +5161,7 @@
       "model_diameter_cm": 15,
       "name": "533mm G7a Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Torpedo_G7A_Small.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xSmallTorpedo",
@@ -5144,6 +5227,7 @@
       "model_diameter_cm": 15,
       "name": "570mm Mk 13 Torpedo",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Torpedo_MK13_Small.mdl",
       "racks": {
         "1": "1xSmallTorpedo",
         "2": "2xSmallTorpedo",
@@ -5210,6 +5294,7 @@
       "model_diameter_cm": 20,
       "name": "SCALP-EG Storm Shadow",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/Storm_Shadow_Closed_Small.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xSmallTorpedo",
@@ -5279,6 +5364,7 @@
       "model_diameter_cm": 7,
       "name": "Spike LR Missile",
       "prop_weight_kg": 1,
+      "rack_model": "models/missiles/arend/spikelr_closed.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -5344,6 +5430,7 @@
       "model_diameter_cm": 7,
       "name": "Starstreak HVM",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/missiles/hvm_folded.mdl",
       "racks": {
         "1": "1x HVM"
       },
@@ -5405,6 +5492,7 @@
       "model_diameter_cm": 40,
       "name": "SCALP-EG Storm Shadow",
       "prop_weight_kg": 0.001,
+      "rack_model": "models/macc/storm_shadow_closed.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xTorpedo",
@@ -5471,6 +5559,7 @@
       "model_diameter_cm": 10,
       "name": "9M31 Strela-1",
       "prop_weight_kg": 0.5,
+      "rack_model": "models/missiles/9m31f.mdl",
       "racks": {
         "1": "1x Strela-1",
         "2": "2x Strela-1",
@@ -5530,6 +5619,7 @@
       "model_diameter_cm": 20,
       "name": "TY-90 Anti Air Missile",
       "prop_weight_kg": 0.5,
+      "rack_model": "models/missiles/ty90.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -5593,6 +5683,7 @@
       "model_diameter_cm": 7.96,
       "name": "Type 63 Rocket",
       "prop_weight_kg": 0.69999999999999996,
+      "rack_model": "models/missiles/glatgm/mgm51.mdl",
       "racks": {
         "1": "1xRK",
         "2": "1xRK_small",
@@ -5656,6 +5747,7 @@
       "model_diameter_cm": 8,
       "name": "VT-1 Missile",
       "prop_weight_kg": 3,
+      "rack_model": "models/missiles/arend/vt1_folded.mdl",
       "racks": {
         "1": "1x VT-1",
         "2": "1xVLS",
@@ -5721,6 +5813,7 @@
       "model_diameter_cm": 6,
       "name": "9K121 Vikhr Missile",
       "prop_weight_kg": 1.7,
+      "rack_model": "models/missiles/arend/9k121_folded.mdl",
       "racks": {
         "1": "6x 9K121"
       },
@@ -5780,6 +5873,7 @@
       "model_diameter_cm": 30,
       "name": "Guided Weapon AGM-62 Walleye",
       "prop_weight_kg": 0,
+      "rack_model": "models/bombs/gbu/agm62.mdl",
       "racks": {
         "1": "1xRK",
         "2": "2xRK",
@@ -5841,6 +5935,7 @@
       "model_diameter_cm": 5.2599999999999998,
       "name": "Zuni Rocket",
       "prop_weight_kg": 0.69999999999999996,
+      "rack_model": "models/ghosteh/zuni_folded.mdl",
       "racks": {
         "1": "127mm4xPOD"
       },

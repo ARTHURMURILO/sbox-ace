@@ -1556,6 +1556,7 @@ local function missile_spec(gun)
 		reload_delay = round.reloaddelay or 0,
 		reload_speed = round.reloadspeed or 0,
 		spread_deg = gun.spread or cls.spread or 0,
+		rack_model = (round and round.rackmdl) or gun.rackmdl or "",
 		guidance = guidance,
 		fuses = fuses,
 		racks = racks,

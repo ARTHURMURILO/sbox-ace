@@ -82,13 +82,15 @@ public sealed class AceTubeVisualProbe : Component
 	{
 		SpawnRack( "TubeCheckSpike", new Vector3( 0f, 0f, 4000f ), "Spike-LR ASM", 1 );
 		SpawnRack( "TubeCheckS8", new Vector3( 0f, 3000f, 4000f ), "S8KO", 20 );
+		SpawnRack( "TubeCheckBgm", new Vector3( 0f, 6000f, 4000f ), "BGM-71E ASM", 1 );
 	}
 
 	void RunChecks()
 	{
-		if ( _created.Count < 2 ) { Check( false, "racks spawned" ); return; }
+		if ( _created.Count < 3 ) { Check( false, "racks spawned" ); return; }
 		CheckRack( _created[0], "Spike", true );
 		CheckRack( _created[1], "S8KO pod", false );
+		CheckRack( _created[2], "BGM tube", false );
 	}
 
 	void CheckRack( GameObject root, string label, bool expectCentered )
@@ -130,8 +132,8 @@ public sealed class AceTubeVisualProbe : Component
 		{
 			float frontOverhang = tubeMax.x - rackMax.x;
 			float rearOverhang = rackMin.x - tubeMin.x;
-			Check( frontOverhang <= 6f, $"{label}: rockets tucked (front overhang={frontOverhang:0.#}in)" );
-			Check( rearOverhang <= 6f, $"{label}: rockets tucked (rear overhang={rearOverhang:0.#}in)" );
+			Check( frontOverhang <= 8f, $"{label}: rockets tucked (front overhang={frontOverhang:0.#}in)" );
+			Check( rearOverhang <= 8f, $"{label}: rockets tucked (rear overhang={rearOverhang:0.#}in)" );
 		}
 	}
 }

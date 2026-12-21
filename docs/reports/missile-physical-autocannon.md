@@ -618,3 +618,16 @@ acf_rack: per-rack gundef spread, else rack gunclass spread (RK 1deg, POD
 the launch direction (kick, thrust, body initial dir); guidance corrects it
 in flight as in ACE. Verified: AceGuidanceProbe, AceMissileProbe,
 AceMissileQaProbe 95/95 (launch-dot checks tolerate <=1.4deg cones) all PASS.
+
+## 30. Tube racks: x-centering + folded rack models (rackmdl)
+
+The BGM-71E single tube showed the missile poking ~21in out of the launcher
+mouth: upstream mountpoints were authored against GMod rack-model origins, and
+the BGM mount sits 15.8in forward of our converted rack's bounds center. Tube
+visuals now correct in X by (rack renderers' bounds center - mountpoint x), so
+missiles center on their launcher tubes (BGM: 5in overhang each end, matching
+the 58in missile in the 48in tube). Mounted rounds also use upstream's
+rackmdl folded variants where defined (31 specs differ: _folded/_closed
+models, extracted through the generator; case fixups for macc paths), while
+flight keeps the regular missile model. AceTubeVisualProbe extended with the
+BGM tube (front/rear overhang checks) PASS; AceMissileProbe PASS.

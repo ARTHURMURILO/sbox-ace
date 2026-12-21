@@ -592,6 +592,45 @@ public sealed class AceMissileRack : AceEntity
 		return Vector3.Zero;
 	}
 
+	/// <summary>Union bounds center of the rack's own (non-tube) renderers, for mountpoint frame correction. False when no rack visual exists yet.</summary>
+	bool TryGetRackBoundsCenter( out Vector3 center )
+	{
+		center = Vector3.Zero;
+		bool any = false;
+		Vector3 min = new Vector3( 1e9f, 1e9f, 1e9f );
+		Vector3 max = new Vector3( -1e9f, -1e9f, -1e9f );
+		foreach ( ModelRenderer r in GetComponentsInChildren<ModelRenderer>( true ) )
+		{
+			if ( r == null || !r.IsValid() || IsTubeChain( r.GameObject ) ) continue;
+			Vector3 c = r.Bounds.Center;
+			Vector3 sz = r.Bounds.Size;
+			min = new Vector3( Math.Min( min.x, c.x - sz.x * 0.5f ), Math.Min( min.y, c.y - sz.y * 0.5f ), Math.Min( min.z, c.z - sz.z * 0.5f ) );
+			max = new Vector3( Math.Max( max.x, c.x + sz.x * 0.5f ), Math.Max( max.y, c.y + sz.y * 0.5f ), Math.Max( max.z, c.z + sz.z * 0.5f ) );
+			any = true;
+		}
+		foreach ( SkinnedModelRenderer r in GetComponentsInChildren<SkinnedModelRenderer>( true ) )
+		{
+			if ( r == null || !r.IsValid() || IsTubeChain( r.GameObject ) ) continue;
+			Vector3 c = r.Bounds.Center;
+			Vector3 sz = r.Bounds.Size;
+			min = new Vector3( Math.Min( min.x, c.x - sz.x * 0.5f ), Math.Min( min.y, c.y - sz.y * 0.5f ), Math.Min( min.z, c.z - sz.z * 0.5f ) );
+			max = new Vector3( Math.Max( max.x, c.x + sz.x * 0.5f ), Math.Max( max.y, c.y + sz.y * 0.5f ), Math.Max( max.z, c.z + sz.z * 0.5f ) );
+			any = true;
+		}
+		if ( any ) center = (min + max) * 0.5f;
+		return any;
+	}
+
+	static bool IsTubeChain( GameObject go )
+	{
+		while ( go != null )
+		{
+			if ( go.Name == "ACE_TubeMissile" ) return true;
+			go = go.Parent;
+		}
+		return false;
+	}
+
 	/// <summary>Shows/hides a tube's mounted missile visual (built lazily; colliders disabled so it never blocks shots/props).</summary>
 	void SetTubeVisualVisible( int index, AceMissileTubeState tube, bool visible )
 	{
@@ -606,7 +645,10 @@ public sealed class AceMissileRack : AceEntity
 			Vector3 mount = GetTubeLocalPos( index, spec );
 			go.LocalPosition = mount;
 			go.LocalRotation = Rotation.Identity;
-			AceVisualBuild build = AceVisuals.BuildMissileVisual( go, spec );
+			// Mounted rounds use the folded rack model where upstream defines one
+			// (round.rackmdl); the flight model stays the regular missile model.
+			string tubeModel = spec != null && !string.IsNullOrEmpty( spec.RackModel ) ? spec.RackModel : "";
+			AceVisualBuild build = AceVisuals.BuildMissileVisual( go, spec, tubeModel );
 			// Sit the missile ON the mount like upstream (entity origin at the
 			// mountpoint): our converted models are center-origin, so the center
 			// goes at the mountpoint plus the scaledir offset by half-extent
@@ -615,7 +657,14 @@ public sealed class AceMissileRack : AceEntity
 			Vector3 scaleDir = GetTubeDir( index );
 			Vector3 size = build != null ? build.ColliderSize : Vector3.Zero;
 			float halfExtent = (Math.Abs( scaleDir.x ) * size.x + Math.Abs( scaleDir.y ) * size.y + Math.Abs( scaleDir.z ) * size.z) * 0.5f;
-			Vector3 desiredCenter = mount + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
+			// X-centering correction: upstream mountpoints were authored against
+			// GMod rack model origins; our converted rack models may sit centered
+			// differently (e.g. BGM tube racks). Align the missile center with the
+			// rack renderers' actual bounds center in X when available.
+			float fwdCorrection = 0f;
+			Vector3 rackCenter;
+			if ( TryGetRackBoundsCenter( out rackCenter ) ) fwdCorrection = rackCenter.x - mount.x;
+			Vector3 desiredCenter = mount + new Vector3( fwdCorrection, 0f, 0f ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			go.LocalPosition = desiredCenter - ( build != null ? build.ColliderCenter : Vector3.Zero );
 			tube.Visual = go;
 			tube.VisualRenderers.Clear();

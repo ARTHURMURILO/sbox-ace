@@ -67,6 +67,11 @@ public static class AceVisuals
 		{ "models/missiles/kornetrack4.vmdl", "models/missiles/KornetRack4.vmdl" },
 		{ "models/launcher/rw61.vmdl", "models/launcher/rw61.vmdl" },
 		{ "models/missiles/rw61m.vmdl", "models/missiles/rw61m.vmdl" },
+		// Folded rack-round models (rackmdl) converted with upstream-case filenames.
+		{ "models/macc/9m317me_folded.vmdl", "models/macc/9M317ME_folded.vmdl" },
+		{ "models/macc/mgm-140_closed.vmdl", "models/macc/MGM-140_closed.vmdl" },
+		{ "models/macc/tomahawk_folded.vmdl", "models/macc/Tomahawk_Folded.vmdl" },
+		{ "models/macc/storm_shadow_closed.vmdl", "models/macc/Storm_Shadow_Closed.vmdl" },
 		// Torpedo launchers: upstream data uses lower-case "torpedolaunchers" and
 		// lower-case size prefixes; the packaged assets are mixed-case.
 		{ "models/golem/torpedolaunchers/375x1xtorpedolauncher.vmdl", "models/golem/TorpedoLaunchers/375x1xTorpedoLauncher.vmdl" },
@@ -392,13 +397,14 @@ public static class AceVisuals
 	}
 
 	/// <summary>Builds a visual for an ACE missile spec (also used for missile rack props).</summary>
-	public static AceVisualBuild BuildMissileVisual( GameObject root, AceMissileSpec spec )
+	public static AceVisualBuild BuildMissileVisual( GameObject root, AceMissileSpec spec, string modelOverride = "" )
 	{
 		float len = spec != null ? Math.Max( (float)spec.LengthCm, 20f ) : 120f;
 		float dia = spec != null ? Math.Max( (float)spec.ModelDiameterCm, 5f ) : 10f;
 		Vector3 fallbackSize = new Vector3( len, dia, dia );
 		Vector3 fallbackCenter = new Vector3( len * 0.5f, 0f, dia * 0.5f );
-		return BuildModelOn( root, spec != null ? spec.Model : "", fallbackSize, fallbackCenter, true, true );
+		string chosen = !string.IsNullOrEmpty( modelOverride ) ? modelOverride : ( spec != null ? spec.Model : "" );
+		return BuildModelOn( root, chosen, fallbackSize, fallbackCenter, true, true );
 	}
 
 	/// <summary>
