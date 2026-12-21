@@ -1629,17 +1629,28 @@ local function ref_flight_case(spec, dirx, diry, dirz, dt, steps, sampleEvery)
 	local activation = 0.0
 	local first = true
 	local samples = {}
+	local bx, by, bz = dirx, diry, dirz
 	local function thrustAlong(accelDt)
+		vx = vx + bx * accelDt
+		vy = vy + by * accelDt
+		vz = vz + bz * accelDt
+	end
+	local function alignBody(dt)
 		local sp = math.sqrt(vx * vx + vy * vy + vz * vz)
-		local dx, dy, dz
-		if sp > 1.0 then
-			dx, dy, dz = vx / sp, vy / sp, vz / sp
-		else
-			dx, dy, dz = dirx, diry, dirz
-		end
-		vx = vx + dx * accelDt
-		vy = vy + dy * accelDt
-		vz = vz + dz * accelDt
+		if sp <= 1.0 then return end
+		local vdx, vdy, vdz = vx / sp, vy / sp, vz / sp
+		local dot = bx * vdx + by * vdy + bz * vdz
+		if dot > 1.0 then dot = 1.0 elseif dot < -1.0 then dot = -1.0 end
+		local angle = math.acos(dot)
+		if angle <= 1e-12 then return end
+		local ax, ay, az = by * vdz - bz * vdy, bz * vdx - bx * vdz, bx * vdy - by * vdx
+		local alen = math.sqrt(ax * ax + ay * ay + az * az)
+		if alen <= 1e-12 then return end
+		ax, ay, az = ax / alen, ay / alen, az / alen
+		local theta = angle * math.min(1.0, 2.0 * dt)
+		local c, sn = math.cos(theta), math.sin(theta)
+		local cx, cy, cz = ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx
+		bx, by, bz = bx * c + cx * sn, by * c + cy * sn, bz * c + cz * sn
 	end
 	for step = 1, steps do
 		if first then
@@ -1661,6 +1672,19 @@ local function ref_flight_case(spec, dirx, diry, dirz, dt, steps, sampleEvery)
 		px = px + vx * 39.37 * dt
 		py = py + vy * 39.37 * dt
 		pz = pz + vz * 39.37 * dt
+		do
+			local spf = math.sqrt(vx * vx + vy * vy + vz * vz)
+			if spf > 0 then
+				local vdx, vdy, vdz = vx / spf, vy / spf, vz / spf
+				local fdot = bx * vdx + by * vdy + bz * vdz
+				if fdot > 1.0 then fdot = 1.0 elseif fdot < -1.0 then fdot = -1.0 end
+				local aoa = math.min(math.acos(fdot), 0.785)
+				local finAccel = (spf * spf / 25.0) * math.cos(aoa) * spec.fin_efficiency
+				vx = vx + (bx - vdx) * finAccel * dt
+				vy = vy + (by - vdy) * finAccel * dt
+				vz = vz + (bz - vdz) * finAccel * dt
+			end
+		end
 		local sp = math.sqrt(vx * vx + vy * vy + vz * vz)
 		if sp > 0 then
 			local dragStep = spec.drag_coef * sp * sp * dt
@@ -1668,6 +1692,7 @@ local function ref_flight_case(spec, dirx, diry, dirz, dt, steps, sampleEvery)
 			vy = vy - (vy / sp) * dragStep
 			vz = vz - (vz / sp) * dragStep
 		end
+		alignBody(dt)
 		t = t + dt
 		if step % sampleEvery == 0 or step == steps then
 			samples[#samples + 1] = {

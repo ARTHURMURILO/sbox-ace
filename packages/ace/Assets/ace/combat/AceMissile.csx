@@ -377,13 +377,10 @@ public sealed class AceMissile : AceEntity
 		if ( !double.IsNaN( _state.PosXIn ) && !double.IsNaN( _state.PosYIn ) && !double.IsNaN( _state.PosZIn )
 			&& !double.IsInfinity( _state.PosXIn ) && !double.IsInfinity( _state.PosYIn ) && !double.IsInfinity( _state.PosZIn ) )
 			GameObject.WorldPosition = PositionInches;
-		double speedNow = _state.SpeedMps;
-		if ( speedNow > 1.0 )
-		{
-			Vector3 velDir = new Vector3( (float)(_state.VelX / speedNow), (float)(_state.VelY / speedNow), (float)(_state.VelZ / speedNow) );
-			if ( Math.Abs( velDir.z ) < 0.99f )
-				GameObject.WorldRotation = Rotation.LookAt( velDir, Vector3.Up );
-		}
+		// Visual nose follows the BODY direction (weathercock lag included).
+		Vector3 bodyDir = new Vector3( (float)_state.BodyDirX, (float)_state.BodyDirY, (float)_state.BodyDirZ );
+		if ( bodyDir.LengthSquared > 0.5f && Math.Abs( bodyDir.z ) < 0.99f )
+			GameObject.WorldRotation = Rotation.LookAt( bodyDir.Normal, Vector3.Up );
 
 		bool thrusting = _launched && !HasDetonated && MotorThrusting();
 		if ( _motorTrail != null && _motorTrail.IsValid() ) _motorTrail.Emitting = thrusting;

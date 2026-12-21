@@ -321,4 +321,44 @@ public static class AceMissileSteering
 		state.VelY = (vdy * c + cy * s) * speed;
 		state.VelZ = (vdz * c + cz * s) * speed;
 	}
+
+	/// <summary>Rotates the BODY direction toward a target direction by at most maxAngleRad
+	/// (guidance steering input; the velocity follows via thrust along the body + drag).</summary>
+	public static void RotateBodyToward(AceMissileFlightState state, double dirX, double dirY, double dirZ, double maxAngleRad)
+	{
+		if (state == null || maxAngleRad <= 0.0) return;
+		double bdx = state.BodyDirX;
+		double bdy = state.BodyDirY;
+		double bdz = state.BodyDirZ;
+
+		double tlen = Math.Sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
+		if (tlen <= 0.0) return;
+		double tdx = dirX / tlen;
+		double tdy = dirY / tlen;
+		double tdz = dirZ / tlen;
+
+		double dot = bdx * tdx + bdy * tdy + bdz * tdz;
+		if (dot > 1.0) dot = 1.0;
+		if (dot < -1.0) dot = -1.0;
+		double angle = Math.Acos(dot);
+		if (angle <= 1e-12) return;
+
+		double ax = bdy * tdz - bdz * tdy;
+		double ay = bdz * tdx - bdx * tdz;
+		double az = bdx * tdy - bdy * tdx;
+		double alen = Math.Sqrt(ax * ax + ay * ay + az * az);
+		if (alen <= 0.0) return;
+		ax /= alen;
+		ay /= alen;
+		az /= alen;
+
+		double theta = Math.Min(angle, maxAngleRad);
+		double c = Math.Cos(theta);
+		double sn = Math.Sin(theta);
+		double cx = ay * bdz - az * bdy;
+		double cy = az * bdx - ax * bdz;
+		double cz = ax * bdy - ay * bdx;
+
+		state.SetBodyDir(bdx * c + cx * sn, bdy * c + cy * sn, bdz * c + cz * sn);
+	}
 }

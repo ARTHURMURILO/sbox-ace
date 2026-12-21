@@ -213,7 +213,8 @@ public sealed class AceGuidance : AceEntity
 
 		double speed = state.SpeedMps;
 		double rateDeg = AceMissileSteering.AdjustedRateDegPerStep( spec.TurnRate, spec.ThrusterTurnRate, speed, aoa, dt );
-		AceMissileSteering.RotateVelocityToward( state, aimDir.x, aimDir.y, aimDir.z, rateDeg * Math.PI / 180.0 );
+		// ACE steers the body (fins/thrusters); velocity follows via thrust along the nose.
+		AceMissileSteering.RotateBodyToward( state, aimDir.x, aimDir.y, aimDir.z, rateDeg * Math.PI / 180.0 );
 	}
 
 	/// <summary>

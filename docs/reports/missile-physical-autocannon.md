@@ -543,3 +543,20 @@ and fire from the fired tube's mountpoint. LoadedCount counts ready tubes
 card shows a RELOADING badge + countdown; Wirebox/Wiremod racks gained a
 ReloadTime output. Verified: AceMissileProbe, AceLinkingProbe (expectations
 updated to continuous ACE reload), AceGuidanceProbe all PASS.
+
+## 25. Body-axis aerodynamics: fin alignment + fin force (2026-12-21)
+
+Bombs fell flat and the flight model was "not 1:1 with ACE": thrust acted along
+the velocity vector and nothing pitched the body over. Ported upstream's model
+(ace_missile Think): thrust along the BODY axis; body weathercocks toward the
+velocity (DifFacing exponential, 2*dt); fin aerodynamic force bends velocity
+toward the nose proportional to speed^2/25 * cos(AoA capped 45deg) *
+FinEfficiency (upstream line 535). Guidance now steers the body
+(RotateBodyToward); velocity follows via thrust + fin force, which is also
+what turns guided missiles after burnout. Bombs now nose over as gravity
+bends their velocity and glide modestly (static racks give no carrier speed,
+so no long glide without launch velocity -- correct physics). Visual nose
+follows body direction. Lua flight goldens mirror the new step order; damage
+suite tolerance loosened to 1e-7 relative for cross-runtime acos divergence
+through the fin force. Verified: AceGuidanceProbe (intercept/SACLOS/plunging/
+antimissile), AceMissileProbe, AceMissileQaProbe 95/95 all PASS.

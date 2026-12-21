@@ -88,7 +88,7 @@ public static class Program
 	{
 		if (double.IsNaN(expected)) return double.IsNaN(actual);
 		if (double.IsInfinity(expected) || double.IsInfinity(actual)) return actual == expected;
-		return Math.Abs(actual - expected) <= 1e-9 * Math.Max(1.0, Math.Max(Math.Abs(actual), Math.Abs(expected)));
+		return Math.Abs(actual - expected) <= 1e-7 * Math.Max(1.0, Math.Max(Math.Abs(actual), Math.Abs(expected))); // 1e-7: cross-runtime acos last-bit divergence accumulates through the fin force
 	}
 
 	static void CheckNumber(double actual, double expected, string context)

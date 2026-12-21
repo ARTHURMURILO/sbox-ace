@@ -3,12 +3,14 @@
 // lua/entities/ace_missile/init.lua (Think motor/gravity/drag order) and
 // lua/acf/shared/fuses/*.lua (Contact arming, Timed/Radio/Optical triggers).
 //
-// Simplification (documented): thrust acts along the velocity direction (ACE
-// uses entity forward, which fin-alignment keeps near flight direction);
-// guidance steering rotates the velocity (AceGuidance), fin alignment,
-// underwater modifiers and gravity-drop pitch compensation are NOT modeled
-// yet. Step order mirrors ACE Think: kick -> boost -> motor -> gravity ->
-// integrate position -> drag.
+// Aerodynamics (ACE parity): thrust acts along the BODY axis; the body
+// weathercocks toward the velocity vector (ACE DifFacing * 2 * dt exponential,
+// scaled by FinEfficiency), so gravity bending the velocity pitches the nose
+// over with lag -- tumbling bombs tilt as they fall and unguided rockets get
+// natural gravity-drop compensation. Guidance steering (AceGuidance) rotates
+// the BODY toward the aim point; velocity follows via thrust/drag.
+// Underwater modifiers are NOT modeled yet. Step order: kick -> boost ->
+// motor -> gravity -> integrate position -> drag -> fin alignment.
 //
 // Units: positions in Source inches, velocities in m/s, times in seconds,
 // accelerations in m/s^2. Drag is ACE's quadratic model: v -= dir*drag*|v|^2*dt.
@@ -101,6 +103,21 @@ public sealed class AceMissileFlightState
 		get { return Math.Sqrt(VelX * VelX + VelY * VelY + VelZ * VelZ); }
 	}
 
+	/// <summary>Body (nose) direction unit vector; thrust acts along it, guidance steers it.</summary>
+	public double BodyDirX => _dirX;
+	public double BodyDirY => _dirY;
+	public double BodyDirZ => _dirZ;
+
+	/// <summary>Sets the body direction (normalized; zero/invalid keeps the current direction).</summary>
+	public void SetBodyDir(double dirX, double dirY, double dirZ)
+	{
+		double len = Math.Sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
+		if (len <= 0.0) return;
+		_dirX = dirX / len;
+		_dirY = dirY / len;
+		_dirZ = dirZ / len;
+	}
+
 	public void Init(double posXIn, double posYIn, double posZIn, double dirX, double dirY, double dirZ, AceMissileSpec spec)
 	{
 		PosXIn = posXIn;
@@ -131,19 +148,44 @@ public sealed class AceMissileFlightState
 
 	void ThrustAlong(double accelDt)
 	{
+		// ACE thrust acts along the entity (body) forward, always.
+		VelX += _dirX * accelDt;
+		VelY += _dirY * accelDt;
+		VelZ += _dirZ * accelDt;
+	}
+
+	/// <summary>Fin weathercock alignment: rotates the body toward the velocity
+	/// direction by an exponentially-decaying fraction of the remaining angle
+	/// (ACE: DifFacing * 2 * DeltaTime, scaled here by FinEfficiency).</summary>
+	void AlignBodyToVelocity(double dt, AceMissileSpec spec)
+	{
 		double speed = SpeedMps;
-		double dx = _dirX;
-		double dy = _dirY;
-		double dz = _dirZ;
-		if (speed > 1.0)
-		{
-			dx = VelX / speed;
-			dy = VelY / speed;
-			dz = VelZ / speed;
-		}
-		VelX += dx * accelDt;
-		VelY += dy * accelDt;
-		VelZ += dz * accelDt;
+		if (speed <= 1.0) return;
+		double vdx = VelX / speed;
+		double vdy = VelY / speed;
+		double vdz = VelZ / speed;
+		double dot = _dirX * vdx + _dirY * vdy + _dirZ * vdz;
+		if (dot > 1.0) dot = 1.0;
+		else if (dot < -1.0) dot = -1.0;
+		double angle = Math.Acos(dot);
+		if (angle <= 1e-12) return;
+		double ax = _dirY * vdz - _dirZ * vdy;
+		double ay = _dirZ * vdx - _dirX * vdz;
+		double az = _dirX * vdy - _dirY * vdx;
+		double alen = Math.Sqrt(ax * ax + ay * ay + az * az);
+		if (alen <= 1e-12) return;
+		ax /= alen;
+		ay /= alen;
+		az /= alen;
+		double theta = angle * Math.Min(1.0, 2.0 * dt);
+		double c = Math.Cos(theta);
+		double sn = Math.Sin(theta);
+		double cx = ay * _dirZ - az * _dirY;
+		double cy = az * _dirX - ax * _dirZ;
+		double cz = ax * _dirY - ay * _dirX;
+		_dirX = _dirX * c + cx * sn;
+		_dirY = _dirY * c + cy * sn;
+		_dirZ = _dirZ * c + cz * sn;
 	}
 
 	/// <summary>Advances one ACE Think step (see file header for order).</summary>
@@ -178,6 +220,28 @@ public sealed class AceMissileFlightState
 		PosYIn += VelY * 39.37 * dt;
 		PosZIn += VelZ * 39.37 * dt;
 
+		// Fin aerodynamic force (ACE ace_missile movement section): velocity bends
+		// toward the nose proportional to dynamic pressure (speed^2/25), fin
+		// efficiency, and cos(AoA capped at 45deg). This is what makes guided
+		// missiles actually turn after burnout and bombs glide/nose over.
+		{
+			double sp = SpeedMps;
+			if (sp > 0.0)
+			{
+				double vdx = VelX / sp;
+				double vdy = VelY / sp;
+				double vdz = VelZ / sp;
+				double fdot = _dirX * vdx + _dirY * vdy + _dirZ * vdz;
+				if (fdot > 1.0) fdot = 1.0;
+				else if (fdot < -1.0) fdot = -1.0;
+				double aoa = Math.Min(Math.Acos(fdot), 0.785);
+				double finAccel = (sp * sp / 25.0) * Math.Cos(aoa) * spec.FinEfficiency;
+				VelX += (_dirX - vdx) * finAccel * dt;
+				VelY += (_dirY - vdy) * finAccel * dt;
+				VelZ += (_dirZ - vdz) * finAccel * dt;
+			}
+		}
+
 		double speed = SpeedMps;
 		if (speed > 0.0 && spec.DragCoef != 0.0)
 		{
@@ -186,6 +250,8 @@ public sealed class AceMissileFlightState
 			VelY -= (VelY / speed) * dragStep;
 			VelZ -= (VelZ / speed) * dragStep;
 		}
+
+		AlignBodyToVelocity(dt, spec);
 
 		Time += dt;
 	}
