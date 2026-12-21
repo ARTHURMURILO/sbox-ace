@@ -1683,10 +1683,12 @@ public sealed class AceGun : AceEntity
 
 			if ( armor.IsDestroyed )
 			{
-				result.Outcome = "blocked";
-				result.EndPosition = hitPos;
-				AddFx( result, hitPos, normal, AceImpactKinds.Metal, 0, curCaliber, hitTime );
-				break;
+				// Wreckage is no longer armor: shots pass straight through instead
+				// of being blocked (its colliders are normally disabled at kill;
+				// this covers re-enabled/dupe cases and the slag window).
+				flightResyncVelocity = true;
+				pos = hitPos + dir * 2f;
+				continue;
 			}
 
 			if ( isHeatFamily && heatStage == 0 )

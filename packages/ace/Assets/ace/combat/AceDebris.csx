@@ -133,35 +133,21 @@ public static class AceDebris
 			renderer.Tint = SlagTint;
 		}
 
-		// Keep the wreck physically alive (gravity, resting on the world) instead of
-		// freezing mid-air: the kill path disabled the colliders, so re-enable them.
-		foreach ( Collider collider in armor.GameObject.GetComponentsInChildren<Collider>( true ) )
-		{
-			if ( collider != null ) collider.Enabled = true;
-		}
+		// Destroyed wreckage must not block shots or shove props: colliders stay
+		// disabled (the kill path turned them off) and the body is frozen, so
+		// rounds/missiles trace straight through and props phase through the
+		// slag while it phases out. (User directive: destroyed props should not
+		// act as armor or obstacles.)
 		Rigidbody body = FindBody( armor.GameObject );
 		if ( body != null )
 		{
-			body.MotionEnabled = true;
-			body.Gravity = true;
+			body.MotionEnabled = false;
 			try
 			{
-				// The component flags alone can leave the actual body keyframed (mass 0,
-				// shapes present, asleep), which makes the wreck hang in mid-air. These
-				// direct setters were verified to execute in a Breen script module in the
-				// dev editor; the try/catch is a guard for future engine API changes.
 				if ( body.PhysicsBody.IsValid() )
-				{
-					body.PhysicsBody.MotionEnabled = true;
-					body.PhysicsBody.GravityEnabled = true;
-					body.PhysicsBody.Sleeping = false;
-					body.Sleeping = false;
-				}
+					body.PhysicsBody.MotionEnabled = false;
 			}
-			catch ( Exception ex )
-			{
-				AceLog.Warning( $"AceDebris: could not wake wreck body for '{armor.GameObject.Name}': {ex.Message}" );
-			}
+			catch { }
 		}
 
 		AceDebrisChunk slag = armor.GameObject.AddComponent<AceDebrisChunk>();
@@ -172,7 +158,7 @@ public static class AceDebris
 			slag.PhaseOutSeconds = 2.5f;
 		}
 
-		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, physics kept, phases out)." );
+		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, no collision, phases out)." );
 		return 1;
 	}
 

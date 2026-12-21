@@ -101,13 +101,13 @@ public sealed class AceDebrisProbe : Component
 		bool anyCollider = false;
 		foreach ( Collider collider in _plate.GameObject.GetComponentsInChildren<Collider>( true ) )
 			if ( collider != null && collider.Enabled ) anyCollider = true;
-		Check( anyCollider, "slag wreck keeps its colliders so physics stays alive" );
+		Check( !anyCollider, "slag wreck has NO live colliders (shots pass through, props phase through)" );
 		Rigidbody body = _plate.GameObject.GetComponent<Rigidbody>();
-		Check( body == null || ( body.MotionEnabled && body.Gravity ), "slag wreck keeps gravity and motion" );
+		Check( body == null || !body.MotionEnabled, "slag wreck body is frozen (no prop collision)" );
 
 		Log.Info( $"[AceDebrisProbe] kill: slag={( slag != null )} rendererVisible={( renderer != null && renderer.Enabled )} collider={anyCollider} gravity={( body == null || body.Gravity )} outcome={result.Outcome}" );
-		if ( slag != null && renderer != null && renderer.Enabled && anyCollider )
-			ProbePass( "kill left a visible slag wreck with physics kept" );
+		if ( slag != null && renderer != null && renderer.Enabled && !anyCollider )
+			ProbePass( "kill left a visible slag wreck with no collision (shots/props pass through)" );
 		_phase = 2;
 	}
 

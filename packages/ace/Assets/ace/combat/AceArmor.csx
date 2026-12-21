@@ -86,6 +86,10 @@ public sealed class AceArmor : AceEntity
 	public bool IsInitialized => _initialized;
 
 	bool _initialized;
+	readonly List<ModelRenderer> _wearRenderers = new List<ModelRenderer>();
+	readonly List<Color> _wearOriginalTints = new List<Color>();
+	double _wearBaseArmourMm;
+	bool _wearCaptured;
 	AceDamageRandom _localRandom;
 
 	public override string AceType => TypeId;
@@ -213,6 +217,7 @@ public sealed class AceArmor : AceEntity
 		Health = health * percent;
 		ArmourMm = armour * (0.5 + percent / 2.0);
 		_initialized = true;
+		_wearBaseArmourMm = ArmourMm;
 
 		AceTags.Mark( GameObject );
 		return true;
@@ -324,6 +329,7 @@ public sealed class AceArmor : AceEntity
 		if ( impact.Armor.ExplosionRequested )
 			EnqueueExplosionIfRequested( combat, impact.Armor, GameObject.WorldPosition, "cook-off" );
 
+		RefreshWear();
 		NotifyChanged( "armor-hit" );
 		return true;
 	}
@@ -415,8 +421,49 @@ public sealed class AceArmor : AceEntity
 		if ( hit.ExplosionRequested )
 			EnqueueExplosionIfRequested( combat, hit, GameObject.WorldPosition, "cook-off" );
 
+		RefreshWear();
 		NotifyChanged( "armor-hit" );
 		return true;
+	}
+
+	/// <summary>
+	/// Dusty wear wash: tints this part's renderers toward dust grey-brown as
+	/// integrity (health/armour fraction) drops, over the existing texture
+	/// (ACE-style wear feedback). Original tints are captured once and restored
+	/// proportionally; destroyed parts are skipped (the slag wreck owns that look).
+	/// </summary>
+	void RefreshWear()
+	{
+		if ( IsDestroyed ) return;
+		if ( !_wearCaptured )
+		{
+			foreach ( ModelRenderer r in GetComponentsInChildren<ModelRenderer>( true ) )
+			{
+				if ( r == null || !r.IsValid() ) continue;
+				_wearRenderers.Add( r );
+				_wearOriginalTints.Add( r.Tint );
+			}
+			if ( _wearBaseArmourMm <= 0.0 ) _wearBaseArmourMm = ArmourMm;
+			_wearCaptured = true;
+		}
+		double hFrac = MaxHealth > 0.0 ? Math.Clamp( Health / MaxHealth, 0.0, 1.0 ) : 1.0;
+		double aFrac = _wearBaseArmourMm > 0.0 ? Math.Clamp( ArmourMm / _wearBaseArmourMm, 0.0, 1.0 ) : 1.0;
+		double wear = 1.0 - Math.Min( hFrac, aFrac );
+		if ( wear < 0.0 ) wear = 0.0;
+		double t = wear * 0.7;
+		if ( t < 0.001 && _wearRenderers.Count == 0 ) return;
+		Color dust = new Color( 0.5f, 0.45f, 0.37f, 1f );
+		for ( int i = 0; i < _wearRenderers.Count; i++ )
+		{
+			ModelRenderer r = _wearRenderers[i];
+			if ( r == null || !r.IsValid() ) continue;
+			Color orig = _wearOriginalTints[i];
+			float ft = (float)t;
+			r.Tint = new Color(
+				orig.r + ( dust.r - orig.r ) * ft,
+				orig.g + ( dust.g - orig.g ) * ft,
+				orig.b + ( dust.b - orig.b ) * ft, orig.a );
+		}
 	}
 
 	void EnqueueExplosionIfRequested( AceCombatSystem combat, AceArmorResolveResult hit, Vector3 position, string label )
