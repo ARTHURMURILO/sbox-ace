@@ -14,6 +14,7 @@
     {
       "desc": "LAU-10/A Pod for the Zuni rocket.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "127mm4xPOD",
       "mag_size": 4,
       "model": "models/ghosteh/lau10.mdl",
@@ -70,6 +71,7 @@
     {
       "desc": "A single 9M113 Konkurs round.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1x 9M113",
       "mag_size": 1,
       "model": "models/missiles/arend/9m113_launcher.mdl",
@@ -96,6 +98,7 @@
     {
       "desc": "A single 9M311 round.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "1x 9m311",
       "mag_size": 1,
       "model": "models/missiles/arend/9m311_tube.mdl",
@@ -122,6 +125,7 @@
     {
       "desc": "An 9M120 rack designed to carry 1 missile.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "1x Ataka",
       "mag_size": 1,
       "model": "models/missiles/9m120_rk1.mdl",
@@ -148,6 +152,7 @@
     {
       "desc": "A single BGM-71E round.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "1x BGM-71E",
       "mag_size": 1,
       "model": "models/missiles/bgm_71e_round.mdl",
@@ -174,6 +179,7 @@
     {
       "desc": "A FIM-92 rack designed to carry 1 missile.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1x FIM-92",
       "mag_size": 1,
       "model": "models/missiles/fim_92_1xrk.mdl",
@@ -200,6 +206,7 @@
     {
       "desc": "A single Starstreak round.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1x HVM",
       "mag_size": 1,
       "model": "models/missiles/hvm_tube.mdl",
@@ -226,6 +233,7 @@
     {
       "desc": "A launch tube designed for the javelin.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "1x Javelin",
       "mag_size": 1,
       "model": "models/mac/Javelin_straight.mdl",
@@ -252,6 +260,7 @@
     {
       "desc": "Launch tube for Kornet antitank missile.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "1x Kornet",
       "mag_size": 1,
       "model": "models/kali/weapons/kornet/parts/9m133 kornet tube.mdl",
@@ -278,6 +287,7 @@
     {
       "desc": "An LMUR rack designed to carry 1 missile.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "1x LMUR",
       "mag_size": 1,
       "model": "models/missiles/lmur_rack1x.mdl",
@@ -304,6 +314,7 @@
     {
       "desc": "Launch tube for SPG-9 recoilless rocket.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "1x SPG9",
       "mag_size": 1,
       "model": "models/spg9/spg9.mdl",
@@ -330,6 +341,7 @@
     {
       "desc": "An 9M31 rack designed to carry 1 missile.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1x Strela-1",
       "mag_size": 1,
       "model": "models/missiles/9m31_rk1.mdl",
@@ -356,6 +368,7 @@
     {
       "desc": "A single VT-1 round.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1x VT-1",
       "mag_size": 1,
       "model": "models/missiles/arend/vt1_launcher.mdl",
@@ -382,6 +395,7 @@
     {
       "desc": "Launch Pod for TOR misiles.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1x9M331 Pod",
       "mag_size": 1,
       "model": "models/missiles/arend/9m331_launcher_4_v2.mdl",
@@ -408,6 +422,7 @@
     {
       "desc": "An AT-3 anti tank missile handheld rack",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "1xAT3RK",
       "mag_size": 1,
       "model": "models/missiles/at3rk.mdl",
@@ -434,6 +449,7 @@
     {
       "desc": "An AT-3 anti tank missile handheld rack",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "1xAT3RKS",
       "mag_size": 1,
       "model": "models/missiles/at3rs.mdl",
@@ -460,6 +476,7 @@
     {
       "desc": "A lightweight rack for rockets and bombs which is vulnerable to shots and explosions.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "1xRK",
       "mag_size": 1,
       "model": "models/missiles/rkx1.mdl",
@@ -486,6 +503,7 @@
     {
       "desc": "A lightweight rack for a single rocket or bomb which is vulnerable to shots and explosions.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "1xRK_small",
       "mag_size": 1,
       "model": "models/missiles/rkx1_sml.mdl",
@@ -512,6 +530,7 @@
     {
       "desc": "A single 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1xSmallTorpedo",
       "mag_size": 1,
       "model": "models/golem/torpedolaunchers/375x1xtorpedolauncher.mdl",
@@ -538,6 +557,7 @@
     {
       "desc": "A single 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1xTorpedo",
       "mag_size": 1,
       "model": "models/golem/torpedolaunchers/1x1xtorpedolauncher.mdl",
@@ -564,6 +584,7 @@
     {
       "desc": "Self enclosed vertical launch tube.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1xVLS",
       "mag_size": 1,
       "model": "models/macc/VLS_SingleBase.mdl",
@@ -590,6 +611,7 @@
     {
       "desc": "Small self enclosed vertical launch tube.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "1xmVLS",
       "mag_size": 1,
       "model": "models/macc/VLS_SingleBase_Small.mdl",
@@ -616,6 +638,7 @@
     {
       "desc": "The S-8 is a rocket weapon developed by the Soviet Air Force for use by military aircraft. It remains in service with the Russian Aerospace Forces and various export customers.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "20x S8KO",
       "mag_size": 20,
       "model": "models/missiles/arend/s8kolauncher.mdl",
@@ -832,6 +855,7 @@
     {
       "desc": "An AGM-114 rack designed to carry 2 missiles.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "2x AGM-114",
       "mag_size": 2,
       "model": "models/missiles/agm_114_2xrk.mdl",
@@ -868,6 +892,7 @@
     {
       "desc": "A BGM-71E rack designed to carry 2 rounds.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "2x BGM-71E",
       "mag_size": 2,
       "model": "models/missiles/bgm_71e_2xrk.mdl",
@@ -904,6 +929,7 @@
     {
       "desc": "A FIM-92 rack designed to carry 2 missiles.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "2x FIM-92",
       "mag_size": 2,
       "model": "models/missiles/fim_92_2xrk.mdl",
@@ -940,6 +966,7 @@
     {
       "desc": "A double Launch tube for 2 Kornet missiles.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "2x Kornet",
       "mag_size": 2,
       "model": "models/missiles/kornetrack2.mdl",
@@ -976,6 +1003,7 @@
     {
       "desc": "An LMUR rack designed to carry 2 missiles.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "2x LMUR",
       "mag_size": 2,
       "model": "models/missiles/lmur_rack2x.mdl",
@@ -1012,6 +1040,7 @@
     {
       "desc": "A Launcher made for 2 SRAAM missiles",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "2x SRAAM",
       "mag_size": 2,
       "model": "models/missiles/arend/sraam_rack.mdl",
@@ -1048,6 +1077,7 @@
     {
       "desc": "An 9M31 rack designed to carry 2 missiles.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "2x Strela-1",
       "mag_size": 2,
       "model": "models/missiles/9m31_rk2.mdl",
@@ -1084,6 +1114,7 @@
     {
       "desc": "A lightweight rack for 2 rockets or bombs which is vulnerable to shots and explosions.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "2xRK",
       "mag_size": 2,
       "model": "models/missiles/rack_double.mdl",
@@ -1120,6 +1151,7 @@
     {
       "desc": "Twin 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "2xSmallTorpedo",
       "mag_size": 2,
       "model": "models/golem/torpedolaunchers/375x2xtorpedolauncher.mdl",
@@ -1156,6 +1188,7 @@
     {
       "desc": "Twin 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "2xTorpedo",
       "mag_size": 2,
       "model": "models/golem/torpedolaunchers/1x2xtorpedolauncher.mdl",
@@ -1192,6 +1225,7 @@
     {
       "desc": "A lightweight pod for rocket-asisted mortars which is vulnerable to shots and explosions.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "380mmRW61",
       "mag_size": 1,
       "model": "models/launcher/RW61.mdl",
@@ -1218,6 +1252,7 @@
     {
       "desc": "A lightweight rack for 3 rockets or bombs which is vulnerable to shots and explosions.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "3xRK",
       "mag_size": 3,
       "model": "models/missiles/bomb_3xrk.mdl",
@@ -1264,6 +1299,7 @@
     {
       "desc": "Triple 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "3xSmallTorpedo",
       "mag_size": 3,
       "model": "models/golem/torpedolaunchers/375x3xtorpedolauncher.mdl",
@@ -1310,6 +1346,7 @@
     {
       "desc": "Triple 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "3xTorpedo",
       "mag_size": 3,
       "model": "models/golem/TorpedoLaunchers/1x3xTorpedoLauncher.mdl",
@@ -1356,6 +1393,7 @@
     {
       "desc": "A lightweight rack for bombs which is vulnerable to shots and explosions.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "3xUARRK",
       "mag_size": 3,
       "model": "models/missiles/rk3uar.mdl",
@@ -1402,6 +1440,7 @@
     {
       "desc": "A lightweight pod for small rockets which is vulnerable to shots and explosions.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "40mm7xPOD",
       "mag_size": 7,
       "model": "models/missiles/launcher7_40mm.mdl",
@@ -1488,6 +1527,7 @@
     {
       "desc": "An AGM-114 rack designed to carry 4 missiles.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "4x AGM-114",
       "mag_size": 4,
       "model": "models/missiles/agm_114_4xrk.mdl",
@@ -1544,6 +1584,7 @@
     {
       "desc": "A BGM-71E rack designed to carry 4 rounds.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "4x BGM-71E",
       "mag_size": 4,
       "model": "models/missiles/bgm_71e_4xrk.mdl",
@@ -1600,6 +1641,7 @@
     {
       "desc": "A FIM-92 rack designed to carry 4 missile.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "4x FIM-92",
       "mag_size": 4,
       "model": "models/missiles/fim_92_4xrk.mdl",
@@ -1656,6 +1698,7 @@
     {
       "desc": "A Quad Launch tube for 4 Kornet missiles.",
       "gun_class_id": "POD",
+      "hidemissile": true,
       "id": "4x Kornet",
       "mag_size": 4,
       "model": "models/missiles/kornetrack4.mdl",
@@ -1712,6 +1755,7 @@
     {
       "desc": "An 9m31 rack designed to carry 4 missiles.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "4x Strela-1",
       "mag_size": 4,
       "model": "models/missiles/9m31_rk4.mdl",
@@ -1768,6 +1812,7 @@
     {
       "desc": "A lightweight rack for 4 rockets or bombs which is vulnerable to shots and explosions.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "4xRK",
       "mag_size": 4,
       "model": "models/missiles/rack_quad.mdl",
@@ -1824,6 +1869,7 @@
     {
       "desc": "A quad 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "4xSmallTorpedo",
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x4xtorpedolauncher.mdl",
@@ -1880,6 +1926,7 @@
     {
       "desc": "A quad 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "4xTorpedo",
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/1x4xtorpedolauncher.mdl",
@@ -1936,6 +1983,7 @@
     {
       "desc": "Quad vertical launch tubes for unleasing the storm.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "4xVLS",
       "mag_size": 4,
       "model": "models/macc/VLS_4X.mdl",
@@ -1992,6 +2040,7 @@
     {
       "desc": "Quad vertical launch tubes for unleasing the storm. Small edition.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "4xmVLS",
       "mag_size": 1,
       "model": "models/macc/VLS_4X_Small.mdl",
@@ -2048,6 +2097,7 @@
     {
       "desc": "Quintuple 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "5xSmallTorpedo",
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x5xtorpedolauncher.mdl",
@@ -2114,6 +2164,7 @@
     {
       "desc": "Quintuple 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "5xTorpedo",
       "mag_size": 4,
       "model": "models/golem/TorpedoLaunchers/1x5xTorpedoLauncher.mdl",
@@ -2180,6 +2231,7 @@
     {
       "desc": "The 9K121 Vikhr rack designed to carry 6 9K121 missiles.",
       "gun_class_id": "RK",
+      "hidemissile": false,
       "id": "6x 9K121",
       "mag_size": 6,
       "model": "models/missiles/arend/9k121_rack.mdl",
@@ -2256,6 +2308,7 @@
     {
       "desc": "Sextuple 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "6xSmallTorpedo",
       "mag_size": 4,
       "model": "models/golem/torpedolaunchers/375x6xtorpedolauncher.mdl",
@@ -2332,6 +2385,7 @@
     {
       "desc": "Sextuple 533cm torpedo rack.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "6xTorpedo",
       "mag_size": 4,
       "model": "models/golem/TorpedoLaunchers/1x6xTorpedoLauncher.mdl",
@@ -2408,6 +2462,7 @@
     {
       "desc": "6-pack of death, used to efficiently carry artillery rockets",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "6xUARRK",
       "mag_size": 6,
       "model": "models/missiles/6pod_rk.mdl",
@@ -2484,6 +2539,7 @@
     {
       "desc": "A lightweight pod for rockets which is vulnerable to shots and explosions.",
       "gun_class_id": "POD",
+      "hidemissile": false,
       "id": "70mm7xPOD",
       "mag_size": 7,
       "model": "models/missiles/launcher7_70mm.mdl",

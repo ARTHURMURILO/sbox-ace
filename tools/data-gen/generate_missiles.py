@@ -138,6 +138,8 @@ def main():
         out.append(f'\t\t\tYear = {int(r.get("year", 0))},')
         out.append(f'\t\t\tMagSize = {int(r.get("mag_size", 1))},')
         out.append(f'\t\t\tSpreadDeg = {float(r.get("spread_deg", 0.0))!r},')
+        if r.get("hidemissile"):
+            out.append('\t\t\tHideMissile = true,')
         mounts = r.get("mountpoints") or []
         if isinstance(mounts, dict):
             mounts = [mounts[k] for k in sorted(mounts, key=lambda x: int(x))]

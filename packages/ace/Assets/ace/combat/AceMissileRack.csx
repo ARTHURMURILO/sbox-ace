@@ -635,6 +635,16 @@ public sealed class AceMissileRack : AceEntity
 	void SetTubeVisualVisible( int index, AceMissileTubeState tube, bool visible )
 	{
 		if ( tube == null ) return;
+		// Sealed-tube racks (ACE hidemissile: BGM/Javelin/Kornet/SPG9/Ataka tubes)
+		// keep the mounted round hidden inside the launcher; it only appears at launch.
+		AceRackDef hideDef = AceRackDatabase.Find( RackId );
+		if ( hideDef != null && hideDef.HideMissile )
+		{
+			foreach ( ModelRenderer r in tube.VisualRenderers )
+				if ( r != null && r.IsValid() ) r.Enabled = false;
+			tube.VisualShown = false;
+			return;
+		}
 		if ( visible && ( tube.Visual == null || !tube.Visual.IsValid() ) )
 		{
 			AceMissileSpec spec = AceMissileDatabase.Find( MissileId );
@@ -657,19 +667,18 @@ public sealed class AceMissileRack : AceEntity
 			Vector3 scaleDir = GetTubeDir( index );
 			Vector3 size = build != null ? build.ColliderSize : Vector3.Zero;
 			float halfExtent = (Math.Abs( scaleDir.x ) * size.x + Math.Abs( scaleDir.y ) * size.y + Math.Abs( scaleDir.z ) * size.z) * 0.5f;
-			// Mount-centering correction: upstream mountpoints were authored against
-			// GMod rack-model origins; our converted rack models can sit offset
-			// from those origins (e.g. BGM tube racks, Javelin launcher whose tube
-			// axis is ~3in from its origin). Base the missile center on the rack
-			// renderers' actual bounds center (converted to rack-local space),
-			// keeping the mountpoint's lateral/vertical grid offsets, so missiles
-			// sit coaxial with their tubes/rails at any rack rotation.
+			// Longitudinal centering correction only: upstream mountpoints were
+			// authored against GMod rack-model origins, and tube racks (BGM) sit
+			// forward of our converted rack center. Y/Z stay mountpoint-based
+			// (the authored bore axis; rack bounds include bipod/sight protrusions
+			// that skew their center off the bore). Bounds are world-space, so
+			// convert through the rack transform for rotated racks.
 			Vector3 desiredCenter = mount + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			Vector3 rackCenterWorld;
 			if ( TryGetRackBoundsCenter( out rackCenterWorld ) )
 			{
 				Vector3 rackCenterLocal = GameObject.WorldTransform.PointToLocal( rackCenterWorld );
-				desiredCenter = new Vector3( rackCenterLocal.x, rackCenterLocal.y + mount.y, rackCenterLocal.z + mount.z ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
+				desiredCenter.x = mount.x + (rackCenterLocal.x - mount.x);
 			}
 			go.LocalPosition = desiredCenter - ( build != null ? build.ColliderCenter : Vector3.Zero );
 			tube.Visual = go;

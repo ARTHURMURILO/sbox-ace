@@ -1598,6 +1598,13 @@ do
 			mounts[#mounts + 1] = { n = n, x = (mp.pos and mp.pos.x) or 0, y = (mp.pos and mp.pos.y) or 0, z = (mp.pos and mp.pos.z) or 0, sx = (mp.scaledir and mp.scaledir.x) or 0, sy = (mp.scaledir and mp.scaledir.y) or 0, sz = (mp.scaledir and mp.scaledir.z) or 0 }
 		end
 		table.sort(mounts, function(a, b) return a.n < b.n end)
+		local hide_missile = false
+		if rack.hidemissile ~= nil then
+			hide_missile = rack.hidemissile
+		else
+			local rack_class = (ACE.Classes.Rack or {})[rack.gunclass]
+			if rack_class and rack_class.hidemissile ~= nil then hide_missile = rack_class.hidemissile end
+		end
 		local mountpoints = {}
 		local mountdirs = {}
 		for i, m in ipairs(mounts) do mountpoints[i] = { m.x, m.y, m.z }; mountdirs[i] = { m.sx, m.sy, m.sz } end
@@ -1611,6 +1618,7 @@ do
 			year = rack.year or 0,
 			mag_size = mag_size,
 			spread_deg = rack.spread or ((ACE.Classes.Rack or {})[rack.gunclass] or {}).spread or (ACE.Classes.GunClass[rack.gunclass] or {}).spread or 0,
+			hidemissile = hide_missile,
 			mount_count = mount_count,
 			mountpoints = mountpoints,
 			mountdirs = mountdirs,

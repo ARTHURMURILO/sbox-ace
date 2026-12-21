@@ -652,3 +652,16 @@ vertical grid offsets and scaledir hang offset. AceTubeVisualProbe gained a
 Javelin envelope check (missile bounds inside rack bounds): lateral -1.6in,
 vertical -2.2in margins, PASS. (Screenshot protrusions under the Javelin tube
 are the launcher's own bipod, not missile fins.)
+
+## 33. Sealed-tube racks hide the mounted round (hidemissile)
+
+ACE racks with `hidemissile` (BGM-71E tubes, Javelin, Kornet, Ataka, SPG9,
+9m311) keep the loaded round hidden inside the launcher -- only the tube
+shows, the missile appears at launch. Extracted per-rack through the
+generator with upstream nil-check precedence (rack entry, else rack class;
+POD class defaults true but most pod entries explicitly override false).
+Tube visuals never build on hidden racks. Also reverts the section-32 Y/Z
+bounds-centering (rack bounds include bipod/sight protrusions that skew the
+center off the bore; mountpoint Y/Z is the authored axis) and drops the
+fin-thinning workaround. AceTubeVisualProbe: sealed racks assert zero tube
+renderers, HVAR quad rail centered (lat err 0.1in), PASS.

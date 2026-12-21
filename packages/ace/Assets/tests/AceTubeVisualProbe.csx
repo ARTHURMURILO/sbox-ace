@@ -84,15 +84,17 @@ public sealed class AceTubeVisualProbe : Component
 		SpawnRack( "TubeCheckS8", new Vector3( 0f, 3000f, 4000f ), "S8KO", 20 );
 		SpawnRack( "TubeCheckBgm", new Vector3( 0f, 6000f, 4000f ), "BGM-71E ASM", 1, 37f );
 		SpawnRack( "TubeCheckJav", new Vector3( 0f, 9000f, 4000f ), "FGM-148 ASM", 1 );
+		SpawnRack( "TubeCheckQuad", new Vector3( 0f, 12000f, 4000f ), "HVAR ASR", 4 );
 	}
 
 	void RunChecks()
 	{
-		if ( _created.Count < 4 ) { Check( false, "racks spawned" ); return; }
-		CheckRack( _created[0], "Spike", true );
+		if ( _created.Count < 5 ) { Check( false, "racks spawned" ); return; }
+		CheckRackHidden( _created[0], "Spike (sealed Javelin tube)" );
 		CheckRack( _created[1], "S8KO pod", false );
-		CheckRackRotated( _created[2], "BGM tube (rotated)" );
-		CheckRackEnvelope( _created[3], "Javelin tube" );
+		CheckRackHidden( _created[2], "BGM tube (rotated, sealed)" );
+		CheckRackHidden( _created[3], "Javelin tube (sealed)" );
+		CheckRack( _created[4], "HVAR quad rail", true );
 	}
 
 	void CheckRack( GameObject root, string label, bool expectCentered )
@@ -169,6 +171,29 @@ public sealed class AceTubeVisualProbe : Component
 		float vertOver = Math.Max( rackMin.z - tubeMin.z, tubeMax.z - rackMax.z );
 		Check( latOver <= 1f, $"{label}: no lateral fin breach (over={latOver:0.#}in)" );
 		Check( vertOver <= 1f, $"{label}: no vertical fin breach (over={vertOver:0.#}in)" );
+	}
+
+	/// <summary>Sealed-tube racks (hidemissile) show the launcher only: rack
+	/// renderers present, zero tube-missile renderers enabled.</summary>
+	void CheckRackHidden( GameObject root, string label )
+	{
+		int rackCount = 0;
+		int tubeCount = 0;
+		foreach ( ModelRenderer r in root.GetComponentsInChildren<ModelRenderer>( true ) )
+		{
+			if ( r == null || !r.IsValid() || !r.Enabled ) continue;
+			if ( IsTubeRenderer( r ) ) tubeCount++;
+			else rackCount++;
+		}
+		foreach ( SkinnedModelRenderer r in root.GetComponentsInChildren<SkinnedModelRenderer>( true ) )
+		{
+			if ( r == null || !r.IsValid() || !r.Enabled ) continue;
+			if ( IsTubeRenderer( r ) ) tubeCount++;
+			else rackCount++;
+		}
+		Log.Info( $"[AceTubeVisualProbe] {label}: rackRenderers={rackCount} tubeRenderers={tubeCount}" );
+		Check( rackCount > 0, $"{label}: rack model renderer present" );
+		Check( tubeCount == 0, $"{label}: mounted round hidden inside sealed tube" );
 	}
 
 	/// <summary>Center-offset check in the rack's own basis (valid at any rotation):

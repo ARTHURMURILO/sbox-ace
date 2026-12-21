@@ -86,6 +86,8 @@ public sealed class AceRackDef
 	public float[] TubeDirs;
 	/// <summary>Launch dispersion cone in degrees (upstream rack gundef/gunclass `spread`).</summary>
 	public double SpreadDeg;
+	/// <summary>Sealed-tube rack: mounted round is hidden inside the launcher (ACE hidemissile).</summary>
+	public bool HideMissile;
 }
 
 /// <summary>Dumb-fire flight state machine (pure, engine-independent).</summary>
