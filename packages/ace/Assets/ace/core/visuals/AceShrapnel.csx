@@ -143,6 +143,13 @@ public static class AceShrapnel
 		float life = Math.Clamp( lifetimeSeconds > 0.01f ? lifetimeSeconds : 0.8f, 0.05f, MaxLifetimeSeconds );
 		float gravity = Math.Clamp( gravityInPerSec2, 0f, 8000f );
 		float drag = Math.Clamp( dragPerSec, 0f, 20f );
+		float distScale = 1f;
+		try
+		{
+			if ( scene.Camera != null && scene.Camera.GameObject != null && scene.Camera.GameObject.IsValid() )
+				distScale = Math.Clamp( ( origin - scene.Camera.GameObject.WorldPosition ).Length / 700f, 1f, 3.5f );
+		}
+		catch { }
 
 		// Orthonormal basis around the cone axis.
 		Vector3 tangentSeed = Math.Abs( dir.z ) < 0.9f ? Vector3.Up : Vector3.Right;
@@ -170,6 +177,7 @@ public static class AceShrapnel
 			float fragSpeed = speed * ( 0.6f + 0.8f * h3 ) * ( mag ? 1.35f : 1f );
 			float size = Math.Clamp( sizeBase * ( 0.6f + 0.8f * h1 ), 0.35f, 2.6f );
 			if ( mag ) size = Math.Clamp( size * 1.6f, 0.35f, 3f );
+			size = Math.Clamp( size * distScale, 0.35f, 6f );
 			float trail = mag ? Math.Clamp( life * 0.35f, 0.12f, 0.45f ) : Math.Clamp( life * 0.25f, 0.04f, 0.25f );
 			Color tint;
 			if ( mag )
@@ -180,7 +188,7 @@ public static class AceShrapnel
 			}
 			else
 			{
-				float warm = brightHot ? 1f : 0.55f;
+				float warm = brightHot ? 1.35f : 0.55f; // HDR-leaning so bursts still read at range
 				tint = new Color( 1f, ( 0.35f + 0.35f * h2 ) * warm, ( 0.1f + 0.15f * h3 ) * warm, 1f );
 			}
 			AceShrapnelFragment fragment = SpawnFragment( scene, origin, fragDir * fragSpeed, size, life * ( 0.75f + 0.5f * h3 ), tint, trail, gravity, drag, mag, ignoreRoots );
@@ -340,7 +348,7 @@ public sealed class AceShrapnelFragment : Component
 		_gravity = Math.Clamp( gravity, 0f, 8000f );
 		_drag = Math.Clamp( dragPerSec, 0f, 20f );
 		_lifetime = Math.Clamp( lifetime, 0.05f, AceShrapnel.MaxLifetimeSeconds );
-		float size = Math.Clamp( sizeInches, 0.2f, 3f );
+		float size = Math.Clamp( sizeInches, 0.2f, 6f ); // cap raised for distance-scaled fragments
 		_caliberCm = Math.Max( size * 2.54f, 0.5f );
 		_magnesium = magnesium;
 		_ignoreRoots = ignoreRoots;

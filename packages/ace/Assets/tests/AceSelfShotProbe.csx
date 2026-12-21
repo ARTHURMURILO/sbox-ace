@@ -100,7 +100,7 @@ public sealed class AceSelfShotProbe : Component
 		_player = player;
 		_eye = player.EyeTransform.Position;
 		Vector3 camFwd = camera.GameObject.WorldRotation.Forward.Normal;
-		_origin = _eye + camFwd * 180f - Vector3.Up * 10f;
+		_origin = _eye + camFwd * 700f - Vector3.Up * 10f; // far enough that flight time clears the 0.02s visible-flight scheduling floor
 		_target = _eye - Vector3.Up * 25f;
 		_dir = ( _target - _origin ).Normal;
 
@@ -142,7 +142,7 @@ public sealed class AceSelfShotProbe : Component
 		if ( _gun == null ) { ProbeFail( "could not add AceGun" ); Finish(); return; }
 		_gun.GunId = "155mmHW";
 		_gun.RoundType = "HE";
-		_gun.PropLengthCm = 4f;   // low propellant -> slow visible-flight shell over 180in
+		_gun.PropLengthCm = 2f;   // low propellant -> slow visible-flight shell over the 700in standoff
 		_gun.ProjLengthCm = 60f;
 		_gun.FillerVolume = 0f;   // no HE blast: isolate the single player impact FxEvent
 		_gun.AmmoCount = 99;

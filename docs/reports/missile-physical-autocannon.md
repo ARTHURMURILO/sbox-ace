@@ -328,3 +328,21 @@ dropped the shooter beyond the plate; BuildSpallIgnores kept (now defensive only
 `AceSelfShotProbe` (hit expected, FX suppressed) was broken by the immunity since
 2026-12-19 and aligns again. Built to release for visual verification in play;
 probe re-runs queued pending an editor slot.
+
+## 13. Playtest follow-up 8: zero-immunity probes + distance-visible sparks (2026-12-20, later)
+
+`AceShooterSelfDamageProbe` PASS under zero immunity (own downrange shot hits the
+shooter, own HE blast damages them). `AceSelfShotProbe` initially failed: its 155mm
+shell at prop=4cm hits the player on the first prediction step (~0.008s flight),
+below the 0.02s visible-flight scheduling floor, so the shot resolved synchronously
+(outcome=kill, damage correct) and `LastResolvedShot` stayed null. Probe standoff
+raised 180in -> 700in and prop 4cm -> 2cm so visible flight schedules as intended;
+re-run queued pending an editor slot.
+
+Sparks visibility at range (user request; up close was fine, lifespan/falloff
+correct): fragment cubes for impact sparks were ~0.3-0.6in with ~1in trails -
+subpixel past ~20m. `AceShrapnel.SpawnBurst` now scales fragment size (and with it
+trail width) by local camera distance (x1 at 700in to x3.5 far, capped 6in; fragment
+size clamp raised 3in -> 6in to allow it) and bright bursts use a hotter tint
+(warm 1.0 -> 1.35). Counts, speeds, lifetimes and gravity unchanged. Built to
+release for visual verification in play.
