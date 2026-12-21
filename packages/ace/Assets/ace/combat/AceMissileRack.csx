@@ -662,8 +662,14 @@ public sealed class AceMissileRack : AceEntity
 			// differently (e.g. BGM tube racks). Align the missile center with the
 			// rack renderers' actual bounds center in X when available.
 			float fwdCorrection = 0f;
-			Vector3 rackCenter;
-			if ( TryGetRackBoundsCenter( out rackCenter ) ) fwdCorrection = rackCenter.x - mount.x;
+			Vector3 rackCenterWorld;
+			if ( TryGetRackBoundsCenter( out rackCenterWorld ) )
+			{
+				// Bounds are world-space; the mountpoint is rack-local. Convert
+				// through the rack transform so rotated racks center correctly.
+				Vector3 rackCenterLocal = GameObject.WorldTransform.PointToLocal( rackCenterWorld );
+				fwdCorrection = rackCenterLocal.x - mount.x;
+			}
 			Vector3 desiredCenter = mount + new Vector3( fwdCorrection, 0f, 0f ) + scaleDir * Math.Max( halfExtent - 1.5f, 0f );
 			go.LocalPosition = desiredCenter - ( build != null ? build.ColliderCenter : Vector3.Zero );
 			tube.Visual = go;

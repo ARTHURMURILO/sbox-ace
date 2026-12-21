@@ -43,11 +43,11 @@ public sealed class AceTubeVisualProbe : Component
 		else { _failures++; Log.Warning( $"[AceTubeVisualProbe] FAIL {what}" ); }
 	}
 
-	GameObject SpawnRack( string name, Vector3 pos, string missileId, int loaded )
+	GameObject SpawnRack( string name, Vector3 pos, string missileId, int loaded, float yawDeg = 0f )
 	{
 		var go = new GameObject( true, name );
 		go.WorldPosition = pos;
-		go.WorldRotation = Rotation.Identity;
+		go.WorldRotation = Rotation.FromYaw( yawDeg );
 		_created.Add( go );
 		AceSpawnResult res = AceSpawner.SpawnMissileRackProp( go, missileId, loaded, null );
 		Check( res != null && res.Success, $"{name} spawn ok ({( res == null ? "null" : res.FailureReason )})" );
@@ -82,7 +82,7 @@ public sealed class AceTubeVisualProbe : Component
 	{
 		SpawnRack( "TubeCheckSpike", new Vector3( 0f, 0f, 4000f ), "Spike-LR ASM", 1 );
 		SpawnRack( "TubeCheckS8", new Vector3( 0f, 3000f, 4000f ), "S8KO", 20 );
-		SpawnRack( "TubeCheckBgm", new Vector3( 0f, 6000f, 4000f ), "BGM-71E ASM", 1 );
+		SpawnRack( "TubeCheckBgm", new Vector3( 0f, 6000f, 4000f ), "BGM-71E ASM", 1, 37f );
 	}
 
 	void RunChecks()
@@ -90,7 +90,7 @@ public sealed class AceTubeVisualProbe : Component
 		if ( _created.Count < 3 ) { Check( false, "racks spawned" ); return; }
 		CheckRack( _created[0], "Spike", true );
 		CheckRack( _created[1], "S8KO pod", false );
-		CheckRack( _created[2], "BGM tube", false );
+		CheckRackRotated( _created[2], "BGM tube (rotated)" );
 	}
 
 	void CheckRack( GameObject root, string label, bool expectCentered )
@@ -135,5 +135,42 @@ public sealed class AceTubeVisualProbe : Component
 			Check( frontOverhang <= 8f, $"{label}: rockets tucked (front overhang={frontOverhang:0.#}in)" );
 			Check( rearOverhang <= 8f, $"{label}: rockets tucked (rear overhang={rearOverhang:0.#}in)" );
 		}
+	}
+
+	/// <summary>Center-offset check in the rack's own basis (valid at any rotation):
+	/// tube missile center must sit on the rack center along forward/right/up.</summary>
+	void CheckRackRotated( GameObject root, string label )
+	{
+		Vector3 rackMin = new Vector3( 1e9f, 1e9f, 1e9f );
+		Vector3 rackMax = new Vector3( -1e9f, -1e9f, -1e9f );
+		Vector3 tubeMin = new Vector3( 1e9f, 1e9f, 1e9f );
+		Vector3 tubeMax = new Vector3( -1e9f, -1e9f, -1e9f );
+		int rackCount = 0;
+		int tubeCount = 0;
+		foreach ( ModelRenderer r in root.GetComponentsInChildren<ModelRenderer>( true ) )
+		{
+			if ( r == null || !r.IsValid() || !r.Enabled ) continue;
+			if ( IsTubeRenderer( r ) ) { tubeCount++; Accumulate( r, ref tubeMin, ref tubeMax ); }
+			else { rackCount++; Accumulate( r, ref rackMin, ref rackMax ); }
+		}
+		foreach ( SkinnedModelRenderer r in root.GetComponentsInChildren<SkinnedModelRenderer>( true ) )
+		{
+			if ( r == null || !r.IsValid() || !r.Enabled ) continue;
+			if ( IsTubeRenderer( r ) ) { tubeCount++; Accumulate( r, ref tubeMin, ref tubeMax ); }
+			else { rackCount++; Accumulate( r, ref rackMin, ref rackMax ); }
+		}
+		Log.Info( $"[AceTubeVisualProbe] {label}: rackRenderers={rackCount} tubeRenderers={tubeCount} rackMin={rackMin} rackMax={rackMax} tubeMin={tubeMin} tubeMax={tubeMax}" );
+		Check( rackCount > 0, $"{label}: rack model renderer present" );
+		Check( tubeCount > 0, $"{label}: tube missile visual present" );
+		if ( rackCount == 0 || tubeCount == 0 ) return;
+		Vector3 rackCenter = (rackMin + rackMax) * 0.5f;
+		Vector3 tubeCenter = (tubeMin + tubeMax) * 0.5f;
+		Vector3 rel = tubeCenter - rackCenter;
+		float fwdErr = Math.Abs( rel.Dot( root.WorldRotation.Forward ) );
+		float latErr = Math.Abs( rel.Dot( root.WorldRotation.Right ) );
+		float vertErr = Math.Abs( rel.Dot( root.WorldRotation.Up ) );
+		Check( fwdErr <= 8f, $"{label}: missile centered along tube axis (fwd err={fwdErr:0.#}in)" );
+		Check( latErr <= 10f, $"{label}: missile laterally centered (err={latErr:0.#}in)" );
+		Check( vertErr <= 14f, $"{label}: missile vertically centered (err={vertErr:0.#}in)" );
 	}
 }

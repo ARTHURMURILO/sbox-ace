@@ -631,3 +631,13 @@ rackmdl folded variants where defined (31 specs differ: _folded/_closed
 models, extracted through the generator; case fixups for macc paths), while
 flight keeps the regular missile model. AceTubeVisualProbe extended with the
 BGM tube (front/rear overhang checks) PASS; AceMissileProbe PASS.
+
+## 31. X-centering correction must be in rack-local space
+
+The section-30 correction subtracted the mountpoint's local X from the rack
+bounds center's WORLD X -- only valid at identity rotation. On rotated /
+contraption-mounted racks (the normal case) the missile got shoved sideways
+off its tube (user screenshot: BGM floating out of the launcher). Correction
+now converts the rack bounds center through the rack's WorldTransform to
+local space first. AceTubeVisualProbe gained a yaw-rotated BGM rack with
+basis-relative center checks: fwd/lat/vert errors all 0in.
