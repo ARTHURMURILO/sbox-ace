@@ -9,55 +9,78 @@ using System;
 /// Damage's DetonateNow() also fires from Disarmed, but a wire pulse must not bypass an
 /// explicit Disarm — documented stricter semantics.
 /// </summary>
-public sealed class WireAceExplosive : WireComponent
+public sealed class WireAceExplosive : Component
 {
+	// Sibling WireNode (spawner-added); Component-typed so this file
+	// loads cleanly when Wirebox is absent (bodies cast back, deferred).
+	Component _nodeComp;
 	bool _lastArm;
 	bool _lastDisarm;
 	bool _lastDetonate;
 
-	public override string DeviceTitle => "ACE Explosive";
 
-	public override string DeviceIcon => "bomb";
 
-	public override void WireDefinePorts()
+	void DefinePorts()
 	{
-		AddInput( "Arm", WireType.Number, "Arm on a rising edge (1)" );
-		AddInput( "Disarm", WireType.Number, "Disarm on a rising edge (1)" );
-		AddInput( "Detonate", WireType.Number, "Detonate (arming/armed only) on a rising edge (1)" );
-		AddOutput( "Armed", WireType.Number, "1 while arming or armed" );
-		AddOutput( "State", WireType.Number, "AceExplosive state (0 disarmed, 1 arming, 2 armed, 3 detonated)" );
-		AddOutput( "FillerMass", WireType.Number, "Filler mass in kg" );
-		AddOutput( "Entity", WireType.Entity, "The explosive GameObject this adapter drives" );
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.AddInput( "Arm", WireType.Number, "Arm on a rising edge (1)" );
+		node.AddInput( "Disarm", WireType.Number, "Disarm on a rising edge (1)" );
+		node.AddInput( "Detonate", WireType.Number, "Detonate (arming/armed only) on a rising edge (1)" );
+		node.AddOutput( "Armed", WireType.Number, "1 while arming or armed" );
+		node.AddOutput( "State", WireType.Number, "AceExplosive state (0 disarmed, 1 arming, 2 armed, 3 detonated)" );
+		node.AddOutput( "FillerMass", WireType.Number, "Filler mass in kg" );
+		node.AddOutput( "Entity", WireType.Entity, "The explosive GameObject this adapter drives" );
 	}
 
-	public override void WireOnStart() => PushState();
-
-	public override void WireOnInput( string input )
+	protected override void OnStart()
 	{
+		_nodeComp = GetComponent<WireNode>();
+		if ( _nodeComp == null ) _nodeComp = AddComponent<WireNode>();
+		var node = _nodeComp as WireNode;
+		if ( node != null ) { node.WireName = "ACE Explosive"; DefinePorts(); }
+		PushState();
+	}
+
+	/// <summary>Legacy entry point (probes/tools): same handling as the polled path.</summary>
+	public void WireOnInput( string input ) => HandleInput( input );
+
+	void HandleInput( string input )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		if ( input == "Arm" )
 		{
-			bool on = InputNumber( "Arm" ) > 0.0;
+			bool on = node.InputNumber( "Arm" ) > 0.0;
 			if ( on && !_lastArm ) ArmOnce();
 			_lastArm = on;
 			PushState();
 		}
 		else if ( input == "Disarm" )
 		{
-			bool on = InputNumber( "Disarm" ) > 0.0;
+			bool on = node.InputNumber( "Disarm" ) > 0.0;
 			if ( on && !_lastDisarm ) DisarmOnce();
 			_lastDisarm = on;
 			PushState();
 		}
 		else if ( input == "Detonate" )
 		{
-			bool on = InputNumber( "Detonate" ) > 0.0;
+			bool on = node.InputNumber( "Detonate" ) > 0.0;
 			if ( on && !_lastDetonate ) DetonateOnce();
 			_lastDetonate = on;
 			PushState();
 		}
 	}
 
-	public override void WireOnTick() => PushState();
+	protected override void OnUpdate()
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		HandleInput( "Arm" );
+		HandleInput( "Disarm" );
+		HandleInput( "Detonate" );
+		PushState();
+	}
 
 	void ArmOnce()
 	{
@@ -80,15 +103,24 @@ public sealed class WireAceExplosive : WireComponent
 		AceWireActions.DetonateExplosive( explosive, "WireAceExplosive" );
 	}
 
+	public void SetInputNumber( string name, double value )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.ReceiveInput( name, WireValue.Num( value ) );
+	}
+
 	void PushState()
 	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		AceExplosive explosive = GetComponent<AceExplosive>();
 		if ( explosive == null || !explosive.IsValid() ) return;
 
 		bool armed = explosive.State == AceExplosive.StateArming || explosive.State == AceExplosive.StateArmed;
-		SetOutput( "Armed", armed ? 1.0 : 0.0 );
-		SetOutput( "State", (double)explosive.State );
-		SetOutput( "FillerMass", explosive.FillerMassKg );
-		WireDeviceOut.Entity( this, "Entity", GameObject );
+		node.SetOutput( "Armed", armed ? 1.0 : 0.0 );
+		node.SetOutput( "State", (double)explosive.State );
+		node.SetOutput( "FillerMass", explosive.FillerMassKg );
+		node.SetOutput( "Entity", GameObject );
 	}
 }

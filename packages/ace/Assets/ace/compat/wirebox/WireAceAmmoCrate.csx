@@ -7,51 +7,82 @@ using System;
 /// changes only; outputs update every tick. Ports: Active (Number in); Munitions,
 /// Capacity (Number out), RoundType, WeaponId (String out), Entity (Entity out).
 /// </summary>
-public sealed class WireAceAmmoCrate : WireComponent
+public sealed class WireAceAmmoCrate : Component
 {
-	public override string DeviceTitle => "ACE Ammo Crate";
+	// Sibling WireNode (spawner-added); Component-typed so this file
+	// loads cleanly when Wirebox is absent (bodies cast back, deferred).
+	Component _nodeComp;
+	bool _lastActive;
 
-	public override string DeviceIcon => "inventory_2";
 
-	public override void WireDefinePorts()
+	void DefinePorts()
 	{
-		AddInput( "Active", WireType.Number, "1 = crate supplies linked weapons, 0 = inactive" );
-		AddOutput( "Munitions", WireType.Number, "Rounds currently in the crate" );
-		AddOutput( "Capacity", WireType.Number, "Crate capacity" );
-		AddOutput( "RoundType", WireType.String, "Configured round type" );
-		AddOutput( "WeaponId", WireType.String, "Configured gun or missile id" );
-		AddOutput( "Entity", WireType.Entity, "The crate GameObject this adapter drives" );
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.AddInput( "Active", WireType.Number, "1 = crate supplies linked weapons, 0 = inactive" );
+		node.AddOutput( "Munitions", WireType.Number, "Rounds currently in the crate" );
+		node.AddOutput( "Capacity", WireType.Number, "Crate capacity" );
+		node.AddOutput( "RoundType", WireType.String, "Configured round type" );
+		node.AddOutput( "WeaponId", WireType.String, "Configured gun or missile id" );
+		node.AddOutput( "Entity", WireType.Entity, "The crate GameObject this adapter drives" );
 	}
 
-	public override void WireOnStart()
+	protected override void OnStart()
 	{
+		_nodeComp = GetComponent<WireNode>();
+		if ( _nodeComp == null ) _nodeComp = AddComponent<WireNode>();
+		var node = _nodeComp as WireNode;
+		if ( node != null ) { node.WireName = "ACE Ammo Crate"; DefinePorts(); }
 		AceAmmoCrate crate = GetComponent<AceAmmoCrate>();
-		if ( crate != null && crate.IsValid() && Networking.IsHost && IsLinked( "Active" ) )
-			crate.SupplyActive = InputNumber( "Active" ) > 0.0;
+		if ( crate != null && crate.IsValid() && Networking.IsHost && node != null && node.IsLinked( "Active" ) )
+			crate.SupplyActive = node.InputNumber( "Active" ) > 0.0;
 		PushState();
 	}
 
-	public override void WireOnInput( string input )
+	/// <summary>Legacy entry point (probes/tools): same handling as the polled path.</summary>
+	public void WireOnInput( string input ) => HandleInput( input );
+
+	void HandleInput( string input )
 	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		if ( input != "Active" ) return;
 		if ( !Networking.IsHost ) return;
 		AceAmmoCrate crate = GetComponent<AceAmmoCrate>();
 		if ( crate == null || !crate.IsValid() ) return;
-		AceWireActions.SetCrateActive( crate, InputNumber( "Active" ) > 0.0, "WireAceAmmoCrate" );
+		bool on = node.InputNumber( "Active" ) > 0.0;
+		if ( on == _lastActive ) return; // polling: only act on change (SetCrateActive logs)
+		_lastActive = on;
+		AceWireActions.SetCrateActive( crate, on, "WireAceAmmoCrate" );
 		PushState();
 	}
 
-	public override void WireOnTick() => PushState();
+	protected override void OnUpdate()
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		HandleInput( "Active" );
+		PushState();
+	}
+
+	public void SetInputNumber( string name, double value )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.ReceiveInput( name, WireValue.Num( value ) );
+	}
 
 	void PushState()
 	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		AceAmmoCrate crate = GetComponent<AceAmmoCrate>();
 		if ( crate == null || !crate.IsValid() ) return;
 
-		SetOutput( "Munitions", (double)crate.AmmoCount );
-		SetOutput( "Capacity", (double)crate.Capacity );
-		SetOutputString( "RoundType", crate.RoundType ?? "" );
-		SetOutputString( "WeaponId", crate.GunId ?? "" );
-		WireDeviceOut.Entity( this, "Entity", GameObject );
+		node.SetOutput( "Munitions", (double)crate.AmmoCount );
+		node.SetOutput( "Capacity", (double)crate.Capacity );
+		node.SetOutput( "RoundType", crate.RoundType ?? "" );
+		node.SetOutput( "WeaponId", crate.GunId ?? "" );
+		node.SetOutput( "Entity", GameObject );
 	}
 }

@@ -382,3 +382,25 @@ Zero behavior change when Wiremod Port is present. Wirebox drivers still inherit
 sibling pattern cannot receive callbacks): without Wirebox those four files warn
 but core is unaffected - restructuring them to input polling is a follow-up if
 zero-warning-without-Wirebox is wanted.
+
+## 16. Wirebox drivers converted to sibling pattern; M270 reconverted flat (2026-12-20, later)
+
+Same workshop-load failure class as section 15, on the Wirebox side: the four
+Wirebox drivers inherited `WireComponent` directly, so without Wirebox installed
+they were rejected at declaration compile. `WireNode.Device` is get-only
+`WireComponent`, so callbacks cannot be received by a plain sibling - the drivers
+now poll their sibling WireNode's inputs each update (HandleInput logic unchanged,
+edge detection preserved; crate Active change-gated because SetCrateActive logs),
+define ports on the node at start, set WireName for the title (device icon lost),
+and keep public `SetInputNumber` / `WireOnInput` passthroughs with clean signatures
+for probes/tools. `AceWireGunProbe` PASS under Wirebox (fire/reload/outputs/denial,
+AD3 dupe remap + pasted re-fire). Absence-case load cleanliness follows by
+construction (no declaration-level Wirebox references remain), same proof shape
+as section 15.
+
+M270 (6xUARRK, models/missiles/6pod_rk) rendered as exploded black shards in play:
+the batch had converted it skinned with 7 tube bones; a static rack does not need
+skinning. Reconverted flat (`s1convert.py` default fbx route): 0 bones, 0
+animations, sane bounds with length on X, materials regenerated (roughness factor
+normalized). Visual verification pending in play (editor slot was pre-empted by
+the workshop-load fix); numeric conversion checks pass.

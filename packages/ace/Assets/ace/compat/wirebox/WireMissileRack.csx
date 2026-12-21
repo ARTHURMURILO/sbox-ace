@@ -9,8 +9,11 @@ using System;
 /// Reload is companion-side because AceMissileRack has no reload API yet: it resets the
 /// synced LoadedCount to TubeCount on the host after access/config checks.
 /// </summary>
-public sealed class WireMissileRack : WireComponent
+public sealed class WireMissileRack : Component
 {
+	// Sibling WireNode (spawner-added); Component-typed so this file
+	// loads cleanly when Wirebox is absent (bodies cast back, deferred).
+	Component _nodeComp;
 	bool _lastFire;
 	bool _lastReload;
 	bool _lastFlare;
@@ -19,42 +22,54 @@ public sealed class WireMissileRack : WireComponent
 	[Property, Title( "Tube count (reload loadout)" )]
 	public int TubeCount { get; set; } = 4;
 
-	public override string DeviceTitle => "ACE Missile Rack";
 
-	public override string DeviceIcon => "rocket_launch";
 
-	public override void WireDefinePorts()
+	void DefinePorts()
 	{
-		AddInput( "Fire", WireType.Number, "Launch next ready missile on a rising edge (1)" );
-		AddInput( "Reload", WireType.Number, "Refill rack to TubeCount on a rising edge (1)" );
-		AddInput( "Target Position", WireType.Vector, "Command/target position for SACLOS/RADAR guidance and Altitude/Overshoot fuses" );
-		AddInput( "Deploy Flare", WireType.Number, "Deploy a decoy flare on a rising edge (1)" );
-		AddOutput( "ReadyCount", WireType.Number, "Loaded missiles remaining" );
-		AddOutput( "LoadedType", WireType.String, "Configured missile id" );
-		AddOutput( "Entity", WireType.Entity, "The rack GameObject this adapter drives" );
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.AddInput( "Fire", WireType.Number, "Launch next ready missile on a rising edge (1)" );
+		node.AddInput( "Reload", WireType.Number, "Refill rack to TubeCount on a rising edge (1)" );
+		node.AddInput( "Target Position", WireType.Vector, "Command/target position for SACLOS/RADAR guidance and Altitude/Overshoot fuses" );
+		node.AddInput( "Deploy Flare", WireType.Number, "Deploy a decoy flare on a rising edge (1)" );
+		node.AddOutput( "ReadyCount", WireType.Number, "Loaded missiles remaining" );
+		node.AddOutput( "LoadedType", WireType.String, "Configured missile id" );
+		node.AddOutput( "Entity", WireType.Entity, "The rack GameObject this adapter drives" );
 	}
 
-	public override void WireOnStart() => PushState();
-
-	public override void WireOnInput( string input )
+	protected override void OnStart()
 	{
+		_nodeComp = GetComponent<WireNode>();
+		if ( _nodeComp == null ) _nodeComp = AddComponent<WireNode>();
+		var node = _nodeComp as WireNode;
+		if ( node != null ) { node.WireName = "ACE Missile Rack"; DefinePorts(); }
+		PushState();
+	}
+
+	/// <summary>Legacy entry point (probes/tools): same handling as the polled path.</summary>
+	public void WireOnInput( string input ) => HandleInput( input );
+
+	void HandleInput( string input )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		if ( input == "Fire" )
 		{
-			bool on = InputNumber( "Fire" ) > 0.0;
+			bool on = node.InputNumber( "Fire" ) > 0.0;
 			if ( on && !_lastFire ) FireOnce();
 			_lastFire = on;
 			PushState();
 		}
 		else if ( input == "Reload" )
 		{
-			bool on = InputNumber( "Reload" ) > 0.0;
+			bool on = node.InputNumber( "Reload" ) > 0.0;
 			if ( on && !_lastReload ) ReloadOnce();
 			_lastReload = on;
 			PushState();
 		}
 		else if ( input == "Deploy Flare" )
 		{
-			bool on = InputNumber( "Deploy Flare" ) > 0.0;
+			bool on = node.InputNumber( "Deploy Flare" ) > 0.0;
 			if ( on && !_lastFlare )
 			{
 				AceMissileRack flareRack = GetComponent<AceMissileRack>();
@@ -67,14 +82,23 @@ public sealed class WireMissileRack : WireComponent
 		{
 			AceMissileRack rack = GetComponent<AceMissileRack>();
 			if ( rack == null || !rack.IsValid() ) return;
-			Vector3 target = InputVector( "Target Position" );
+			Vector3 target = node.GetInput( "Target Position" ).AsVector;
 			bool valid = target.LengthSquared > 0.0001f; // ACE treats Vector() as no target
 			rack.HasTargetPos = valid;
 			if ( valid ) rack.TargetPosInches = target;
 		}
 	}
 
-	public override void WireOnTick() => PushState();
+	protected override void OnUpdate()
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		HandleInput( "Fire" );
+		HandleInput( "Reload" );
+		HandleInput( "Target Position" );
+		HandleInput( "Deploy Flare" );
+		PushState();
+	}
 
 	void FireOnce()
 	{
@@ -90,13 +114,22 @@ public sealed class WireMissileRack : WireComponent
 		AceWireActions.ReloadRack( rack, TubeCount, "WireMissileRack" );
 	}
 
+	public void SetInputNumber( string name, double value )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.ReceiveInput( name, WireValue.Num( value ) );
+	}
+
 	void PushState()
 	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		AceMissileRack rack = GetComponent<AceMissileRack>();
 		if ( rack == null || !rack.IsValid() ) return;
 
-		SetOutput( "ReadyCount", (double)rack.LoadedCount );
-		SetOutputString( "LoadedType", rack.MissileId ?? "" );
-		WireDeviceOut.Entity( this, "Entity", GameObject );
+		node.SetOutput( "ReadyCount", (double)rack.LoadedCount );
+		node.SetOutput( "LoadedType", rack.MissileId ?? "" );
+		node.SetOutput( "Entity", GameObject );
 	}
 }

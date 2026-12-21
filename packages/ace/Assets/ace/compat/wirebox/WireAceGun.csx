@@ -2,11 +2,11 @@ using System;
 
 /// <summary>
 /// Production Wirebox companion for AceGun (task-41, design from docs/reports/wire-spike.md).
-/// Separable compat layer: this file is the ONLY ACE file that references Wirebox types
-/// (WireComponent). If Wirebox is absent this file fails to load alone (console warning) and
-/// ACE core/combat are unaffected: nothing in ace/core references WireAceGun by type;
-/// AceSpawner.SpawnGunPropWithWire looks it up by name via TypeLibrary and falls back to a
-/// plain gun. Keep it that way.
+/// Separable compat layer (sibling pattern like the Wiremod Port drivers): a plain
+/// Component configuring the sibling WireNode the spawner adds. It must not reference
+/// Wirebox types at declaration level (fields/signatures), so this file loads cleanly
+/// when Wirebox is absent; bodies are deferred and AceSpawner only creates it when
+/// WireNode exists. Nothing in ace/core references WireAceGun by type (TypeLibrary).
 ///
 /// Ports (upstream acf_gun names): Fire, Reload, Unload (Number in; Fire holds);
 /// Ready, AmmoCount (total available), ShotsLeft (ready/in-magazine), FireRate (RPM),
@@ -20,43 +20,58 @@ using System;
 /// The Pips surface lives on AceGunSignals (wiremod-independent), not here.
 /// Actions and readouts come from AceWireActions so both wiremod backends stay identical.
 /// </summary>
-public sealed class WireAceGun : WireComponent
+public sealed class WireAceGun : Component
 {
+	// Sibling WireNode (spawner-added); Component-typed so this file
+	// loads cleanly when Wirebox is absent (bodies cast back, deferred).
+	Component _nodeComp;
 	bool _lastFire;
 	bool _lastReload;
 	bool _lastUnload;
 	bool _fireHeld;
 
-	public override string DeviceTitle => "ACE Gun";
 
-	public override string DeviceIcon => "sports_esports";
 
-	public override void WireDefinePorts()
+	void DefinePorts()
 	{
-		AddInput( "Fire", WireType.Number, "Hold 1 to fire repeatedly at the gun's fire interval; 0 stops" );
-		AddInput( "Reload", WireType.Number, "Reload from the linked crate on a rising edge (1)" );
-		AddInput( "Unload", WireType.Number, "Unload ready rounds back to the crate on a rising edge (1)" );
-		AddInput( "ROFLimit", WireType.Number, "Rate-of-fire cap in RPM (0 or less disables it)" );
-		AddInput( "FuseTime", WireType.Number, "Shell self-detonation time in seconds (0 disables it)" );
-		AddOutput( "Ready", WireType.Number, "1 when the gun can fire (host, ammo, cooldown)" );
-		AddOutput( "AmmoCount", WireType.Number, "Total fireable rounds (ready + linked crate)" );
-		AddOutput( "ShotsLeft", WireType.Number, "Rounds in the gun's magazine / ready chamber" );
-		AddOutput( "FireRate", WireType.Number, "Configured rounds per minute" );
-		AddOutput( "MuzzleWeight", WireType.Number, "Projectile mass in grams" );
-		AddOutput( "MuzzleVelocity", WireType.Number, "Muzzle velocity in m/s" );
-		AddOutput( "Heat", WireType.Number, "Barrel temperature in C" );
-		AddOutput( "OverHeat", WireType.Number, "1 while the gun is overheated" );
-		AddOutput( "GunId", WireType.String, "Configured ACE gun id" );
-		AddOutput( "Entity", WireType.Entity, "The gun GameObject this adapter drives" );
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.AddInput( "Fire", WireType.Number, "Hold 1 to fire repeatedly at the gun's fire interval; 0 stops" );
+		node.AddInput( "Reload", WireType.Number, "Reload from the linked crate on a rising edge (1)" );
+		node.AddInput( "Unload", WireType.Number, "Unload ready rounds back to the crate on a rising edge (1)" );
+		node.AddInput( "ROFLimit", WireType.Number, "Rate-of-fire cap in RPM (0 or less disables it)" );
+		node.AddInput( "FuseTime", WireType.Number, "Shell self-detonation time in seconds (0 disables it)" );
+		node.AddOutput( "Ready", WireType.Number, "1 when the gun can fire (host, ammo, cooldown)" );
+		node.AddOutput( "AmmoCount", WireType.Number, "Total fireable rounds (ready + linked crate)" );
+		node.AddOutput( "ShotsLeft", WireType.Number, "Rounds in the gun's magazine / ready chamber" );
+		node.AddOutput( "FireRate", WireType.Number, "Configured rounds per minute" );
+		node.AddOutput( "MuzzleWeight", WireType.Number, "Projectile mass in grams" );
+		node.AddOutput( "MuzzleVelocity", WireType.Number, "Muzzle velocity in m/s" );
+		node.AddOutput( "Heat", WireType.Number, "Barrel temperature in C" );
+		node.AddOutput( "OverHeat", WireType.Number, "1 while the gun is overheated" );
+		node.AddOutput( "GunId", WireType.String, "Configured ACE gun id" );
+		node.AddOutput( "Entity", WireType.Entity, "The gun GameObject this adapter drives" );
 	}
 
-	public override void WireOnStart() => PushState();
-
-	public override void WireOnInput( string input )
+	protected override void OnStart()
 	{
+		_nodeComp = GetComponent<WireNode>();
+		if ( _nodeComp == null ) _nodeComp = AddComponent<WireNode>();
+		var node = _nodeComp as WireNode;
+		if ( node != null ) { node.WireName = "ACE Gun"; DefinePorts(); }
+		PushState();
+	}
+
+	/// <summary>Legacy entry point (probes/tools): same handling as the polled path.</summary>
+	public void WireOnInput( string input ) => HandleInput( input );
+
+	void HandleInput( string input )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		if ( input == "Fire" )
 		{
-			bool on = InputNumber( "Fire" ) > 0.0;
+			bool on = node.InputNumber( "Fire" ) > 0.0;
 			_fireHeld = on;
 			if ( on && !_lastFire ) FireOnce();
 			_lastFire = on;
@@ -64,14 +79,14 @@ public sealed class WireAceGun : WireComponent
 		}
 		else if ( input == "Reload" )
 		{
-			bool on = InputNumber( "Reload" ) > 0.0;
+			bool on = node.InputNumber( "Reload" ) > 0.0;
 			if ( on && !_lastReload ) ReloadOnce();
 			_lastReload = on;
 			PushState();
 		}
 		else if ( input == "Unload" )
 		{
-			bool on = InputNumber( "Unload" ) > 0.0;
+			bool on = node.InputNumber( "Unload" ) > 0.0;
 			if ( on && !_lastUnload ) UnloadOnce();
 			_lastUnload = on;
 			PushState();
@@ -79,19 +94,26 @@ public sealed class WireAceGun : WireComponent
 		else if ( input == "ROFLimit" )
 		{
 			AceGun gun = GetComponent<AceGun>();
-			if ( gun != null && gun.IsValid() ) gun.RofLimitRpm = Math.Max( InputNumber( "ROFLimit" ), 0.0 );
+			if ( gun != null && gun.IsValid() ) gun.RofLimitRpm = Math.Max( node.InputNumber( "ROFLimit" ), 0.0 );
 			PushState();
 		}
 		else if ( input == "FuseTime" )
 		{
 			AceGun gun = GetComponent<AceGun>();
-			if ( gun != null && gun.IsValid() ) gun.FuseTimeSeconds = Math.Max( (float)InputNumber( "FuseTime" ), 0f );
+			if ( gun != null && gun.IsValid() ) gun.FuseTimeSeconds = Math.Max( (float)node.InputNumber( "FuseTime" ), 0f );
 			PushState();
 		}
 	}
 
-	public override void WireOnTick()
+	protected override void OnUpdate()
 	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		HandleInput( "Fire" );
+		HandleInput( "Reload" );
+		HandleInput( "Unload" );
+		HandleInput( "ROFLimit" );
+		HandleInput( "FuseTime" );
 		if ( _fireHeld ) AceWireActions.HeldFireGun( GetComponent<AceGun>(), "WireAceGun" );
 		PushState();
 	}
@@ -102,21 +124,30 @@ public sealed class WireAceGun : WireComponent
 
 	void UnloadOnce() => AceWireActions.UnloadGun( GetComponent<AceGun>(), "WireAceGun" );
 
+	public void SetInputNumber( string name, double value )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
+		node.ReceiveInput( name, WireValue.Num( value ) );
+	}
+
 	void PushState()
 	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return;
 		AceGun gun = GetComponent<AceGun>();
 		if ( gun == null || !gun.IsValid() ) return;
 
 		AceGunWireValues values = AceWireActions.ReadGun( gun );
-		SetOutput( "Ready", values.Ready );
-		SetOutput( "AmmoCount", values.AmmoCount );
-		SetOutput( "ShotsLeft", values.ShotsLeft );
-		SetOutput( "FireRate", values.FireRate );
-		SetOutput( "MuzzleWeight", values.MuzzleWeight );
-		SetOutput( "MuzzleVelocity", values.MuzzleVelocity );
-		SetOutput( "Heat", values.Heat );
-		SetOutput( "OverHeat", values.OverHeat );
-		SetOutputString( "GunId", values.GunId );
-		WireDeviceOut.Entity( this, "Entity", GameObject );
+		node.SetOutput( "Ready", values.Ready );
+		node.SetOutput( "AmmoCount", values.AmmoCount );
+		node.SetOutput( "ShotsLeft", values.ShotsLeft );
+		node.SetOutput( "FireRate", values.FireRate );
+		node.SetOutput( "MuzzleWeight", values.MuzzleWeight );
+		node.SetOutput( "MuzzleVelocity", values.MuzzleVelocity );
+		node.SetOutput( "Heat", values.Heat );
+		node.SetOutput( "OverHeat", values.OverHeat );
+		node.SetOutput( "GunId", values.GunId );
+		node.SetOutput( "Entity", GameObject );
 	}
 }
