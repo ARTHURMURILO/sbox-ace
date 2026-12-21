@@ -675,6 +675,7 @@ public sealed class AceMissileRack : AceEntity
 		if ( !Networking.IsHost ) return;
 		ReconcileExternalLoaded();
 		EnsureTubes( Math.Max( Math.Max( Capacity, _readyCount ), 1 ) );
+		bool wasLoading = IsReloading;
 		double now = Time.NowDouble;
 		bool changed = false;
 		foreach ( AceMissileTubeState t in _tubes )
@@ -694,8 +695,6 @@ public sealed class AceMissileRack : AceEntity
 					SetTubeVisualVisible( _tubes.IndexOf( t ), t, true );
 					PlayRackSound( "acf_extra/tankfx/gnomefather/reload12.wav", 0.8f );
 				}
-				// ACE ready chime (satellite_target blip when Ready flips true).
-				PlayRackSound( "acf_extra/airfx/satellite_target.wav", 0.7f );
 			}
 		}
 		if ( now >= _nextTubeLoadAt )
@@ -713,13 +712,16 @@ public sealed class AceMissileRack : AceEntity
 						_tubes[i].State = 2;
 						_readyCount++;
 						changed = true;
-						PlayRackSound( "acf_extra/airfx/satellite_target.wav", 0.7f );
 					}
 				}
 				break;
 			}
 		}
 		if ( changed ) SyncLoadedCount( "missiles-loaded" );
+		// Ready chime once per reload batch: when the last loading tube finishes
+		// and everything mounted is ready (per-tube chimes would spam on pods).
+		if ( wasLoading && !IsReloading && _readyCount > 0 )
+			PlayRackSound( "acf_extra/airfx/satellite_target.wav", 0.7f );
 	}
 
 	/// <summary>
