@@ -80,8 +80,8 @@
 	{
 		position: absolute;
 		left: 50%;
-		top: 50%;
-		margin-left: 38px;
+		top: 24px;
+		margin-left: -116px;
 		width: 232px;
 		flex-direction: column;
 		overflow: hidden;
@@ -91,7 +91,7 @@
 		backdrop-filter: blur( 10px );
 		box-shadow: 0 8px 24px rgba( 0, 0, 0, 0.32 );
 		opacity: 0;
-		transform: translateY( 4px );
+		transform: translateY( -4px );
 		transition: opacity 0.22s ease-out, transform 0.22s ease-out;
 
 		&.visible
