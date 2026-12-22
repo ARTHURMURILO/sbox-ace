@@ -100,7 +100,11 @@ public sealed class WireAceGun : Component
 		else if ( input == "FuseTime" )
 		{
 			AceGun gun = GetComponent<AceGun>();
-			if ( gun != null && gun.IsValid() ) gun.FuseTimeSeconds = Math.Max( (float)node.InputNumber( "FuseTime" ), 0f );
+			if ( gun != null && gun.IsValid() )
+			{
+				gun.FuseTimeSeconds = Math.Max( (float)node.InputNumber( "FuseTime" ), 0f );
+				if ( gun.FuseTimeSeconds > 0f ) gun.FuseMode = "Timed"; // a wired timer implies a timed fuse (ACE FuseTime gate)
+			}
 			PushState();
 		}
 	}

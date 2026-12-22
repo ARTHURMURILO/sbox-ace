@@ -32,6 +32,9 @@ public sealed class WireMissileRack : Component
 		node.AddInput( "Reload", WireType.Number, "Refill rack to TubeCount on a rising edge (1)" );
 		node.AddInput( "Target Position", WireType.Vector, "Command/target position for SACLOS/RADAR guidance and Altitude/Overshoot fuses" );
 		node.AddInput( "Deploy Flare", WireType.Number, "Deploy a decoy flare on a rising edge (1)" );
+		node.AddInput( "Fuse Time", WireType.Number, "Timed fuse delay in seconds (0 = unchanged); >0 also selects Timed mode" );
+		node.AddInput( "Fuse Mode", WireType.String, "Fuse mode: Contact/Timed/Radio/Optical/Overshoot/Altitude/Plunging" );
+		node.AddInput( "Fuse Distance", WireType.Number, "Radio/Optical/Overshoot distance in inches" );
 		node.AddOutput( "ReadyCount", WireType.Number, "Loaded missiles remaining" );
 		node.AddOutput( "ReloadTime", WireType.Number, "Seconds until the next missile is ready (0 when none loading)" );
 		node.AddOutput( "LoadedType", WireType.String, "Configured missile id" );
@@ -81,6 +84,32 @@ public sealed class WireMissileRack : Component
 			_lastFlare = on;
 			PushState();
 		}
+		else if ( input == "Fuse Time" )
+		{
+			AceMissileRack rack = GetComponent<AceMissileRack>();
+			if ( rack != null && rack.IsValid() )
+			{
+				rack.FuseTimerSeconds = Math.Max( (float)node.InputNumber( "Fuse Time" ), 0f );
+				if ( rack.FuseTimerSeconds > 0f ) rack.FuseMode = "Timed";
+			}
+			PushState();
+		}
+		else if ( input == "Fuse Mode" )
+		{
+			AceMissileRack rack = GetComponent<AceMissileRack>();
+			if ( rack != null && rack.IsValid() )
+			{
+				string m = node.GetInput( "Fuse Mode" ).AsString;
+				rack.FuseMode = ( m == "Timed" || m == "Radio" || m == "Optical" || m == "Overshoot" || m == "Altitude" || m == "Plunging" ) ? m : "Contact";
+			}
+			PushState();
+		}
+		else if ( input == "Fuse Distance" )
+		{
+			AceMissileRack rack = GetComponent<AceMissileRack>();
+			if ( rack != null && rack.IsValid() ) rack.ProximityDistanceInches = Math.Max( (float)node.InputNumber( "Fuse Distance" ), 0f );
+			PushState();
+		}
 		else if ( input == "Target Position" )
 		{
 			AceMissileRack rack = GetComponent<AceMissileRack>();
@@ -106,6 +135,9 @@ public sealed class WireMissileRack : Component
 		HandleInput( "Reload" );
 		HandleInput( "Target Position" );
 		HandleInput( "Deploy Flare" );
+		HandleInput( "Fuse Time" );
+		HandleInput( "Fuse Mode" );
+		HandleInput( "Fuse Distance" );
 		PushState();
 	}
 

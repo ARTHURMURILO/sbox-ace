@@ -89,7 +89,11 @@ public sealed class WmAceGun : Component
 		else if ( name == "FuseTime" )
 		{
 			AceGun gun = GetComponent<AceGun>();
-			if ( gun != null && gun.IsValid() ) gun.FuseTimeSeconds = Math.Max( (float)part.InNum( "FuseTime" ), 0f );
+			if ( gun != null && gun.IsValid() )
+			{
+				gun.FuseTimeSeconds = Math.Max( (float)part.InNum( "FuseTime" ), 0f );
+				if ( gun.FuseTimeSeconds > 0f ) gun.FuseMode = "Timed"; // a wired timer implies a timed fuse (ACE FuseTime gate)
+			}
 		}
 
 		PushState( part );

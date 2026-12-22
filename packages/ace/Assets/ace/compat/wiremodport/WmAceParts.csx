@@ -90,6 +90,9 @@ public static class WmAceParts
 			p.AddInput( "Reload", WmWireType.Normal );
 			p.AddInput( "Target Position", WmWireType.Vector );
 			p.AddInput( "Deploy Flare", WmWireType.Normal );
+			p.AddInput( "Fuse Time", WmWireType.Normal );
+			p.AddInput( "Fuse Mode", WmWireType.Normal );
+			p.AddInput( "Fuse Distance", WmWireType.Normal );
 			p.AddOutput( "ReadyCount", WmWireType.Normal );
 			p.AddOutput( "ReloadTime", WmWireType.Normal );
 			p.AddOutput( "LoadedType", WmWireType.String );

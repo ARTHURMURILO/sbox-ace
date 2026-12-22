@@ -80,6 +80,27 @@ public sealed class WmMissileRack : Component
 			if ( on && !_lastReload ) AceWireActions.ReloadRack( rack, TubeCount, "WmMissileRack" );
 			_lastReload = on;
 		}
+		else if ( name == "Fuse Time" )
+		{
+			double v = part.InNum( "Fuse Time" );
+			if ( rack != null && rack.IsValid() )
+			{
+				rack.FuseTimerSeconds = Math.Max( (float)v, 0f );
+				if ( rack.FuseTimerSeconds > 0f ) rack.FuseMode = "Timed";
+			}
+		}
+		else if ( name == "Fuse Mode" )
+		{
+			// Numeric enum (Wm string inputs are not used in this port):
+			// 0 Contact, 1 Timed, 2 Radio, 3 Optical, 4 Overshoot, 5 Altitude, 6 Plunging.
+			int m = (int)Math.Round( part.InNum( "Fuse Mode" ) );
+			if ( rack != null && rack.IsValid() )
+				rack.FuseMode = m == 1 ? "Timed" : m == 2 ? "Radio" : m == 3 ? "Optical" : m == 4 ? "Overshoot" : m == 5 ? "Altitude" : m == 6 ? "Plunging" : "Contact";
+		}
+		else if ( name == "Fuse Distance" )
+		{
+			if ( rack != null && rack.IsValid() ) rack.ProximityDistanceInches = Math.Max( (float)part.InNum( "Fuse Distance" ), 0f );
+		}
 		else if ( name == "Deploy Flare" )
 		{
 			bool on = part.InNum( "Deploy Flare" ) > 0.0;

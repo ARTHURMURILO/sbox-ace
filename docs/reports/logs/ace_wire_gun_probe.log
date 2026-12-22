@@ -1,103 +1,115 @@
-# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceWireGunProbe'], 'until': 'AceWireGunProbe: PASS|AceWireGunProbe\\] FAIL|Exception when calling', 'wait': 0.5, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_wire_gun_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=1866062
-# probe-run: added ProbeRun_AceWireGunProbe (AceWireGunProbe) id=35fc89a8-99cd-411f-89ab-7312ce683471
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceWireGunProbe'], 'until': 'AceWireGunProbe\\] PASS \\(|AceWireGunProbe\\] FAIL|Exception when calling', 'wait': 0.5, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_wire_gun_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=296194
+# probe-run: added ProbeRun_AceWireGunProbe (AceWireGunProbe) id=e49c326e-616b-49b0-8728-fc6c8aaf58b8
 # probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 1867109; play will load the modified scene
+# probe-run: relaunched editor pid 297624; play will load the modified scene
 # probe-run: play started; collecting console...
-22:17:00 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-22:17:02 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
-22:17:02 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-22:17:02 [Generic] Warn: Borealis.Vulkan: Frame 1708 took 2.2 s; at 2.0 s: frame thread outside the device for 2035 ms; Graphics reached 23440 of 23440 flushed (23440 submitted), Compute reached 1389 of 1389 flushed (1389 submitted); since the frame began 0 driver allocations and 0 frees, reserved 671 -> 671 MiB
-22:17:02 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
-22:17:03 [Generic] Info: Gave back 416 MiB of the managed heap after a scene's load (1191 MiB committed, 118 ms)
-22:17:03 [Generic] Info: game.load success facepunch.sandbox 39182ms [start=0, teardown=7, reset=267, fetch=3, install=0, assemblies=38, resources=4628, fonts=24, scene=34212]
-22:17:03 [Generic] Info: [ACE] AceWireGunProbe: spawned gun=AceWireGunProbeGun plate=AceWireGunProbePlate button=AceWireGunProbeButton at z=5000
-22:17:03 [Generic] Info: [ACE] AceWireGunProbe: begin (host, Wirebox staged)
-22:17:03 [Generic] Info: 👋 Arthur has joined the game
-22:17:10 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=4; unrelated scene rigs are ignored by the checks)
-22:17:10 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-22:17:10 [Generic] Warn: Borealis.Vulkan: Frame 1735 took 7.5 s; at 4.0 s: frame thread outside the device for 3998 ms; Graphics reached 23956 of 23956 flushed (23956 submitted), Compute reached 1417 of 1417 flushed (1417 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1125 -> 1125 MiB
-22:17:11 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-22:17:11 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-22:17:11 [Generic] Info: [ACE] AceWireGunProbe: linked Button.Out -> WireAceGun.Fire ok=True
-22:17:11 [Generic] Info: [ACE] AceWireGunProbe: button press=True
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
-22:17:11 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWireGunProbePlate' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.06 pitch=0.6 delay=0s ok=True
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-22:17:11 [Generic] Info: [ACE] WireAceGun: fired=True error='' ammo=11 muzzleFromAttachment=False
-22:17:11 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,5000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.3 delay=0.34s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:11 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.3 pitch=1 delay=0.34s ok=True
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-22:17:11 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-22:17:11 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-22:17:11 [Generic] Info: [ACE] AceWireGunProbe: direct shot plate health 1023.4 -> 941.8, ammo 12 -> 11
-22:17:11 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:11 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.157s ok=True
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC': unloaded 11 round(s) (AP).
-22:17:11 [Generic] Info: [ACE] WireAceGun: unloaded=True error='' ammo=0
-22:17:11 [Generic] Info: [ACE] AceGun '100mmC': reloaded to 12 rounds (AP).
-22:17:11 [Generic] Info: [ACE] WireAceGun: reloaded=True error='' ammo=12
-22:17:11 [Generic] Info: [ACE] AceWireGunProbe: unload + reload + outputs done
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-22:17:12 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=44 ricochets=44 holes=24 segments=94 velocity=85.4 shards=40
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-22:17:12 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-22:17:12 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-22:17:12 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:12 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.157s ok=True
-22:17:12 [Generic] Info: [ACE] AceWireGunProbe: button press=True
-22:17:12 [Generic] Info: [ACE] AceWireGunProbe: gunfire-disabled denial done
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-22:17:12 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-22:17:12 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-22:17:12 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:13 [Generic] Info: [ACE] AceWireGunProbe: paste roots=3 problems=0
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-22:17:13 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-22:17:13 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=25 speed=7063.8in/s gravity=1200in/s2
-22:17:13 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=25
-22:17:13 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-22:17:13 [Generic] Info: [ACE] AceWireGunProbe: button press=True
-22:17:13 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:13 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.157s ok=True
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
-22:17:13 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=82 shards=0
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWireGunProbePlate' mat=RHA angle=0 damage=81.631 overkill=101.921 loss=0.32 kill=False ricochet=False continue=True health=860.2 armour=46mm
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.06 pitch=0.6 delay=0s ok=True
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-22:17:13 [Generic] Info: [ACE] WireAceGun: fired=True error='' ammo=11 muzzleFromAttachment=False
-22:17:13 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(2060,0,5000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.27 delay=0.375s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:13 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.27 pitch=1 delay=0.375s ok=True
-22:17:13 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-22:17:13 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-22:17:13 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
-22:17:13 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-22:17:13 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=4
-22:17:13 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-22:17:13 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-22:17:13 [Generic] Info: [ACE] AceWireGunProbe: pasted shot plate health 941.8 -> 860.2, ammo 12 -> 11
-22:17:13 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-22:17:13 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-22:17:14 [Generic] Info: [ACE] AceWireGunProbe: PASS (wire fire/reload/outputs/denial, AD3 dupe remap + pasted re-fire, cleanup)
-22:17:14 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-22:17:14 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-22:17:15 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-# probe-run: marker matched (/AceWireGunProbe: PASS|AceWireGunProbe\] FAIL|Exception when calling/): 22:17:14 [Generic] Info: [ACE] AceWireGunProbe: PASS (wire fire/reload/outputs/denial, AD3 dupe remap + pasted re-fire, cleanup); holding 0.5s
+23:03:01 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
+23:03:02 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
+23:03:02 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
+23:03:12 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+23:03:13 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.009s)
+23:03:13 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+23:03:13 [Generic] Warn: Borealis.Vulkan: Frame 1678 took 1.7 s; at 1.0 s: frame thread outside the device for 1019 ms; Graphics reached 22717 of 22717 flushed (22717 submitted), Compute reached 1350 of 1350 flushed (1350 submitted); since the frame began 0 driver allocations and 0 frees, reserved 671 -> 671 MiB
+23:03:14 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+23:03:14 [Generic] Info: Gave back 403 MiB of the managed heap after a scene's load (1366 MiB committed, 102 ms)
+23:03:14 [Generic] Info: game.load success facepunch.sandbox 40266ms [start=0, teardown=10, reset=385, fetch=3, install=0, assemblies=77, resources=7219, fonts=20, scene=32547]
+23:03:14 [Generic] Warn: [ACE] AceSpawner: both Wirebox (BETA) and Wiremod Port are loaded; ACE wires with both. Unsubscribe one to avoid duplicate wire tools.
+23:03:15 [Generic] Info: [ACE] AceWireGunProbe: spawned gun=AceWireGunProbeGun plate=AceWireGunProbePlate button=AceWireGunProbeButton at z=5000
+23:03:15 [Generic] Info: [ACE] AceWireGunProbe: begin (host, Wirebox staged)
+23:03:15 [Generic] Info: 👋 Arthur has joined the game
+23:03:19 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=4; unrelated scene rigs are ignored by the checks)
+23:03:19 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+23:03:19 [Generic] Warn: Borealis.Vulkan: Frame 1713 took 5.2 s; at 4.0 s: frame thread outside the device for 4001 ms; Graphics reached 23385 of 23385 flushed (23385 submitted), Compute reached 1387 of 1387 flushed (1387 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1225 -> 1225 MiB
+23:03:20 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+23:03:20 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+23:03:20 [Generic] Info: [ACE] AceWireGunProbe: linked Button.Out -> WireAceGun.Fire ok=True
+23:03:20 [Generic] Info: [ACE] AceWireGunProbe: button press=True
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
+23:03:20 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWireGunProbePlate' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.06 pitch=0.6 delay=0s ok=True
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+23:03:20 [Generic] Info: [ACE] WireAceGun: fired=True error='' ammo=11 muzzleFromAttachment=False
+23:03:20 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,5000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.3 delay=0.339s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:20 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.3 pitch=1 delay=0.339s ok=True
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+23:03:20 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+23:03:20 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+23:03:20 [Generic] Info: [ACE] AceWireGunProbe: direct shot plate health 1023.4 -> 941.8, ammo 12 -> 11
+23:03:20 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:20 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.156s ok=True
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC': unloaded 11 round(s) (AP).
+23:03:20 [Generic] Info: [ACE] WireAceGun: unloaded=True error='' ammo=0
+23:03:20 [Generic] Info: [ACE] AceGun '100mmC': reloaded to 12 rounds (AP).
+23:03:20 [Generic] Info: [ACE] WireAceGun: reloaded=True error='' ammo=12
+23:03:20 [Generic] Info: [ACE] AceWireGunProbe: unload + reload + outputs done
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+23:03:21 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=45 ricochets=45 holes=24 segments=95 velocity=85.4 shards=40
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+23:03:21 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+23:03:21 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+23:03:21 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:21 [Generic] Info: [ACE] AceWireGunProbe: button press=True
+23:03:21 [Generic] Info: [ACE] AceWireGunProbe: gunfire-disabled denial done
+23:03:21 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.156s ok=True
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+23:03:21 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+23:03:21 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+23:03:21 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:22 [Generic] Info: [ACE] AceWireGunProbe: paste roots=3 problems=0
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+23:03:22 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+23:03:22 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=31 speed=7063.8in/s gravity=1200in/s2
+23:03:22 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=31
+23:03:22 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+23:03:22 [Generic] Info: [ACE] AceWireGunProbe: button press=True
+23:03:22 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:22 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.156s ok=True
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=11
+23:03:22 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=82 shards=0
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'AceWireGunProbePlate' mat=RHA angle=0 damage=81.631 overkill=101.921 loss=0.32 kill=False ricochet=False continue=True health=860.2 armour=46mm
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.06 pitch=0.6 delay=0s ok=True
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+23:03:22 [Generic] Info: [ACE] WireAceGun: fired=True error='' ammo=11 muzzleFromAttachment=False
+23:03:22 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(2060,0,5000) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.28 delay=0.363s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:22 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+23:03:22 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+23:03:22 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+23:03:22 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+23:03:22 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=4
+23:03:22 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+23:03:22 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+23:03:22 [Generic] Info: [ACE] AceWireGunProbe: pasted shot plate health 941.8 -> 860.2, ammo 12 -> 11
+23:03:22 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+23:03:22 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.28 pitch=1 delay=0.363s ok=True
+23:03:22 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+23:03:22 [Generic] Info: [ACE] AceWireGunProbe: PASS (wire fire/reload/outputs/denial, AD3 dupe remap + pasted re-fire, cleanup)
+23:03:22 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+23:03:23 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+23:03:24 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+23:07:05 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1301 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].EntityAdded
+23:07:05 [hotload/GameMenu] Warn: Dropping a callback that can't call the new code: Cannot retain the generated callback across this hotload.
+  Member: null.lambda_method1301 (Anonymously Hosted DynamicMethods Assembly)
+  Path: [(Sandbox.Engine) Sandbox.BorealisVulkanRenderBackend.SceneLoadingState::Draws][].objectsInIndex._hashset[].EntityRemoved
+23:07:07 [Generic] Warn: Borealis.Vulkan: Frame 21705 took 3.1 s; at 2.0 s: frame thread outside the device for 1230 ms; Graphics reached 526204 of 526204 flushed (526204 submitted), Compute reached 21544 of 21544 flushed (21544 submitted); since the frame began 0 driver allocations and 0 frees, reserved 766 -> 766 MiB; image 0 acquired 1230 ms ago, given back, not submitted for yet
+23:07:11 [Generic] Warn: Borealis.Vulkan: Frame 21706 took 3.7 s; at 2.0 s: frame thread outside the device for 15 ms; Graphics reached 526292 of 526292 flushed (526292 submitted), Compute reached 21545 of 21545 flushed (21545 submitted); since the frame began 0 driver allocations and 0 frees, reserved 791 -> 791 MiB; image 2 acquired 15 ms ago, given back, not submitted for yet
+# probe-run: TIMEOUT: no line matched /AceWireGunProbe\] PASS \(|AceWireGunProbe\] FAIL|Exception when calling/ in 600s
 # probe-run: play stopped
 # probe-run: removed ProbeRun_AceWireGunProbe (Deleted 'ProbeRun_AceWireGunProbe')
-22:17:30 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
-# probe-run: timing: total 113.1s, editor-ready 2.5s, relaunch+play-start 77.8s, setup 0.0s, wait 18.9s, ui 2.0s, stop+cleanup 12.1s
-# probe-run: RESULT OK (exit 0)
+23:13:25 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 695.0s, editor-ready 2.2s, relaunch+play-start 77.5s, setup 0.0s, wait 603.5s, ui 1.6s, stop+cleanup 10.3s
+# probe-run: RESULT TIMEOUT (exit 3)

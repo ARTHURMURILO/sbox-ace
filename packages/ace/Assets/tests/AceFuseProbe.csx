@@ -43,6 +43,7 @@ public sealed class AceFuseProbe : Component
 				case 3: GunRadioFire(); break;
 				case 4: MissileTimedLaunch(); break;
 				case 5: MissileTimedPoll(); break;
+				case 6: WireGateFuse(); break;
 			}
 		}
 		catch ( Exception ex )
@@ -224,14 +225,40 @@ public sealed class AceFuseProbe : Component
 				Check( distToPlate > 300f, $"missile Timed airburst short of plate (dist={distToPlate:0.#}in)" );
 				Check( _plate2.MaxHealth - _plate2.Health < 5.0, "plate2 essentially undamaged by timed airburst" );
 			}
-			Advance( 90 );
+			Advance( 6 );
 			return;
 		}
 		if ( _phaseTime > 3f )
 		{
 			Check( false, "missile Timed fuse detonated within 3s" );
-			Advance( 90 );
+			Advance( 6 );
 		}
+	}
+
+	bool _wireAdded;
+	void WireGateFuse()
+	{
+		if ( _rack == null || !_rack.IsValid() ) { Check( false, "rack present for wire gate" ); Advance( 90 ); return; }
+		WireMissileRack driver = _rack.GameObject.GetComponent<WireMissileRack>();
+		if ( driver == null )
+		{
+			driver = _rack.GameObject.AddComponent<WireMissileRack>();
+			// Driver OnStart (WireNode creation + port definition) lands next frame.
+			_wireAdded = true;
+			return;
+		}
+		if ( !_wireAdded )
+		{
+			// Driver pre-existed but its OnStart may still be pending this frame.
+			_wireAdded = true;
+			return;
+		}
+		Check( driver != null, "WireMissileRack driver present" );
+		driver.SetInputNumber( "Fuse Time", 0.25 );
+		driver.WireOnInput( "Fuse Time" );
+		Check( Math.Abs( _rack.FuseTimerSeconds - 0.25f ) < 0.001f, "wire Fuse Time gate set rack timer 0.25s (got " + _rack.FuseTimerSeconds + ")" );
+		Check( _rack.FuseMode == "Timed", "wire Fuse Time implies Timed mode (got '" + _rack.FuseMode + "')" );
+		Advance( 90 );
 	}
 
 	void Finish()

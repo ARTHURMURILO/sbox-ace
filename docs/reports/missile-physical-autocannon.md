@@ -689,3 +689,16 @@ New AceFuseProbe: gun Timed airburst (plate ~88% after 53m standoff
 fragments), gun Radio airburst at exactly 302.5in (300in fuse + plate half
 thickness), missile Timed adopted from crate (detonates 2045in short of
 plate). All PASS; damage suite green.
+
+## 35. Wire fuse gates (post-placement fuse control)
+
+Guns already had the FuseTime wire input (ACE parity); it now also implies
+Timed mode when > 0 (mode-gated scheduling would otherwise ignore a wired
+timer on a Contact-mode gun). Missile racks had no fuse wire inputs upstream
+(crate-only in ACE); added Fuse Time / Fuse Mode / Fuse Distance inputs to
+both wire backends (Wirebox: string mode; Wiremod Port: numeric enum
+0 Contact..6 Plunging, since its string accessor isn't used in this port).
+Fuse Time > 0 also selects Timed mode on racks. AceFuseProbe gained a wire
+phase (driver Fuse Time gate sets rack timer + Timed mode) PASS;
+AceWireGunProbe PASS (its marker pattern misses the [ACE] prefix format,
+log-verified PASS).
