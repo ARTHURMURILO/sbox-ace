@@ -448,6 +448,7 @@ public sealed class AceHudPanel : Panel
 		{
 			AceRoundPreview preview = AceInfo.PreviewForGun( gun );
 			return "gun|" + gun.GunId + "|" + gun.RoundType + "|" + gun.AmmoCount + "|" + gun.MaxAmmo + "|" + gun.IsReloading + "|"
+				+ (int)MathF.Round( Math.Max( gun.ReloadRemainingSeconds, 0f ) * 10f ) + "|" + ( gun.FuseMode ?? "" ) + "|" + gun.FuseTimeSeconds + "|"
 				+ (int)MathF.Round( Math.Max( gun.TemperatureC, 20f ) ) + "|" + gun.HeatEnabled + "|" + gun.MaxHeatC + "|" + gun.LongBarrel + "|"
 				+ AceInfo.LinkedStoreAmmo( gun ) + "|" + AceInfo.GunUsesMagazine( gun ) + "|" + gun.MagReloadSeconds + "|" + gun.ReloadSeconds + "|"
 				+ ( preview != null ? preview.Fireable + "|" + (int)( preview.MaxPenMm * 10 ) + "|" + (int)( preview.MaxPen2Mm * 10 ) + "|" + (int)( preview.FirepowerPoints * 10 ) + "|" + (int)( preview.ConfiguredRps * 100 ) : "" );
@@ -463,7 +464,8 @@ public sealed class AceHudPanel : Panel
 		if ( rack != null )
 		{
 			return "rack|" + rack.MissileId + "|" + rack.RackId + "|" + rack.WarheadRoundType + "|" + rack.LoadedCount + "|" + rack.Capacity
-				+ "|" + rack.FuseMode + "|" + ( rack.LinkedStore != null && rack.LinkedStore.IsValid() ? "linked" : "unlinked" );
+				+ "|" + rack.FuseMode + "|" + rack.IsReloading + "|" + (int)MathF.Round( (float)rack.ReloadRemainingSeconds * 10f )
+				+ "|" + ( rack.HasAnyLinkedStore() ? "linked" : "unlinked" );
 		}
 		return "none";
 	}
@@ -481,7 +483,7 @@ public sealed class AceHudPanel : Panel
 		double armourMm = 0.0;
 		double health = 0.0;
 		bool ok = AceArmorActions.TryDerivePassiveArmor( body.GameObject, out armourMm, out health );
-		return "plain|" + body.GameObject.Id.ToString() + "|" + targetName + "|" + ok + "|" + (int)MathF.Round( (float)armourMm * 10f ) + "|" + (int)MathF.Round( (float)health );
+		return "plain|" + body.GameObject.Id.ToString() + "|" + targetName + "|" + ok + "|" + (int)MathF.Round( (float)armourMm * 10f ) + "|" + (int)MathF.Round( (float)health * 10f );
 	}
 
 	void SetBadge( string text, bool warn, bool danger )

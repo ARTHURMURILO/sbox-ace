@@ -22,6 +22,12 @@ public sealed class AceAmmoLoadout
 	public float HEAllocation = 0.5f;
 	public float SubCaliberMult;
 	public bool TracerEnabled;
+	public float FuseTimerSeconds = 10f;
+	public float FuseDistanceInches = 2000f;
+	public float FusePrimerSeconds;
+	public float FuseAltitudeInches = 5000f;
+	public float FusePlungeDepthInches = 50f;
+	public float FusePlungeDelaySeconds = 0.1f;
 
 	public AceDamageRoundInput ToInput()
 	{
@@ -104,6 +110,12 @@ public sealed class AceAmmoLoadout
 			HEAllocation.ToString( "R", CultureInfo.InvariantCulture ),
 			SubCaliberMult.ToString( "R", CultureInfo.InvariantCulture ),
 			TracerEnabled ? "1" : "0",
+			FuseTimerSeconds.ToString( "R", CultureInfo.InvariantCulture ),
+			FuseDistanceInches.ToString( "R", CultureInfo.InvariantCulture ),
+			FusePrimerSeconds.ToString( "R", CultureInfo.InvariantCulture ),
+			FuseAltitudeInches.ToString( "R", CultureInfo.InvariantCulture ),
+			FusePlungeDepthInches.ToString( "R", CultureInfo.InvariantCulture ),
+			FusePlungeDelaySeconds.ToString( "R", CultureInfo.InvariantCulture ),
 		} );
 	}
 
@@ -121,6 +133,12 @@ public sealed class AceAmmoLoadout
 		loadout.HEAllocation = ParseFloat( parts, 6, loadout.HEAllocation );
 		loadout.SubCaliberMult = ParseFloat( parts, 7, loadout.SubCaliberMult );
 		loadout.TracerEnabled = ParseFloat( parts, 8, loadout.TracerEnabled ? 1f : 0f ) > 0f;
+		loadout.FuseTimerSeconds = ParseFloat( parts, 9, loadout.FuseTimerSeconds );
+		loadout.FuseDistanceInches = ParseFloat( parts, 10, loadout.FuseDistanceInches );
+		loadout.FusePrimerSeconds = ParseFloat( parts, 11, loadout.FusePrimerSeconds );
+		loadout.FuseAltitudeInches = ParseFloat( parts, 12, loadout.FuseAltitudeInches );
+		loadout.FusePlungeDepthInches = ParseFloat( parts, 13, loadout.FusePlungeDepthInches );
+		loadout.FusePlungeDelaySeconds = ParseFloat( parts, 14, loadout.FusePlungeDelaySeconds );
 		return loadout;
 	}
 

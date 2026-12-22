@@ -71,6 +71,9 @@ public sealed class AceMissile : AceEntity
 
 	[Property, Title( "Proximity distance (in)" )]
 	public float ProximityDistanceInches { get; set; } = 2000f;
+	/// <summary>Plunging fuse probe depth (in) and delay (s), adopted from the rack.</summary>
+	public float FusePlungeDepthInches { get; set; } = 50f;
+	public float FusePlungeDelaySeconds { get; set; } = 0.1f;
 
 	/// <summary>Command/target position in Source inches, set by the launcher rack.</summary>
 	public Vector3 TargetPosInches { get; set; }
@@ -199,6 +202,8 @@ public sealed class AceMissile : AceEntity
 		_fuse.TimerSeconds = FuseTimerSeconds;
 		_fuse.LifetimeSeconds = _spec.FuseTimeS;
 		_fuse.DistanceInches = ProximityDistanceInches;
+		_fuse.PlungingProbeInches = FusePlungeDepthInches;
+		_fuse.PlungingDelaySeconds = FusePlungeDelaySeconds;
 		_fuse.ActivationTime = 0.0;
 
 		_ignores = new List<GameObject>();

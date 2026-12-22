@@ -94,6 +94,24 @@ public sealed class AceAmmoCrate : AceEntity
 	[Property, Title( "Fuse (missile ammo)" )]
 	public string FuseName { get; set; } = "Contact";
 
+	[Property, Title( "Fuse timer (s)" )]
+	public float FuseTimerSeconds { get; set; } = 10f;
+
+	[Property, Title( "Fuse distance (in)" )]
+	public float FuseDistanceInches { get; set; } = 2000f;
+
+	[Property, Title( "Fuse primer (s)" )]
+	public float FusePrimerSeconds { get; set; }
+
+	[Property, Title( "Fuse altitude (in)" )]
+	public float FuseAltitudeInches { get; set; } = 5000f;
+
+	[Property, Title( "Plunge probe depth (in)" )]
+	public float FusePlungeDepthInches { get; set; } = 50f;
+
+	[Property, Title( "Plunge delay (s)" )]
+	public float FusePlungeDelaySeconds { get; set; } = 0.1f;
+
 	/// <summary>True when a spawner wrote the loadout/guidance/fuse fields above; linked weapons then read all of them.</summary>
 	[Property, Title( "Loadout configured" )]
 	public bool LoadoutConfigured { get; set; }
@@ -202,6 +220,12 @@ public sealed class AceAmmoCrate : AceEntity
 		HEAllocation = loadout.HEAllocation;
 		SubCaliberMult = loadout.SubCaliberMult;
 		TracerEnabled = loadout.TracerEnabled;
+		FuseTimerSeconds = loadout.FuseTimerSeconds;
+		FuseDistanceInches = loadout.FuseDistanceInches;
+		FusePrimerSeconds = loadout.FusePrimerSeconds;
+		FuseAltitudeInches = loadout.FuseAltitudeInches;
+		FusePlungeDepthInches = loadout.FusePlungeDepthInches;
+		FusePlungeDelaySeconds = loadout.FusePlungeDelaySeconds;
 		LoadoutConfigured = true;
 	}
 
@@ -217,6 +241,12 @@ public sealed class AceAmmoCrate : AceEntity
 		loadout.HEAllocation = HEAllocation;
 		loadout.SubCaliberMult = SubCaliberMult;
 		loadout.TracerEnabled = TracerEnabled;
+		loadout.FuseTimerSeconds = FuseTimerSeconds;
+		loadout.FuseDistanceInches = FuseDistanceInches;
+		loadout.FusePrimerSeconds = FusePrimerSeconds;
+		loadout.FuseAltitudeInches = FuseAltitudeInches;
+		loadout.FusePlungeDepthInches = FusePlungeDepthInches;
+		loadout.FusePlungeDelaySeconds = FusePlungeDelaySeconds;
 		return loadout;
 	}
 

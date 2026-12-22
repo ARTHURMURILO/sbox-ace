@@ -126,6 +126,14 @@ public sealed class AceGun : AceEntity
 	/// <summary>Shell self-detonation time in seconds from the wire FuseTime input (0 disables it).</summary>
 	public float FuseTimeSeconds { get; set; }
 
+	/// <summary>Gun fuse mode adopted from the linked crate (Contact/Timed/Radio/Optical).</summary>
+	[Property, Title( "Fuse mode" )]
+	public string FuseMode { get; set; } = "Contact";
+
+	/// <summary>Radio/Optical fuse trigger distance in inches from the linked crate.</summary>
+	[Property, Title( "Fuse distance (in)" )]
+	public float FuseDistanceInches { get; set; } = 2000f;
+
 	/// <summary>
 	/// Seconds between shots actually enforced: the configured interval, slowed to the
 	/// ROFLimit cap when one is set (ACE acf_gun ROFLimit, RPM).
@@ -1255,7 +1263,7 @@ public sealed class AceGun : AceEntity
 		pending.Direction = dir;
 		pending.Round = round;
 		pending.RoundType = RoundType;
-		pending.FuseAt = FuseTimeSeconds > 0f ? Time.NowDouble + FuseTimeSeconds : 0.0;
+		pending.FuseAt = FuseMode == "Timed" && FuseTimeSeconds > 0f ? Time.NowDouble + FuseTimeSeconds : 0.0;
 		pending.SpeedInPerSec = (float)( round.MuzzleVel * 39.37 );
 
 		_pendingShots.Add( pending );
@@ -1362,6 +1370,8 @@ public sealed class AceGun : AceEntity
 		AceProjectileFlightState flightState = new AceProjectileFlightState();
 		bool flightResyncVelocity = true;
 		double traveledInches = traveledOffsetInches;
+		double fuseChunkTraveled = 0.0;
+		bool fuseChunkActive = false;
 		flightState.Time = elapsedSeconds;
 		int maxSteps = FlightMode ? Math.Max( FlightMaxSubsteps, 1 ) : maxImpacts;
 		int resolvedHits = 0;
@@ -1417,6 +1427,46 @@ public sealed class AceGun : AceEntity
 				pos = end;
 				dir = segDir;
 			}
+			// Hitscan segments span impact-to-impact: chunk them at the fuse
+			// distance so Radio/Optical checks sample along the flight.
+			if ( !FlightMode && !isHeatFamily && heatStage == 0 && ( FuseMode == "Radio" || FuseMode == "Optical" )
+				&& FuseDistanceInches > 0f && round.FillerMass > 0.0 )
+			{
+				fuseChunkActive = true;
+				float chunk = Math.Max( FuseDistanceInches, RangeInches / 48f );
+				if ( (end - segmentStart).Length > chunk )
+					end = segmentStart + segDir * chunk;
+			}
+			// Radio/Optical gun fuses: airburst when the trigger range closes,
+			// checked per segment before the segment impact resolves.
+			if ( !isHeatFamily && heatStage == 0 && ( FuseMode == "Radio" || FuseMode == "Optical" )
+				&& FuseDistanceInches > 0f && round.FillerMass > 0.0 )
+			{
+				// Look one chunk past the fuse range so the trigger point is hit
+				// exactly (chunk starts can otherwise land inside the radius).
+				float fuseLookahead = FuseDistanceInches + (end - segmentStart).Length;
+				var fuseTrace = Scene.Trace.Ray( segmentStart, segmentStart + segDir * fuseLookahead ).UseHitPosition( true );
+				foreach ( GameObject ignoredGo in ignored )
+				{
+					if ( ignoredGo != null && ignoredGo.IsValid() )
+						fuseTrace = fuseTrace.IgnoreGameObjectHierarchy( ignoredGo );
+				}
+				SceneTraceResult fuseHit = fuseTrace.Run();
+				bool triggered = fuseHit.Hit && ( FuseMode == "Optical"
+					|| ( fuseHit.GameObject != null && fuseHit.GameObject.IsValid() && fuseHit.GameObject.GetComponentInParent<AceArmor>( true ) != null ) );
+				if ( triggered )
+				{
+					double fuseElapsed = FlightMode ? flightState.Time : traveledInches / Math.Max( speedInPerSec, 1.0 );
+					// Radio bursts exactly FuseDistance short of the surface; Optical at the beam hit.
+					Vector3 detPos = FuseMode == "Optical"
+						? fuseHit.HitPosition
+						: segmentStart + segDir * Math.Max( (fuseHit.HitPosition - segmentStart).Length - FuseDistanceInches, 0f );
+					ExplodeFuseAt( detPos, round, roundType, fuseElapsed );
+					result.Outcome = "fuse-detonated";
+					result.EndPosition = detPos;
+					break;
+				}
+			}
 			var trace = Scene.Trace.Ray( segmentStart, end ).UseHitPosition( true );
 			foreach ( GameObject ignoredGo in ignored )
 			{
@@ -1465,6 +1515,15 @@ public sealed class AceGun : AceEntity
 			if ( drawArc ) DrawSegment( segmentStart, end, new Color( 0.4f, 0.4f, 0.4f, 1f ) );
 				if ( FlightMode && traveledInches < RangeInches - 0.01 && impactIndex + 1 < maxSteps )
 					continue;
+				if ( fuseChunkActive )
+				{
+					fuseChunkTraveled += (end - segmentStart).Length;
+					if ( fuseChunkTraveled < RangeInches - 0.01 && impactIndex + 1 < maxSteps )
+					{
+						pos = end;
+						continue;
+					}
+				}
 				if ( result.Impacts.Count == 0 && result.Outcome != "penetrated" ) result.Outcome = "miss";
 				result.EndPosition = end;
 				break;
@@ -2304,6 +2363,10 @@ public sealed class AceGun : AceEntity
 			HEAllocation = store.HEAllocation;
 			SubCaliberMult = store.SubCaliberMult;
 			TracerEnabled = store.TracerEnabled;
+			string adoptedFuse = store.FuseName ?? "Contact";
+			FuseMode = ( adoptedFuse == "Timed" || adoptedFuse == "Radio" || adoptedFuse == "Optical" ) ? adoptedFuse : "Contact";
+			FuseTimeSeconds = store.FuseTimerSeconds;
+			FuseDistanceInches = store.FuseDistanceInches;
 		}
 		return true;
 	}

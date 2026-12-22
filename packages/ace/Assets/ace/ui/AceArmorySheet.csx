@@ -622,7 +622,8 @@ public sealed class AceArmorySheet : Panel
 	{
 		if ( _tool == null ) return;
 		_tool.CrateFuse = fuse ?? "Contact";
-		AceLog.Info( "AceArmory: missile ammo fuse = " + _tool.CrateFuse );
+		AceLog.Info( "AceArmory: crate ammo fuse = " + _tool.CrateFuse );
+		RebuildDetailsKeepScroll();
 	}
 
 	// --------------------------------------------------------------------- tree
@@ -1184,6 +1185,22 @@ public sealed class AceArmorySheet : Panel
 			}
 		}
 
+		// Gun ammo fuses: Contact/Timed/Radio/Optical live on the crate too
+		// (adopted by the gun on link; APHE keeps its own det-delay slider below).
+		if ( missile == null )
+		{
+			var gunFuseValues = new List<string> { "Contact", "Timed", "Radio", "Optical" };
+			if ( !gunFuseValues.Contains( _tool.CrateFuse ) ) _tool.CrateFuse = "Contact";
+			AddDropdown( _detailPane, "Fuse", gunFuseValues, gunFuseValues, _tool.CrateFuse, ChangeFuse );
+			Panel gunFuseBlock = _detailPane.AddChild<Panel>( "detail-block" );
+			AddLabel( gunFuseBlock, "mini-label", "Fuse settings" );
+			string gunFuseSel = _tool.CrateFuse ?? "Contact";
+			if ( gunFuseSel == "Timed" )
+				AddSlider( gunFuseBlock, "Fuse time", "s", 0f, 120f, 0.5f, _tool.CrateFuseTimerSeconds, v => { if ( _tool != null ) _tool.CrateFuseTimerSeconds = v; } );
+			if ( gunFuseSel == "Radio" || gunFuseSel == "Optical" )
+				AddSlider( gunFuseBlock, gunFuseSel == "Radio" ? "Radio distance" : "Beam distance", "in", 0f, 6000f, 50f, _tool.CrateFuseDistanceInches, v => { if ( _tool != null ) _tool.CrateFuseDistanceInches = v; } );
+		}
+
 		// Missile ammo: guidance + fuse live on the crate (upstream Crate Config).
 		if ( missile != null )
 		{
@@ -1213,6 +1230,23 @@ public sealed class AceArmorySheet : Panel
 			}
 			if ( fuseValues.Count > 0 )
 				AddDropdown( _detailPane, "Fuse", fuseValues, fuseTitles, _tool.CrateFuse, ChangeFuse );
+
+			// Per-fuse parameters: options appear/disappear with the selected fuse.
+			Panel fuseBlock = _detailPane.AddChild<Panel>( "detail-block" );
+			AddLabel( fuseBlock, "mini-label", "Fuse settings" );
+			string fuseSel = _tool.CrateFuse ?? "Contact";
+			if ( fuseSel == "Timed" )
+				AddSlider( fuseBlock, "Fuse time", "s", 0f, 120f, 0.5f, _tool.CrateFuseTimerSeconds, v => { if ( _tool != null ) _tool.CrateFuseTimerSeconds = v; } );
+			if ( fuseSel == "Radio" || fuseSel == "Optical" || fuseSel == "Overshoot" )
+				AddSlider( fuseBlock, fuseSel == "Overshoot" ? "Overshoot radius" : ( fuseSel == "Radio" ? "Radio distance" : "Beam distance" ), "in", 0f, 6000f, 50f, _tool.CrateFuseDistanceInches, v => { if ( _tool != null ) _tool.CrateFuseDistanceInches = v; } );
+			if ( fuseSel == "Altitude" )
+				AddSlider( fuseBlock, "Detonation altitude", "in", 0f, 20000f, 100f, _tool.CrateFuseAltitudeInches, v => { if ( _tool != null ) _tool.CrateFuseAltitudeInches = v; } );
+			if ( fuseSel == "Plunging" )
+			{
+				AddSlider( fuseBlock, "Probe depth", "in", 5f, 500f, 5f, _tool.CrateFusePlungeDepthInches, v => { if ( _tool != null ) _tool.CrateFusePlungeDepthInches = v; } );
+				AddSlider( fuseBlock, "Plunge delay", "s", 0f, 2f, 0.05f, _tool.CrateFusePlungeDelaySeconds, v => { if ( _tool != null ) _tool.CrateFusePlungeDelaySeconds = v; } );
+			}
+			AddSlider( fuseBlock, "Fuse arming delay", "s", 0f, 5f, 0.05f, _tool.CrateFusePrimerSeconds, v => { if ( _tool != null ) _tool.CrateFusePrimerSeconds = v; } );
 		}
 
 		// Capacity + round ballistics computed from geometry/loadout.

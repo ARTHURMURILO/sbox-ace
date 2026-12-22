@@ -85,6 +85,12 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Proximity distance (in)" )]
 	public float ProximityDistanceInches { get; set; } = 2000f;
 
+	[Property, Title( "Plunge probe depth (in)" )]
+	public float FusePlungeDepthInches { get; set; } = 50f;
+
+	[Property, Title( "Plunge delay (s)" )]
+	public float FusePlungeDelaySeconds { get; set; } = 0.1f;
+
 	[Property, Title( "Attach guidance (IR stub)" )]
 	public bool AttachGuidance { get; set; }
 
@@ -381,6 +387,17 @@ public sealed class AceMissileRack : AceEntity
 			HEAllocation = store.HEAllocation;
 			WarheadSubCaliberMult = store.SubCaliberMult;
 			ConeAngleDeg = store.ConeAngleDeg;
+			FuseTimerSeconds = store.FuseTimerSeconds;
+			ProximityDistanceInches = store.FuseDistanceInches;
+			FusePrimerSeconds = store.FusePrimerSeconds;
+			FusePlungeDepthInches = store.FusePlungeDepthInches;
+			FusePlungeDelaySeconds = store.FusePlungeDelaySeconds;
+			if ( FuseMode == "Altitude" )
+			{
+				Vector3 tp = TargetPosInches;
+				tp.z = store.FuseAltitudeInches;
+				TargetPosInches = tp;
+			}
 		}
 	}
 
@@ -983,6 +1000,8 @@ public sealed class AceMissileRack : AceEntity
 		missile.FusePrimerSeconds = FusePrimerSeconds;
 		missile.FuseTimerSeconds = FuseTimerSeconds;
 		missile.ProximityDistanceInches = ProximityDistanceInches;
+		missile.FusePlungeDepthInches = FusePlungeDepthInches;
+		missile.FusePlungeDelaySeconds = FusePlungeDelaySeconds;
 		missile.TargetPosInches = TargetPosInches;
 		missile.HasTargetPos = HasTargetPos;
 		// DebugDraw stays off by default (opt-in per missile); the missile model is the visual.

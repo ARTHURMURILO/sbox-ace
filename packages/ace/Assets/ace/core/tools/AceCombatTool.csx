@@ -57,6 +57,24 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	[Property, Title( "Missile ammo fuse" )]
 	public string CrateFuse { get; set; } = "Contact";
 
+	[Property, Title( "Crate fuse timer (s)" )]
+	public float CrateFuseTimerSeconds { get; set; } = 10f;
+
+	[Property, Title( "Crate fuse distance (in)" )]
+	public float CrateFuseDistanceInches { get; set; } = 2000f;
+
+	[Property, Title( "Crate fuse primer (s)" )]
+	public float CrateFusePrimerSeconds { get; set; }
+
+	[Property, Title( "Crate fuse altitude (in)" )]
+	public float CrateFuseAltitudeInches { get; set; } = 5000f;
+
+	[Property, Title( "Crate plunge depth (in)" )]
+	public float CrateFusePlungeDepthInches { get; set; } = 50f;
+
+	[Property, Title( "Crate plunge delay (s)" )]
+	public float CrateFusePlungeDelaySeconds { get; set; } = 0.1f;
+
 	[Property, Title( "Propellant length (cm)" ), Range( 1f, 200f ), Step( 1f )]
 	public float PropLengthCm { get; set; } = 30f;
 
@@ -132,6 +150,12 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		loadout.HEAllocation = HEAllocation;
 		loadout.SubCaliberMult = SubCaliberMult;
 		loadout.TracerEnabled = TracerEnabled;
+		loadout.FuseTimerSeconds = CrateFuseTimerSeconds;
+		loadout.FuseDistanceInches = CrateFuseDistanceInches;
+		loadout.FusePrimerSeconds = CrateFusePrimerSeconds;
+		loadout.FuseAltitudeInches = CrateFuseAltitudeInches;
+		loadout.FusePlungeDepthInches = CrateFusePlungeDepthInches;
+		loadout.FusePlungeDelaySeconds = CrateFusePlungeDelaySeconds;
 		return loadout;
 	}
 
@@ -148,6 +172,12 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		HEAllocation = loadout.HEAllocation;
 		SubCaliberMult = loadout.SubCaliberMult;
 		TracerEnabled = loadout.TracerEnabled;
+		CrateFuseTimerSeconds = loadout.FuseTimerSeconds;
+		CrateFuseDistanceInches = loadout.FuseDistanceInches;
+		CrateFusePrimerSeconds = loadout.FusePrimerSeconds;
+		CrateFuseAltitudeInches = loadout.FuseAltitudeInches;
+		CrateFusePlungeDepthInches = loadout.FusePlungeDepthInches;
+		CrateFusePlungeDelaySeconds = loadout.FusePlungeDelaySeconds;
 	}
 
 	protected override string ToolgunScreenText

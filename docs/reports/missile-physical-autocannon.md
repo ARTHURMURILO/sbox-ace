@@ -665,3 +665,27 @@ bounds-centering (rack bounds include bipod/sight protrusions that skew the
 center off the bore; mountpoint Y/Z is the authored axis) and drops the
 fin-thinning workaround. AceTubeVisualProbe: sealed racks assert zero tube
 renderers, HVAR quad rail centered (lat err 0.1in), PASS.
+
+## 34. Configurable fuses (missiles + guns) and live HUD signatures
+
+Crate Config fuse was a dead dropdown. Fuse parameters now ride the loadout
+(FuseTimerSeconds/FuseDistanceInches/FusePrimerSeconds/FuseAltitudeInches/
+FusePlungeDepthInches/FusePlungeDelaySeconds through AceAmmoLoadout ->
+AceAmmoCrate -> adoption): racks adopt timer/proximity/primer/plunge +
+altitude target-Z; guns adopt mode (Contact/Timed/Radio/Optical) + timer +
+distance. UI: per-fuse sliders appear/disappear with the selected fuse
+(missile: all modes + arming delay; gun: Contact/Timed/Radio/Optical with
+timer/distance sliders; APHE det-delay unchanged). Gun resolver gains
+Radio/Optical airbursts (per-segment fuse traces, hitscan chunked at the
+fuse distance with lookahead so bursts land at the exact trigger range;
+Timed scheduling now gated by mode).
+
+HUD aim-card signatures now include the ticking fields (gun reload
+remaining + fuse mode/time; rack IsReloading + reload remaining + any-link;
+plain-prop health at 0.1 precision) so cards live-update instead of freezing
+between signature events.
+
+New AceFuseProbe: gun Timed airburst (plate ~88% after 53m standoff
+fragments), gun Radio airburst at exactly 302.5in (300in fuse + plate half
+thickness), missile Timed adopted from crate (detonates 2045in short of
+plate). All PASS; damage suite green.
