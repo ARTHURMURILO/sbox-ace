@@ -642,7 +642,9 @@ public sealed class AceMissileRack : AceEntity
 		{
 			foreach ( ModelRenderer r in tube.VisualRenderers )
 				if ( r != null && r.IsValid() ) r.Enabled = false;
-			tube.VisualShown = false;
+			// Mark shown (intentionally never visible) so the mount-clunk /
+			// VisualAt logic does not retrigger every frame while loading.
+			tube.VisualShown = true;
 			return;
 		}
 		if ( visible && ( tube.Visual == null || !tube.Visual.IsValid() ) )
