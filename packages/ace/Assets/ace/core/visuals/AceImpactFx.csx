@@ -606,6 +606,17 @@ public static class AceImpactFx
 		result.DecalSource = "procedural";
 		float caliber = caliberCm > 0.01f ? caliberCm : 0.762f;
 
+		// --- Airburst transitions (fuse detonations, slug expiry) struck no surface:
+		// never stamp a crater/mark at the mid-air position. The explosion itself
+		// comes from DetonateHe on the host; clients simply get no mark here.
+		if ( ( flags & AceImpactFlags.Airburst ) != 0 )
+		{
+			result.Suppressed = true;
+			result.SuppressedReason = "airburst";
+			Registry.SuppressedCount++;
+			return result;
+		}
+
 		// --- Player handling: local/self hits are blacklisted; other players get a
 		// small blood decal only (never a scorch disc, hole, ring or cracks).
 		Player victim = null;

@@ -39,6 +39,9 @@ public static class AceImpactFlags
 	public const int Detonated = 4;
 	public const int Ricochet = 8;
 	public const int Continued = 16;
+	/// <summary>Detonation/transition in mid-air with no surface struck (fuse airburst,
+	/// slug expiry): impact FX must spawn no crater/mark at the position.</summary>
+	public const int Airburst = 32;
 }
 
 /// <summary>One resolved impact in flight order (transient runtime data).</summary>

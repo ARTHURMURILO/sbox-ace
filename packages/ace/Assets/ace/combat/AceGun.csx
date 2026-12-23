@@ -186,7 +186,9 @@ public sealed class AceGun : AceEntity
 			fx.Kind = 0;
 			fx.SurfaceKind = "world";
 			fx.CaliberCm = (float)( round != null ? round.Caliber : 10.0 );
-			fx.Flags = 0;
+			// Airburst: no surface was struck, so impact FX must not stamp a crater
+			// mark at the detonation point (the real blast comes from DetonateHe).
+			fx.Flags = AceImpactFlags.Detonated | AceImpactFlags.Airburst;
 			fx.RoundType = roundType ?? "AP";
 			fx.Direction = Vector3.Up;
 			fx.TimeSeconds = 0.0;
@@ -1159,9 +1161,13 @@ public sealed class AceGun : AceEntity
 					// analytic resolver would use): high-RPM rounds stop at the budget instead
 					// of lingering 30 s, which keeps miss bursts from piling up shells.
 					shell.MaxLifetimeSeconds = Math.Max( (float)maxSteps * stepSeconds, 0.1f );
+					// Only Timed mode arms the shell self-detonation timer (mirrors the analytic
+					// pending-shot gate). Adoption copies a default 10 s timer onto the gun even
+					// for Contact/Radio/Optical; passing it through unconditionally made slow
+					// arcing HE airburst mid-flight (playtest bug, 203 mm at 95 m/s).
 					shell.Configure( GameObject, origin, dir, round, RoundType, (float)speedInPerSec, drag,
 						FlightGravityInPerSec2, stepSeconds, RangeInches, new List<GameObject>( BuildFiringIgnores() ),
-						true, (float)round.Caliber, shotTracer, shotModel, GunId, lightShell, FuseTimeSeconds );
+						true, (float)round.Caliber, shotTracer, shotModel, GunId, lightShell, FuseMode == "Timed" ? FuseTimeSeconds : 0f );
 					shellGo.NetworkMode = NetworkMode.Object;
 					if ( !shellGo.NetworkSpawn( true, null ) )
 					{
@@ -1487,7 +1493,7 @@ public sealed class AceGun : AceEntity
 						Vector3 detPos = segmentStart + segDir * (float)(fuseSecondsLeft * speedInPerSec);
 						result.Outcome = "fuse-detonated";
 						result.EndPosition = detPos;
-						AddFx( result, detPos, dir, AceImpactKinds.Metal, AceImpactFlags.Detonated, curCaliber, ( FlightMode ? flightState.Time : 0.0 ) - segTime + fuseSecondsLeft );
+						AddFx( result, detPos, dir, AceImpactKinds.Metal, AceImpactFlags.Detonated | AceImpactFlags.Airburst, curCaliber, ( FlightMode ? flightState.Time : 0.0 ) - segTime + fuseSecondsLeft );
 						if ( combat != null )
 							combat.EnqueueExplosion( detPos, round.FillerMass, round.ProjMass - round.FillerMass, 1.0, null, shotAttackerGo, GameObject, "APHE fuse" );
 						AceLog.Info( $"AceGun '{GunId}': APHE fuse detonated at {detPos}." );
@@ -1502,7 +1508,7 @@ public sealed class AceGun : AceEntity
 						result.Outcome = "slug-expired";
 						float remain = (float)Math.Max( slugBudgetInches - slugTravelInches, 0.0 );
 						result.EndPosition = segmentStart + segDir * remain;
-						AddFx( result, result.EndPosition, segDir, AceImpactKinds.Prop, 0, curCaliber, FlightMode ? flightState.Time : 0.0 );
+						AddFx( result, result.EndPosition, segDir, AceImpactKinds.Prop, AceImpactFlags.Airburst, curCaliber, FlightMode ? flightState.Time : 0.0 );
 						AceLog.Info( $"AceGun '{GunId}': HEAT slug fuse expired (travel={slugTravelInches:0.#}in budget={slugBudgetInches:0.#}in)." );
 						break;
 					}
