@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-23, follow-up to `4b8b025`) — radial engine loop sound fix
+
+- Found why the radial engine loop sounded "a little off": restart-on-finished left an
+  audible 150-250 ms dropout/fade every loop. Captured game audio via PipeWire monitor with a
+  24.0-R7 (1.421 s clip): 25 low-energy RMS windows at loop restarts (RMS 0.06-0.08 -> 0.011-0.015;
+  min 50 ms RMS 0.013 vs 0.074 median). Native `SoundFile.FromWav(loop:true)` + `PlayFile` is
+  clean in Roslyn but unreachable from gameplay scripts: Breen cannot bind `FromWav/FromPcm`
+  (`Span<byte>` arguments), and resource-loaded SoundFiles do not loop.
+- Fixed by looping the `.sound` event handle with `SoundHandle.Time = 0` before the clip ends:
+  new `AceLoopSound` helper with source clip durations (76 engine + 4 missile motor WAVs),
+  pitch-aware guard (0.15 s real-time, clamped 0.05 s..12% of clip, widened after tick hitches),
+  one seek per 0.15 s; `StopSound` now uses `SoundHandle.Stop(0.2 s)` fade. Pitch/volume formulas
+  unchanged. Missile motor loop moved to the same helper.
+- Verification: after-fix 24.0-R7 audio capture has 0 low-energy/quiet windows after onset and
+  min 50 ms RMS 0.032 vs 0.063 median; seeks=3/restarts=0, no fallback warnings
+  (`docs/reports/logs/radial_engine_loop_fix.log`). `AceMobilityProbe` PASS (turbine 1.26 s loop
+  `seekLoop=True, seeks=1, restarts=0`; probe starts it after scene-load stalls);
+  `AceMissileProbe` PASS; `tests/mobility/check_loop_durations.py` PASS (80 clips verified
+  against WAV headers, now part of `tests/mobility/run.sh`); offline suites green; release
+  rebuilt.
+
 ## Unreleased (stable, 2026-12-23, follow-up to `545a781`) — mobility corrections + Options
 
 ### Mobility feedback fixes (user playtest)

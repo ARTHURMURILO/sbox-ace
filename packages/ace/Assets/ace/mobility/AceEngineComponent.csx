@@ -113,16 +113,22 @@ public sealed class AceEngineComponent : AceEntity
 	double _physMass;
 	double _totalMass;
 
-	// Engine loop sound.
+	// Engine loop sound: the .sound event handle is looped by seeking its Time
+	// back to 0 just before the WAV ends (AceLoopSound), so there is no restart
+	// gap. SoundHandle.Loopback is voice-loopback (mutes), never use it here.
+	// Unknown clip duration falls back to restart-on-finished.
 	SoundHandle _sound;
 	bool _soundOn;
 	double _soundPitchValue;
 	double _soundVolumeValue;
+	float _loopDuration;
 	double _soundStartedAt;
 	double _nextSoundRetry;
 	double _lastSoundStopAt;
-	bool _soundEnded;
+	double _lastSoundTickAt;
+	double _lastSoundSeekAt;
 	bool _soundMissingLogged;
+	const float LoopSoundDistance = 20000f;
 
 	// Drivetrain scratch (reused each tick).
 	readonly List<AceGearboxComponent> _boxes = new List<AceGearboxComponent>();
@@ -136,8 +142,25 @@ public sealed class AceEngineComponent : AceEntity
 	public bool SoundPlayed { get; private set; }
 	public bool SoundPlaying => _sound != null && _sound.IsValid && _sound.IsPlaying;
 	public bool SoundLoopback => _sound != null && _sound.IsValid && _sound.Loopback;
+	/// <summary>True while the active handle loops by seeking Time to 0 (known clip duration).</summary>
+	public bool SoundSeekLoop => _soundOn && _loopDuration > 0f;
+	/// <summary>Gapless Time=0 loop seeks since StartEngine (expected >= 1 after one loop).</summary>
+	public int SoundLoopSeeks { get; private set; }
+	/// <summary>Times the end-of-clip seek condition was reached (diagnostic).</summary>
+	public int SoundSeekAttempts { get; private set; }
+	/// <summary>Last handle Time observed when the seek condition was evaluated (diagnostic).</summary>
+	public double LastSeekObservedTime { get; private set; }
+	/// <summary>Why the last seek attempt failed, if any (diagnostic).</summary>
+	public string LastSeekError { get; private set; } = "";
+	public string LastSoundEndInfo { get; private set; } = "";
+	/// <summary>Restart-on-finished fallback count (0 expected when duration is known).</summary>
 	public int SoundLoopRestarts { get; private set; }
+	/// <summary>Source clip length in seconds used for the seek scheduling (0 = unknown/fallback).</summary>
+	public float SoundLoopDuration => _loopDuration;
 	public string LastSoundEvent { get; private set; } = "";
+	public string LastSoundWav { get; private set; } = "";
+	public double LastSoundPitch { get; private set; }
+	public double LastSoundVolume { get; private set; }
 	public string LastSoundError { get; private set; } = "";
 	public string LastStartRefused { get; private set; } = "";
 	public string LastStopReason { get; private set; } = "";
@@ -586,39 +609,46 @@ public sealed class AceEngineComponent : AceEntity
 		if ( now < _nextSoundRetry ) return;
 		_nextSoundRetry = now + 1.0;
 		string eventPath = AceAudio.SourceToEventPath( _spec.Sound );
+		string wavPath = AceLoopSound.WavPathForEvent( eventPath );
 		LastSoundEvent = eventPath;
+		LastSoundWav = wavPath;
 		LastSoundError = "";
+		float pitch = (float)Math.Clamp( ( _soundPitchValue > 0.0 ? _soundPitchValue : AceEngineMath.SoundPitchValue( _smoothRpm, _spec.SoundPitch ) ) / 100.0, 0.05, 3.0 );
+		float volume = (float)Math.Clamp( _soundVolumeValue > 0.0 ? _soundVolumeValue : AceEngineMath.SoundVolume( _smoothRpm, _spec.LimitRpm, Throttle ), 0.0, 1.0 );
 		try
 		{
-			// IMPORTANT: SoundHandle.Loopback is NOT loop playback - it is the local
-			// voice-loopback filter ("won't be played unless voice_loopback is 1"), so
-			// setting it muted every engine sound. Play a normal positional sound instead,
-			// parent it to the prop, and restart it when the file ends (the converted
-			// engine WAVs have no loop cue; 1.3-10.7 s long).
-			SoundHandle handle = Sound.Play( eventPath, GameObject.WorldPosition, 0.5f );
-			if ( handle != null && handle.IsValid )
+			// Upstream ACE's CreateSound loops the engine WAV continuously. Events
+			// played with Sound.Play() do not loop in S&box; UpdateSound loops the
+			// handle by seeking Time back to 0 before the clip ends (gapless).
+			// (SoundFile.FromWav(loop:true) + PlayFile would also loop, but the
+			// gameplay script compiler cannot bind the Span<byte> overloads.)
+			string playError = "";
+			SoundHandle handle = AceLoopSound.Play( eventPath, GameObject.WorldPosition, GameObject, volume, pitch, LoopSoundDistance, out playError );
+			if ( handle == null || !handle.IsValid )
 			{
-				_sound = handle;
-				_soundOn = true;
-				_soundEnded = false;
-				_soundStartedAt = now;
-				SoundPlayed = true;
-				try
-				{
-					handle.Volume = 0.5f;
-					handle.Pitch = 1f;
-					handle.SetParent( GameObject );
-				}
-				catch { }
-			}
-			else
-			{
-				LastSoundError = "Sound.Play returned no valid handle (" + eventPath + ")";
+				LastSoundError = "engine sound not playable ('" + eventPath + "': " + playError + ")";
 				if ( !_soundMissingLogged )
 				{
 					_soundMissingLogged = true;
-					AceLog.Warning( $"AceEngine '{GameObject.Name}': engine sound '{eventPath}' not playable" );
+					AceLog.Warning( $"AceEngine '{GameObject.Name}': engine sound '{eventPath}' not playable ({LastSoundError})" );
 				}
+				return;
+			}
+			_sound = handle;
+			_soundOn = true;
+			_soundStartedAt = now;
+			_lastSoundTickAt = now;
+			_lastSoundSeekAt = 0.0;
+			SoundPlayed = true;
+			LastSoundPitch = pitch;
+			LastSoundVolume = volume;
+			float duration = 0f;
+			if ( AceLoopSound.TryGetDuration( wavPath, out duration ) ) _loopDuration = duration;
+			else _loopDuration = 0f;
+			if ( _loopDuration <= 0f && !_soundMissingLogged )
+			{
+				_soundMissingLogged = true;
+				AceLog.Warning( $"AceEngine '{GameObject.Name}': no loop duration for '{wavPath}'; using restart-on-finish fallback" );
 			}
 		}
 		catch ( Exception ex )
@@ -640,21 +670,69 @@ public sealed class AceEngineComponent : AceEntity
 			return;
 		}
 
-		// Restart when the non-looping WAV finishes (SoundHandle has no loop switch;
-		// .sound events here carry no loop points). A fresh Sound.Play starts immediately.
-		bool ended = false;
-		if ( _sound == null || !_sound.IsValid ) ended = true;
-		else if ( _sound.Finished ) ended = true;
-		else if ( !_sound.IsPlaying && Time.NowDouble - _soundStartedAt > 0.25 ) ended = true;
+		double now = Time.NowDouble;
+		double realDt = Math.Clamp( now - _lastSoundTickAt, 0.0, 0.1 );
+		_lastSoundTickAt = now;
+		float pitchTarget = (float)Math.Clamp( _soundPitchValue / 100.0, 0.05, 3.0 );
+		float volumeTarget = (float)Math.Clamp( _soundVolumeValue, 0.0, 1.0 );
+
+		bool ended = _sound == null || !_sound.IsValid;
+		if ( !ended && _soundOn && _loopDuration > 0f )
+		{
+			// Gapless loop: seek back to the start before the clip ends. The source
+			// margin is a real-time guard of ~0.15 s at the current pitch (capped at
+			// 12% of the clip so tempo stays faithful; widened after a tick hitch),
+			// so the handle does not reach its end and there is no Sound.Play restart
+			// and no silence gap. On the 1.42 s radial WAV this cuts the clipped tail
+			// too (loop ~3.7% shorter at idle, ~9.5% at full RPM; a hitch fallback is
+			// logged and only happens if a main-thread stall exceeds the guard).
+			double margin = Math.Clamp( pitchTarget * 0.15, 0.05, _loopDuration * 0.12 );
+			if ( realDt > 0.035 ) margin = Math.Min( _loopDuration * 0.18, margin + pitchTarget * Math.Min( realDt, 0.12 ) * 1.5 );
+			double t = -1.0;
+			try { t = _sound.Time; }
+			catch ( Exception timeEx ) { LastSeekError = "time read: " + timeEx.Message; }
+			LastSeekObservedTime = t;
+			if ( now - _lastSoundSeekAt >= 0.15 && t >= _loopDuration - margin )
+			{
+				SoundSeekAttempts++;
+				// Audio-thread seeking is asynchronous; cap to one seek per 0.15 s.
+				if ( AceLoopSound.TrySeekStart( _sound ) )
+				{
+					SoundLoopSeeks++;
+					_lastSoundSeekAt = now;
+					LastSeekError = "";
+				}
+				else if ( string.IsNullOrEmpty( LastSeekError ) ) LastSeekError = "TrySeekStart failed at t=" + t.ToString( "0.###" );
+			}
+			ended = _sound.Finished || ( !_sound.IsPlaying && now - _soundStartedAt > 0.25 );
+		}
+		else if ( !ended )
+		{
+			// Unknown clip duration: old restart-on-finished fallback (audible gap).
+			if ( _sound.Finished ) ended = true;
+			else if ( !_sound.IsPlaying && now - _soundStartedAt > 0.25 ) ended = true;
+		}
 		if ( ended )
 		{
 			bool wasPlaying = _soundOn;
+			double endT = -1.0;
+			bool endPlaying = false;
+			try
+			{
+				if ( _sound != null && _sound.IsValid ) { endT = _sound.Time; endPlaying = _sound.IsPlaying; }
+			}
+			catch { }
+			LastSoundEndInfo = $"t={endT:0.###} playing={endPlaying} elapsed={now - _soundStartedAt:0.###} dur={_loopDuration:0.###} seeks={SoundLoopSeeks} attempts={SoundSeekAttempts} dt={realDt:0.###}";
 			_soundOn = false;
 			_sound = null;
 			SoundPlayed = false;
-			_soundEnded = true;
-			if ( wasPlaying ) SoundLoopRestarts++;
+			if ( wasPlaying )
+			{
+				SoundLoopRestarts++;
+				AceLog.Warning( $"AceEngine '{GameObject.Name}': engine loop handle ended before seek ({LastSoundEndInfo}); restarting (fallback)" );
+			}
 			EnsureSound();
+			if ( _sound == null ) return;
 		}
 
 		if ( !_soundOn || _sound == null || !_sound.IsValid ) return;
@@ -662,8 +740,13 @@ public sealed class AceEngineComponent : AceEntity
 		{
 			// Upstream ChangePitch takes the 20..255 GMod scale; S&box pitch is a multiplier
 			// (100 = normal speed), so divide the ACE percent value by 100.
-			_sound.Pitch = (float)Math.Clamp( _soundPitchValue / 100.0, 0.05, 3.0 );
-			_sound.Volume = (float)Math.Clamp( _soundVolumeValue, 0.0, 1.0 );
+			_sound.Pitch = pitchTarget;
+			_sound.Volume = volumeTarget;
+			// Follow the prop directly (SoundHandle Position is authoritative) so
+			// the loop stays 3D at the engine even if FollowParent is slow.
+			_sound.Position = GameObject.WorldPosition;
+			LastSoundPitch = pitchTarget;
+			LastSoundVolume = volumeTarget;
 		}
 		catch { }
 	}
@@ -673,17 +756,13 @@ public sealed class AceEngineComponent : AceEntity
 		if ( !_soundOn && _sound == null ) return;
 		_soundOn = false;
 		SoundPlayed = false;
-		if ( _sound != null )
-		{
-			try
-			{
-				// No Stop() in this API: cut volume and fade out.
-				_sound.Volume = 0f;
-				_sound.Fadeout = 0.25f;
-			}
-			catch { }
-			_sound = null;
-		}
+		_loopDuration = 0f;
+		SoundHandle handle = _sound;
+		_sound = null;
+		// Looped handles must be stopped, not just muted. Stop(fade) fades out and
+		// releases the voice (the old code only zeroed Volume, which for a loop that
+		// never ends would keep playing silently).
+		AceLoopSound.Stop( handle, 0.2f );
 	}
 
 	// ------------------------------------------------------------------ engine loop
@@ -695,6 +774,12 @@ public sealed class AceEngineComponent : AceEntity
 		_flyRpm = _spec.IdleRpm * 1.5;
 		_torque = _spec.TorqueNm * AceEngineMath.DamageTorqueMultiplier( _spec.EngineType, healthRatio );
 		FillHistory( _flyRpm );
+		_soundPitchValue = AceEngineMath.SoundPitchValue( _smoothRpm, _spec.SoundPitch );
+		_soundVolumeValue = AceEngineMath.SoundVolume( _smoothRpm, _spec.LimitRpm, Throttle );
+		SoundLoopSeeks = 0;
+		SoundSeekAttempts = 0;
+		LastSeekObservedTime = 0.0;
+		LastSeekError = "";
 		SoundLoopRestarts = 0;
 		_nextSoundRetry = 0.0;
 		EnsureSound();

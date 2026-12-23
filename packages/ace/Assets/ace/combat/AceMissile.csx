@@ -145,7 +145,10 @@ public sealed class AceMissile : AceEntity
 	AcePassByTracker _passBy = new AcePassByTracker();
 	SoundHandle _motorSound;
 	bool _motorSoundOn;
-	double _motorSoundStartedAt;
+	float _motorDuration;
+	double _motorStartedAt;
+	double _motorLastTick;
+	double _motorSeekAt;
 	List<GameObject> _ignores = new List<GameObject>();
 
 	public override string AceType => TypeId;
@@ -399,14 +402,37 @@ public sealed class AceMissile : AceEntity
 		if ( _exhaustLight != null && _exhaustLight.IsValid() ) _exhaustLight.Enabled = thrusting;
 		if ( thrusting )
 		{
-			// The handle is parented to this GameObject (SetParent), so it follows
-			// the missile by itself. The motor WAVs have no loop cue and S&box
-			// SoundHandle.Loopback is voice-loopback (mutes playback), so restart the
-			// clip when it ends instead of setting Loopback.
-			if ( _motorSoundOn && _motorSound != null && ( !_motorSound.IsValid || _motorSound.Finished || ( !_motorSound.IsPlaying && Time.NowDouble - _motorSoundStartedAt > 0.25 ) ) )
+			// Motor loop: seek Time back to 0 before the clip ends (same gapless
+			// method as engine loops; SoundHandle.Loopback is voice-loopback and
+			// mutes, never use it). The handle follows the missile; Position is
+			// refreshed per frame in case FollowParent lags.
+			if ( _motorSoundOn && _motorSound != null )
 			{
-				_motorSound = null;
-				_motorSoundOn = false;
+				double now = Time.NowDouble;
+				double realDt = Math.Clamp( now - _motorLastTick, 0.0, 0.1 );
+				_motorLastTick = now;
+				if ( !_motorSound.IsValid || _motorSound.Finished || ( !_motorSound.IsPlaying && now - _motorStartedAt > 0.25 ) )
+				{
+					AceLoopSound.Stop( _motorSound, 0.05f );
+					_motorSound = null;
+					_motorSoundOn = false;
+					_motorDuration = 0f;
+				}
+				else
+				{
+					if ( _motorDuration > 0f )
+					{
+						double margin = Math.Clamp( 0.15, 0.05, _motorDuration * 0.12 );
+						if ( realDt > 0.035 ) margin = Math.Min( _motorDuration * 0.18, margin + Math.Min( realDt, 0.12 ) * 1.5 );
+						double t = -1.0;
+						try { t = _motorSound.Time; } catch { }
+						if ( now - _motorSeekAt >= 0.15 && t >= _motorDuration - margin )
+						{
+							if ( AceLoopSound.TrySeekStart( _motorSound ) ) _motorSeekAt = now;
+						}
+					}
+					try { _motorSound.Position = PositionInches; } catch { }
+				}
 			}
 			EnsureMotorSound();
 		}
@@ -605,16 +631,19 @@ public sealed class AceMissile : AceEntity
 			: (_spec.CaliberCm < 25.0 ? "acf_extra/ACE/missiles/Motor/MotorMedium.wav" : "acf_extra/ACE/missiles/Motor/MotorLarge.wav");
 		try
 		{
-			SoundHandle handle = Sound.Play( AceAudio.SourceToEventPath( src ), PositionInches );
+			string eventPath = AceAudio.SourceToEventPath( src );
+			string wavPath = AceLoopSound.WavPathForEvent( eventPath );
+			string err = "";
+			SoundHandle handle = AceLoopSound.Play( eventPath, PositionInches, GameObject, 0.55f, 1f, 20000f, out err );
 			if ( handle != null && handle.IsValid )
 			{
 				_motorSound = handle;
 				_motorSoundOn = true;
-				_motorSoundStartedAt = Time.NowDouble;
-				try { handle.Volume = 0.55f; } catch { }
-				// Parent the voice to the missile so it follows the flight
-				// (setting handle.Position per frame does not move the voice).
-				try { handle.SetParent( GameObject ); } catch { }
+				_motorStartedAt = Time.NowDouble;
+				_motorLastTick = _motorStartedAt;
+				_motorSeekAt = 0.0;
+				float dur = 0f;
+				_motorDuration = AceLoopSound.TryGetDuration( wavPath, out dur ) ? dur : 0f;
 			}
 		}
 		catch { }
@@ -625,14 +654,12 @@ public sealed class AceMissile : AceEntity
 	{
 		if ( !_motorSoundOn ) return;
 		_motorSoundOn = false;
-		try
-		{
-			// No Stop() in this API and the loops are 6-14s samples: cut volume
-			// first so nothing drones on after burnout/detonation.
-			_motorSound.Volume = 0f;
-			_motorSound.Fadeout = 0.2f;
-		}
-		catch { }
+		_motorDuration = 0f;
+		SoundHandle handle = _motorSound;
+		_motorSound = null;
+		// Looped handles must be Stopped, not only muted (Stop(fade) fades out and
+		// releases the voice). Works for both seek-looped and fallback handles.
+		AceLoopSound.Stop( handle, 0.15f );
 	}
 
 	/// <summary>Remaining speed (m/s) from remaining kinetic energy (ACE units), mirroring AceGun.</summary>

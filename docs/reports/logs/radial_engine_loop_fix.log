@@ -1,0 +1,116 @@
+# Radial engine loop sound: root-cause investigation + fix evidence (2026-12-23, 17:45-18:14)
+# User report: "the engine looping sound effect is a little off ... i only tested the radial engine"
+# Engine tested: 24.0-R7 (3.8L? no — 24.0L R7 Petrol radial: idle 750, limit 3500, SoundPitch 100,
+# sound acf_engines/r7_petrollarge.wav = 1.421 s clip). Editor 372956, packages/ace, testing_scene,
+# host. Audio was captured from the real game output with PipeWire:
+#   pw-record --target sink-sunshine-stereo.monitor --format s16 --rate 44100 --channels 2 OUT.raw
+# (The first attempt on the HDMI monitor captured only bleed; the default sink during play is
+#  sink-sunshine-stereo, confirmed via `pactl list short sink-inputs`.)
+# Script /tmp/radial_sound_baseline.cs: spawn 24.0-R7 + 20x20x20 Petrol tank, link, Active on,
+# 3.2 s idle, 2.5 s at Throttle 0.5, 2.5 s at Throttle 1.0, Active off, 1 s wait.
+
+## 1. What was actually wrong (baseline recording, old restart-on-finished code)
+
+Console:
+17:47:55-ish [RadialSound] idle: rpm=754.3 pitchVal=35.099 volVal=0.25 sound=True restarts=0
+            [RadialSound] half: rpm=3179.1 pitchVal=83.13 volVal=0.54 restarts=1
+            [RadialSound] full: rpm=3500 pitchVal=90 volVal=0.917 restarts=3
+
+RMS envelope analysis of /tmp/radial_before.raw (11.30 s, peak 0.4995):
+- low-energy 10 ms windows (<40% of the 400 ms local median): 25 windows,
+  clusters at 5.57-5.63 s, 7.59-7.66 s, 9.20-9.28 s — exactly the loop restarts.
+- window 5.35-5.95 s: RMS falls from ~0.06-0.08 (5.4-5.49 s) to 0.011-0.015 (5.57-5.65 s),
+  then ramps back to 0.06-0.10 by 5.76 s. A ~150-250 ms fade-out/silence/fade-in every loop.
+- lowest 50 ms RMS during the engine: 0.013 vs median 0.074 (17%); normal RMS 0.04-0.10.
+- The audible result is a periodic "dip/stutter" every 1.6-4 s: at idle the 1.42 s clip plays at
+  pitch 0.35 (4.06 s/loop); at full rpm pitch 0.90 (1.58 s/loop). The radial 24L clip is the
+  shortest common radial clip (1.42 s) so this was most obvious there.
+- Why: Sound.Play(event) returns a NON-looping handle; UpdateSound only noticed `Finished`
+  and called Sound.Play again. Detection + voice start/fade latency left the 150-250 ms hole.
+  (SoundHandle.Loopback had been the earlier "no sound" bug: voice-loopback filter, not loop.)
+
+## 2. What was tried and rejected
+
+- SoundFile.FromWav(loop:true) + Sound.PlayFile: works perfectly in a Roslyn diagnostic
+  (Time wraps at 1.421 s, 0 gaps, audio capture /tmp/native_seam.raw: 0 low windows, min 50 ms
+  RMS 0.042 vs median 0.061), BUT the gameplay script compiler (Breen) cannot bind
+  SoundFile.FromWav/FromPcm: "Call 'FromWav' is unavailable on SoundFile for these arguments.
+  Supplied argument types: (String, Span`1, Boolean)." Span<byte> parameters are not bindable
+  from gameplay scripts; SoundFile.LoadAsync + PlayFile on the compiled resource does not loop
+  (verified: Time 0..1.41 then Finished at 4.4 s at pitch 0.35).
+- Crossfading two event handles: would also shorten the loop by the overlap and doubles voices
+  for no measured benefit; not used.
+
+## 3. Fix: gapless loop by seeking SoundHandle.Time back to 0 before the clip ends
+
+- Per-sound source clip durations (WAV frames/rate; 76 engine loops + 4 missile motor loops)
+  live in AceLoopSound.LoopSeconds; the .sound event handle's Time advances in source time
+  scaled by Pitch, so one duration works at every RPM.
+- Engine UpdateSound: when Sound.Time >= duration - margin, set Sound.Time = 0 (one seek per
+  0.15 s max). No Sound.Play restart, no silence. Margin = clamp(pitch * 0.15 s real-time guard,
+  0.05, 0.12 * duration), widened after a tick hitch (dt > 0.035 s). Guard/shortening:
+  24.0-R7 idle pitch 0.35: margin 0.0525 s source = 3.7% of the clip; full pitch 0.90:
+  0.135 s = 9.5%. A main-thread stall longer than the guard falls back to the old restart and
+  is logged ("engine loop handle ended before seek ... restarting (fallback)"), tested.
+- Pitch/volume keep ACE's formulas exactly: pitch = (20 + SmoothRPM*(SoundPitch/100)/50)/100;
+  volume = 0.25 + (0.1+0.9*(SmoothRPM/LimitRPM)^1.5)*Throttle/1.5; Position/FollowParent keep
+  the loop 3D at the prop.
+- StopSound now calls SoundHandle.Stop(0.2 s) fade (a looped/playing handle must be stopped,
+  not only Volume=0'd).
+- The missile motor loop uses the same helper/seek loop (MotorSmall/Medium/Large durations in
+  the table; AceMissileProbe PASS after the change).
+
+### Standalone seek test (before wiring into the engine)
+
+/tmp/seek_loop_test.cs: Sound.Play(r7_petrollarge.sound), pitch 0.35, seeking Time=0 at cut
+points 1.25, 1.10, 1.38 s (all three cut positions, 3 seeks in 14 s). Audio /tmp/seek_loop.raw
+(15.61 s): 0 low-energy windows; no RTM dips at any seek; no sample-jump spikes above normal
+engine noise; playback stayed IsPlaying=True after every seek. 50 ms RMS min 0.041 / median
+0.060.
+
+## 4. After-fix radial recording (same script/engine)
+
+Console (18:13:35-18:13:45):
+[RadialSound] idle: active=True running=True rpm=903.7 sound=True seekLoop=True dur=1.421 seeks=0 restarts=0 pitch=0.385 vol=0.25
+[RadialSound] half: rpm=2842.2 pitch=0.753 vol=0.494 playing=True seeks=1 restarts=0
+[RadialSound] full: rpm=3500 pitch=0.9 vol=0.917 playing=True seeks=3 restarts=0
+[RadialSound] off: running=False playing=False reason='active off'
+(AceEngine RadialSoundEngine started ... stopped (active off); no "handle ended before seek"
+ fallback warnings in the run.)
+
+RMS envelope analysis of /tmp/radial_after.raw (12.52 s, peak 0.377):
+- low-energy 10 ms windows (<40% of the 400 ms local median): 0 (baseline: 25).
+- quiet (<0.015 RMS) 10 ms windows after engine onset (3.13-11.2 s): 0 (only the 8 pre-onset
+  windows 3.05-3.12 s before sound starts).
+- lowest 50 ms RMS during the engine: 0.032 vs median 0.063 (50%; natural idle trough);
+  baseline was 0.013 vs 0.074 (17%).
+- RMS profile 3.1-11.2 s is continuous across the three Time-seek wraps (~6.6, ~8.4, ~10.5 s;
+  idle/half/full) with no dropouts; off fades over ~0.2 s.
+
+## 5. Verification summary
+
+- AceMobilityProbe PASS (2 consecutive runs after the probe starts its short-loop turbine later
+  so the 1.26 s loop wrap is measured in steady state): loop sound log shows seekLoop=True,
+  dur=1.262, seeks=1, attempts=1, restarts=0, loopback=False; PASS message includes
+  "audible Time-seek loop sound (no restart gaps)".
+  Log: docs/reports/logs/ace_mobility_probe_pass_v2.log
+- AceMissileProbe PASS after moving the missile motor to the same seek-loop helper:
+  docs/reports/logs/ace_missile_probe_soundfix.log ("PASS dumb-fire impact detonation ...").
+- Audio capture before/after as above (raw files not committed; metrics above).
+- Offline suites re-run before commit (mobility/damage/guns/points/lua/selftest).
+
+## 6. Honest limits
+
+- A seek loop is used because the gameplay script compiler cannot call FromWav(loop:true);
+  this shortens the loop slightly (radial: 3.7% at idle, 9.5% at full rpm; capped at 12% of
+  any clip) to guarantee the clip never reaches its end. The audio stays continuous and the
+  pitch/RPM mapping is unchanged; the loop pattern repeats at most ~10% faster at max RPM.
+- A main-thread stall longer than the guard (~0.1-0.15 s) lets the handle finish and triggers
+  the logged restart fallback (one audible gap). Normal 50 Hz ticks (0.02 s) never do; the probe
+  logs a fallback only if the scene stalls that long during the loop.
+- Native audio-engine loop (SoundFile.FromWav(loop:true) + PlayFile) was verified to be clean
+  in a Roslyn test, but is not usable from `.csx` gameplay scripts due to the Breen Span
+  binding limit; revisiting would need either engine/Breen support for Span or asset loop
+  metadata compiled into the .vsnd resource.
+- The loop-wrap audio was captured on this Linux/PipeWire host at 44.1 kHz stereo monitor; the
+  game output sink was the default `sink-sunshine-stereo`.

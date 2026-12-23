@@ -51,7 +51,15 @@ v0.3.0 - Ballistics overhaul update
 - Still early alpha: no vehicles, no infantry weapons, guidance/rendering still being polished.
 ```
 
-## Change log (v0.4.1 update, next upload)
+## Change log (v0.4.2 update, next upload)
+
+```
+v0.4.2 - Engine loop sound fix (radial)
+- Fixed the engine looping sound: instead of restarting the WAV after it finished (which left a short silent dip every loop, most noticeable on the short 1.42 s radial 24.0-R7 engine sound), the loop now seeks back to the start before the clip ends, so it plays through without gaps. Pitch/volume still follow RPM/throttle like ACE. Missile motor loops use the same fix. Verified by recording the game's audio output before/after (before: periodic 150-250 ms dropouts; after: continuous).
+- Everything from v0.4.1 stays: procedural fuel tanks, working/explained linking with ropes and notices, Active-input engines, Options menu.
+```
+
+## Change log (v0.4.1 update)
 
 ```
 v0.4.1 - Mobility corrections + Options menu

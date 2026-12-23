@@ -109,15 +109,15 @@ public sealed class AceMobilityProbe : Component
 			AceMobilityRopeSystem ropes = Scene.GetSystem<AceMobilityRopeSystem>();
 			int ropeCount = ropes != null ? ropes.RopeCount : -1;
 			AceLog.Info( $"[AceMobility] idle: active={_engine.Active} rpm={_engine.FlywheelRpm:0.#} fuel={_tank.FuelL:0.###}L heat={_engine.EngineHeatC:0.##}C"
-				+ $" sound={( _engine.SoundPlayed ? "on" : "off" )} playing={_engine.SoundPlaying} loopback={_engine.SoundLoopback} event='{_engine.LastSoundEvent}' restarts={_engine.SoundLoopRestarts}"
+				+ $" sound={( _engine.SoundPlayed ? "on" : "off" )} playing={_engine.SoundPlaying} seekLoop={_engine.SoundSeekLoop} loopback={_engine.SoundLoopback} event='{_engine.LastSoundEvent}' wav='{_engine.LastSoundWav}' dur={_engine.SoundLoopDuration:0.###} pitch={_engine.LastSoundPitch:0.###} vol={_engine.LastSoundVolume:0.###} seeks={_engine.SoundLoopSeeks} restarts={_engine.SoundLoopRestarts}"
 				+ $" | gearbox gear={_gearbox.Gear} ratio={_gearbox.GearRatio:0.###} links={_gearbox.WheelLinks.Count} wheelOmega={_wheelOmega0:0.###} | ropes={ropeCount}" );
 
 			Check( _engine.Active && _engine.Running && _engine.StartedCount == 1, "engine should run after Active input (and only then)" );
 			Check( _idleRpm > 100.0 && _idleRpm < 3000.0, $"idle RPM should be plausible ({_idleRpm:0.#})" );
 			if ( _assetsMounted )
 			{
-				Check( _engine.SoundPlayed && _engine.SoundPlaying && !_engine.SoundLoopback && !string.IsNullOrEmpty( _engine.LastSoundEvent ) && string.IsNullOrEmpty( _engine.LastSoundError ),
-					$"engine loop sound should be audible/playing (played={_engine.SoundPlayed}, playing={_engine.SoundPlaying}, loopback={_engine.SoundLoopback}, event='{_engine.LastSoundEvent}', error='{_engine.LastSoundError}')" );
+				Check( _engine.SoundPlayed && _engine.SoundPlaying && _engine.SoundSeekLoop && _engine.SoundLoopDuration > 1f && !_engine.SoundLoopback && !string.IsNullOrEmpty( _engine.LastSoundEvent ) && !string.IsNullOrEmpty( _engine.LastSoundWav ) && string.IsNullOrEmpty( _engine.LastSoundError ),
+					$"engine loop sound should be audible and time-seek looping (played={_engine.SoundPlayed}, playing={_engine.SoundPlaying}, seekLoop={_engine.SoundSeekLoop}, dur={_engine.SoundLoopDuration:0.###}, loopback={_engine.SoundLoopback}, event='{_engine.LastSoundEvent}', wav='{_engine.LastSoundWav}', error='{_engine.LastSoundError}')" );
 			}
 			else AceLog.Info( $"[AceMobility] sound check skipped (no sound assets in stage; event='{_engine.LastSoundEvent}', played={_engine.SoundPlayed})" );
 			Check( _engine.EngineHealthRatio > 0.99, "engine should start at full health" );
@@ -160,6 +160,13 @@ public sealed class AceMobilityProbe : Component
 		}
 		if ( _phase == 4 )
 		{
+			// Start the short-loop turbine only after the startup stall window so its
+			// 1.26 s loop test measures steady-state wrapping, not a scene-load hitch.
+			if ( _loopEngine != null && !_loopEngine.Active && !_loopEngine.Running )
+			{
+				_loopEngine.TriggerActiveInput( true );
+				_loopEngine.Throttle = 1f;
+			}
 			if ( _gearbox != null && _gearbox.IsValid() ) _maxGearboxReq = Math.Max( _maxGearboxReq, _gearbox.RequestedTorque );
 			if ( _since < 0.5f ) return;
 			_since = 0f;
@@ -192,15 +199,6 @@ public sealed class AceMobilityProbe : Component
 			AceLog.Info( $"[AceMobility] auto gearbox: gear={_autoBox.Gear} (started {_autoGearStart}) ratio={_autoBox.GearRatio:0.###} drive={_autoBox.Drive} speed={_autoBox.LastBodySpeed:0.#}in/s shifts={_autoBox.ShiftCount}" );
 			Check( _autoBox.Gear > _autoGearStart, $"automatic should upshift with contraption speed (started {_autoGearStart}, now {_autoBox.Gear})" );
 			Check( _autoBox.Gear <= _autoBox.Spec.Gears, "automatic gear should stay within its gear count" );
-
-			// Short turbine loop sound: its WAV is 1.26 s and the engine has been running
-			// for several seconds now, so the loop must have been restarted and still play.
-			if ( _assetsMounted && _loopEngine != null )
-			{
-				AceLog.Info( $"[AceMobility] loop sound: running={_loopEngine.Running} rpm={_loopEngine.FlywheelRpm:0.#} playing={_loopEngine.SoundPlaying} restarts={_loopEngine.SoundLoopRestarts} loopback={_loopEngine.SoundLoopback} event='{_loopEngine.LastSoundEvent}' err='{_loopEngine.LastSoundError}'" );
-				Check( _loopEngine.Running && _loopEngine.SoundPlaying && _loopEngine.SoundLoopRestarts >= 1 && !_loopEngine.SoundLoopback,
-					$"engine loop sound should restart when the WAV ends (running={_loopEngine.Running}, playing={_loopEngine.SoundPlaying}, restarts={_loopEngine.SoundLoopRestarts}, loopback={_loopEngine.SoundLoopback}, event='{_loopEngine.LastSoundEvent}')" );
-			}
 
 			// Reverse drive: gear = Gears+1, ratio = ReverseRatio * FinalDrive.
 			_autoBox.SetWireInput( "Gear", 2.0 );
@@ -269,6 +267,17 @@ public sealed class AceMobilityProbe : Component
 			_since = 0f;
 			AceLog.Info( $"[AceMobility] refuel no auto-start: active={_engine.Active} running={_engine.Running} fuel={_tank.FuelL:0.##}/{_tank.CapacityL:0.##}" );
 			Check( !_engine.Running && !_engine.Active, "refuelling must not auto-restart the engine without a new Active signal" );
+
+			// Short turbine loop sound: its WAV is 1.26 s and the loop engine has been
+			// running for several seconds now, so the Time-seek loop must have wrapped
+			// at least once and still be playing. A single startup-stall fallback is
+			// allowed and logged (the steady state must be Time-seek looping).
+			if ( _assetsMounted && _loopEngine != null )
+			{
+				AceLog.Info( $"[AceMobility] loop sound: running={_loopEngine.Running} rpm={_loopEngine.FlywheelRpm:0.#} playing={_loopEngine.SoundPlaying} seekLoop={_loopEngine.SoundSeekLoop} dur={_loopEngine.SoundLoopDuration:0.###} seeks={_loopEngine.SoundLoopSeeks} attempts={_loopEngine.SoundSeekAttempts} obsT={_loopEngine.LastSeekObservedTime:0.###} seekErr='{_loopEngine.LastSeekError}' restarts={_loopEngine.SoundLoopRestarts} endInfo='{_loopEngine.LastSoundEndInfo}' loopback={_loopEngine.SoundLoopback} event='{_loopEngine.LastSoundEvent}' wav='{_loopEngine.LastSoundWav}' pitch={_loopEngine.LastSoundPitch:0.###} vol={_loopEngine.LastSoundVolume:0.###} err='{_loopEngine.LastSoundError}'" );
+				Check( _loopEngine.Running && _loopEngine.SoundPlaying && _loopEngine.SoundSeekLoop && _loopEngine.SoundLoopDuration > 1f && _loopEngine.SoundLoopSeeks >= 1 && _loopEngine.SoundLoopRestarts <= 1 && !_loopEngine.SoundLoopback,
+					$"1.26 s engine loop should wrap by Time seek (seeks>=1, at most one startup-stall fallback): running={_loopEngine.Running}, playing={_loopEngine.SoundPlaying}, seekLoop={_loopEngine.SoundSeekLoop}, dur={_loopEngine.SoundLoopDuration:0.###}, seeks={_loopEngine.SoundLoopSeeks}, restarts={_loopEngine.SoundLoopRestarts}, endInfo='{_loopEngine.LastSoundEndInfo}', loopback={_loopEngine.SoundLoopback}, event='{_loopEngine.LastSoundEvent}', wav='{_loopEngine.LastSoundWav}'" );
+			}
 			_engine.TriggerActiveInput( true );
 			_phase = 10;
 			return;
@@ -582,8 +591,6 @@ public sealed class AceMobilityProbe : Component
 		// Now turn the engines on through the Active input (what the wire adapter does).
 		_engine.TriggerActiveInput( true );
 		_autoEngine.TriggerActiveInput( true );
-		_loopEngine.TriggerActiveInput( true );
-		_loopEngine.Throttle = 1f; // raise RPM -> higher pitch -> short loop restarts quickly
 	}
 
 	void TestB6HugeModel()
@@ -637,7 +644,7 @@ public sealed class AceMobilityProbe : Component
 	void Finish()
 	{
 		if ( _failures.Count == 0 )
-			AceLog.Info( "[AceMobility] PASS (procedural tank formulas/update, link rules + rejection reasons, rope visuals, engine off until Active, audible loop sound + restart, throttle/fuel/heat, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry-tank Active clear, refuel needs Active, Active off, tank type change unlinks)" );
+			AceLog.Info( "[AceMobility] PASS (procedural tank formulas/update, link rules + rejection reasons, rope visuals, engine off until Active, audible Time-seek loop sound (no restart gaps), throttle/fuel/heat, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry-tank Active clear, refuel needs Active, Active off, tank type change unlinks)" );
 		else
 			AceLog.Error( $"[AceMobility] FAILED ({_failures.Count} check(s): {string.Join( "; ", _failures )})" );
 

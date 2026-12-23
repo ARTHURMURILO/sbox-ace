@@ -1,7 +1,8 @@
 # ACE mobility: engines, gearboxes, procedural fuel tanks, linking, ropes and sound
 
-Date: 2026-12-23 (revision after user playtest feedback). Branch: `stable`.
-Base commit before this revision: `545a781`; this file describes the corrected build.
+Date: 2026-12-23 (revision after user playtest feedback, plus radial engine loop sound
+follow-up). Branch: `stable`. Base before the mobility corrections: `545a781` (corrections
+committed in `4b8b025`); this file describes the corrected build including the loop-sound fix.
 
 Status: **live-verified** on `packages/ace` (`AceMobilityProbe` PASS, all checks green), staged dual-wire
 probe PASS (`mobility_wire_probe.log`, fails=0), damage/explosion probe, fuel-tank menu + tool
@@ -153,20 +154,58 @@ based anchors shape the rope.
   Old "unwired default 1" behaviour and the adapters writing `engine.Active` directly every
   tick are gone.
 
-### Audible loop sound (root cause found)
+### Audible loop sound: two bugs, then the radial "looping is a little off" fix
 
-- `SoundHandle.Loopback` is **not** loop playback: S&box documents it as the local voice-
-  loopback filter ("won't be played unless voice_loopback is 1"). The first port (and the
-  existing missile motor loop) set `Loopback = true`, which muted the engine loop. Removed.
-- `EnsureSound` now plays a normal positional sound (`Sound.Play(event, pos, 0.5f)`), sets
-  Volume/Pitch and parents it to the prop with `SetParent(GameObject)`.
-- Converted engine WAVs have no loop cue (1.26-10.7 s); `UpdateSound` watches
-  `Finished`/`IsPlaying` and replays the clip when it ends (`SoundLoopRestarts` counter).
-  Live probe: the 3.2-B4 loop plays (`playing=True`, `loopback=False`); the 1.26 s Turbine-Small
-  loop restarts (`rpm≈2947`, `restarts=1`, still playing). Pitch = ACE `SoundPitchValue / 100`
-  (upstream 20..255 GMod pitch scale mapped to S&box multiplier), volume = upstream formula.
-- The missile motor loop used the same wrong `Loopback=true`; fixed to positional playback +
-  restart-on-finished as well (same pattern, no live audition; follow-up for missile audio).
+1. **No sound at all (first port):** `SoundHandle.Loopback` is not loop playback - S&box
+   documents it as the local voice-loopback filter ("won't be played unless voice_loopback is
+   1"). The first port (and the existing missile motor) set `Loopback = true`, muting the loop.
+   Removed; playback is a normal positional `Sound.Play(event, pos, 0.5f)` handle parented to
+   the prop; pitch = ACE `SoundPitchValue / 100` (GMod 20..255 percent mapped to S&box
+   multiplier); volume = ACE's formula unchanged.
+2. **Radial loop "a little off" (reported after 4b8b025):** restarting the clip when
+   `SoundHandle.Finished` fired left an audible hole every loop. Reconstructed by recording the
+   game output via PipeWire (`pw-record --target sink-sunshine-stereo.monitor`) with a 24.0-R7
+   radial engine (sound `r7_petrollarge.wav`, 1.421 s - the shortest common radial clip):
+   - baseline RMS envelope (11.3 s capture): 25 ten-ms windows below 40% of the local median,
+     clustered at 5.57-5.63 s, 7.59-7.66 s and 9.20-9.28 s (the loop restarts); RMS fell from
+     ~0.06-0.08 to 0.011-0.015 for ~150-250 ms each time (lowest 50 ms RMS 0.013 vs 0.074
+     median, 17%). At idle pitch 0.35 the 1.42 s clip loops every 4.06 s; at full RPM pitch
+     0.90 every 1.58 s - periodic dropouts, not a seam click.
+   - `SoundHandle.Loopback` was already removed; the remaining problem was purely the
+     restart-on-finished loop strategy.
+3. **Why not native audio-engine loop:** `SoundFile.FromWav(loop:true)` + `Sound.PlayFile`
+   loops natively and was verified in a Roslyn diagnostic (Time wraps at 1.421 s, 0 gaps;
+   capture: 0 low windows, min 50 ms RMS 0.042 vs 0.061 med). But gameplay scripts are compiled
+   by Breen, whose binder rejects `SoundFile.FromWav/FromPcm` because they take
+   `Span<byte>` (`Call 'FromWav' is unavailable on SoundFile ... (String, Span`1, Boolean)`),
+   and `SoundFile.LoadAsync` + `PlayFile` on the compiled resource does not loop (finishes at
+   4.4 s at pitch 0.35). So the fix uses the event handle and loops it by **seeking
+   `SoundHandle.Time` back to 0** before the clip ends.
+4. **Final loop (AceLoopSound.csx + AceEngineComponent):**
+   - `AceLoopSound` holds the source clip durations (76 engine WAVs + 4 missile motor WAVs,
+     frames/rate) and plays/configures the event handle; `AceEngineComponent.UpdateSound`
+     compares `Sound.Time` against `duration - margin` and sets `Sound.Time = 0` (max one seek
+     per 0.15 s). No `Sound.Play` restart; no silence.
+   - Margin is a real-time guard of 0.15 s at the current pitch, clamped to 0.05 s..12% of the
+     clip, widened after a tick hitch (`dt > 0.035 s`). For 24.0-R7: 0.0525 s source at idle
+     pitch 0.35 (3.7% of the clip) and 0.135 s at full pitch 0.90 (9.5%). The clipped last
+     samples of `r7_petrollarge.wav` are cut off by this guard too.
+   - `StopSound` now calls `SoundHandle.Stop(0.2 s)` fade (a playing/looped handle must be
+     stopped, not merely Volume=0'd).
+   - Missile motor loop (`AceMissile`) uses the same helper and seek loop; `AceMissileProbe`
+     PASS after the change (motor loop not auditioned by ear, but no sound errors and the
+     helper/table cover MotorSmall/Medium/Large 14.0/11.03/6.0 s).
+5. **After-fix radial capture (same script, 12.5 s):** console reports idle pitch 0.385,
+   dur=1.421, seeks=0, restarts=0; half pitch 0.753 seeks=1 restarts=0; full pitch 0.90
+   seeks=3 restarts=0; no fallback warnings. RMS analysis: **0 low-energy windows** (vs 25),
+   **0 quiet windows** after onset (vs dips to 0.011-0.015), lowest 50 ms RMS 0.032 vs 0.063
+   median (50%, normal idle trough), continuous RMS across the three Time-seek wraps;
+   Active-off fades in ~0.2 s. Standalone seek test cut at 1.10/1.25/1.38 s also gave 0 low
+   windows and no click spikes. Full measurements/commands: `docs/reports/logs/radial_engine_loop_fix.log`.
+6. Live probe: the 1.26 s Turbine-Small loop now reports `seeking loop` fields - `seekLoop=True,
+   dur=1.262, seeks=1, attempts=1, restarts=0, loopback=False` (probe starts that engine after
+   the scene-load stall window so it measures steady-state wrapping). `AceMobilityProbe` PASS
+   twice in a row; main engine loop check uses `SoundSeekLoop`, duration and no error.
 
 ## 4. Other runtime details (kept from the first port)
 
@@ -192,21 +231,24 @@ based anchors shape the rope.
 
 | Check | Result / evidence |
 |---|---|
-| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS**, `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` (11.9 s run) |
+| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (2 consecutive runs; final log has seeks=1, restarts=0), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
+| Radial 24.0-R7 loop audio (before/after) | Before: 25 low-energy RMS windows (150-250 ms dropouts every loop; min 50 ms RMS 0.013 vs 0.074 median). After: 0 low windows, 0 quiet windows after onset, min 0.032 vs 0.063; seeks=3/restarts=0 - `docs/reports/logs/radial_engine_loop_fix.log` |
+| `AceMissileProbe` after motor loop change | **PASS** (`RESULT OK`) - `docs/reports/logs/ace_missile_probe_soundfix.log` |
 | Staged dual-wire mobility test (`it_wire_dual_probe`) | **RESULT OK**, `fails=0` - `docs/reports/logs/mobility_wire_probe.log` |
 | Health / tank explosion (procedural) | Engine full (torque 80.2 @ throttle .5) → half health ratio 0.5 torque 20.9 → destroyed active=False/running=False; 10×10×10 Petrol destroyed → HE=0.103 kg, tank removed - `docs/reports/logs/mobility_damage_probe.log` |
 | Fuel Tank Config UI | `mobility_tank_menu_smoke.log`, screenshot `docs/reports/screenshots/mobility_fuel_tank_config.png` |
 | Tank tool spawn + update | `ACE Diesel 2x1.5x1.2 Fuel Tank` 20×15×12 → updated 16×10×10 Petrol, 27.72 → 12.26 L, scale changed - `docs/reports/logs/mobility_tank_tool_probe.log` |
 | Link feedback + ropes | `mobility_links_ropes_demo.log`; screenshot `docs/reports/screenshots/mobility_links_ropes.png` (3 success toasts + 1 red rejection to the right, cables + amber endpoint markers on the props) |
-| Offline | mobility 3,402 / 0; damage 66,111 / 0; guns 5,168 / 0; points 200 / 0; lua-extract PASS; asset selftest OK (`/tmp/offline_suites_v2.log`) |
+| Offline | mobility 3,402 / 0 + `check_loop_durations.py` PASS (80 engine/motor WAV loops match `AceLoopSound.LoopSeconds`); damage 66,111 / 0; guns 5,168 / 0; points 200 / 0; lua-extract PASS; asset selftest OK (`/tmp/offline_suites_v3.log`) |
 
 Probe v2 coverage: procedural tank formulas (10×10×10 Petrol 7.64 L / 3.03 kg / 8.73 kg,
 health 1.89; 20×20×20 Petrol 61.85 L), same-type resize preserves link/fill, fuel-type change
 unlinks and capacities match, link rules + clear rejection messages (front gearbox, front
 wheel), duplicate/diesel/far/gearbox-tank rejections, engine off after fuel link, Active starts,
-sound playing + Loopback false, 1.26 s turbine loop restart, throttle/fuel/heat, wheel spin via
-gearbox, gearbox request peaks, manual gear 2, automatic 1→3, reverse, unlink, dry-tank Active
-clear, refused dry Active, refill no auto-start, reactivate, Active-off stop, rope count 7.
+sound playing + seek loop active + Loopback false, 1.26 s turbine loop Time-seek wrap
+(seeks≥1, restarts≤1), throttle/fuel/heat, wheel spin via gearbox, gearbox request peaks,
+manual gear 2, automatic 1→3, reverse, unlink, dry-tank Active clear, refused dry Active,
+refill no auto-start, reactivate, Active-off stop, rope count 7.
 
 ## 6. Known limits / honest gaps
 
@@ -218,9 +260,16 @@ clear, refused dry Active, refill no auto-start, reactivate, Active-off stop, ro
   not two-client tested.
 - Engine↔fuel-tank links get a rope here although GMod only ropes drivetrain links (extra
   clarity; no convar toggle).
-- Sound loop uses restart-on-finished (no loop cue in converted WAVs) - short gap at the loop
-  seam; engine pitch at idle is low (ACE raw formula). Missile motor loop was fixed by code
-  pattern but not auditioned live.
+- Looping uses `SoundHandle.Time = 0` before the clip ends because Breen cannot call
+  `SoundFile.FromWav(loop:true)`. The seek guard shortens each loop slightly (radial 24L:
+  3.7% at idle, 9.5% at full RPM; capped at 12% for any clip) while keeping pitch/RPM
+  unchanged. A main-thread stall longer than the guard (~0.1-0.15 s) lets the clip finish and
+  logs a restart fallback; frame hitches during probe startup did this once (logged in
+  `LastSoundEndInfo`), steady-state loops do not. Native loop was verified clean in Roslyn but
+  is not callable from gameplay scripts without engine/Breen Span support or compiled asset
+  loop points.
+- Engine pitch at idle is low (ACE raw formula kept); missile motor loop uses the same seek
+  helper and passes `AceMissileProbe` but was not auditioned by ear.
 - Still no fuel leak/probabilistic damage explosion, no refuel sounds, no engine heat/self-
   damage, no on-damage explosion chance; shift sound is ACE `clunk`; `Leaking` wire output is 0.
 - `AceEngineComponent` Active is wire/default-driven only (no E2/Starfall default-active API).

@@ -11,4 +11,5 @@ if [ -z "${DOTNET_BIN}" ]; then
 	echo "dotnet SDK not found (set DOTNET=/path/to/dotnet)" >&2
 	exit 2
 fi
+python3 check_loop_durations.py
 exec "${DOTNET_BIN}" run --project AceMobilityTests.csproj "$@"
