@@ -11,7 +11,8 @@
 //   small  : radius < 10 m  (filler < ~1.95 kg)   e.g. 20-40 mm HE, grenades
 //   medium : 10..20 m       (filler ~1.95-15.6 kg) e.g. 100-155 mm HE, small bombs
 //   large  : radius >= 20 m (filler >= ~15.6 kg)  e.g. big bombs, ammo/fuel cook-offs
-//   visual radius clamped to 25 m (ACE MAX_VISUAL_RADIUS)
+//   with no upper visual-radius clamp (ACE's round effect ace_scaled_explosion is
+//   likewise unclamped, so very large fillers keep growing; removed at user request).
 //
 // Ground material picks the smoke/debris palette (Concrete/Dirt/Sand/Wood/Glass/Snow,
 // ACE DustMaterialColor). A static-ground trace under the blast snaps surface
@@ -25,9 +26,11 @@
 // AceExplosionFxProbe; see docs/reports/explosion-fx.md.
 //
 // Presentation only: host-local [NotNetworked]|[NotSaved] GameObjects, no colliders,
-// no damage, no network traffic. Live roots are capped through AceExplosionFx.Registry
-// and each root carries an AceExplosionFxLife watchdog that enables the delayed smoke
-// group and destroys the root after its longest particle life.
+// no damage, no network traffic. There is no live-root cap by default (user removed
+// it; each root self-destructs after ~5.5 s, so the live count stays bounded by spawn
+// rate x lifetime). AceExplosionFx.Registry.MaxLive > 0 re-enables an explicit cap
+// (probe use). Each root carries an AceExplosionFxLife watchdog that enables the
+// delayed smoke group and destroys the root after its longest particle life.
 using System;
 using System.Collections.Generic;
 
@@ -77,7 +80,7 @@ public sealed class AceExplosionFxResult
 /// </summary>
 public sealed class AceExplosionFxRegistry
 {
-	/// <summary>Hard cap of simultaneously live blast roots (probes may lower it).</summary>
+	/// <summary>Live-blast cap; <= 0 means unlimited (default). Probes may set a small positive cap.</summary>
 	public int MaxLive = AceExplosionFx.DefaultMaxLiveBlasts;
 	/// <summary>Blasts spawned since load.</summary>
 	public int TotalSpawned;
@@ -157,16 +160,18 @@ public sealed class AceExplosionFxGroup
 
 public static class AceExplosionFx
 {
-	/// <summary>ACE MAX_VISUAL_RADIUS: largest blast visual radius, metres.</summary>
-	public const float MaxVisualRadiusMeters = 25f;
+	// No upper visual-radius clamp: ACE's round effect (ace_scaled_explosion) takes the
+	// raw HE radius in metres with no cap, so huge fillers produce huge blasts. Only a
+	// 1 m readability floor applies to near-zero fillers. (ACE's cook-off effect does
+	// cap at 25 m; removed here at user request so every path scales alike.)
 	/// <summary>Below this HE radius the small recipe plays (metres).</summary>
 	public const float SmallMaxRadiusMeters = 10f;
 	/// <summary>Below this HE radius the medium recipe plays (metres).</summary>
 	public const float MediumMaxRadiusMeters = 20f;
 	/// <summary>Smallest visual radius used for very small fillers (metres).</summary>
 	public const float MinVisualRadiusMeters = 1.0f;
-	/// <summary>Default simultaneous live-blast cap.</summary>
-	public const int DefaultMaxLiveBlasts = 24;
+	/// <summary>Default simultaneous live-blast cap; 0 = unlimited (cap removed at user request).</summary>
+	public const int DefaultMaxLiveBlasts = 0;
 	/// <summary>Source/S&amp;box world units per metre (inches per metre).</summary>
 	public const float InchesPerMeter = 39.37f;
 
@@ -188,7 +193,7 @@ public static class AceExplosionFx
 		double filler = fillerMassKg > 0.0 ? fillerMassKg : 0.001;
 		double radius = AceDamageMath.CalculateHERadiusMeters( filler );
 		if ( double.IsNaN( radius ) || double.IsInfinity( radius ) ) radius = MinVisualRadiusMeters;
-		return (float)Math.Clamp( radius, MinVisualRadiusMeters, MaxVisualRadiusMeters );
+		return (float)Math.Max( radius, MinVisualRadiusMeters );
 	}
 
 	/// <summary>Recipe class for an HE visual radius: "small" / "medium" / "large".</summary>
@@ -371,14 +376,22 @@ public static class AceExplosionFx
 		Vector3 origin = surfaceBlast ? groundPos + groundNormal * 3f : position;
 		res.Origin = origin;
 
-		// Live-blast cap: heavy cook-off chains keep their damage, skip only the visual.
-		if ( Registry.CountLive( scene ) >= Math.Max( Registry.MaxLive, 1 ) )
+		// Live-blast cap is opt-in only (MaxLive > 0; default unlimited). When unlimited,
+		// skip the per-spawn scene scan entirely: at autocannon rates the count query
+		// itself costs more than the blast. When capped, damage still proceeds; only
+		// the visual is skipped.
+		int liveBefore = -1;
+		if ( Registry.MaxLive > 0 )
 		{
-			Registry.SkippedCap++;
-			res.Ok = true;
-			res.Skipped = true;
-			res.LiveAtSpawn = Registry.CountLive( scene );
-			return res;
+			liveBefore = Registry.CountLive( scene );
+			if ( liveBefore >= Registry.MaxLive )
+			{
+				Registry.SkippedCap++;
+				res.Ok = true;
+				res.Skipped = true;
+				res.LiveAtSpawn = liveBefore;
+				return res;
+			}
 		}
 
 		// Recipe counts by class (base layers; ground adds ring + dust wave).
@@ -391,7 +404,10 @@ public static class AceExplosionFx
 		int dustN = small ? 8 : ( medium ? 10 : 12 );
 		int delayedN = small ? 4 : ( medium ? 6 : 8 );
 		float bright = small ? 0.9f : ( medium ? 1.0f : 1.1f );
-		float k = Math.Clamp( rIn, 80f, 985f );
+		// No upper clamp on k either: particle sizes follow the raw HE radius, so an
+		// ~80 kg filler (34 m) really does dwarf a 20 mm pop. The 80 in floor only keeps
+		// near-zero fillers readable.
+		float k = Math.Max( rIn, 80f );
 		float lift = surfaceBlast ? 0.07f * k : 0f;
 		float delayedAt = small ? 0.6f : ( medium ? 0.8f : 0.9f );
 
@@ -497,7 +513,7 @@ public static class AceExplosionFx
 			res.DelayedSmoke = delayed != null;
 			res.LifetimeSeconds = life.LifetimeSeconds;
 			res.Root = root;
-			res.LiveAtSpawn = Registry.CountLive( scene );
+			res.LiveAtSpawn = liveBefore >= 0 ? Registry.CountLive( scene ) : -1;
 			if ( !res.Ok )
 			{
 				res.Error = "no particle groups built";
@@ -528,6 +544,7 @@ public static class AceExplosionFx
 	{
 		if ( r == null ) return "none";
 		if ( r.Skipped ) return "skipped=cap live=" + r.LiveAtSpawn + " R=" + r.RadiusMeters.ToString( "0.#" ) + "m";
+		string liveText = r.LiveAtSpawn >= 0 ? r.LiveAtSpawn.ToString() : "unlimited";
 		if ( !r.Ok ) return "FAILED error='" + r.Error + "'";
 		return "class=" + r.SizeClass + " material=" + r.MaterialKind + " R=" + r.RadiusMeters.ToString( "0.#" ) + "m"
 			+ " groups=" + r.Groups + " particles~" + r.ParticleBudget
@@ -535,7 +552,7 @@ public static class AceExplosionFx
 			+ " shockwave=" + ( r.Shockwave ? "yes" : "no" )
 			+ " delayed=" + ( r.DelayedSmoke ? "yes" : "no" )
 			+ " light=" + ( r.HasLight ? "yes" : "no" )
-			+ " life=" + r.LifetimeSeconds.ToString( "0.##" ) + "s live=" + r.LiveAtSpawn;
+			+ " life=" + r.LifetimeSeconds.ToString( "0.##" ) + "s live=" + liveText;
 	}
 
 	/// <summary>Live blast root count in the scene.</summary>

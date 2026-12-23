@@ -209,7 +209,9 @@ public sealed class AceExplosionFxProbe : Component
 		Check( AceExplosionFx.SizeClassFor( AceExplosionFx.VisualRadiusMeters( 20.0 ) ) == "large", "class: 20 kg -> large (R=" + AceExplosionFx.VisualRadiusMeters( 20.0 ).ToString( "0.#" ) + "m)" );
 		Check( AceExplosionFx.SizeClassFor( 9.9f ) == "small" && AceExplosionFx.SizeClassFor( 10f ) == "medium", "class thresholds: <10 small, 10 medium" );
 		Check( AceExplosionFx.SizeClassFor( 19.9f ) == "medium" && AceExplosionFx.SizeClassFor( 20f ) == "large", "class thresholds: <20 medium, 20 large" );
-		Check( Near( AceExplosionFx.VisualRadiusMeters( 100000.0 ), 25f, 0.001f ), "visual radius clamp: huge filler -> 25 m" );
+		Check( AceExplosionFx.VisualRadiusMeters( 100000.0 ) > 300f, "visual radius unclamped: huge filler keeps growing (got " + AceExplosionFx.VisualRadiusMeters( 100000.0 ).ToString( "0.#" ) + " m)" );
+		Check( Near( AceExplosionFx.VisualRadiusMeters( 80.0 ), 34f, 1.5f ), "visual radius: 80 kg filler ~= 34 m, above the old 25 m cap (got " + AceExplosionFx.VisualRadiusMeters( 80.0 ).ToString( "0.#" ) + ")" );
+
 		Check( Near( AceExplosionFx.VisualRadiusMeters( 0.0 ), 1f, 0.001f ), "visual radius floor: zero filler -> 1 m" );
 
 		Check( AceExplosionFx.PaletteForKind( "concrete" ).Name == "Concrete", "palette: concrete -> Concrete" );
@@ -231,7 +233,7 @@ public sealed class AceExplosionFxProbe : Component
 		Check( AceExplosionFx.ParticleBudgetFor( "medium", true ) == 127, "budget: medium ground = 127" );
 		Check( AceExplosionFx.ParticleBudgetFor( "large", false ) == 147, "budget: large air = 147" );
 		Check( AceExplosionFx.ParticleBudgetFor( "large", true ) == 163, "budget: large ground = 163" );
-		Check( AceExplosionFx.Registry.MaxLive == AceExplosionFx.DefaultMaxLiveBlasts, "registry default cap = " + AceExplosionFx.DefaultMaxLiveBlasts );
+		Check( AceExplosionFx.DefaultMaxLiveBlasts == 0 && AceExplosionFx.Registry.MaxLive == 0, "explosion cap removed by default (unlimited; MaxLive=" + AceExplosionFx.Registry.MaxLive + ")" );
 	}
 
 	void SpawnTestBlasts()
@@ -278,6 +280,7 @@ public sealed class AceExplosionFxProbe : Component
 			Check( _largeRes.HasLight && _largeRes.Root.GetComponent<PointLight>() != null, "large blast has temporary PointLight" );
 			Check( !_largeRes.SurfaceBlast, "large high air blast stays in the air" );
 			Check( _largeRes.Groups == 6 && _largeRes.ParticleBudget == 147, "large air groups=6 budget=147" );
+
 		}
 
 		Check( AceExplosionFx.LiveCount( Scene ) >= 3, "three live blast roots registered (live=" + AceExplosionFx.LiveCount( Scene ) + ")" );

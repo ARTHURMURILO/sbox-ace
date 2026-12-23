@@ -12,9 +12,13 @@ HE/cook-off probes PASS; release rebuilt. Supersedes the prefab-only visual limi
     builds one layered ACE-style blast from code; returns an `AceExplosionFxResult`
     (class/material/radius/groups/budget/origin/root/errors).
   - Real HE radius from filler mass (`AceDamageMath.CalculateHERadiusMeters`, i.e.
-    `filler^0.33 * 8 m`, clamped 1–25 m) picks the recipe: **small** <10 m
+    `filler^0.33 * 8 m`, **no upper clamp**, 1 m floor) picks the recipe: **small** <10 m
     (<~1.95 kg filler), **medium** 10–20 m (~1.95–15.6 kg), **large** ≥20 m
-    (≥~15.6 kg; visual radius still capped at ACE's 25 m).
+    (≥~15.6 kg). The clamp was removed at user request after playtesting: ~80 kg filler
+    (203 mm HE) is a 34 m radius and must dwarf smaller blasts, matching ACE's round
+    effect (`ace_scaled_explosion`, unclamped; ACE's cook-off effect caps at 25 m, but
+    every path scales alike here). Particle sizes follow the raw radius via
+    `k = max(R_in, 80)` with no upper clamp either.
   - Static-ground trace below the blast (`.IgnoreDynamic()`, source ignored, bounded by
     a snap distance `clamp(0.25*R_in, 48, 180) in`): surface detonations snap to
     `hit + normal*3`, pick the ground-material palette and add the ground shockwave
@@ -87,10 +91,14 @@ palette.
   why this is scriptable.
 - `AceExplosionFxLife` (on the root) enables the delayed smoke group at +0.6/0.8/0.9 s
   and destroys the root at 5.5/5.7/5.8 s (longest particle life + margin).
-- `AceExplosionFx.Registry` (static readonly holder, no scene references): hard cap
-  `MaxLive = 24`; over the cap `Spawn` returns `Ok=true, Skipped=true, Root=null` and
-  increments `SkippedCap` — damage, sound and shrapnel still happen; only the layered
-  visual is skipped. `ClearAll(scene)` destroys live roots (probe/cleanup).
+- `AceExplosionFx.Registry` (static readonly holder, no scene references): **no live-root
+  cap by default** (`DefaultMaxLiveBlasts = 0` = unlimited; removed at user request after
+  20 mm autocannon fire visibly waited for old blasts to expire). Roots self-destruct
+  after ~5.5–5.8 s, so the live count is bounded by spawn rate × lifetime in practice.
+  Setting `Registry.MaxLive > 0` re-enables an opt-in cap (probe use only): over the cap
+  `Spawn` returns `Ok=true, Skipped=true, Root=null` and increments `SkippedCap` —
+  damage, sound and shrapnel still happen; only the layered visual is skipped.
+  `ClearAll(scene)` destroys live roots (probe/cleanup).
 - Particle budgets are 79–163 per blast (old prefab had up to 200 fire + 200 sparks +
   smoke per clone); no `ParticleLightRenderer`; one `PointLight` + `AceExplosionFlash`
   per blast, removed after its short flash.
@@ -146,10 +154,63 @@ palette.
 - First-use particle pipeline compilation can produce a one-off frame hitch on Linux
   Vulkan (a ~5 s first-blast frame appeared in probe logs, consistent with earlier
   particle/light experiments); later blasts are smooth. Not addressed here.
-- Cap skips are silent visually by design (logged as `skipped=cap` when they happen);
-  hard failures fall back to the vanilla prefab clone.
+- Cap skips only occur if a probe/user explicitly sets `Registry.MaxLive > 0` (default
+  unlimited); hard failures fall back to the vanilla prefab clone.
+- Very large fillers now produce proportionally enormous particle sizes (k follows the
+  raw radius with no upper clamp). Counts stay bounded by class, but fill-rate cost
+  grows with screen coverage — accepted at user request (massive ACE-style blasts).
 - Visual tuning (brightness/size/opacity) is empirical; exact per-weapon feel can be
   adjusted in the recipe constants in `AceExplosionFx.csx`.
+
+## First-use freeze investigation (2026-12-22)
+
+User report: a sudden freeze happens when firing guns into stuff, and it pre-dates the
+procedural explosion FX. Investigation replayed the captured probe logs (no new code
+path was needed to reproduce the pattern) and ranked hypotheses:
+
+1. **First-use asset/render stalls on Linux Vulkan (most likely).** Multi-second
+   `Borealis.Vulkan: Frame N took X s; frame thread outside the device` warnings cluster
+   at the *first* rendering of new content, not during sustained fire:
+   - `ace_ballistics_fx_probe.log`: 9.7 s spike on the first setup frame after the three
+     probe `begin` lines, before the first shot resolves; earlier 6.3 s spike at scene
+     load.
+   - `ace_explosion_fx_live_probe.log`: 5.0 s spike immediately after the first three
+     blast roots register/enable (first particle render), 1.9 s at scene load.
+   - `ace_crate_update_probe.log` / `ace_crate_cookoff_probe.log`: 6.8 s / 4.8 s spikes
+     at probe begin during setup — neither probe is sustained gunfire.
+   - `ace_highrpm_physical_probe.log`: only spike ≥2 s is the 2.7 s scene-load spike;
+     the 80-shell burst, shell visuals and impact resolution (18:12:53–18:13:00) have
+     **no** ≥1 s spikes. Sustained trace/spall/HE logic is therefore not producing
+     multi-second stalls in the captured runs.
+   Prediction matches the user symptom: in a fresh session the first shots into a
+   surface are also the first renders of that shell model, muzzle-flash particles,
+   impact decal prefab (per surface kind), spark/shrapnel looks and (for HE) explosion
+   particles — each first clone/load/render can stall the frame thread for seconds on
+   this editor/Vulkan stack while the GPU queue sits idle (`Graphics reached N of N
+   flushed`). Prior reports documented the same class of hitch: first tracer
+   `PointLight` hitched ~0.9 s (`playable-combat.md`), first-use prefab clone hitch
+   warnings (`impact-surface-notes.md`), long frames around content compile/hotload in
+   every editor session (`ballistics-fx.md`).
+2. **Synchronous impact-resolution cost (spall/HE traces).** Would predict repeats
+   scaling with RPM/penetrations. Not seen at ≥1 s scale in the high-RPM capture; the
+   8192-segment spall budget remains a theoretical worst case on dense plate stacks,
+   but the logs do not indict it as the reported freeze.
+3. **Per-impact prefab clones (decals/muzzle/explosion fallback).** First clones load
+   and compile; repeat clones are cached (`GameObject.Clone` prefab caching noted in
+   `impact-surface-notes.md`). Contributes to (1), not a per-shot recurring stall.
+
+Conclusion: the freeze is pre-existing first-use render/asset compilation in the
+editor play session, triggered by whatever renders first — for live play that is
+usually the first shots/impacts, which is why it reads as "firing into stuff freezes".
+No fix implemented in this pass (per user sequencing: patch later). Candidate
+mitigations when it is picked up: warm up the common first-use set at session start
+(one disabled clone+enable+destruct of each decal prefab, muzzle flash, explosion
+blast and shell model, off-camera/under the map during load), accepting the stall
+moves to startup; or measure in the user's release session whether it repeats every
+launch or only until the on-disk shader/pipeline caches are warm. Billboard note:
+ACE's Source particles are camera-facing sprites, and S&box particles here render the
+same way (`ParticleSpriteRenderer` look-at-camera) — billboard smoke/fire is faithful
+to the source technique, not a deviation.
 
 ## Evidence index
 
