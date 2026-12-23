@@ -46,6 +46,11 @@ times 1.8), so the visual difference between calibers is smaller than the damage
 difference. This is documented rather than fixed; a future option is spawning several
 explosion prefabs for large calibers.
 
+> **Superseded (2026-12-22):** `AceCombatEffects.DetonateHe` now spawns the
+> procedural, HE-radius/material-scaled `AceExplosionFx` blast instead of the prefab
+> clone ([explosion-fx.md](explosion-fx.md)). The prefab clone remains only as a
+> last-resort fallback if the particle stack fails to build.
+
 ## 3. Destroyed armor shielded internal components (fixed)
 
 `CollectHeTargets` skipped every internal component whose GameObject had an `AceArmor`,

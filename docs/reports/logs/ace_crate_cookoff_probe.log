@@ -1,127 +1,129 @@
-# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceCrateCookoffProbe'], 'until': 'AceCrateCookoffProbe\\] (PASS|FAIL) \\(', 'wait': None, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_crate_cookoff_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=624932
-# probe-run: added ProbeRun_AceCrateCookoffProbe (AceCrateCookoffProbe) id=086eba57-1c2d-4197-9373-8f2123ad6c07
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceCrateCookoffProbe'], 'until': 'AceCrateCookoffProbe\\] (PASS \\(crate internal|FAIL)', 'wait': 0.4, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_crate_cookoff_probe.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=141510
+# probe-run: added ProbeRun_AceCrateCookoffProbe (AceCrateCookoffProbe) id=53ece10a-e61e-47fe-9f81-3c92a38765f2
 # probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 626574; play will load the modified scene
+# probe-run: relaunched editor pid 142415; play will load the modified scene
 # probe-run: play started; collecting console...
-14:24:05 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-14:24:07 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.012s)
-14:24:07 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-14:24:07 [Generic] Warn: Borealis.Vulkan: Frame 2352 took 2.4 s; at 2.0 s: frame thread outside the device for 2005 ms; Graphics reached 33744 of 33744 flushed (33744 submitted), Compute reached 2027 of 2027 flushed (2027 submitted); since the frame began 0 driver allocations and 0 frees, reserved 708 -> 708 MiB
-14:24:08 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
-14:24:08 [Generic] Info: Gave back 396 MiB of the managed heap after a scene's load (1193 MiB committed, 131 ms)
-14:24:08 [Generic] Info: game.load success facepunch.sandbox 45729ms [start=0, teardown=9, reset=379, fetch=4, install=0, assemblies=71, resources=5915, fonts=31, scene=39316]
-14:24:08 [Generic] Info: 👋 Arthur has joined the game
-14:24:16 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
-14:24:16 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-14:24:16 [Generic] Info: [AceCrateCookoffProbe] begin (crate internal health + cook-off pops/finale/removal)
-14:24:16 [Generic] Warn: Borealis.Vulkan: Frame 2380 took 7.8 s; at 4.0 s: frame thread outside the device for 4001 ms; Graphics reached 34277 of 34277 flushed (34277 submitted), Compute reached 2056 of 2056 flushed (2056 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1110 -> 1110 MiB
-14:24:16 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-14:24:16 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-14:24:16 [Generic] Info: [AceCrateCookoffProbe] crate 'ACECrateCookoffAP' collider center=0.0067,0.5094,10.6664 size=20.0866,24.7813,21.2232 root=599.9866,-0.8222,4179.897 target=600,0,4200
-14:24:17 [Generic] Info: [AceCrateCookoffProbe] PASS setup gun + neighbor plate + scalable crate
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-14:24:17 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-14:24:17 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-14:24:17 [Generic] Info: [AceCrateCookoffProbe] internal: health=198.02 filler=0.544kg frag=0.05kg volume=7068.6 ammo=100/100
-14:24:17 [Generic] Info: [AceCrateCookoffProbe] PASS crate internal configured with ACE-derived health/cook-off values
-14:24:17 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-14:24:17 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-14:24:17 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=23 segments=50 velocity=85.4 shards=24
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-14:24:17 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=74.1 shards=24
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.09 loss=0.434 kill=False ricochet=False continue=True health=941.8 armour=48mm
-14:24:17 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-14:24:18 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=4
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC': hit non-ACE ACECrateCookoffAP at 580,0,4200; shot stopped.
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP' (Ammo) destroyed by AP.
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP': ammo cook-off sequence started (pops=2 duration=0.594s rounds=2-4).
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC': shell crit-damaged 'ACECrateCookoffAP' (Ammo) damage=599.7 healthAfter=0; shell continues at half speed.
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC': trace started solid at 582,0,4200; shot stopped.
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] PASS direct AP hit damaged the crate internal instead of stopping silently
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.95 sound=event='sounds/acf_other/explosions/ambient/medium/close/close4.sound' source='acf_other/explosions/ambient/medium/close/close4.mp3' ok=True
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
-14:24:18 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off pop]: filler=0.136kg frag=0.013kg blastPenMul=1 radius=163.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=6
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP': cook-off pop 1/2 filler=0.136kg at 583.9866,-16.8222,4163.897.
-14:24:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-14:24:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-14:24:18 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=2.1 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighbor': KILLED by HE damage=320.232.
-14:24:18 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECrateCookoffNeighbor' (radius=50in, renderers=1, physics kept, phases out).
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighbor': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-14:24:18 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off finale]: filler=0.218kg frag=0.02kg blastPenMul=1 radius=190.4in damaged=1 playersDamaged=0 attacker='Arthur' iterations=2 shards=6
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP': cook-off finale (scale 0.4) after 2 pops.
-14:24:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-14:24:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] AP cook-off: pops=2 explosions=2 witness before=268.039 afterShell=268.039 final=71.23 destroyed=True completed=True
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] PASS AP crate cook-off ran pops + finale and removed the crate
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=3.24 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
-14:24:18 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=1 shards=32
-14:24:18 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-14:24:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] crate 'ACECrateCookoffHE' collider center=0.0067,0.5094,10.6664 size=20.0866,24.7813,21.2232 root=599.9866,-0.8222,4179.897 target=600,0,4200
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] AP neighbor after cook-off: health=71.23 destroyed=True enabled=True
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=481.8 m/s projMass=34.103kg filler=0.825kg ammoLeft=4
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC': hit non-ACE ACECrateCookoffHE at 580,0,4200; shot stopped.
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=2.6 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=2834.1in/s gravity=1200in/s2
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborHE': KILLED by HE damage=2519.043.
-14:24:18 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECrateCookoffNeighborHE' (radius=150in, renderers=1, physics kept, phases out).
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborHE': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE' (Ammo) destroyed by HE.
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE': ammo cook-off sequence started (pops=2 duration=0.698s rounds=2-4).
-14:24:18 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=0.825kg frag=33.278kg blastPenMul=1 radius=295.6in damaged=2 playersDamaged=0 attacker='Arthur' iterations=2 shards=32
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] HE shot outcome=blocked impacts=0 internalHealth=0 destroyed=True
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] PASS HE blast/fragments damaged the crate internal
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] HE shell split: front before=2266.15 afterShell=2266.15 destroyed=True; shielded before=268.039 afterShell=268.039 destroyed=False
-14:24:18 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=1.95 sound=event='sounds/acf_other/explosions/ambient/medium/close/close4.sound' source='acf_other/explosions/ambient/medium/close/close4.mp3' ok=True
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborShielded': KILLED by Frag damage=7.836.
-14:24:18 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECrateCookoffNeighborShielded' (radius=50in, renderers=1, physics kept, phases out).
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborShielded': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-14:24:18 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off pop]: filler=0.136kg frag=0.013kg blastPenMul=1 radius=163.1in damaged=1 playersDamaged=0 attacker='Arthur' iterations=2 shards=6
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE': cook-off pop 1/2 filler=0.136kg at 583.9866,-16.8222,4163.897.
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: explosion fx=True prefab='/prefabs/engine/explosion_med.prefab' scale=2.1 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-14:24:18 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
-14:24:18 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off finale]: filler=0.218kg frag=0.02kg blastPenMul=1 radius=190.4in damaged=0 playersDamaged=0 attacker='Arthur' iterations=1 shards=6
-14:24:18 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE': cook-off finale (scale 0.4) after 2 pops.
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-14:24:18 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, physics kept, phases out).
-14:24:18 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-14:24:18 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 segments=50 velocity=85.4 shards=24
-14:24:18 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-14:24:18 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-14:24:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] HE cook-off: pops=2 explosions=3 witness before=268.039 afterShell=268.039 final=1.157 destroyed=True completed=True
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] HE front survivor witness: before=2266.15 final=2266.15 destroyed=True
-14:24:18 [Generic] Info: [AceCrateCookoffProbe] PASS HE crate cook-off ran pops + finale and removed the crate
-14:24:18 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-14:24:19 [Generic] Info: [AceCrateCookoffProbe] crate 'ACECrateCookoffRefill' collider center=0.0067,0.5094,10.6664 size=20.0866,24.7813,21.2232 root=-0.0134,-1200.822,4179.897 target=0,-1200,4200
-14:24:19 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffRefill' (Ammo) destroyed by AP.
-14:24:19 [Generic] Info: [AceCrateCookoffProbe] PASS destroyed Refill crate removed (no cook-off)
-14:24:19 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-14:24:19 [Generic] Info: [AceCrateCookoffProbe] PASS (crate internal health/cook-off config, AP + HE cook-off pops/finale/removal, legacy path, Refill removal, cleanup)
-14:24:19 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-14:24:20 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-# probe-run: marker matched (/AceCrateCookoffProbe\] (PASS|FAIL) \(/): 14:24:19 [Generic] Info: [AceCrateCookoffProbe] PASS (crate internal health/cook-off config, AP + HE cook-off pops/finale/removal, legacy path, Refill removal, cleanup); holding 0.8s
+22:04:25 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+22:04:27 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.009s)
+22:04:27 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+22:04:27 [Generic] Warn: Borealis.Vulkan: Frame 1645 took 2.2 s; at 2.0 s: frame thread outside the device for 2040 ms; Graphics reached 22184 of 22184 flushed (22184 submitted), Compute reached 1308 of 1308 flushed (1308 submitted); since the frame began 0 driver allocations and 0 frees, reserved 653 -> 653 MiB
+22:04:27 [Generic] Info: CleanupSystem: Captured baseline with 389 objects.
+22:04:28 [Generic] Info: Gave back 494 MiB of the managed heap after a scene's load (1539 MiB committed, 139 ms)
+22:04:28 [Generic] Info: game.load success facepunch.sandbox 43406ms [start=0, teardown=7, reset=334, fetch=3, install=0, assemblies=52, resources=10071, fonts=31, scene=32904]
+22:04:28 [Generic] Info: 👋 Arthur has joined the game
+22:04:33 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+22:04:33 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+22:04:33 [Generic] Info: [AceCrateCookoffProbe] begin (crate internal health + cook-off pops/finale/removal)
+22:04:33 [Generic] Warn: Borealis.Vulkan: Frame 1672 took 4.8 s; at 4.0 s: frame thread outside the device for 4001 ms; Graphics reached 22702 of 22702 flushed (22702 submitted), Compute reached 1336 of 1336 flushed (1336 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1181 -> 1181 MiB
+22:04:34 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+22:04:34 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] crate 'ACECrateCookoffAP' collider center=0.0067,0.5094,10.6664 size=20.0866,24.7813,21.2232 root=599.9866,-0.8222,4179.897 target=600,0,4200
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] PASS setup gun + neighbor plate + scalable crate
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] internal: health=198.02 filler=0.544kg frag=0.05kg volume=7068.6 ammo=100/100
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] PASS crate internal configured with ACE-derived health/cook-off values
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+22:04:34 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+22:04:34 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+22:04:34 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+22:04:34 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=43 ricochets=43 holes=24 segments=93 velocity=85.4 shards=40
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+22:04:34 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+22:04:34 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=4
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': hit non-ACE ACECrateCookoffAP at 580,0,4200; shot stopped.
+22:04:34 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP' (Ammo) destroyed by AP.
+22:04:34 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP': ammo cook-off sequence started (pops=2 duration=0.594s rounds=2-4).
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': shell crit-damaged 'ACECrateCookoffAP' (Ammo) damage=599.7 healthAfter=0; shell continues at half speed.
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': trace started solid at 582,0,4200; shot stopped.
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] PASS direct AP hit damaged the crate internal instead of stopping silently
+22:04:34 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: explosion fx class=small material=Concrete R=4.1m groups=6 particles~79 ground=no shockwave=no delayed=yes light=yes life=5.5s live=1 sound=event='sounds/acf_other/explosions/ambient/medium/close/close4.sound' source='acf_other/explosions/ambient/medium/close/close4.mp3' ok=True
+22:04:34 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
+22:04:34 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off pop]: filler=0.136kg frag=0.013kg blastPenMul=1 radius=163.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=6
+22:04:34 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP': cook-off pop 1/2 filler=0.136kg at 583.9866,-16.8222,4163.897.
+22:04:34 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+22:04:34 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.158s ok=True
+22:04:34 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.158s ok=True
+22:04:34 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: explosion fx class=small material=Concrete R=4.8m groups=6 particles~79 ground=no shockwave=no delayed=yes light=yes life=5.5s live=2 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+22:04:34 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
+22:04:34 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighbor': KILLED by HE damage=320.232.
+22:04:34 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECrateCookoffNeighbor' (radius=50in, renderers=1, no collision, phases out).
+22:04:34 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighbor': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+22:04:34 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off finale]: filler=0.218kg frag=0.02kg blastPenMul=1 radius=190.4in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=2 shards=6
+22:04:34 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffAP': cook-off finale (scale 0.4) after 2 pops.
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+22:04:34 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+22:04:34 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+22:04:34 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] AP cook-off: pops=2 explosions=2 witness before=268.039 afterShell=268.039 final=71.23 destroyed=True completed=True
+22:04:34 [Generic] Info: [AceCrateCookoffProbe] PASS AP crate cook-off ran pops + finale and removed the crate
+22:04:34 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.65 pitch=1 delay=0.158s ok=True
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=5.7s live=3 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+22:04:35 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+22:04:35 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+22:04:35 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] crate 'ACECrateCookoffHE' collider center=0.0067,0.5094,10.6664 size=20.0866,24.7813,21.2232 root=599.9866,-0.8222,4179.897 target=600,0,4200
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] AP neighbor after cook-off: health=71.23 destroyed=True enabled=True
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=481.8 m/s projMass=34.103kg filler=0.825kg ammoLeft=4
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC': hit non-ACE ACECrateCookoffHE at 580,0,4200; shot stopped.
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=small material=Concrete R=7.5m groups=6 particles~79 ground=no shockwave=no delayed=yes light=yes life=5.5s live=4 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=2834.1in/s gravity=1200in/s2
+22:04:35 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborHE': KILLED by HE damage=2519.043.
+22:04:35 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECrateCookoffNeighborHE' (radius=150in, renderers=1, no collision, phases out).
+22:04:35 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborHE': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+22:04:35 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE' (Ammo) destroyed by HE.
+22:04:35 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE': ammo cook-off sequence started (pops=2 duration=0.698s rounds=2-4).
+22:04:35 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=0.825kg frag=33.278kg blastPenMul=1 radius=295.6in damaged=2 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=2 shards=32
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] HE shot outcome=blocked impacts=0 internalHealth=0 destroyed=True
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] PASS HE blast/fragments damaged the crate internal
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] HE shell split: front before=2266.15 afterShell=2266.15 destroyed=True; shielded before=268.039 afterShell=268.039 destroyed=False
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: explosion fx class=small material=Concrete R=4.1m groups=6 particles~79 ground=no shockwave=no delayed=yes light=yes life=5.5s live=5 sound=event='sounds/acf_other/explosions/ambient/medium/close/close4.sound' source='acf_other/explosions/ambient/medium/close/close4.mp3' ok=True
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off pop]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
+22:04:35 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborShielded': KILLED by Frag damage=7.836.
+22:04:35 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECrateCookoffNeighborShielded' (radius=50in, renderers=1, no collision, phases out).
+22:04:35 [Generic] Info: [ACE] AceArmor 'ACECrateCookoffNeighborShielded': HEKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+22:04:35 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off pop]: filler=0.136kg frag=0.013kg blastPenMul=1 radius=163.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=2 shards=6
+22:04:35 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE': cook-off pop 1/2 filler=0.136kg at 583.9866,-16.8222,4163.897.
+22:04:35 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: explosion fx class=small material=Concrete R=4.8m groups=6 particles~79 ground=no shockwave=no delayed=yes light=yes life=5.5s live=6 sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+22:04:35 [Generic] Info: [ACE] AceCombatEffects [Ammo cook-off finale]: shrapnel shards=6 speed=15000in/s gravity=1200in/s2
+22:04:35 [Generic] Info: [ACE] AceCombatEffects HE[Ammo cook-off finale]: filler=0.218kg frag=0.02kg blastPenMul=1 radius=190.4in damaged=0 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=6
+22:04:35 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffHE': cook-off finale (scale 0.4) after 2 pops.
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+22:04:35 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+22:04:35 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+22:04:35 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+22:04:35 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=33
+22:04:35 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+22:04:35 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+22:04:35 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.65 delay=0.158s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] HE cook-off: pops=2 explosions=3 witness before=268.039 afterShell=268.039 final=1.157 destroyed=True completed=True
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] HE front survivor witness: before=2266.15 final=2266.15 destroyed=True
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] PASS HE crate cook-off ran pops + finale and removed the crate
+22:04:35 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] crate 'ACECrateCookoffRefill' collider center=0.0067,0.5094,10.6664 size=20.0866,24.7813,21.2232 root=-0.0134,-1200.822,4179.897 target=0,-1200,4200
+22:04:35 [Generic] Info: [ACE] AceInternalComponent 'ACECrateCookoffRefill' (Ammo) destroyed by AP.
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] PASS destroyed Refill crate removed (no cook-off)
+22:04:35 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+22:04:35 [Generic] Info: [AceCrateCookoffProbe] PASS (crate internal health/cook-off config, AP + HE cook-off pops/finale/removal, legacy path, Refill removal, cleanup)
+22:04:36 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+22:04:37 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+# probe-run: marker matched (/AceCrateCookoffProbe\] (PASS \(crate internal|FAIL)/): 22:04:35 [Generic] Info: [AceCrateCookoffProbe] PASS (crate internal health/cook-off config, AP + HE cook-off pops/finale/removal, legacy path, Refill removal, cleanup); holding 0.4s
 # probe-run: play stopped
 # probe-run: removed ProbeRun_AceCrateCookoffProbe (Deleted 'ProbeRun_AceCrateCookoffProbe')
-14:24:35 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
-14:24:35 [Generic] Warn: Scene 'Scene' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
-# probe-run: timing: total 119.8s, editor-ready 2.7s, relaunch+play-start 85.7s, setup 0.0s, wait 18.6s, ui 1.9s, stop+cleanup 11.0s
+22:04:50 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 106.3s, editor-ready 1.7s, relaunch+play-start 77.9s, setup 0.0s, wait 15.2s, ui 1.7s, stop+cleanup 9.8s
 # probe-run: RESULT OK (exit 0)

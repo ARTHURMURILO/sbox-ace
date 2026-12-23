@@ -58,7 +58,7 @@ public static class AceCombatEffects
 	/// <summary>Total spall trace segments per penetration; safety valve well above normal play (ACE has no total budget).</summary>
 	public const int MaxSpallSegmentsPerPenetration = 8192;
 
-	/// <summary>Visual-only explosion size multiplier (user tuning: explosions read too small).</summary>
+	/// <summary>Fallback vanilla-prefab scale, only used if the procedural blast fails to build.</summary>
 	public const float ExplosionVisualScale = 1.8f;
 
 	// ------------------------------------------------------------------ ACE_HE
@@ -87,22 +87,31 @@ public static class AceCombatEffects
 		GameObject attackerGo = attacker != null && attacker.IsValid() ? attacker : ResolveOwnerObject( sourceIgnore );
 		GameObject weaponGo = weapon != null && weapon.IsValid() ? weapon : ( sourceIgnore != null && sourceIgnore.IsValid() ? sourceIgnore : null );
 
-		// Presentation only (never affects damage): clone the mounted Sandbox
-		// explosion prefab (damage/sound components disabled) and play an ACE
-		// explosion sound at the detonation point. Failures are logged, not fatal.
+		// Presentation only (never affects damage): ACE-style procedural layered blast
+		// (AceExplosionFx: size from the real HE radius, ground-material smoke/debris,
+		// surface shockwave) plus the ACE explosion sound at the detonation point.
+		// Falls back to the vanilla prefab clone if the particle stack fails to build;
+		// failures are logged, not fatal. Cap skips are intentional (damage unaffected).
 		int fxShards = 0;
 		if ( Game.IsPlaying )
 		{
 			try
 			{
-				float fxScale = (float)Math.Clamp( Math.Pow( Math.Max( fillerMassKg, 0.01 ) * 12.0, 0.16 ), 0.75, 2.2 ) * ExplosionVisualScale;
-				string fxPrefab, fxError;
-				bool fxOk = AceVisuals.SpawnExplosion( hitPos, fxScale, out fxPrefab, out fxError );
+				AceExplosionFxResult explosionFx = AceExplosionFx.Spawn( scene, hitPos, fillerMassKg, sourceIgnore, label );
+				string fxLog = "explosion fx " + AceExplosionFx.Describe( explosionFx );
+				if ( !explosionFx.Ok && !explosionFx.Skipped )
+				{
+					// Last-resort vanilla prefab fallback so a particle failure never loses
+					// the blast cue. Cap skips stay skipped (no prefab spam).
+					float fallbackScale = (float)Math.Clamp( Math.Pow( Math.Max( fillerMassKg, 0.01 ) * 12.0, 0.16 ), 0.75, 2.2 ) * ExplosionVisualScale;
+					string fxPrefab, fxError;
+					bool fxOk = AceVisuals.SpawnExplosion( hitPos, fallbackScale, out fxPrefab, out fxError );
+					fxLog += " fallbackPrefab=" + fxOk + " '" + fxPrefab + "' scale=" + fallbackScale.ToString( "0.##" )
+						+ ( fxOk ? "" : " error='" + fxError + "'" );
+				}
 				int variant = (int)( Math.Abs( hitPos.x * 3.1f + hitPos.y * 5.3f + hitPos.z * 7.7f ) ) % 4;
 				AceAudioPlay explosionSound = AceAudio.PlayExplosion( hitPos, variant );
-				AceLog.Info( $"AceCombatEffects [{label}]: explosion fx={fxOk} prefab='{fxPrefab}' scale={fxScale:0.##}"
-					+ ( fxOk ? "" : $" fxError='{fxError}'" )
-					+ " sound=" + AceAudio.Describe( explosionSound ) );
+				AceLog.Info( $"AceCombatEffects [{label}]: {fxLog} sound={AceAudio.Describe( explosionSound )}" );
 
 				// Visible hot shrapnel: fast, dim red-hot, strongly pulled down by gravity.
 				// Visual only (damage is the ACE_HE fragment math below).

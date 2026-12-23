@@ -1,5 +1,11 @@
 # Explosion FX exploration: ACE-style procedural blast instead of the vanilla smoke cloud
 
+> **Implemented (2026-12-22):** the port outlined here landed as
+> `packages/ace/Assets/ace/core/visuals/AceExplosionFx.csx`, wired into
+> `AceCombatEffects.DetonateHe`. See [explosion-fx.md](explosion-fx.md) for the
+> implementation, current live probe, screenshots and evidence. This file stays as
+> the feasibility/design record.
+
 Date: 2026-12-22. Status: **feasibility proven live** (script-built layered blast rendered
 in-game); port not started. Branch: `stable`.
 
