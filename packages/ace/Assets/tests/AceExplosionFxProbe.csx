@@ -257,7 +257,7 @@ public sealed class AceExplosionFxProbe : Component
 			Check( _airRes.Groups == 6, "air blast groups = 6 (glow/fire/embers/smoke/debris/delayed)" );
 			Check( _airRes.ParticleBudget == 114, "air blast budget = 114" );
 			Check( !_airRes.Shockwave && _airRes.DelayedSmoke, "air blast: no shockwave, delayed smoke present" );
-			Check( _airRes.LifetimeSeconds >= 9.7f && _airRes.LifetimeSeconds <= 10.3f, "air blast lifetime with duration knob " + _airRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
+			Check( _airRes.LifetimeSeconds >= 9.0f && _airRes.LifetimeSeconds <= 9.7f, "air blast lifetime with duration knob " + _airRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
 			Check( Near( _airRes.LifeScale, 1.98f, 0.06f ), "air blast duration scale ~1.98x (got " + _airRes.LifeScale.ToString( "0.##" ) + ")" );
 			Check( _airRes.HasLight && _airRes.Root.GetComponent<PointLight>() != null && _airRes.Root.GetComponent<AceExplosionFlash>() != null, "air blast has temporary PointLight + flash" );
 		}
@@ -288,7 +288,7 @@ public sealed class AceExplosionFxProbe : Component
 			Check( _largeRes.HasLight && _largeRes.Root.GetComponent<PointLight>() != null, "large blast has temporary PointLight" );
 			Check( !_largeRes.SurfaceBlast, "large high air blast stays in the air" );
 			Check( _largeRes.Groups == 6 && _largeRes.ParticleBudget == 147, "large air groups=6 budget=147" );
-			Check( _largeRes.LifetimeSeconds >= 16.8f && _largeRes.LifetimeSeconds <= 17.5f, "large blast lifetime with duration knob " + _largeRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
+			Check( _largeRes.LifetimeSeconds >= 16.0f && _largeRes.LifetimeSeconds <= 16.9f, "large blast lifetime with duration knob " + _largeRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
 			Check( Near( _largeRes.LifeScale, 3.58f, 0.08f ), "large blast duration scale ~3.58x (got " + _largeRes.LifeScale.ToString( "0.##" ) + ")" );
 
 		}
@@ -303,12 +303,12 @@ public sealed class AceExplosionFxProbe : Component
 		int groups, enabled, wired, live;
 		MeasureRoot( _airRes != null ? _airRes.Root : null, out groups, out enabled, out wired, out live );
 		Info( $"air root at 0.65s: groups={groups} enabled={enabled} wired={wired} liveParticles={live}" );
-		Check( groups == 6 && enabled == 5 && wired == 5, "air root: 6 groups, 5 enabled (delayed off), 5 enabled wired sprites" );
+		Check( groups == 6 && enabled == 6 && wired == 6, "air root: 6 groups, 6 enabled (delayed smoke already on), 6 wired sprites" );
 		Check( live > 0, "air root particles alive (live=" + live + ")" );
 
 		MeasureRoot( _groundRes != null ? _groundRes.Root : null, out groups, out enabled, out wired, out live );
 		Info( $"ground root at 0.65s: groups={groups} enabled={enabled} wired={wired} liveParticles={live}" );
-		Check( groups == 8 && enabled == 7 && wired == 7, "ground root: 8 groups, 7 enabled (delayed off), 7 enabled wired sprites" );
+		Check( groups == 8 && enabled == 8 && wired == 8, "ground root: 8 groups, 8 enabled (delayed smoke already on), 8 wired sprites" );
 		Check( live > 0, "ground root particles alive (live=" + live + ")" );
 
 		CheckGroupEnabled( _airRes != null ? _airRes.Root : null, "fire", true );
@@ -316,7 +316,8 @@ public sealed class AceExplosionFxProbe : Component
 		CheckGroupLive( _airRes != null ? _airRes.Root : null, "smoke", true, "air smoke" );
 		CheckGroupLive( _airRes != null ? _airRes.Root : null, "embers", true, "air embers" );
 		CheckGroupLive( _airRes != null ? _airRes.Root : null, "debris", true, "air debris" );
-		CheckGroupEnabled( _airRes != null ? _airRes.Root : null, "delayed_smoke", false );
+		CheckGroupEnabled( _airRes != null ? _airRes.Root : null, "delayed_smoke", true );
+		CheckGroupLive( _airRes != null ? _airRes.Root : null, "delayed_smoke", true, "air delayed smoke already present at 0.65 s (no clean-air gap)" );
 
 		CheckGroupLive( _groundRes != null ? _groundRes.Root : null, "fire", true, "ground fire" );
 		CheckGroupLive( _groundRes != null ? _groundRes.Root : null, "smoke", true, "ground smoke" );
@@ -324,7 +325,8 @@ public sealed class AceExplosionFxProbe : Component
 		CheckGroupLive( _groundRes != null ? _groundRes.Root : null, "debris", true, "ground debris" );
 		CheckGroupLive( _groundRes != null ? _groundRes.Root : null, "dustwave", true, "ground dustwave" );
 		CheckGroupEnabled( _groundRes != null ? _groundRes.Root : null, "ring", true );
-		CheckGroupEnabled( _groundRes != null ? _groundRes.Root : null, "delayed_smoke", false );
+		CheckGroupEnabled( _groundRes != null ? _groundRes.Root : null, "delayed_smoke", true );
+		CheckGroupLive( _groundRes != null ? _groundRes.Root : null, "delayed_smoke", true, "ground delayed smoke already present at 0.65 s (no clean-air gap)" );
 
 		_phase = 2;
 		_wait = 0.9f;
@@ -441,7 +443,7 @@ public sealed class AceExplosionFxProbe : Component
 		{
 			Check( _cleanupRes.SizeClass == "small" && _cleanupRes.SurfaceBlast, "cleanup blast is a small surface blast" );
 			Check( _cleanupRes.Groups == 8 && _cleanupRes.ParticleBudget == 89, "cleanup small ground groups=8 budget=89" );
-			Check( _cleanupLife >= 5.6f && _cleanupLife <= 5.9f, "cleanup root lifetime ~5.8s at 1.06x duration (got " + _cleanupLife.ToString( "0.##" ) + "s)" );
+			Check( _cleanupLife >= 5.0f && _cleanupLife <= 5.5f, "cleanup root lifetime ~5.3s at 1.06x duration (got " + _cleanupLife.ToString( "0.##" ) + "s)" );
 		}
 		if ( _cleanupLife <= 0f ) _cleanupLife = 5.5f;
 

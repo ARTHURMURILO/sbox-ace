@@ -432,7 +432,11 @@ public static class AceExplosionFx
 		// near-zero fillers readable.
 		float k = Math.Max( rIn, 80f );
 		float lift = surfaceBlast ? 0.07f * k : 0f;
-		float delayedAt = small ? 0.6f : ( medium ? 0.8f : 0.9f );
+		// Delayed smoke builds ENABLED (below): it joins at the moment of explosion.
+		// (User playtest: gating it on the watchdog timer left clean air for ~0.5 s
+		// after the fireball, and the watchdog's first ticks lag during first-blast
+		// hitches. The root is still disabled during construction, so nothing emits
+		// before Spawn enables it.)
 		// Duration knob (separate from size): soft layers live longer on big blasts.
 		float lifeScale = LifetimeScale( radiusMeters );
 		float ballisticScale = (float)Math.Sqrt( lifeScale );
@@ -462,9 +466,9 @@ public static class AceExplosionFx
 			}
 			life.SizeClass = size;
 			life.MaterialKind = pal.Name;
-			life.DelayedEnableAt = delayedAt;
+			life.DelayedEnableAt = 0f;
 			// Root must outlive the delayed smoke (the longest-lived layer).
-			life.LifetimeSeconds = delayedAt + 4.4f * lifeScale + 0.5f;
+			life.LifetimeSeconds = 4.4f * lifeScale + 0.5f;
 
 			int groups = 0;
 			int budget = 0;
@@ -829,7 +833,7 @@ public static class AceExplosionFx
 		fx.MaxParticles = count + 10;
 		fx.Lifetime = Rng( 2.2f * lifeMul, 4.2f * lifeMul );
 		fx.Scale = LifeRng( 0.2f * k, 0.6f * k );
-		fx.Alpha = LifeCurve( new float[] { 0f, 0.44f, 0.34f, 0.11f, 0f } );
+		fx.Alpha = LifeCurve( new float[] { 0.60f, 0.52f, 0.38f, 0.14f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
 		fx.Damping = Const( 1.8f );
 		fx.Roll = Rng( 0f, 360f );
@@ -898,13 +902,13 @@ public static class AceExplosionFx
 
 	static AceExplosionFxGroup AddDelayedSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul )
 	{
-		AceExplosionFxGroup g = NewGroup( scene, root, "delayed_smoke", pos, TexSmoke, false, true, 1.15f, 32f, false );
+		AceExplosionFxGroup g = NewGroup( scene, root, "delayed_smoke", pos, TexSmoke, false, true, 1.15f, 32f, true );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 4;
 		fx.Lifetime = Rng( 2.6f * lifeMul, 4.4f * lifeMul );
 		fx.Scale = LifeRng( 0.28f * k, 0.8f * k );
-		fx.Alpha = LifeCurve( new float[] { 0f, 0.36f, 0.28f, 0.10f, 0f } );
+		fx.Alpha = LifeCurve( new float[] { 0.38f, 0.36f, 0.28f, 0.10f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
 		fx.Damping = Const( 1.2f );
 		fx.Roll = Rng( 0f, 360f );

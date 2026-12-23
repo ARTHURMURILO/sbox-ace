@@ -25,7 +25,7 @@ HE/cook-off probes PASS; release rebuilt. Supersedes the prefab-only visual limi
     ring + low dust wave; air bursts stay at the detonation point without shockwave.
   - Layers per blast: glow core, additive fireball, embers, lit main smoke, lit
     material debris chunks, ground ring + dust wave (surface only), delayed lingering
-    smoke (built disabled, enabled by `AceExplosionFxLife`), plus a short
+    smoke (builds enabled, present from the moment of explosion), plus a short
     `PointLight` + `AceExplosionFlash` (warm colour; ~0.09/0.12/0.16 s).
   - **Duration knob (separate from size):** soft layers (main smoke, delayed smoke,
     dust wave, shockwave ring) live `LifetimeScale(R) = clamp(R/6, 1, 6)` times longer
@@ -33,7 +33,7 @@ HE/cook-off probes PASS; release rebuilt. Supersedes the prefab-only visual limi
     the square root of that factor; fire/glow/embers keep fixed short lives (as in ACE,
     whose ground layers die at ~R/3–2R/3 while flashes stay fixed). So ~80 kg filler
     (34 m) lingers ~26 s instead of the old flat ~5.8 s, while a 20 mm pop is unchanged.
-    Root lifetime = delayed-smoke enable + 4.4 × scale + 0.5 s.
+    Root lifetime = 4.4 × scale + 0.5 s.
   - No new assets: engine content textures under `textures/particles/**` only.
 - `packages/ace/Assets/ace/combat/AceCombatEffects.csx`: the presentation block of
   `DetonateHe` now calls `AceExplosionFx.Spawn(...)` and logs one summary line.
@@ -58,7 +58,7 @@ burst, bounded by `MaxParticles`):
 | debris (lit, gravity, 1.2–2.3 s) | per palette (below) | 10 | 14 | 18 |
 | shockwave ring (additive, 0.34 s) | `particle_ring_wave_10` | 2 | 3 | 4 |
 | ground dust wave (lit, 0.9–1.5 s) | `smoke/smoke_loop_d` | 8 | 10 | 12 |
-| delayed smoke (lit, enabled +0.6/0.8/0.9 s) | `smoke/smoke_loop_d` | 4 | 6 | 8 |
+| delayed smoke (lit, builds enabled) | `smoke/smoke_loop_d` | 4 | 6 | 8 |
 | **budget air / ground** | | **79 / 89** | **114 / 127** | **147 / 163** |
 
 Not a particle layer: each root also carries one short warm `PointLight` (`LightColor`
@@ -96,10 +96,12 @@ palette.
   flicker). Children are particle groups (`ParticleEffect` +
   `ParticleSpriteRenderer` + `ParticleSphereEmitter`) — see the exploration report for
   why this is scriptable.
-- `AceExplosionFxLife` (on the root) enables the delayed smoke group at +0.6/0.8/0.9 s
-  and destroys the root at enable + 4.4 × duration-scale + 0.5 s (longest particle
-  life + margin): ~5.5 s small, ~10 s for the probe's 3.3 kg medium, ~17.2 s for
-  20 kg large, ~26 s at the 6× cap.
+- `AceExplosionFxLife` (on the root) destroys the root at 4.4 × duration-scale + 0.5 s
+  (longest particle life + margin): ~4.9 s tiny/small baseline, ~9.2 s for the probe's
+  3.3 kg medium, ~16.3 s for 20 kg large, ~26.9 s at the 6× cap. Smoke alpha starts
+  visible (main smoke 0.60, delayed 0.38) — user playtest fix: earlier curves started
+  at 0 (peaking ~25% into life) and the delayed layer only enabled at +0.6–0.9 s,
+  leaving clean air for ~0.5 s after the fireball.
 - `AceExplosionFx.Registry` (static readonly holder, no scene references): **no live-root
   cap by default** (`DefaultMaxLiveBlasts = 0` = unlimited; removed at user request after
   20 mm autocannon fire visibly waited for old blasts to expire). Roots self-destruct
@@ -119,10 +121,10 @@ palette.
   3.3 kg → 11.9 m medium, 20 kg → 21.5 m large, clamp 25 m/floor 1 m), palette mappings
   and debris textures, recipe budgets, duration knob pure checks (3 m/6 m → 1×,
   12 m → 2×, 24 m → 4×, 36 m+ → 6× cap), air blast (medium 3.3 kg: ground=no, 6 groups,
-  114 particles, light=yes, lifex=1.98×, life 10 s), ground blast (medium 8 kg: snapped,
+  114 particles, light=yes, lifex=1.98×, life 9.2 s), ground blast (medium 8 kg: snapped,
   concrete, 8 groups, shockwave, 127 particles, origin err 3 in), large air blast
   (20 kg: large, 6 groups, 147, lifex=3.58×, life 17.17 s), renderer/sprite wiring
-  (enabled groups 5/5 and 7/7; delayed group
+  (enabled groups 6/6 and 8/8 with every group wired; delayed group
   disabled then enabled+wired+alive with 6 particles after its delay), 108/121 live
   particles at 0.65 s, `PointLight`+`AceExplosionFlash` attached on spawn and both gone
   after the short flash, cap test (`MaxLive=4`: 4 spawned, 2 skipped, `SkippedCap 0->2`,
