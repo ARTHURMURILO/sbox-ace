@@ -1,0 +1,18 @@
+# task-10 provider-discovery evidence (extracted from engine logs + live editor-ctl run, 2026-12-23)
+# 1) A temporary .csx static method with [ContextMenu] and NO ContextMenuBuilder parameter was
+#    discovered by Game.TypeLibrary.GetMethodsWithAttribute<ContextMenuAttribute>(onlyStatic:false):
+#      run_csharp dump (editor pid 219595, 14:01):
+#        50 | GameManager.BuildDriveMenu | static=True ret=Void params=ContextMenuBuilder
+#        160 | GameManager.BuildCollisionsMenu | static=True ret=Void params=ContextMenuBuilder
+#        ... (stock providers) ...
+#        999 | AceCtxDiscoveryTemp.Discovered | static=True ret=Void params=
+# 2) Replacing the temp method with the required provider signature (ContextMenuBuilder menu) failed
+#    at script compile time; engine log lines follow (from <engine>/logs/sbox-dev-2026-12-23.17.log):
+2026/12/23 14:11:01.6244	[Generic] tests/acectxprovidertemp.csx: tests/acectxprovidertemp.csx(4,1): Type 'ContextMenuBuilder' is unavailable or its generic arguments do not satisfy its constraints.	
+2026/12/23 14:11:01.6413	[Generic] tests/acectxprovidertemp.csx: tests/acectxprovidertemp.csx(4,1): Type 'ContextMenuBuilder' is unavailable or its generic arguments do not satisfy its constraints.	
+2026/12/23 14:12:08.4586	[Generic] tests/acectxprovidertemp.csx: tests/acectxprovidertemp.csx(4,1): Type 'ContextMenuBuilder' is unavailable or its generic arguments do not satisfy its constraints.	
+2026/12/23 14:12:08.4696	[Generic] tests/acectxprovidertemp.csx: tests/acectxprovidertemp.csx(4,1): Type 'ContextMenuBuilder' is unavailable or its generic arguments do not satisfy its constraints.	
+2026/12/23 14:13:29.3468	[Generic] tests/acectxprovidertemp.csx: tests/acectxprovidertemp.csx(4,1): Type 'ContextMenuBuilder' is unavailable or its generic arguments do not satisfy its constraints.	
+2026/12/23 14:13:36.2782	[Generic] tests/acectxprovidertemp.csx: tests/acectxprovidertemp.csx(4,1): Type 'ContextMenuBuilder' is unavailable or its generic arguments do not satisfy its constraints.	
+# Conclusion: script methods can carry [ContextMenu], but the required ContextMenuBuilder (ref struct)
+# parameter cannot be referenced by the script compiler, so a script [ContextMenu] provider is impossible.

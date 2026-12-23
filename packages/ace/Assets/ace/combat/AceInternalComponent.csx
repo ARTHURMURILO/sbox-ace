@@ -25,10 +25,12 @@ public sealed class AceInternalComponent : AceEntity
 	[Property, Title( "Max health" )]
 	public float MaxHealth { get; set; } = 500f;
 
-	[Sync, Title( "Health" )]
+	/// <summary>Remaining internal health. [Property] so AD3 dupes keep damage state; [Sync] for clients.</summary>
+	[Property, Sync, Title( "Health" )]
 	public double Health { get; set; }
 
-	[Sync, Title( "Destroyed" )]
+	/// <summary>True once this internal was destroyed (cook-off/burn/penetration). Persisted with Health so a duped wreck stays a wreck.</summary>
+	[Property, Sync, Title( "Destroyed" )]
 	public bool IsDestroyed { get; set; }
 
 	[Sync, Title( "Derived area (cm2)" )]
@@ -100,7 +102,9 @@ public sealed class AceInternalComponent : AceEntity
 	protected override void OnStart()
 	{
 		base.OnStart();
-		if ( Health <= 0.0 ) Health = MaxHealth;
+		// A freshly added component (Health 0, not destroyed) starts full; a persisted
+		// destroyed internal legitimately has Health 0 and must not be revived on paste.
+		if ( Health <= 0.0 && !IsDestroyed ) Health = MaxHealth;
 		if ( DerivedAreaCm2 <= 0.0 ) RecalculateFromPhysics();
 	}
 

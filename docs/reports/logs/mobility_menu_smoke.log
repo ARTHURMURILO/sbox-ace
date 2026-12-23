@@ -1,0 +1,31 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe', 'scene': None, 'probe': None, 'until': None, 'wait': None, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/mobility_menu_smoke.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': 'ace_combat', 'menu_hold': True, 'exec': None, 'press': None, 'ui_shot': '/tmp/mob_menu.png', 'panel': None, 'dump': '/tmp/mob_dump.json', 'dump_depth': 25, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': ['text:Mobility', 'text:Engines']}
+# pid=314850
+# probe-run: play started; collecting console...
+# probe-run: equip ace_combat rc=0 result=equipped ace_combat
+# probe-run: menu pin rc=0 result=menu-open=True
+# probe-run: UI ready in 0.37s (menu=True, targets=['toolstab'])
+15:32:24 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+15:32:27 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.116s)
+15:32:27 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:32:28 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+15:32:28 [Generic] Warn: Borealis.Vulkan: Frame 103337 took 3.8 s; at 2.0 s: frame thread outside the device for 2012 ms; Graphics reached 1697488 of 1697488 flushed (1697488 submitted), Compute reached 103329 of 103329 flushed (103329 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1103 -> 1103 MiB
+15:32:30 [Generic] Info: Gave back 546 MiB of the managed heap after a scene's load (3338 MiB committed, 1077 ms)
+15:32:30 [Generic] Warn: Borealis.Vulkan: Frame 103349 took 1.1 s; at 1.1 s: frame thread outside the device for 1086 ms; Graphics reached 1697740 of 1697740 flushed (1697740 submitted), Compute reached 103342 of 103342 flushed (103342 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1641 -> 1641 MiB
+15:32:30 [Generic] Info: 👋 Arthur has joined the game
+15:32:30 [Generic] Info: [FPL] Startup complete.
+15:32:30 [Generic] Info: [ProbeRun] equip tool ace_combat
+15:32:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+15:32:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:32:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:32:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+# probe-run: ui click text 'Mobility' rc=0 -> clicked Label (Mobility) event=onclick
+# probe-run: ui click text 'Engines' rc=0 -> clicked Label (Engines) event=onclick
+15:32:32 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:32:32 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:32:32 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+# probe-run: UI dump saved -> /tmp/mob_dump.json
+# probe-run: UI screenshot saved -> /tmp/mob_menu.png
+15:32:33 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.UiTools.CaptureFrame: waited 1.41 ms for the GPU
+# probe-run: play stopped
+# probe-run: timing: total 11.5s, editor-ready 0.4s, play-start 0.7s, setup 7.0s, wait 0.0s, ui 3.0s, stop+cleanup 0.4s
+# probe-run: RESULT OK (exit 0)

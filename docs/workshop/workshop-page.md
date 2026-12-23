@@ -8,7 +8,7 @@ ACE (Armored Combat Extended) - Unofficial S&box Port [Early Alpha]
 
 ## Short description (one line)
 
-Early Alpha, unofficial fan port of ACE to S&box: armor, ballistics, guns, ammo crates, missile racks and the ACE Menu. Combat core only, not full ACE yet.
+Early Alpha, unofficial fan port of ACE to S&box: armor, ballistics, guns, ammo crates, missile racks, engines/gearboxes/fuel tanks and the ACE Menu. Not full ACE yet.
 
 ## Preview image
 
@@ -51,6 +51,18 @@ v0.3.0 - Ballistics overhaul update
 - Still early alpha: no vehicles, no infantry weapons, guidance/rendering still being polished.
 ```
 
+## Change log (v0.4 update, next upload)
+
+```
+v0.4.0 - Mobility, dupe and FX update
+- ACE mobility: 114 engines, 151 gearboxes and 50 fuel tank sizes with converted models, engine loop sounds, automatic/manual/CVT shifting and the ACE Menu Mobility section. RMB link engine <-> gearbox/fuel tank, gearbox <-> wheel prop/gearbox; Wirebox (BETA) and Wiremod Port inputs/outputs. Build your own vehicle like ACE: no test car, no HUD, no driver-seat shortcuts.
+- AD3 dupes fixed: ammo crates no longer paste empty (ammo/capacity/loadout survive), linked stores, rack/missile and fuse state, internal health and mobility links round-trip; pre-fix empty dupes are restored from their crate config.
+- Right-click any ACE prop: new stock-style Collisions submenu (Prop Collisions / World Collisions) using the game's collision tags, host-authoritative.
+- Muzzle FX rebuilt from ACE's per-class definitions: visible flash + smoke on every gun class, a proper howitzer blast with ground shockwave/dust and warm light, and rocket-launcher backblast.
+- Shell/explosion FX chain, configurable wire fuses and the BOMB filler fix from the previous builds included.
+- Still early alpha: no infantry weapons, crew seats or vehicle HUD, some round/guidance types and UI sections missing.
+```
+
 ## Change log (first upload)
 
 ```
@@ -76,16 +88,18 @@ WHAT WORKS RIGHT NOW
 - Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds with a short tracer light and glow halo, reload / ROF / heat, howitzer shoot and close animation. A penetrating shell keeps flying to later plates as a visual continuation after its first impact.
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
-- ACE Menu and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
+- ACE Menu (Guns, Missiles, Ammo, Mobility) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
+- Mobility: 114 engines, 151 gearboxes and 45 converted fuel tank models; spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props; engine loop sounds, gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs.
+- Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
 - Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.
 - Explosives with timed cook-off, internal damage and debris; slagged props fall, settle and phase out.
 - Sonic-crack and incoming-shell pass-by audio near the listener, including a lesser crack for shrapnel.
 
 NOT HERE YET
-- No vehicles or mobility: no engines, gearboxes, fuel, wheels, tracks or crew seats.
+- No crew seats, driver requirements, vehicle HUD, test car or tracked vehicles (wheels are props you link to a gearbox, like ACE). 5 fuel tank sizes whose HL2 world-prop models are not in ACE are hidden.
 - No infantry weapons (ACE's 41 SWEPs).
 - 10 round types, most missile guidance types and some fuses are missing.
-- Missing ACE Menu sections (Explosives, Mobility, Sensors, Tools, Crew, Extras, Options), the 3D model preview and radar / RWR HUD.
+- Missing ACE Menu sections (Explosives, Sensors, Tools, Crew, Extras, Options), the 3D model preview and radar / RWR HUD.
 - Server config, permissions and legality are partial.
 - Some effects, sounds and animations are placeholders.
 - Spall fragments still do not hurt players (HE blast and fragments do).
@@ -94,8 +108,8 @@ NOT HERE YET
 HOW TO USE
 1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game; friends who subscribed get it too).
 2. Open the spawn menu (Q), go to Tools, and pick ACE Menu.
-3. Pick a gun to spawn it, a missile to spawn its rack, or Ammo > a round to open Crate Config. LMB places it.
-4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Hold E while clicking the second entity to unlink. R clears the selection.
+3. Pick a gun to spawn it, a missile to spawn its rack, Ammo > a round to open Crate Config, or Mobility > Engines / Gearboxes / Fuel Tanks. LMB places it.
+4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Mobility: RMB an engine/gearbox/tank (or a wheel prop), then RMB the other side; hold E while clicking to unlink. R clears the selection. Engine Active/Throttle and gearbox inputs are wire inputs, like ACE.
 5. Guns and racks need a signal to fire. With Wirebox (BETA) or Wiremod Port, wire a Button to the gun's Fire input; Reload refills from the linked crate.
 6. ACE Armor Properties: LMB applies armor material, thickness and ductility to the aimed prop, RMB reads its settings, R cycles material.
 

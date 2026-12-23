@@ -123,7 +123,8 @@ public sealed class AceGun : AceEntity
 	[Sync]
 	public double RofLimitRpm { get; set; }
 
-	/// <summary>Shell self-detonation time in seconds from the wire FuseTime input (0 disables it).</summary>
+	/// <summary>Shell self-detonation time in seconds (from the linked crate's FuseTimerSeconds or the wire FuseTime input; 0 disables it). Persisted: a Timed-fuse gun must keep its delay through an AD3 dupe.</summary>
+	[Property, Title( "Fuse time (s)" )]
 	public float FuseTimeSeconds { get; set; }
 
 	/// <summary>Gun fuse mode adopted from the linked crate (Contact/Timed/Radio/Optical).</summary>
@@ -263,7 +264,8 @@ public sealed class AceGun : AceEntity
 	[Property, Title( "Linked ammo store" )]
 	public GameObject LinkedStore { get; set; }
 
-	/// <summary>All linked ammo crates (host-side list, link order; LinkedStore is the synced primary/first). Multiple crates of the same type aggregate supply; per-crate Active selects which supply.</summary>
+	/// <summary>All linked ammo crates (link order; LinkedStore is the synced primary/first). Multiple crates of the same type aggregate supply; per-crate Active selects which supply. [Property] so AD3 remaps every internal crate reference and a pasted gun keeps all its links.</summary>
+	[Property, Title( "Linked ammo stores" )]
 	public List<GameObject> LinkedStores { get; set; } = new List<GameObject>();
 
 	/// <summary>Base link range in inches before the ACE caliber factor (512 * max(caliberCm/10,1)^1.2).</summary>

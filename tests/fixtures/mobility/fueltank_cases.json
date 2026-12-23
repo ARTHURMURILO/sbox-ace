@@ -1,0 +1,405 @@
+{
+  "source": "GMod ACE lua/acf/shared/fueltanks/basic.lua + lua/entities/acf_fueltank/init.lua",
+  "cases": [
+    {
+      "id": "Tank_1x1x1",
+      "surface_area": 590.5,
+      "volume": 1019.9,
+      "expected_capacity_l": 7.797009578592103,
+      "expected_empty_mass_kg": 3.0096213685405004,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x1x2",
+      "surface_area": 974.0,
+      "volume": 1983.1,
+      "expected_capacity_l": 15.214199514904575,
+      "expected_empty_mass_kg": 4.964218819574001,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x1x4",
+      "surface_area": 1777.4,
+      "volume": 3995.1,
+      "expected_capacity_l": 30.707034259568996,
+      "expected_empty_mass_kg": 9.058934835637402,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x2x1",
+      "surface_area": 995.0,
+      "volume": 2062.5,
+      "expected_capacity_l": 15.828893728843347,
+      "expected_empty_mass_kg": 5.071250231495,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x2x2",
+      "surface_area": 1590.8,
+      "volume": 4070.9,
+      "expected_capacity_l": 31.357505632668918,
+      "expected_empty_mass_kg": 8.107884289710801,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x2x4",
+      "surface_area": 2796.6,
+      "volume": 8119.2,
+      "expected_capacity_l": 62.65678669671632,
+      "expected_empty_mass_kg": 14.253526027536601,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x4x1",
+      "surface_area": 1745.6,
+      "volume": 3962.0,
+      "expected_capacity_l": 30.457880670934223,
+      "expected_empty_mass_kg": 8.8968586975856,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x4x2",
+      "surface_area": 2753.9,
+      "volume": 8018.0,
+      "expected_capacity_l": 61.878230277153996,
+      "expected_empty_mass_kg": 14.035895489963904,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x4x4",
+      "surface_area": 4761.0,
+      "volume": 16030.4,
+      "expected_capacity_l": 123.94266461093353,
+      "expected_empty_mass_kg": 24.265550102661003,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x6x1",
+      "surface_area": 2535.3,
+      "volume": 5973.1,
+      "expected_capacity_l": 45.947894126604076,
+      "expected_empty_mass_kg": 12.921749459205305,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x6x2",
+      "surface_area": 3954.1,
+      "volume": 12100.3,
+      "expected_capacity_l": 93.44522499045131,
+      "expected_empty_mass_kg": 20.152995517944106,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x6x4",
+      "surface_area": 6743.3,
+      "volume": 24109.4,
+      "expected_capacity_l": 186.5357625535039,
+      "expected_empty_mass_kg": 34.3688057146133,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x8x1",
+      "surface_area": 3315.5,
+      "volume": 7962.4,
+      "expected_capacity_l": 61.27028778342589,
+      "expected_empty_mass_kg": 16.898221248765502,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x8x2",
+      "surface_area": 5113.7,
+      "volume": 16026.2,
+      "expected_capacity_l": 123.80117576034459,
+      "expected_empty_mass_kg": 26.063168149543706,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_1x8x4",
+      "surface_area": 8696.0,
+      "volume": 31871.0,
+      "expected_capacity_l": 246.6548931108393,
+      "expected_empty_mass_kg": 44.321198003096015,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x2x1",
+      "surface_area": 1592.2,
+      "volume": 4285.2,
+      "expected_capacity_l": 33.03358652346843,
+      "expected_empty_mass_kg": 8.115019717172203,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x2x2",
+      "surface_area": 2360.4,
+      "volume": 8212.9,
+      "expected_capacity_l": 63.524170038761824,
+      "expected_empty_mass_kg": 12.030330699920404,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x2x4",
+      "surface_area": 3988.6,
+      "volume": 16362.0,
+      "expected_capacity_l": 126.7747370126296,
+      "expected_empty_mass_kg": 20.3288328375286,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x4x1",
+      "surface_area": 2808.8,
+      "volume": 8628.0,
+      "expected_capacity_l": 66.63347404704383,
+      "expected_empty_mass_kg": 14.315706181128801,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x4x2",
+      "surface_area": 3996.1,
+      "volume": 16761.4,
+      "expected_capacity_l": 129.89701371187087,
+      "expected_empty_mass_kg": 20.3670583417861,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x4x4",
+      "surface_area": 6397.3,
+      "volume": 32854.4,
+      "expected_capacity_l": 255.0562278286458,
+      "expected_empty_mass_kg": 32.6053357848673,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x6x1",
+      "surface_area": 3861.4,
+      "volume": 12389.9,
+      "expected_capacity_l": 95.73937570495251,
+      "expected_empty_mass_kg": 19.680528285321405,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x6x2",
+      "surface_area": 5388.0,
+      "volume": 24127.7,
+      "expected_capacity_l": 187.09635878899266,
+      "expected_empty_mass_kg": 27.461202258588006,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x6x4",
+      "surface_area": 8485.6,
+      "volume": 47537.2,
+      "expected_capacity_l": 369.27953615993744,
+      "expected_empty_mass_kg": 43.2488451903256,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x8x1",
+      "surface_area": 5094.5,
+      "volume": 16831.8,
+      "expected_capacity_l": 130.10946051030547,
+      "expected_empty_mass_kg": 25.965310858644504,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x8x2",
+      "surface_area": 6980.0,
+      "volume": 32275.9,
+      "expected_capacity_l": 250.35103446137003,
+      "expected_empty_mass_kg": 35.57520262898001,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_2x8x4",
+      "surface_area": 10898.2,
+      "volume": 63976.0,
+      "expected_capacity_l": 497.14050217557553,
+      "expected_empty_mass_kg": 55.54522539987822,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x4x1",
+      "surface_area": 4619.1,
+      "volume": 16539.8,
+      "expected_capacity_l": 127.97150859660249,
+      "expected_empty_mass_kg": 23.542323562109107,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x4x2",
+      "surface_area": 6071.4,
+      "volume": 32165.2,
+      "expected_capacity_l": 249.76485434628262,
+      "expected_empty_mass_kg": 30.9443102065314,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x4x4",
+      "surface_area": 9145.3,
+      "volume": 62900.1,
+      "expected_capacity_l": 489.26341186518107,
+      "expected_empty_mass_kg": 46.611160544815306,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x6x1",
+      "surface_area": 6553.6,
+      "volume": 24918.6,
+      "expected_capacity_l": 192.92472473431812,
+      "expected_empty_mass_kg": 33.40195529359361,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x6x2",
+      "surface_area": 8425.3,
+      "volume": 48581.2,
+      "expected_capacity_l": 377.46553093420863,
+      "expected_empty_mass_kg": 42.941512136095305,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x6x4",
+      "surface_area": 12200.6,
+      "volume": 94640.0,
+      "expected_capacity_l": 736.6300157214497,
+      "expected_empty_mass_kg": 62.18321163254062,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x8x1",
+      "surface_area": 8328.2,
+      "volume": 32541.9,
+      "expected_capacity_l": 252.01676121976013,
+      "expected_empty_mass_kg": 42.44661927430822,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x8x2",
+      "surface_area": 10419.5,
+      "volume": 63167.1,
+      "expected_capacity_l": 490.95975378401386,
+      "expected_empty_mass_kg": 53.10541888146951,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_4x8x4",
+      "surface_area": 14993.3,
+      "volume": 123693.2,
+      "expected_capacity_l": 963.05890465436,
+      "expected_empty_mass_kg": 76.4168603978633,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_6x6x1",
+      "surface_area": 9405.2,
+      "volume": 37278.5,
+      "expected_capacity_l": 288.74042223225786,
+      "expected_empty_mass_kg": 47.935801685685206,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_6x6x2",
+      "surface_area": 11514.5,
+      "volume": 73606.2,
+      "expected_capacity_l": 572.2896775883581,
+      "expected_empty_mass_kg": 58.68634250306451,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_6x6x4",
+      "surface_area": 16028.8,
+      "volume": 143269.0,
+      "expected_capacity_l": 1115.8853999361777,
+      "expected_empty_mass_kg": 81.69452835234881,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_6x8x1",
+      "surface_area": 12131.1,
+      "volume": 48480.2,
+      "expected_capacity_l": 375.5340032367594,
+      "expected_empty_mass_kg": 61.828988626421115,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_6x8x2",
+      "surface_area": 14403.8,
+      "volume": 95065.5,
+      "expected_capacity_l": 739.2802036003113,
+      "expected_empty_mass_kg": 73.41233576322381,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_6x8x4",
+      "surface_area": 19592.4,
+      "volume": 187296.4,
+      "expected_capacity_l": 1459.2230365974913,
+      "expected_empty_mass_kg": 99.85724928195243,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_8x8x1",
+      "surface_area": 15524.8,
+      "volume": 64794.2,
+      "expected_capacity_l": 502.1164554450793,
+      "expected_empty_mass_kg": 79.1257744662448,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_8x8x2",
+      "surface_area": 18086.4,
+      "volume": 125868.9,
+      "expected_capacity_l": 979.1271711627536,
+      "expected_empty_mass_kg": 92.18156802704642,
+      "nolinks": false
+    },
+    {
+      "id": "Tank_8x8x4",
+      "surface_area": 23957.6,
+      "volume": 246845.3,
+      "expected_capacity_l": 1923.7416036070993,
+      "expected_empty_mass_kg": 122.1055121065976,
+      "nolinks": false
+    },
+    {
+      "id": "Fuel_Drum",
+      "surface_area": 5128.9,
+      "volume": 26794.4,
+      "expected_capacity_l": 208.03829299181427,
+      "expected_empty_mass_kg": 26.140638504838904,
+      "nolinks": false
+    },
+    {
+      "id": "Jerry_Can",
+      "surface_area": 1839.7,
+      "volume": 4384.1,
+      "expected_capacity_l": 33.73107129322856,
+      "expected_empty_mass_kg": 9.376461357669701,
+      "nolinks": false
+    },
+    {
+      "id": "Transport_Tank",
+      "surface_area": 127505.5,
+      "volume": 2102493.3,
+      "expected_capacity_l": 16408.957199212437,
+      "expected_empty_mass_kg": 649.8616044139557,
+      "nolinks": true
+    },
+    {
+      "id": "Storage_Tank",
+      "surface_area": 144736.3,
+      "volume": 2609960.0,
+      "expected_capacity_l": 20373.664391320628,
+      "expected_empty_mass_kg": 737.6824069153063,
+      "nolinks": true
+    },
+    {
+      "id": "Gas_Pump",
+      "surface_area": 144736.3,
+      "volume": 2609960.0,
+      "expected_capacity_l": 20373.664391320628,
+      "expected_empty_mass_kg": 737.6824069153063,
+      "nolinks": true
+    }
+  ]
+}

@@ -1,5 +1,56 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-23) — base `ec58a75`
+
+### Mobility port (engines, gearboxes, fuel tanks)
+
+- ACE engines (114), gearboxes (151) and fuel tanks (50 sizes / 45 models) with converted
+  models, 76 engine loop sounds, data regenerated from ACE (real gear-table final
+  drive/reverse/neutral/CVT targets, double-clutch, parentable, transaxial, tank NoLinks).
+- Raw-ACE runtime: engine torque curve/drag/flywheel/fuel/heat and loop sound; gearbox
+  auto-shift, manual/CVT/reverse, double-differential, nested gearboxes and torque to
+  linked wheel props; fuel tank capacity/mass/consumption and Refuel Duty; internal
+  health (engine torque derate + shutdown, fuel tank explosion) wired to the existing
+  internal component system.
+- ACE Menu Mobility branch + tool spawn kinds; RMB linking (engine↔gearbox/fueltank,
+  gearbox↔wheel prop/gearbox) with upstream angle/distance/fuel/NoLinks rules and unlink.
+- Wirebox and Wiremod Port companions for engine, gearbox and fuel tank.
+- No test car, vehicle HUD, driver seat/input or custom raycast wheel drive (per request).
+- 5 fuel sizes with HL2 world-prop models absent from ACE are hidden from the menu.
+
+### AD3 dupe persistence overhaul
+
+- Ammo crates no longer duplicate empty: `AmmoCount`/`Capacity`/`SupplyActive` persist;
+  legacy pre-fix dupes restore from the crate's configured weapon/round/loadout.
+- Persisted: gun linked stores + fuse time, rack linked stores, missile plunge-fuse and
+  target fields, internal health/destroyed (destroyed stays destroyed), mobility links.
+- Live AD3 round-trip probe covers gun+armor, two linked crates (one supply-inactive),
+  rack + missile crate (launch + auto-reload), armed mine, destroyed internal, link refs
+  and legacy restore.
+
+### Context-menu Collisions for ACE props
+
+- New ACE-owned bridge appends the stock-style Collisions submenu (Prop Collisions /
+  World Collisions) to the Inspector menu for every ACE prop (armor, guns, crates, racks,
+  mining/explosives, mobility parts), host-authoritative with access checks, using the
+  stock `nocollide_props`/`nocollide_world` tags. No `Prop` component added.
+
+### Muzzle flash/smoke from ACE's per-class definitions
+
+- New procedural muzzle FX (engine textures/particles) for C/MO/MG/AC/RAC classes:
+  flash, smoke, ground shockwave/dust for cannons/mortars, warm light, camera shake;
+  84 mm AT4/rocket launchers add backblast smoke/flash/dust. Stock prefab clone is the
+  fallback only. Howitzer is no longer visually dead.
+
+### Explosion FX fixes (since `b87c199` base)
+
+- UE-style layered procedural explosion blasts from filler radius (glow, fireball, embers,
+  lit smoke, debris, ground shockwave, delayed smoke, light); unclamped radius; duration
+  scales with size; smoke staged behind the fireball.
+- Airbursts no longer leave floating crater marks; stale 10 s Contact fuse timer no longer
+  airbursts shells mid-arc; BOMB filler ceiling now scales with spec weight (1000 kg bomb
+  550 kg instead of capped ~256 kg).
+
 ## Unreleased (stable, 2026-12-20) — base `b87c199`
 
 ### Missiles, racks, guidance and fuses

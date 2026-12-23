@@ -104,6 +104,16 @@ s&box project for the live attachment/bone probe;
 verification; `probes/BarrelFidelityProbe.csx` adds the task-53 barrel-parent
 muzzle + multi-mesh merged-skeleton checks (world-space vs static attachment
 APIs, animated probe-bone travel, combined bounds, runtime bone sets).
+`mobility_defs.py` reads ACE's engine/gearbox/fueltank definition tables (a
+small pure-Python Lua table reader; the canonical gameplay extraction stays in
+`tools/data-gen/`). `mobility_assets.py` audits the converted mobility models
+and engine loop sounds, cross-checks the current `Ace*Data.csx` tables against
+the ACE defs, writes `assets-src/manifests/mobility-assets.json`, and renders
+`docs/reports/mobility-assets.md` (runtime asset map + data/generator deltas).
+`convert_sounds.py` also converts the 76 engine loop sounds referenced by
+`lua/acf/shared/engines/*.lua`; their `.sound` events use the same baseline as
+the missile-motor loops, and the runtime loops the handle with
+`SoundHandle.Loopback = true` (there is no loop key in `.sound` JSON).
 
 ## Requirements
 
@@ -204,6 +214,15 @@ $PY tools/asset-pipeline/audit_assets.py \
   --ace-root "$ACE_ROOT" --acf-root /tmp/acf3 \
   --manifest /tmp/ace-assets/manifest.json \
   --outdir assets-src/manifests
+
+# sound conversion (stdlib only) + mobility asset map/report
+python3 tools/asset-pipeline/convert_sounds.py \
+  --ace-root "$ACE_ROOT" --out packages/ace/Assets \
+  --manifest assets-src/manifests/sound-conversion.json
+python3 tools/asset-pipeline/mobility_assets.py \
+  --ace-root "$ACE_ROOT" --assets packages/ace/Assets \
+  --out assets-src/manifests/mobility-assets.json \
+  --report docs/reports/mobility-assets.md --strict
 ```
 
 The full 510-model flat FBX conversion currently takes ~85–115 s and produces
@@ -366,9 +385,13 @@ The raw ACE repo is never copied in full.
   `launcher_sheet` strip x 113..217, y 178..461.
 - Particles (`.pcf`, 6 files) are not mountable/converted and need recreation
   in S&box. A curated sound subset (gun and gun-class fire sounds, layered
-  close/medium/far gunfire, explosions, metal impacts, autoloader) is converted
-  by `tools/asset-pipeline/convert_sounds.py`; the rest of the 2436 sound files
-  (710 MB) are not converted and have unresolved provenance/licensing.
+  close/medium/far gunfire, explosions, metal impacts, autoloader, pass-by
+  crack/whistle, penetration, and the 76 engine loop sounds referenced by ACE's
+  114 engine definitions) is converted by `tools/asset-pipeline/convert_sounds.py`;
+  the rest of the 2436 sound files (710 MB) are not converted and have unresolved
+  provenance/licensing. Mobility asset map and gaps (engine/gearbox/fueltank
+  models, engine loops, GMod base-game gaps): `docs/reports/mobility-assets.md`
+  and `assets-src/manifests/mobility-assets.json`.
 - FBX units/scale and orientation were confirmed live for the autocannon
   (scale correct with `import_scale = 1.0`). Flat route:
   `import_rotation = [-90,0,-90]`; skinned+animated route: axis correction

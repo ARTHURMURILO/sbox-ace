@@ -2,10 +2,11 @@
  "generator": "tools/asset-pipeline/convert_sounds.py",
  "ace_root": "../ArmoredCombatExtended",
  "output_root": "packages/ace/Assets",
- "count": 24,
+ "count": 33,
  "missing": [
   "ace_weapons/sweps/multi_sound/amr_multi.mp3",
-  "ace_weapons/multi_sound/at4_multi.mp3"
+  "ace_weapons/multi_sound/at4_multi.mp3",
+  "WT/Misc/bomb_drop.wav"
  ],
  "entries": [
   {
@@ -109,6 +110,60 @@
    "kind": "gun",
    "asset": "sounds/weapons/acf_gun/mg_fire2.wav",
    "sound": "sounds/weapons/acf_gun/mg_fire2.sound"
+  },
+  {
+   "source": "acf_extra/tankfx/clunk.wav",
+   "kind": "gun",
+   "asset": "sounds/acf_extra/tankfx/clunk.wav",
+   "sound": "sounds/acf_extra/tankfx/clunk.sound"
+  },
+  {
+   "source": "acf_extra/airfx/rocket_fire2.wav",
+   "kind": "gun",
+   "asset": "sounds/acf_extra/airfx/rocket_fire2.wav",
+   "sound": "sounds/acf_extra/airfx/rocket_fire2.sound"
+  },
+  {
+   "source": "acf_extra/ACE/missiles/Launch/RocketBasic.wav",
+   "kind": "gun",
+   "asset": "sounds/acf_extra/ACE/missiles/Launch/RocketBasic.wav",
+   "sound": "sounds/acf_extra/ACE/missiles/Launch/RocketBasic.sound"
+  },
+  {
+   "source": "acf_extra/tankfx/gnomefather/reload12.wav",
+   "kind": "motor",
+   "asset": "sounds/acf_extra/tankfx/gnomefather/reload12.wav",
+   "sound": "sounds/acf_extra/tankfx/gnomefather/reload12.sound"
+  },
+  {
+   "source": "acf_extra/airfx/satellite_target.wav",
+   "kind": "motor",
+   "asset": "sounds/acf_extra/airfx/satellite_target.wav",
+   "sound": "sounds/acf_extra/airfx/satellite_target.sound"
+  },
+  {
+   "source": "acf_extra/ACE/missiles/Motor/MotorSmall.wav",
+   "kind": "motor",
+   "asset": "sounds/acf_extra/ACE/missiles/Motor/MotorSmall.wav",
+   "sound": "sounds/acf_extra/ACE/missiles/Motor/MotorSmall.sound"
+  },
+  {
+   "source": "acf_extra/ACE/missiles/Motor/MotorMedium.wav",
+   "kind": "motor",
+   "asset": "sounds/acf_extra/ACE/missiles/Motor/MotorMedium.wav",
+   "sound": "sounds/acf_extra/ACE/missiles/Motor/MotorMedium.sound"
+  },
+  {
+   "source": "acf_extra/ACE/missiles/Motor/MotorLarge.wav",
+   "kind": "motor",
+   "asset": "sounds/acf_extra/ACE/missiles/Motor/MotorLarge.wav",
+   "sound": "sounds/acf_extra/ACE/missiles/Motor/MotorLarge.sound"
+  },
+  {
+   "source": "acf_extra/ACE/missiles/Motor/RocketMotor1.wav",
+   "kind": "motor",
+   "asset": "sounds/acf_extra/ACE/missiles/Motor/RocketMotor1.wav",
+   "sound": "sounds/acf_extra/ACE/missiles/Motor/RocketMotor1.sound"
   },
   {
    "source": "acf_other/explosions/ambient/medium/close/close1.mp3",
@@ -428,5 +483,1119 @@
   "ace_weapons/multi_sound/content/howitzer/medium/mid2.wav",
   "ace_weapons/multi_sound/content/howitzer/medium/mid3.wav",
   "ace_weapons/multi_sound/content/howitzer/medium/mid4.wav"
+ ],
+ "crack_events": [
+  {
+   "size": "small",
+   "event": "sounds/acf_other/fly/cracks/small.sound",
+   "files": 22,
+   "sources": [
+    "acf_other/fly/cracks/small/close/fly1.mp3",
+    "acf_other/fly/cracks/small/close/fly10.mp3",
+    "acf_other/fly/cracks/small/close/fly11.mp3",
+    "acf_other/fly/cracks/small/close/fly12.mp3",
+    "acf_other/fly/cracks/small/close/fly13.mp3",
+    "acf_other/fly/cracks/small/close/fly14.mp3",
+    "acf_other/fly/cracks/small/close/fly15.mp3",
+    "acf_other/fly/cracks/small/close/fly16.mp3",
+    "acf_other/fly/cracks/small/close/fly17.mp3",
+    "acf_other/fly/cracks/small/close/fly18.mp3",
+    "acf_other/fly/cracks/small/close/fly19.mp3",
+    "acf_other/fly/cracks/small/close/fly2.mp3",
+    "acf_other/fly/cracks/small/close/fly20.mp3",
+    "acf_other/fly/cracks/small/close/fly21.mp3",
+    "acf_other/fly/cracks/small/close/fly22.mp3",
+    "acf_other/fly/cracks/small/close/fly3.mp3",
+    "acf_other/fly/cracks/small/close/fly4.mp3",
+    "acf_other/fly/cracks/small/close/fly5.mp3",
+    "acf_other/fly/cracks/small/close/fly6.mp3",
+    "acf_other/fly/cracks/small/close/fly7.mp3",
+    "acf_other/fly/cracks/small/close/fly8.mp3",
+    "acf_other/fly/cracks/small/close/fly9.mp3"
+   ]
+  },
+  {
+   "size": "medium",
+   "event": "sounds/acf_other/fly/cracks/medium.sound",
+   "files": 7,
+   "sources": [
+    "acf_other/fly/cracks/medium/close/fly1.mp3",
+    "acf_other/fly/cracks/medium/close/fly2.mp3",
+    "acf_other/fly/cracks/medium/close/fly3.mp3",
+    "acf_other/fly/cracks/medium/close/fly4.mp3",
+    "acf_other/fly/cracks/medium/close/fly5.mp3",
+    "acf_other/fly/cracks/medium/close/fly6.mp3",
+    "acf_other/fly/cracks/medium/close/fly7.mp3"
+   ]
+  },
+  {
+   "size": "large",
+   "event": "sounds/acf_other/fly/cracks/large.sound",
+   "files": 5,
+   "sources": [
+    "acf_other/fly/cracks/large/close/fly1.mp3",
+    "acf_other/fly/cracks/large/close/fly2.mp3",
+    "acf_other/fly/cracks/large/close/fly3.mp3",
+    "acf_other/fly/cracks/large/close/fly4.mp3",
+    "acf_other/fly/cracks/large/close/fly5.mp3"
+   ]
+  }
+ ],
+ "whistle_events": [
+  {
+   "event": "sounds/acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle.sound",
+   "files": 3,
+   "sources": [
+    "acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_01.wav",
+    "acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_02.wav",
+    "acf_extra/ACE/SoundsMaccnificient/IncomingShell/whistle_arty_03.wav"
+   ]
+  }
+ ],
+ "penetration_events": [
+  {
+   "event": "sounds/acf_other/penetratingshots/penetrations/pen.sound",
+   "files": 3,
+   "sources": [
+    "acf_other/penetratingshots/penetrations/large/close/pen1.mp3",
+    "acf_other/penetratingshots/penetrations/large/close/pen2.mp3",
+    "acf_other/penetratingshots/penetrations/large/close/pen3.mp3"
+   ]
+  }
+ ],
+ "passby_missing": [],
+ "engine_sound_summary": {
+  "engines": 114,
+  "unique_sources": 76,
+  "converted": 76,
+  "missing": 0
+ },
+ "engine_sounds": [
+  {
+   "source": "acf_engines/b4_petrollarge.wav",
+   "asset": "sounds/acf_engines/b4_petrollarge.wav",
+   "event": "sounds/acf_engines/b4_petrollarge.sound",
+   "engines": [
+    {
+     "id": "3.2-B4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/b4_petrolmedium.wav",
+   "asset": "sounds/acf_engines/b4_petrolmedium.wav",
+   "event": "sounds/acf_engines/b4_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "2.1-B4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/b4_petrolsmall.wav",
+   "asset": "sounds/acf_engines/b4_petrolsmall.wav",
+   "event": "sounds/acf_engines/b4_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "1.4-B4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/b6_petrollarge.wav",
+   "asset": "sounds/acf_engines/b6_petrollarge.wav",
+   "event": "sounds/acf_engines/b6_petrollarge.sound",
+   "engines": [
+    {
+     "id": "10.0-B6",
+     "pitch": 100
+    },
+    {
+     "id": "15.8-B6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/b6_petrolmedium.wav",
+   "asset": "sounds/acf_engines/b6_petrolmedium.wav",
+   "event": "sounds/acf_engines/b6_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "5.0-B6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/b6_petrolsmall.wav",
+   "asset": "sounds/acf_engines/b6_petrolsmall.wav",
+   "event": "sounds/acf_engines/b6_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "2.8-B6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/electric_large.wav",
+   "asset": "sounds/acf_engines/electric_large.wav",
+   "event": "sounds/acf_engines/electric_large.sound",
+   "engines": [
+    {
+     "id": "Electric-Large",
+     "pitch": 100
+    },
+    {
+     "id": "Electric-Large-NoBatt",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/electric_medium.wav",
+   "asset": "sounds/acf_engines/electric_medium.wav",
+   "event": "sounds/acf_engines/electric_medium.sound",
+   "engines": [
+    {
+     "id": "Electric-Medium",
+     "pitch": 100
+    },
+    {
+     "id": "Electric-Medium-NoBatt",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/electric_small.wav",
+   "asset": "sounds/acf_engines/electric_small.wav",
+   "event": "sounds/acf_engines/electric_small.sound",
+   "engines": [
+    {
+     "id": "Electric-Small",
+     "pitch": 100
+    },
+    {
+     "id": "Electric-Tiny-NoBatt",
+     "pitch": 100
+    },
+    {
+     "id": "Electric-Small-NoBatt",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i1_large.wav",
+   "asset": "sounds/acf_engines/i1_large.wav",
+   "event": "sounds/acf_engines/i1_large.sound",
+   "engines": [
+    {
+     "id": "1.3-I1",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i1_medium.wav",
+   "asset": "sounds/acf_engines/i1_medium.wav",
+   "event": "sounds/acf_engines/i1_medium.sound",
+   "engines": [
+    {
+     "id": "0.5-I1",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i1_small.wav",
+   "asset": "sounds/acf_engines/i1_small.wav",
+   "event": "sounds/acf_engines/i1_small.sound",
+   "engines": [
+    {
+     "id": "0.25-I1",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_diesel2.wav",
+   "asset": "sounds/acf_engines/i4_diesel2.wav",
+   "event": "sounds/acf_engines/i4_diesel2.sound",
+   "engines": [
+    {
+     "id": "0.8L-I2",
+     "pitch": 100
+    },
+    {
+     "id": "1.1-I3",
+     "pitch": 100
+    },
+    {
+     "id": "1.6-I4",
+     "pitch": 100
+    },
+    {
+     "id": "1.9L-V4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_diesellarge.wav",
+   "asset": "sounds/acf_engines/i4_diesellarge.wav",
+   "event": "sounds/acf_engines/i4_diesellarge.sound",
+   "engines": [
+    {
+     "id": "11.0-I3",
+     "pitch": 100
+    },
+    {
+     "id": "15.0-I4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_dieselmedium.wav",
+   "asset": "sounds/acf_engines/i4_dieselmedium.wav",
+   "event": "sounds/acf_engines/i4_dieselmedium.sound",
+   "engines": [
+    {
+     "id": "2.8-I3",
+     "pitch": 100
+    },
+    {
+     "id": "3.1-I4",
+     "pitch": 100
+    },
+    {
+     "id": "3.3L-V4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_petrollarge.wav",
+   "asset": "sounds/acf_engines/i4_petrollarge.wav",
+   "event": "sounds/acf_engines/i4_petrollarge.sound",
+   "engines": [
+    {
+     "id": "13.5-I3",
+     "pitch": 100
+    },
+    {
+     "id": "16.0-I4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_petrolmedium2.wav",
+   "asset": "sounds/acf_engines/i4_petrolmedium2.wav",
+   "event": "sounds/acf_engines/i4_petrolmedium2.sound",
+   "engines": [
+    {
+     "id": "3.4-I3",
+     "pitch": 100
+    },
+    {
+     "id": "3.7-I4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_petrolsmall2.wav",
+   "asset": "sounds/acf_engines/i4_petrolsmall2.wav",
+   "event": "sounds/acf_engines/i4_petrolsmall2.sound",
+   "engines": [
+    {
+     "id": "1.2-I3",
+     "pitch": 100
+    },
+    {
+     "id": "1.5-I4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i4_special.wav",
+   "asset": "sounds/acf_engines/i4_special.wav",
+   "event": "sounds/acf_engines/i4_special.sound",
+   "engines": [
+    {
+     "id": "1.9L-I4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i5_dieselmedium.wav",
+   "asset": "sounds/acf_engines/i5_dieselmedium.wav",
+   "event": "sounds/acf_engines/i5_dieselmedium.sound",
+   "engines": [
+    {
+     "id": "4.1-I5",
+     "pitch": 100
+    },
+    {
+     "id": "5.2-V6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i5_dieselsmall2.wav",
+   "asset": "sounds/acf_engines/i5_dieselsmall2.wav",
+   "event": "sounds/acf_engines/i5_dieselsmall2.sound",
+   "engines": [
+    {
+     "id": "2.9-I5",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i5_petrolmedium.wav",
+   "asset": "sounds/acf_engines/i5_petrolmedium.wav",
+   "event": "sounds/acf_engines/i5_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "3.9-I5",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/i5_petrolsmall.wav",
+   "asset": "sounds/acf_engines/i5_petrolsmall.wav",
+   "event": "sounds/acf_engines/i5_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "2.3-I5",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_diesellarge2.wav",
+   "asset": "sounds/acf_engines/l6_diesellarge2.wav",
+   "event": "sounds/acf_engines/l6_diesellarge2.sound",
+   "engines": [
+    {
+     "id": "20.0-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_dieselmedium4.wav",
+   "asset": "sounds/acf_engines/l6_dieselmedium4.wav",
+   "event": "sounds/acf_engines/l6_dieselmedium4.sound",
+   "engines": [
+    {
+     "id": "6.5-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_dieselsmall.wav",
+   "asset": "sounds/acf_engines/l6_dieselsmall.wav",
+   "event": "sounds/acf_engines/l6_dieselsmall.sound",
+   "engines": [
+    {
+     "id": "3.0-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_petrollarge2.wav",
+   "asset": "sounds/acf_engines/l6_petrollarge2.wav",
+   "event": "sounds/acf_engines/l6_petrollarge2.sound",
+   "engines": [
+    {
+     "id": "17.2-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_petrolmedium.wav",
+   "asset": "sounds/acf_engines/l6_petrolmedium.wav",
+   "event": "sounds/acf_engines/l6_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "4.8-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_petrolsmall2.wav",
+   "asset": "sounds/acf_engines/l6_petrolsmall2.wav",
+   "event": "sounds/acf_engines/l6_petrolsmall2.sound",
+   "engines": [
+    {
+     "id": "2.2-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/l6_special.wav",
+   "asset": "sounds/acf_engines/l6_special.wav",
+   "event": "sounds/acf_engines/l6_special.sound",
+   "engines": [
+    {
+     "id": "3.8-I6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/r7_petrollarge.wav",
+   "asset": "sounds/acf_engines/r7_petrollarge.wav",
+   "event": "sounds/acf_engines/r7_petrollarge.sound",
+   "engines": [
+    {
+     "id": "24.0-R7",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/r7_petrolmedium.wav",
+   "asset": "sounds/acf_engines/r7_petrolmedium.wav",
+   "event": "sounds/acf_engines/r7_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "11.0-R7",
+     "pitch": 100
+    },
+    {
+     "id": "8.0-R7",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/r7_petrolsmall.wav",
+   "asset": "sounds/acf_engines/r7_petrolsmall.wav",
+   "event": "sounds/acf_engines/r7_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "3.8-R7",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/turbine_large.wav",
+   "asset": "sounds/acf_engines/turbine_large.wav",
+   "event": "sounds/acf_engines/turbine_large.sound",
+   "engines": [
+    {
+     "id": "Turbine-Large-Trans",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Large",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Ground-Large",
+     "pitch": 135
+    },
+    {
+     "id": "Turbine-Large-Ground-Trans",
+     "pitch": 135
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/turbine_medium.wav",
+   "asset": "sounds/acf_engines/turbine_medium.wav",
+   "event": "sounds/acf_engines/turbine_medium.sound",
+   "engines": [
+    {
+     "id": "Turbine-Medium-Trans",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Medium",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Ground-Medium",
+     "pitch": 115
+    },
+    {
+     "id": "Turbine-Medium-Ground-Trans",
+     "pitch": 115
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/turbine_small.wav",
+   "asset": "sounds/acf_engines/turbine_small.wav",
+   "event": "sounds/acf_engines/turbine_small.sound",
+   "engines": [
+    {
+     "id": "Turbine-Small-Trans",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Small",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Ground-Small",
+     "pitch": 100
+    },
+    {
+     "id": "Turbine-Small-Ground-Trans",
+     "pitch": 100
+    },
+    {
+     "id": "(+)Turbine-Small-SuperAero",
+     "pitch": 70
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v10_diesellarge.wav",
+   "asset": "sounds/acf_engines/v10_diesellarge.wav",
+   "event": "sounds/acf_engines/v10_diesellarge.sound",
+   "engines": [
+    {
+     "id": "22.0-V10",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v10_petrolmedium.wav",
+   "asset": "sounds/acf_engines/v10_petrolmedium.wav",
+   "event": "sounds/acf_engines/v10_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "8.0-V10",
+     "pitch": 100
+    },
+    {
+     "id": "23.0-V10",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v10_petrolsmall.wav",
+   "asset": "sounds/acf_engines/v10_petrolsmall.wav",
+   "event": "sounds/acf_engines/v10_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "4.3-V10",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v10_special.wav",
+   "asset": "sounds/acf_engines/v10_special.wav",
+   "event": "sounds/acf_engines/v10_special.sound",
+   "engines": [
+    {
+     "id": "5.3-V10",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_diesellarge.wav",
+   "asset": "sounds/acf_engines/v12_diesellarge.wav",
+   "event": "sounds/acf_engines/v12_diesellarge.sound",
+   "engines": [
+    {
+     "id": "21.0-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_dieselmedium.wav",
+   "asset": "sounds/acf_engines/v12_dieselmedium.wav",
+   "event": "sounds/acf_engines/v12_dieselmedium.sound",
+   "engines": [
+    {
+     "id": "9.2-V12",
+     "pitch": 100
+    },
+    {
+     "id": "16.5-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_dieselsmall.wav",
+   "asset": "sounds/acf_engines/v12_dieselsmall.wav",
+   "event": "sounds/acf_engines/v12_dieselsmall.sound",
+   "engines": [
+    {
+     "id": "4.0-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_petrollarge.wav",
+   "asset": "sounds/acf_engines/v12_petrollarge.wav",
+   "event": "sounds/acf_engines/v12_petrollarge.sound",
+   "engines": [
+    {
+     "id": "23.0-V12",
+     "pitch": 100
+    },
+    {
+     "id": "25.0-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_petrolmedium.wav",
+   "asset": "sounds/acf_engines/v12_petrolmedium.wav",
+   "event": "sounds/acf_engines/v12_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "7.0-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_petrolsmall.wav",
+   "asset": "sounds/acf_engines/v12_petrolsmall.wav",
+   "event": "sounds/acf_engines/v12_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "4.6-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v12_special.wav",
+   "asset": "sounds/acf_engines/v12_special.wav",
+   "event": "sounds/acf_engines/v12_special.sound",
+   "engines": [
+    {
+     "id": "13.0-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v6_diesellarge.wav",
+   "asset": "sounds/acf_engines/v6_diesellarge.wav",
+   "event": "sounds/acf_engines/v6_diesellarge.sound",
+   "engines": [
+    {
+     "id": "15.0-V6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v6_petrollarge.wav",
+   "asset": "sounds/acf_engines/v6_petrollarge.wav",
+   "event": "sounds/acf_engines/v6_petrollarge.sound",
+   "engines": [
+    {
+     "id": "12.0-V6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v6_petrolmedium.wav",
+   "asset": "sounds/acf_engines/v6_petrolmedium.wav",
+   "event": "sounds/acf_engines/v6_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "6.2-V6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v6_petrolsmall.wav",
+   "asset": "sounds/acf_engines/v6_petrolsmall.wav",
+   "event": "sounds/acf_engines/v6_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "3.6-V6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_diesel.wav",
+   "asset": "sounds/acf_engines/v8_diesel.wav",
+   "event": "sounds/acf_engines/v8_diesel.sound",
+   "engines": [
+    {
+     "id": "8.3-B6",
+     "pitch": 100
+    },
+    {
+     "id": "5.4-B6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_diesellarge.wav",
+   "asset": "sounds/acf_engines/v8_diesellarge.wav",
+   "event": "sounds/acf_engines/v8_diesellarge.sound",
+   "engines": [
+    {
+     "id": "19.0-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_dieselmedium2.wav",
+   "asset": "sounds/acf_engines/v8_dieselmedium2.wav",
+   "event": "sounds/acf_engines/v8_dieselmedium2.sound",
+   "engines": [
+    {
+     "id": "7.8-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_dieselsmall.wav",
+   "asset": "sounds/acf_engines/v8_dieselsmall.wav",
+   "event": "sounds/acf_engines/v8_dieselsmall.sound",
+   "engines": [
+    {
+     "id": "4.5-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_petrollarge.wav",
+   "asset": "sounds/acf_engines/v8_petrollarge.wav",
+   "event": "sounds/acf_engines/v8_petrollarge.sound",
+   "engines": [
+    {
+     "id": "18.0-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_petrolmedium.wav",
+   "asset": "sounds/acf_engines/v8_petrolmedium.wav",
+   "event": "sounds/acf_engines/v8_petrolmedium.sound",
+   "engines": [
+    {
+     "id": "9.0-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_petrolsmall.wav",
+   "asset": "sounds/acf_engines/v8_petrolsmall.wav",
+   "event": "sounds/acf_engines/v8_petrolsmall.sound",
+   "engines": [
+    {
+     "id": "5.7-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_special.wav",
+   "asset": "sounds/acf_engines/v8_special.wav",
+   "event": "sounds/acf_engines/v8_special.sound",
+   "engines": [
+    {
+     "id": "2.9-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/v8_special2.wav",
+   "asset": "sounds/acf_engines/v8_special2.wav",
+   "event": "sounds/acf_engines/v8_special2.sound",
+   "engines": [
+    {
+     "id": "7.2-V8",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/vtwin_large.wav",
+   "asset": "sounds/acf_engines/vtwin_large.wav",
+   "event": "sounds/acf_engines/vtwin_large.sound",
+   "engines": [
+    {
+     "id": "10.0-I2",
+     "pitch": 100
+    },
+    {
+     "id": "2.4-V2",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/vtwin_medium.wav",
+   "asset": "sounds/acf_engines/vtwin_medium.wav",
+   "event": "sounds/acf_engines/vtwin_medium.sound",
+   "engines": [
+    {
+     "id": "1.2-V2",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/vtwin_small.wav",
+   "asset": "sounds/acf_engines/vtwin_small.wav",
+   "event": "sounds/acf_engines/vtwin_small.sound",
+   "engines": [
+    {
+     "id": "0.6-V2",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/wankel_large.wav",
+   "asset": "sounds/acf_engines/wankel_large.wav",
+   "event": "sounds/acf_engines/wankel_large.sound",
+   "engines": [
+    {
+     "id": "2.0L-R",
+     "pitch": 100
+    },
+    {
+     "id": "2.6L-Wankel",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/wankel_medium.wav",
+   "asset": "sounds/acf_engines/wankel_medium.wav",
+   "event": "sounds/acf_engines/wankel_medium.sound",
+   "engines": [
+    {
+     "id": "1.3L-R",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_engines/wankel_small.wav",
+   "asset": "sounds/acf_engines/wankel_small.wav",
+   "event": "sounds/acf_engines/wankel_small.sound",
+   "engines": [
+    {
+     "id": "900cc-R",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/abrams.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/abrams.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/abrams.sound",
+   "engines": [
+    {
+     "id": "AGT 1500 Large Turbine",
+     "pitch": 130
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/coh/ba11.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/coh/ba11.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/coh/ba11.sound",
+   "engines": [
+    {
+     "id": "2.4-B4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/gnomefather/m60.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/gnomefather/m60.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/gnomefather/m60.sound",
+   "engines": [
+    {
+     "id": "24.8-V12",
+     "pitch": 100
+    },
+    {
+     "id": "27.0-V12",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/gnomefather/t64.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/gnomefather/t64.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/gnomefather/t64.sound",
+   "engines": [
+    {
+     "id": "13.6-B6",
+     "pitch": 100
+    },
+    {
+     "id": "20.7-B6",
+     "pitch": 100
+    },
+    {
+     "id": "22.9-B6",
+     "pitch": 100
+    },
+    {
+     "id": "25.9-B6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/gnomefather/t71.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/gnomefather/t71.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/gnomefather/t71.sound",
+   "engines": [
+    {
+     "id": "7.4-B4",
+     "pitch": 100
+    },
+    {
+     "id": "8.2-B4",
+     "pitch": 100
+    },
+    {
+     "id": "14.3-B4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/l4/elan_onlow.WAV",
+   "asset": "sounds/acf_extra/vehiclefx/engines/l4/elan_onlow.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/l4/elan_onlow.sound",
+   "engines": [
+    {
+     "id": "1.8L-V4",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/l4/mini_onhigh.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/l4/mini_onhigh.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/l4/mini_onhigh.sound",
+   "engines": [
+    {
+     "id": "1.0L-I4",
+     "pitch": 75
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/l6/capri_onmid.WAV",
+   "asset": "sounds/acf_extra/vehiclefx/engines/l6/capri_onmid.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/l6/capri_onmid.sound",
+   "engines": [
+    {
+     "id": "2.4L-V6",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/ponyengine.wav",
+   "asset": "sounds/acf_extra/vehiclefx/engines/ponyengine.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/ponyengine.sound",
+   "engines": [
+    {
+     "id": "0.9L-I2",
+     "pitch": 100
+    }
+   ]
+  },
+  {
+   "source": "acf_extra/vehiclefx/engines/v12/gtb4_onmid.WAV",
+   "asset": "sounds/acf_extra/vehiclefx/engines/v12/gtb4_onmid.wav",
+   "event": "sounds/acf_extra/vehiclefx/engines/v12/gtb4_onmid.sound",
+   "engines": [
+    {
+     "id": "3.0-V12",
+     "pitch": 85
+    }
+   ]
+  }
+ ],
+ "engine_sound_missing": [],
+ "mobility_basegame_sounds": [
+  {
+   "source": "buttons/lever7.wav",
+   "usage": "gearbox shift clunk: acf_gearbox/init.lua:683,702 (EmitSound soundlevel 250, pitch 100)",
+   "present_in_ace": false
+  },
+  {
+   "source": "physics/metal/metal_box_impact_bullet1.wav",
+   "usage": "engine/gearbox damage impact variant 1: acf_engine/init.lua:355,823,835; acf_gearbox/init.lua:463,470",
+   "present_in_ace": false
+  },
+  {
+   "source": "physics/metal/metal_box_impact_bullet2.wav",
+   "usage": "engine/gearbox damage impact variant 2: acf_engine/init.lua:355,823,835; acf_gearbox/init.lua:463,470",
+   "present_in_ace": false
+  },
+  {
+   "source": "physics/metal/metal_box_impact_bullet3.wav",
+   "usage": "engine/gearbox damage impact variant 3: acf_engine/init.lua:355,823,835; acf_gearbox/init.lua:463,470",
+   "present_in_ace": false
+  },
+  {
+   "source": "ambient/materials/door_hit1.wav",
+   "usage": "engine damage hiss/knock: acf_engine/init.lua:770",
+   "present_in_ace": false
+  },
+  {
+   "source": "ambient/energy/newspark04.wav",
+   "usage": "electric fuel tank refuel spark: acf_fueltank/init.lua:471",
+   "present_in_ace": false
+  },
+  {
+   "source": "vehicles/jetski/jetski_no_gas_start.wav",
+   "usage": "fuel tank refill: acf_fueltank/init.lua:477",
+   "present_in_ace": false
+  }
  ]
 }

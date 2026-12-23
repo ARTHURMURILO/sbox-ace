@@ -1,0 +1,69 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_wire_dual_probe/it_wire_dual_probe.sbproj args={'project': 'tests/integration/_staged/it_wire_dual_probe', 'scene': None, 'probe': None, 'until': '\\[AceMobility\\] (PASS|FAILED)', 'wait': 0.5, 'timeout': 80.0, 'grep': 'AceMobility|Calc failed|Exception|error CS', 'all': False, 'log': 'docs/reports/logs/ace_mobility_gearbox_diag6.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': 'Startup complete', 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/add_mobility_probe.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=314850
+# probe-run: play started; collecting console...
+15:17:56 [Generic] Warn: Borealis.Vulkan: Frame 28795 took 3.7 s; at 2.0 s: frame thread outside the device for 249 ms; Graphics reached 498243 of 498243 flushed (498243 submitted), Compute reached 28301 of 28301 flushed (28301 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1495 -> 1495 MiB; image 0 acquired 249 ms ago, given back, not submitted for yet
+15:17:57 [Generic] Warn: Scene 'wire_ace_probe' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+15:17:57 [Generic] Warn: Scene 'wire_ace_probe' is still referenced 30 s after it was destroyed, so everything in it stays in memory. Something outliving it holds it: a static field, or a static dictionary keyed by Scene, GameObject or Component. Use a WeakReference or ConditionalWeakTable, or clear it in OnDestroy.
+15:17:58 [Generic] Info: [ACE] AceWorld ready on scene 'wire_ace_probe' (host=True).
+15:18:01 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.005s)
+15:18:01 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:18:01 [Generic] Warn: Borealis.Vulkan: Frame 28867 took 3.0 s; at 2.0 s: frame thread outside the device for 2000 ms; Graphics reached 498873 of 498873 flushed (498873 submitted), Compute reached 28327 of 28327 flushed (28327 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1484 -> 1484 MiB
+15:18:01 [Generic] Info: CleanupSystem: Captured baseline with 386 objects.
+15:18:01 [Generic] Info: Gave back 1220 MiB of the managed heap after a scene's load (3124 MiB committed, 406 ms)
+15:18:02 [Generic] Info: 👋 Arthur has joined the game
+15:18:02 [Generic] Info: [FPL] Startup complete.
+15:18:06 [Generic] Warn: Borealis.Vulkan: Frame 28885 took 4.4 s; at 4.0 s: frame thread outside the device for 3998 ms; Graphics reached 499224 of 499224 flushed (499224 submitted), Compute reached 28346 of 28346 flushed (28346 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1525 -> 1525 MiB
+# probe-run: ready (/Startup complete/) after 9.55s
+# probe-run: exec /tmp/add_mobility_probe.cs -> AceMobilityProbe added to scene 'wire_ace_probe' at a572bbde-1409-4434-9fbc-bc78d4de06c3
+15:18:07 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+15:18:07 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:18:07 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:18:07 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+15:18:07 [Generic] Warn: Borealis.Vulkan: Frame 28886 took 1.1 s; at 1.0 s: frame thread outside the device for 74 ms; Graphics reached 499228 of 499228 flushed (499228 submitted), Compute reached 28346 of 28346 flushed (28346 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1525 -> 1525 MiB
+15:18:08 [engine/ResourceSystem] Warn: Error loading resource file "models/engines/b4small.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+15:18:08 [Generic] Info: [ACE] [AceMobility] begin: engine + gearbox + fuel tank + wheel-prop link test (assetsMounted=False)
+15:18:08 [engine/ResourceSystem] Warn: Error loading resource file "models/engines/b4med.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+15:18:08 [Generic] Warn: [ACE] [AceMobility] engine 'ProbeEngine1' model 'models/engines/b4med.mdl' not loaded (model not mounted: models/engines/b4med.vmdl)
+15:18:08 [engine/ResourceSystem] Warn: Error loading resource file "models/fueltank/fueltank_1x2x2.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+15:18:08 [Generic] Warn: [ACE] [AceMobility] tank 'ProbeTank1' model 'models/fueltank/fueltank_1x2x2.mdl' not loaded (model not mounted: models/fueltank/fueltank_1x2x2.vmdl)
+15:18:08 [engine/ResourceSystem] Warn: Error loading resource file "models/engines/linear_s.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+15:18:08 [Generic] Warn: [ACE] [AceMobility] gearbox 'ProbeGearbox1' model 'models/engines/linear_s.mdl' not loaded (model not mounted: models/engines/linear_s.vmdl)
+15:18:08 [Generic] Warn: [ACE] [AceMobility] engine 'ProbeAutoEngine' model 'models/engines/b4small.mdl' not loaded (model not mounted: models/engines/b4small.vmdl)
+15:18:08 [engine/ResourceSystem] Warn: Error loading resource file "models/fueltank/fueltank_1x1x1.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+15:18:08 [Generic] Warn: [ACE] [AceMobility] tank 'ProbeAutoTank' model 'models/fueltank/fueltank_1x1x1.mdl' not loaded (model not mounted: models/fueltank/fueltank_1x1x1.vmdl)
+15:18:08 [Generic] Warn: [ACE] [AceMobility] gearbox 'ProbeAutoGearbox' model 'models/engines/linear_s.mdl' not loaded (model not mounted: models/engines/linear_s.vmdl)
+15:18:08 [Generic] Info: [ACE] [AceMobility] setup: engine=True tank=True gearbox=True wheel=True autoEngine=True autoBox=True autoWheel=True
+15:18:08 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked fuel tank 'ProbeTank1' (Tank_1x2x2/Petrol) distance=80in links=1
+15:18:08 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked gearbox 'ProbeGearbox1' (4Gear-L-S) angle=1 links=1
+15:18:08 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': linked wheel prop 'ProbeWheel1' (links=1)
+15:18:08 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked fuel tank 'ProbeAutoTank' (Tank_1x1x1/Petrol) distance=60in links=1
+15:18:08 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked gearbox 'ProbeAutoGearbox' (3Gear-A-L-S) angle=1 links=1
+15:18:08 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': linked wheel prop 'ProbeAutoWheel' (links=1)
+15:18:08 [Generic] Info: [ACE] [AceMobility] links: tank=tank 'Tank_1x2x2' type=Petrol fuel=31.36/31.36 L mass=31.47kg active=True links=1 | capacity expected=31.36L | engine '3.2-B4' (3.2L Flat 4 Petrol) active=True throttle=0 running=False rpm=0 torque=0Nm power=0kW fuel=0L/min heat=20C links fuel=1 gear=1 ratio=1 sound=off | gearbox '4Gear-L-S' auto=False cvt=False drive=0 gear=1 ratio=0.05 req=0Nm in=0rpm engineLinks=1 wheelLinks=1 shifts=0
+15:18:08 [Generic] Info: [ACE] [AceMobility] b6huge model check skipped (stage has no model assets)
+15:18:08 [Generic] Info: Couldn't find sound event sounds/acf_engines/b4_petrollarge.sound
+15:18:08 [Generic] Warn: [ACE] AceEngine 'ProbeEngine1': engine sound 'sounds/acf_engines/b4_petrollarge.sound' not playable
+15:18:08 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
+15:18:08 [Generic] Info: Couldn't find sound event sounds/acf_engines/b4_petrolsmall.sound
+15:18:08 [Generic] Warn: [ACE] AceEngine 'ProbeAutoEngine': engine sound 'sounds/acf_engines/b4_petrolsmall.sound' not playable
+15:18:08 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': started (1.4-B4, fuel=Petrol, idle=600 limit=4500 flywheel=0.06kg inertia=0.592)
+15:18:09 [Generic] Info: [ACE] [AceMobility] idle: rpm=900 fuel=31.357L heat=20.06C sound=off event='sounds/acf_engines/b4_petrollarge.sound' | gearbox gear=1 ratio=0.05 links=1 wheelOmega=-3.6
+15:18:09 [Generic] Info: [ACE] [AceMobility] sound check skipped (no sound assets in stage; event='sounds/acf_engines/b4_petrollarge.sound', played=False)
+15:18:09 [Generic] Info: [ACE] [AceMobility] throttle: rpm=1353.6 torque=151.1Nm power=18.9kW fuelUse=2.16L/min fuel=31.347L heat=20.45C | gearbox req=95.5 lastWheelDelta=-0.203 wheelOmega=-7.29 (was -3.6)
+15:18:09 [Generic] Info: [ACE] [AceMobility] drivetrain peaks: maxGearboxReq=171.2Nm maxWheelOmega=7.29rad/s
+15:18:09 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': gear=2 ratio=0.1 switch=0.15s
+15:18:10 [Generic] Info: [ACE] [AceMobility] manual gear change: gear=2 ratio=0.1 expectedRatio=0.1 shifts=1 shiftSound=True 'sounds/acf_extra/tankfx/clunk.sound' err=''
+15:18:11 [Generic] Info: [ACE] [AceMobility] auto gearbox: gear=3 (started 1) ratio=0.15 drive=1 speed=300in/s shifts=0
+15:18:11 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': drive=reverse gear=4 ratio=-0.05
+15:18:11 [Generic] Info: [ACE] [AceMobility] auto reverse: drive=2 gear=4 ratio=-0.05 expectedReverse=-0.05
+15:18:11 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': unlinked 'ProbeWheel1' (links=0)
+15:18:11 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': stopped (no fuel)
+15:18:11 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:18:11 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:18:11 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+15:18:12 [Generic] Info: [ACE] [AceMobility] dry tank: running=False rpm=0 hasFuel=False totalFuel=0 soundPlayed=False
+15:18:12 [Generic] Info: [ACE] [AceMobility] PASS (spawn/models, link rules, idle/throttle/fuel/heat/sound, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry tank)
+# probe-run: marker matched (/\[AceMobility\] (PASS|FAILED)/): 15:18:12 [Generic] Info: [ACE] [AceMobility] PASS (spawn/models, link rules, idle/throttle/fuel/heat/sound, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry tank); holding 0.5s
+# probe-run: play stopped
+# probe-run: timing: total 20.9s, editor-ready 0.4s, play-start 4.4s, setup 10.3s, wait 5.3s, ui 0.1s, stop+cleanup 0.4s
+# probe-run: RESULT OK (exit 0)

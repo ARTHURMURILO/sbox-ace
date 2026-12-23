@@ -7,7 +7,9 @@
 //   (ACE BuildAmmoCapacity returns 0; the crate is placeable, never refused).
 // - Refill crates (RoundType "Refill") get ACE's huge capacity but refuse gun
 //   linking entirely (they refill other crates in ACE; that system is not ported).
-// Capacity/count are [Sync] so clients see depletion; config is [Property] (AD3).
+// - Capacity/count/SupplyActive are [Property, Sync]: AD3 persists only [Property]
+//   members, and the live stock is crate state a dupe must keep (a pre-fix dupe
+//   carried only [Sync] count/capacity, so pasted crates came back 0/0).
 using System;
 
 /// <summary>One ACE ammo crate definition (generated table row; dimensions in Source inches).</summary>
@@ -82,8 +84,8 @@ public sealed class AceAmmoCrate : AceEntity
 	[Property, Title( "THEAT HE allocation" )]
 	public float HEAllocation { get; set; } = 0.5f;
 
-	/// <summary>Wirebox Active input: an inactive crate refuses to supply linked weapons.</summary>
-	[Sync, Title( "Supply active" )]
+	/// <summary>Wirebox Active input: an inactive crate refuses to supply linked weapons. Persisted with the crate (duping a switched-off crate keeps it switched off).</summary>
+	[Property, Sync, Title( "Supply active" )]
 	public bool SupplyActive { get; set; } = true;
 
 	// Missile ammo guidance/fuse selection (ACE Crate Config sets these on the
@@ -116,10 +118,12 @@ public sealed class AceAmmoCrate : AceEntity
 	[Property, Title( "Loadout configured" )]
 	public bool LoadoutConfigured { get; set; }
 
-	[Sync, Title( "Ammo count" )]
+	/// <summary>Rounds currently in the crate. [Property] so AD3 dupes keep the live stock; [Sync] so clients see depletion.</summary>
+	[Property, Sync, Title( "Ammo count" )]
 	public int AmmoCount { get; set; }
 
-	[Sync, Title( "Capacity" )]
+	/// <summary>Computed capacity for the stored gun/round/dimensions. [Property] so AD3 dupes keep it; [Sync] so clients see the capacity readout.</summary>
+	[Property, Sync, Title( "Capacity" )]
 	public int Capacity { get; set; }
 
 	/// <summary>True when the last Configure() computation used two-piece storage (ACE RoF penalty applies upstream).</summary>
@@ -133,6 +137,50 @@ public sealed class AceAmmoCrate : AceEntity
 
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
+
+	protected override void OnStart()
+	{
+		base.OnStart();
+		RestoreLegacyDupeState();
+	}
+
+	/// <summary>
+	/// Pre-fix AD3 dupes serialized no AmmoCount/Capacity/SupplyActive (they were [Sync]-only),
+	/// so a pasted legacy crate loads as 0/0 with no record of its original stock. When a crate
+	/// arrives with a complete persisted configuration (gun, round, loadout) but zero capacity,
+	/// rebuild the capacity from the stored dimensions/gun/round and fill it — exactly what
+	/// Configure does for a fresh crate. New dupes carry Capacity/AmmoCount as [Property] and
+	/// never take this path; a legitimately too-small crate recomputes to capacity 0 again.
+	/// Host only (the rebuilt count/capacity replicate through [Sync]).
+	/// </summary>
+	void RestoreLegacyDupeState()
+	{
+		if ( !Networking.IsHost ) return;
+		if ( Capacity > 0 || AmmoCount > 0 ) return;
+		if ( !LoadoutConfigured || string.IsNullOrEmpty( GunId ) || string.IsNullOrEmpty( RoundType ) ) return;
+
+		AceDamageGunDefinition gunDef = null;
+		AceGunData gunData = AceGunDatabase.Get( GunId );
+		if ( gunData != null )
+		{
+			gunDef = AceGunAdapters.ToDamageGunDefinition( gunData );
+		}
+		else
+		{
+			AceMissileSpec spec = AceMissileDatabase.Find( GunId );
+			if ( spec != null ) gunDef = AceMissile.ToGunDefinition( spec );
+		}
+		if ( gunDef == null ) return;
+
+		string roundType = RoundType == "Refill" ? "AP" : RoundType;
+		AceDamageRoundData round = AceDamageRoundConverter.Convert( roundType, gunDef, ReadLoadout().ToInput() );
+		if ( round == null ) return;
+
+		if ( Configure( GunId, RoundType, gunDef, round ) )
+		{
+			AceLog.Info( $"AceAmmoCrate '{GameObject.Name}': legacy dupe carried no persisted stock (0/0); restored capacity={Capacity} ammo={AmmoCount} from its stored {GunId}/{RoundType} configuration." );
+		}
+	}
 
 	public AceAmmoCrateDef Definition => AceAmmoCrateDatabase.Find( CrateId );
 

@@ -1,0 +1,5 @@
+# Mobility health/explosion live check — 2026-12-23 15:22:46
+# Stage: tests/integration/_staged/it_wire_dual_probe (ACE scripts/tests, no model/sound assets), editor 314850, host.
+# Script: /tmp/test_mobility_damage.cs (runtime run_csharp). Captured from live console (read_console filters MobilityDamage / AceFuelTank; cursor 908).
+15:22:46 [Generic] Info: [ACE] AceFuelTank 'DmgTank2': destroyed -> fuel explosion HE=0.421kg (fuel=31.36/31.36, Petrol)
+15:22:47 [Generic] Info: [ACE] [MobilityDamage] spawn=True linked=True internal=True hp=10.23/10.23 full: rpm=1821.8 torque=194.6 ratio=1 | half hp: rpm=2038.3 torque=55.1 ratio=0.5 running=True | destroyed: running=False rpm=0 | fuel tank destroyed: valid=False ic=True

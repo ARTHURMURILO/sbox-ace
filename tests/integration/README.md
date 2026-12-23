@@ -69,65 +69,105 @@ Run it without other lifecycle probes in the same scene: an AD3 paste registers 
 `AceSelfTestEntity` in `AceWorld`, which breaks `AceSelfTest`'s exact world-count checks (observed
 in run 1 — that failure was test cross-talk, not an ACE regression).
 
-### `ace_combat_dupe` — ACE combat + AD3 dupe round-trip
+### `ace_combat_dupe` — ACE combat state + AD3 dupe round-trip
 
 Project: `_staged/it_ace_combat_dupe/it_ace_combat_dupe.sbproj` (AD3 scripts + `packages/ace/Assets/ace/**`
 plus the probe; no client). Scene `it/ace_combat_dupe.scene` has `ItAceCombatDupeProbe`; console prefix
-**`[ACECombatDupe]`**. Host only.
+**`[ACECombatDupe]`** (+ `[ACE]` lines from the components). Host only. Full source audit, changes
+and evidence: `docs/reports/ad3-dupe.md`.
 
-Steps: open the project → `play_start '{}'` → `read_console '{"filter":"ACECombatDupe"}'`. The
-probe self-runs (about 5s) and cleans up.
+Do not rebuild the stage while its editor is open: a rebuild replaces the generated project
+directory and can wedge asset/script compilation (`Could not load compiled scene`) until the editor
+is reopened. Rebuild while closed, then warm the project.
 
-What it does:
+Steps: open the project (or `editor-ctl warm <sbproj>` first — cold start on a loaded machine can
+exceed `probe-run`'s 300 s MCP wait) → `play_start '{}'` → wait for `[ACECombatDupe] PASS` (or
+`FAILED`) → `read_console '{"filter":"ACECombatDupe"}'`. The probe self-runs (~30–60 s; the first
+run on a cold editor can take longer because the mine's arm timer advances in capped game-time
+steps), cleans up, and ends with `[ACECombatDupe] PASS (...)` or `FAILED with N failed check(s)` +
+`FAIL` lines.
 
-1. Spawns a 50 mm RHA plate (5×200×200 in, MassOverride from the known-good formula) and a
-   100mmC AP gun (PropLengthCm 30, ProjLengthCm 60, AmmoCount 7) at z=2500 via
-   `AceSpawner.SpawnArmorProp` / `SpawnGunProp` (host, `Connection.Local`).
-2. Fires one real AP shot (`AceGun.TryFire`, scripted rolls `{0.0, 0.0, 0.99}`) — the
-   Damage-verified non-lethal penetration (expected ArmourMm ≈ 50, damage ≈ 81.631, health drops,
-   AmmoCount 7→6).
-3. Snapshots `AceArmor` (MaterialId, Ductility, Health, MaxHealth, ArmourMm, MaxArmourMm,
-   IsDestroyed) and `AceGun` config (GunId, RoundType, lengths, filler, fuse, AmmoCount, MaxAmmo,
-   interval, range, max impacts, debug, muzzle offset).
-4. AD3 `DupeCapture.SerializeAsync([gun, plate])` → `DupeValidator.SanitizeAsync` →
-   `DupePaste.RunWith` at +2000 X (FreezeMode 1), logging the captured `AceArmor` / `AceGun`
-   JSON snippets (shows `[Property]` + `[Sync]` fields being captured).
-5. Verifies after 1s: armor fields equal (tolerance 0.01), gun config equal, new component ids,
-   one component each, tags `ace`, `AceSpawnedEntity` markers (gun/100mmC, armor/RHA),
-   `AceWorld.Has` for both, `graph.IsPart` for both.
-6. Fires the **pasted** gun at the pasted plate (scripted rolls again): target = pasted plate,
-   health drops again, AmmoCount 6→5 — the pasted runtime state is live.
-7. Destroys all props; checks every watched `AceWorld` entity id is gone.
+Rig (all roots spawned through `AceSpawner` at z=2500):
 
-Expected `[ACECombatDupe]` lines: `spawned gun + plate …`; `first shot: fired=True … damage=… health A -> B ammo=6`;
-`snapshot: armor material='RHA' … destroyed=False; gun id='100mmC' … ammo=6/10 …`;
-`capture begin: roots=2 …`; `captured objects=2 … hasArmor=True hasGun=True hasSpawnMarks=True`;
-`capture AceArmor snippet: …` / `capture AceGun snippet: …`;
-`sanitize ok=True roots=2 … dropped=0`; `paste roots=2 problems=0`;
-`pasted armor: …` / `pasted gun: …`; `graph parts: gun=True plate=True …`;
-`second shot: fired=True target=ItAceCombatDupePlate damage=… health … ammo=5`;
-then `[ACECombatDupe] PASS (spawn -> AP shot -> AD3 capture/sanitize/paste -> verify armor+gun+world+graph -> fire pasted -> cleanup)`
-or `FAILED with N failed check(s)` + `FAIL` lines.
+1. 100mmC AP gun (30/60 cm, 7/10 rounds) + 50 mm RHA plate (5×200×200 in); one scripted AP shot
+   (`{0.0, 0.0, 0.99}`) → damage 81.631, health 1023.423→941.792, gun 7→6.
+2. crateA and crateA2 (40×30×30 in, 100mmC/AP, full loadout, fuse timer 7.5 s, distance 1800 in,
+   primer 0.25 s, altitude 4200 in, plunge 35 in / 0.2 s, guidance Dumb). `AceAmmoLink.Link`:
+   crateA → gun reloads 4 (gun 10/10, crateA 45/49); crateA2 → gun (crateA2 49/49), then
+   `crateA2.SupplyActive = false`. crateA is damaged internally (`ApplyInternalDamage`, 25 dmg →
+   86.386/111.387 health) so its next tick trims stock to 39/49.
+3. SPG-9 ASR rack (`1x SPG9`, 1/1 loaded, `ReloadCooldownSeconds=0`) linked to crateB
+   (30×30×30 in, SPG-9 ASR/HE, 12/70/1500, fuse timer 6.5, ammo 225/225).
+4. Armed ATL mine (`ArmDelaySeconds` 2; the probe waits for `StateArmed` before capturing) and a
+   destroyed `Engine` `AceInternalComponent` (Health 0, IsDestroyed=true) on a plain prop.
+5. `AceContraptionLink` crateA→gun and crateB→rack.
 
-Notes: `AceArmor`'s `Health/MaxHealth/ArmourMm/MaxArmourMm/IsDestroyed` and `AceGun.AmmoCount` are
-`[Property, Sync]`; AD3 captures them through `[Property]`, and `AceArmor.OnStart` recalculates
-after paste while preserving the damage fraction (`Health/MaxHealth`). The second shot is the
-runtime-live check. Offline csc check: the probe + staged ACE scripts compile with 0 errors
-(AD3 capture/paste methods are stubbed for that check, because shipped AD3 uses engine-script-only
-dynamic calls that plain csc cannot compile); live S&box compile/run is the Lead's slot.
+Then the real AD3 pipeline: `DupeCapture.SerializeAsync(8 roots)` → `DupeValidator.SanitizeAsync`
+→ `DupePaste.RunWith` at +2000 X (FreezeMode 1). Before sanitize the probe also builds a
+**simulated pre-fix dupe** by removing `AmmoCount`/`Capacity`/`SupplyActive` from every captured
+`AceAmmoCrate` component (they were `[Sync]`-only before this fix) and pastes it at +4000 X/+1500 Y
+(off the firing lane).
 
-**Live result (2026-12-15 20:51, Lead probe-run): PASS.** Spawned plate mass 10565.1; first
-shot fired, outcome=penetrated, target=ItAceCombatDupePlate, damage=81.631, health
-1023.423→941.792, ammo 7→6; snapshot RHA ductility 0, health 941.792/1023.423, armour 48.006/50,
-destroyed=False, gun 100mmC AP ammo 6/10; capture objects=2 (hasArmor/Gun/SpawnMarks True);
-sanitize clean; paste roots=2 problems=0; pasted armor and gun identical (health/armour exact);
-graph parts True; second shot on the pasted plate fired, damage 81.631, health 941.792→860.16,
-ammo=5; cleanup checked 4 entity ids; `[ACECombatDupe] PASS (…)`. Transcripts
-`/tmp/probe-run-it_ace_combat_dupe-20261215-205152.log` (20:51) and
-`/tmp/probe-run-it_ace_combat_dupe-20261215-205548.log` (20:55 rerun, same PASS values). Timing
-note: the 20:55 rerun completed before the 20:56 restage that added Damage's AceArmor persistence
-fix to this stage; the physics-unchanged path re-derives identically (Damage), so the final
-stage is expected to be unchanged, but that exact stage has not had its own live run. Damage notes the AceArmor fix itself is live-proven end-to-end (20:57 run, combat shots + dupe + graph in one stage).
+Verifies after 1 s:
+
+- armor fields (material/ductility/health/max/armour/max/destroyed/initialised), gun config incl.
+  `FuseMode`/`FuseTimeSeconds`/`FuseDistanceInches`/cone/HE alloc/subcal/tracer, `AmmoCount`,
+  `LinkedStore` + `LinkedStores` remapped to the pasted crates, `ResolveLinkedStores()` order, and
+  original links untouched;
+- crateA/crateA2/crateB: `Capacity`, `AmmoCount`, `SupplyActive` (crateA2 false), dims, loadout,
+  guidance/fuse/fuse timer/distance/primer/altitude/plunge, internal `Health`/`MaxHealth`/
+  `IsDestroyed`/cook-off stock; crateB's full SPG-9 loadout and ammo;
+- rack: MissileId/RackId/Capacity/LoadedCount/WarheadRoundType/cooldown override/links remapped to
+  pasted crateB; mine: Mode/ExplosiveId/State==Armed/filler/frag/arm delay/fuse/triggers/charge;
+  internal: destroyed preserved, Health stays 0 (not revived), area recalculated;
+- `AceContraptionLink.Target` remapped and `AceContraptionGraph.AreConnected` for the pasted pairs
+  only (not to originals, not gun↔plate); tags, `AceSpawnedEntity` markers and `AceWorld.Has` for
+  all eight pasted roots;
+- live pasted state: fire the pasted gun at the pasted plate (health 941.792→860.16, ammo 10→9,
+  originals untouched); `TryReload` draws exactly 1 from pasted crateA (39→38) and skips inactive
+  pasted crateA2 (49→49); `TryLaunch` from the pasted rack fires the loaded SPG-9 (warhead adopts
+  crateB's HE / 12/70/1500 / Contact, no seeker) and the rack auto-reloads its tube from pasted
+  crateB (225→224, `LoadedCount` back to 1, rack adopts 12/70/1500);
+- legacy paste: `RestoreLegacyDupeState` logs `legacy dupe carried no persisted stock (0/0);
+  restored capacity=49 ammo=49 ...` (crateA/crateA2) and `capacity=225 ammo=225 ...` (crateB);
+  legacy crateA = 39/49 (trimmed by its persisted internal health), crateA2 = 49/49, legacy gun
+  keeps 10 rounds and resolves both pasted legacy crates;
+- cleanup: every watched `AceWorld` entity id is gone (33 ids).
+
+Expected `[ACECombatDupe]` lines: `spawned gun + plate ...`; `first shot: fired=True ... damage=81.631 ...
+health 1023.423 -> 941.792 ammo=6`; `crateA internal damaged: damage=25 health=86.386/111.387 destroyed=False`;
+`setup: gun ammo=10/10 linkedStores=2 crateA=45/49 crateA2=49/49 supply=False crateB=225/225 rack=1/1 mineState=1`;
+four `snapshot:` lines; `capture begin: roots=8 ...`; `captured objects=8 ... hasStock=True hasSupply=True hasLinkedStores=True`;
+seven `capture <Component> snippet:` lines (AceArmor, AceGun, AceAmmoCrate, AceInternalComponent,
+AceMissileRack, AceExplosive, AceContraptionLink — each a multi-line JSON console entry);
+`legacy dupe simulation: crates=3 strippedStockKeys=9 ...`; `sanitize ok=True roots=8 objects=8 ... dropped=0 clearedRefs=0 clearedEvents=0 summary=clean`;
+`paste roots=8 problems=0`; three `[ACE] AceAmmoCrate ... legacy dupe carried no persisted stock ...` lines;
+`legacy sanitize ...`; `legacy paste roots=8 problems=0`; the eight `pasted ...` lines;
+`graph: crateA-gun=True crateB-rack=True copyToOriginal=False gun-plateCopy=False linkTargetA='ItAceCombatDupeGun'`;
+`second shot: ... damage=81.631 ... health 941.792 -> 860.16 ammo 10 -> 9`;
+`pasted reload: gun ammo 9 -> 10; pasted crateA 39 -> 38; pasted crateA2 49 -> 49 (supply=False); originals unchanged`;
+`pasted rack launch: missile='SPG-9 ASR' round='HE' loadout=12/70/1500 fuse='Contact' loadedAfter=0 crateB=225/225`;
+`pasted rack auto-reload: LoadedCount=1 crateB ammo 225 -> 224 adopted loadout=12/70/1500`;
+`legacy paste verify: crateA=39/49 ... crateA2=49/49 ... gunAmmo=10 gunStores=2`;
+`cleanup checked 33 entity ids`; `[ACECombatDupe] PASS (...)`.
+
+**Live result: PASS** on 2026-12-23 (probe-run exit 0, twice): transcripts
+`docs/reports/logs/ad3_combat_dupe_pass.log` and `ad3_combat_dupe_pass2.log` (same values; see
+`docs/reports/ad3-dupe.md` for the quoted lines). The earlier `ad3_combat_dupe_run5.log` is the
+first full run: all checks passed except the mine-state pair, a probe timing issue (mine still
+`StateArming` at the old fixed wait; the probe now waits for `StateArmed`).
+
+Notes: AD3 persists only `[Property]` members of script components; `[Sync]` alone is lost.
+`AceArmor` fields and `AceGun.AmmoCount` were already `[Property, Sync]`; this task added
+`AceAmmoCrate.AmmoCount/Capacity/SupplyActive`, `AceInternalComponent.Health/IsDestroyed`,
+`AceGun.LinkedStores/FuseTimeSeconds`, `AceMissileRack.LinkedStores`, and `AceMissile` fuse/target
+fields. `AceArmor.OnStart` recalculates after paste while preserving the damage fraction;
+`AceInternalComponent.OnStart` keeps a persisted destroyed internal at Health 0; `AceAmmoCrate.OnStart`
+restores pre-fix dupes from stored config. Runtime-only state deliberately not persisted (gun
+reload/heat/last-shot data, rack in-progress salvo/tubes, burning/cook-off timers, missile flight,
+in-flight shells, FX) is listed in `docs/reports/ad3-dupe.md`. Offline check: probe + staged
+combat/core/damage/data scripts compiled with `csc` (AD3 stubbed), no errors in the probe or
+changed files; `tests/damage/run.sh` = 66,111 checks / 0 failures.
 
 ### `ace_sync` — ACE combat state, two clients
 

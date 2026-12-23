@@ -1,0 +1,156 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': '\\[AceMobility\\] (PASS|FAILED)', 'wait': 0.8, 'timeout': 80.0, 'grep': 'AceMobility|Calc failed|Exception|error CS', 'all': False, 'log': 'docs/reports/logs/ace_mobility_probe_pass.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': 'Startup complete', 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/add_mobility_probe.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=328613
+# probe-run: play started; collecting console...
+15:20:19 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+15:20:22 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.008s)
+15:20:22 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:20:22 [Generic] Warn: Borealis.Vulkan: Frame 3943 took 2.5 s; at 2.0 s: frame thread outside the device for 2021 ms; Graphics reached 56623 of 56623 flushed (56623 submitted), Compute reached 3483 of 3483 flushed (3483 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1045 -> 1045 MiB
+15:20:22 [Generic] Info: CleanupSystem: Captured baseline with 389 objects.
+15:20:23 [Generic] Info: Gave back 585 MiB of the managed heap after a scene's load (2115 MiB committed, 206 ms)
+15:20:23 [Generic] Info: 👋 Arthur has joined the game
+15:20:23 [Generic] Info: [FPL] Startup complete.
+15:20:23 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+15:20:23 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+# probe-run: ready (/Startup complete/) after 4.22s
+# probe-run: exec /tmp/add_mobility_probe.cs -> AceMobilityProbe added to scene 'testing_scene' at 4886b95d-9669-425c-bef8-3eaada917c04
+15:20:23 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+15:20:23 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:20:23 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:20:23 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+15:20:23 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+15:20:23 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+15:20:24 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+15:20:24 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+15:20:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:20:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+15:20:24 [Generic] Warn: Borealis.Vulkan: Frame 3979 took 1.1 s; at 1.0 s: frame thread outside the device for 778 ms; Graphics reached 57297 of 57297 flushed (57297 submitted), Compute reached 3521 of 3521 flushed (3521 submitted); since the frame began 26 driver allocations and 0 frees, reserved 1404 -> 1549 MiB; image 2 acquired 779 ms ago, given back, not submitted for yet
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+15:20:24 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=45 ricochets=45 holes=24 segments=95 velocity=85.4 shards=40
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+15:20:24 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+15:20:24 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+15:20:25 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+15:20:25 [Generic] Info: [ACE] AceMuzzleShotProbe: eye=96,-256,446.0323 fwd=-1,0,0 side=0,1,-0 groundZ mg=382 ac=382 hw=382
+15:20:25 [Generic] Info: [ACE] AceMuzzleShotProbe: built 7.62mmMG root=-34,-315.9999,384.6666 yaw=162 build=SkinnedModelRenderer asset='models/machinegun/machinegun_762mm.vmdl' bones=5 anims=3 bounds=(9.669,-0.171,-0.72)x(33.0621,3.0693,3.184)
+15:20:25 [Generic] Info: [ACE] AceMuzzleShotProbe: built 20mmAC root=-99,-315.9999,388.8449 yaw=166 build=SkinnedModelRenderer asset='models/autocannon/autocannon_20mm.vmdl' bones=3 anims=3 bounds=(24.8509,-0.0549,-0.7932)x(82.7019,8.6902,11.3942)
+15:20:25 [Generic] Info: [ACE] AceMuzzleShotProbe: built 203mmHW root=-189,-375.9999,395.6392 yaw=150 build=SkinnedModelRenderer asset='models/howitzer/howitzer_203mm.vmdl' bones=6 anims=3 bounds=(54.9915,0.0009,3.2722)x(282.6781,28.332,33.1137)
+15:20:25 [Generic] Info: [ACE] AceMuzzleShotProbe: display ready (MG burst -> AC burst -> howitzer every 6s)
+15:20:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:20:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+15:20:25 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+15:20:25 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+15:20:25 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+15:20:25 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+15:20:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=998
+15:20:25 [Generic] Info: [ACE] AceMuzzleShotProbe: SHOT 7.62mmMG ok=True
+15:20:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:20:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+15:20:25 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-59.2,-307.8,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:20:25 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot sound event='sounds/ace_weapons/multi_sound/content/7_62/close.sound' source='ace_weapons/multi_sound/7_62mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.013s ok=True
+15:20:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=997
+15:20:25 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-59.2,-307.8,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:20:25 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot sound event='sounds/ace_weapons/multi_sound/content/7_62/close.sound' source='ace_weapons/multi_sound/7_62mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.013s ok=True
+15:20:25 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+15:20:25 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+15:20:25 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+15:20:25 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+15:20:25 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+15:20:25 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+15:20:25 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+15:20:25 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+15:20:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=996
+15:20:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:20:25 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-59.2,-307.8,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:20:25 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot sound event='sounds/ace_weapons/multi_sound/content/7_62/close.sound' source='ace_weapons/multi_sound/7_62mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.013s ok=True
+15:20:25 [Generic] Info: [ACE] [AceMobility] begin: engine + gearbox + fuel tank + wheel-prop link test (assetsMounted=True)
+15:20:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=995
+15:20:25 [Generic] Info: [ACE] [AceMobility] engine 'ProbeEngine1' model loaded: 'models/engines/b4med.vmdl' bounds=(10.889,0,2.7912)x(23.3766,30.6733,15.8333)
+15:20:25 [Generic] Info: [ACE] [AceMobility] tank 'ProbeTank1' model loaded: 'models/fueltank/fueltank_1x2x2.vmdl' bounds=(0.1243,-0.3908,-0.5326)x(10.374,20.7875,19.9967)
+15:20:26 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeGearbox1' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
+15:20:26 [Generic] Info: [ACE] [AceMobility] engine 'ProbeAutoEngine' model loaded: 'models/engines/b4small.vmdl' bounds=(8.7112,0,2.233)x(18.7012,24.5386,12.6667)
+15:20:26 [Generic] Info: [ACE] [AceMobility] tank 'ProbeAutoTank' model loaded: 'models/fueltank/fueltank_1x1x1.vmdl' bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743)
+15:20:26 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeAutoGearbox' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
+15:20:26 [Generic] Info: [ACE] [AceMobility] setup: engine=True tank=True gearbox=True wheel=True autoEngine=True autoBox=True autoWheel=True
+15:20:26 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+15:20:26 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+15:20:26 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+15:20:26 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+15:20:26 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+15:20:26 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+15:20:26 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+15:20:26 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=994
+15:20:26 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:20:26 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=993
+15:20:26 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked fuel tank 'ProbeTank1' (Tank_1x2x2/Petrol) distance=80in links=1
+15:20:26 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked gearbox 'ProbeGearbox1' (4Gear-L-S) angle=0.981 links=1
+15:20:26 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': linked wheel prop 'ProbeWheel1' (links=1)
+15:20:26 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked fuel tank 'ProbeAutoTank' (Tank_1x1x1/Petrol) distance=60in links=1
+15:20:26 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked gearbox 'ProbeAutoGearbox' (3Gear-A-L-S) angle=0.981 links=1
+15:20:26 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': linked wheel prop 'ProbeAutoWheel' (links=1)
+15:20:26 [Generic] Info: [ACE] [AceMobility] links: tank=tank 'Tank_1x2x2' type=Petrol fuel=31.36/31.36 L mass=31.47kg active=True links=1 | capacity expected=31.36L | engine '3.2-B4' (3.2L Flat 4 Petrol) active=True throttle=0 running=False rpm=0 torque=0Nm power=0kW fuel=0L/min heat=20C links fuel=1 gear=1 ratio=1 sound=off | gearbox '4Gear-L-S' auto=False cvt=False drive=0 gear=1 ratio=0.05 req=0Nm in=0rpm engineLinks=1 wheelLinks=1 shifts=0
+15:20:26 [Generic] Info: [ACE] [AceMobility] b6huge model: loaded=True asset='models/engines/B6Huge.vmdl' fallback=False err=''
+15:20:26 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
+15:20:26 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': started (1.4-B4, fuel=Petrol, idle=600 limit=4500 flywheel=0.06kg inertia=0.592)
+15:20:26 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+15:20:26 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+15:20:26 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=992
+15:20:26 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=998
+15:20:26 [Generic] Info: [ACE] AceMuzzleShotProbe: SHOT 20mmAC ok=True
+15:20:26 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-163,-300,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:20:26 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/close.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.02s ok=True
+15:20:26 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=997
+15:20:26 [Generic] Info: [ACE] [AceMobility] idle: rpm=900 fuel=31.356L heat=20.19C sound=on event='sounds/acf_engines/b4_petrollarge.sound' | gearbox gear=1 ratio=0.05 links=1 wheelOmega=-3.6
+15:20:26 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-163,-300,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:20:26 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/close.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.02s ok=True
+15:20:26 [Generic] Warn: FontManager: Font 'Bahnschrift' not found
+15:20:26 [Generic] Warn: FontManager: Font 'Bahnschrift' not found
+15:20:26 [Generic] Warn: FontManager: Font 'Bahnschrift' not found
+15:20:26 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=996
+15:20:26 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-163,-300,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:20:26 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/close.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.02s ok=True
+15:20:26 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=995
+15:20:27 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+15:20:27 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=994
+15:20:27 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=993
+15:20:27 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=992
+15:20:27 [Generic] Info: [ACE] [AceMobility] throttle: rpm=1603.7 torque=180Nm power=26.7kW fuelUse=2.56L/min fuel=31.341L heat=20.83C | gearbox req=113.7 lastWheelDelta=-0.241 wheelOmega=-8.638 (was -3.6)
+15:20:27 [Generic] Info: [ACE] [AceMobility] drivetrain peaks: maxGearboxReq=171.2Nm maxWheelOmega=8.638rad/s
+15:20:27 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': gear=2 ratio=0.1 switch=0.15s
+15:20:27 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=991
+15:20:27 [Generic] Info: [ACE] [AceMobility] manual gear change: gear=2 ratio=0.1 expectedRatio=0.1 shifts=1 shiftSound=True 'sounds/acf_extra/tankfx/clunk.sound' err=''
+15:20:27 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=990
+15:20:27 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+15:20:27 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=989
+15:20:27 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-163,-300,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:20:28 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=998
+15:20:28 [Generic] Info: [ACE] AceMuzzleShotProbe: SHOT 203mmHW ok=True
+15:20:28 [Generic] Info: [ACE] AceGunFx '20mmAC': close anim started loadAnim=True rate=1 reloading=False remaining=0s
+15:20:28 [Generic] Info: [ACE] AceGunFx '203mmHW': shot fx muzzle=(-359,-277.8,398.9) attachment=False shootAnim=True flash=True 'procedural:C' fx=C cal=203mm groups=6 particles~184 shockwave=True light=True sound=planned layer=single vol=1 delay=0.034s event='sounds/ace_weapons/multi_sound/howitzer_multi.sound'
+15:20:28 [Generic] Info: [ACE] AceGunFx '203mmHW': shot sound event='sounds/ace_weapons/multi_sound/howitzer_multi.sound' source='ace_weapons/multi_sound/howitzer_multi.mp3' layer='single' vol=1 pitch=1 delay=0.034s ok=True
+15:20:28 [Generic] Info: [ACE] [AceMobility] auto gearbox: gear=3 (started 1) ratio=0.15 drive=1 speed=300in/s shifts=0
+15:20:28 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': drive=reverse gear=4 ratio=-0.05
+15:20:28 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=997
+15:20:28 [Generic] Info: [ACE] AceGunFx '203mmHW': shot fx muzzle=(-359,-277.8,398.9) attachment=False shootAnim=True flash=True 'procedural:C' fx=C cal=203mm groups=6 particles~184 shockwave=True light=True sound=planned layer=single vol=1 delay=0.034s event='sounds/ace_weapons/multi_sound/howitzer_multi.sound'
+15:20:28 [Generic] Info: [ACE] AceGunFx '203mmHW': shot sound event='sounds/ace_weapons/multi_sound/howitzer_multi.sound' source='ace_weapons/multi_sound/howitzer_multi.mp3' layer='single' vol=1 pitch=1 delay=0.034s ok=True
+15:20:28 [Generic] Info: [ACE] [AceMobility] auto reverse: drive=2 gear=4 ratio=-0.05 expectedReverse=-0.05
+15:20:28 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': unlinked 'ProbeWheel1' (links=0)
+15:20:28 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': stopped (no fuel)
+15:20:28 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=996
+15:20:28 [Generic] Info: [ACE] AceGunFx '203mmHW': shot fx muzzle=(-359,-277.8,398.9) attachment=False shootAnim=True flash=True 'procedural:C' fx=C cal=203mm groups=6 particles~184 shockwave=True light=True sound=planned layer=single vol=1 delay=0.034s event='sounds/ace_weapons/multi_sound/howitzer_multi.sound'
+15:20:28 [Generic] Info: [ACE] AceGunFx '203mmHW': shot sound event='sounds/ace_weapons/multi_sound/howitzer_multi.sound' source='ace_weapons/multi_sound/howitzer_multi.mp3' layer='single' vol=1 pitch=1 delay=0.034s ok=True
+15:20:29 [Generic] Info: [ACE] [AceMobility] dry tank: running=False rpm=0 hasFuel=False totalFuel=0 soundPlayed=False
+15:20:29 [Generic] Info: [ACE] [AceMobility] PASS (spawn/models, link rules, idle/throttle/fuel/heat/sound, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry tank)
+15:20:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:20:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:20:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+# probe-run: marker matched (/\[AceMobility\] (PASS|FAILED)/): 15:20:29 [Generic] Info: [ACE] [AceMobility] PASS (spawn/models, link rules, idle/throttle/fuel/heat/sound, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry tank); holding 0.8s
+# probe-run: play stopped
+# probe-run: timing: total 12.0s, editor-ready 0.1s, play-start 0.4s, setup 6.6s, wait 4.4s, ui 0.1s, stop+cleanup 0.4s
+# probe-run: RESULT OK (exit 0)

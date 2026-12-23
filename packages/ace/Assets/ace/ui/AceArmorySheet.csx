@@ -37,6 +37,9 @@ public sealed class AceArmorySheet : Panel
 	string _kind = "gun";
 	string _gunId = "";
 	string _missileId = "";
+	string _engineId = "";
+	string _gearboxId = "";
+	string _tankSizeId = "";
 
 	// Expanded tree folders by stable key ("root:guns", "class:C", ...).
 	readonly Dictionary<string, bool> _open = new Dictionary<string, bool>();
@@ -435,6 +438,43 @@ public sealed class AceArmorySheet : Panel
 			}
 		}
 
+		if ( _tool.SpawnKind == 4 )
+		{
+			AceEngineSpec engine = AceEngineDatabase.Find( _tool.EngineId );
+			if ( engine == null && AceEngineDatabase.Engines.Length > 0 ) engine = AceEngineDatabase.Engines[0];
+			if ( engine != null )
+			{
+				_kind = "engine";
+				_engineId = engine.Id;
+				_tool.EngineId = engine.Id;
+				return;
+			}
+		}
+		if ( _tool.SpawnKind == 5 )
+		{
+			AceGearboxSpec gearbox = AceGearboxDatabase.Find( _tool.GearboxId );
+			if ( gearbox == null && AceGearboxDatabase.Gearboxes.Length > 0 ) gearbox = AceGearboxDatabase.Gearboxes[0];
+			if ( gearbox != null )
+			{
+				_kind = "gearbox";
+				_gearboxId = gearbox.Id;
+				_tool.GearboxId = gearbox.Id;
+				return;
+			}
+		}
+		if ( _tool.SpawnKind == 6 )
+		{
+			AceFuelTankSizeDef size = AceFuelTankDatabase.Find( _tool.FuelTankSizeId );
+			if ( size == null && AceFuelTankDatabase.Sizes.Length > 0 ) size = AceFuelTankDatabase.Sizes[0];
+			if ( size != null )
+			{
+				_kind = "fueltank";
+				_tankSizeId = size.Id;
+				_tool.FuelTankSizeId = size.Id;
+				return;
+			}
+		}
+
 		AceGunData fallback = AceGunDatabase.Get( _tool.GunId );
 		if ( fallback == null ) fallback = FirstGun();
 		_kind = "gun";
@@ -483,6 +523,25 @@ public sealed class AceArmorySheet : Panel
 			_open["root:missiles"] = true;
 			AceMissileSpec spec = AceMissileDatabase.Find( _missileId );
 			if ( spec != null ) _open["mgroup:" + spec.GunClassId] = true;
+		}
+		else if ( _kind == "engine" )
+		{
+			_open["root:mobility"] = true;
+			_open["mob:engines"] = true;
+			AceEngineSpec engine = AceEngineDatabase.Find( _engineId );
+			if ( engine != null ) _open["enginecat:" + engine.Category] = true;
+		}
+		else if ( _kind == "gearbox" )
+		{
+			_open["root:mobility"] = true;
+			_open["mob:gearboxes"] = true;
+			AceGearboxSpec gearbox = AceGearboxDatabase.Find( _gearboxId );
+			if ( gearbox != null ) _open["gearboxcat:" + gearbox.Category] = true;
+		}
+		else if ( _kind == "fueltank" )
+		{
+			_open["root:mobility"] = true;
+			_open["mob:fueltanks"] = true;
 		}
 		else
 		{
@@ -660,6 +719,7 @@ public sealed class AceArmorySheet : Panel
 		BuildGunsBranch();
 		BuildMissilesBranch();
 		BuildAmmoBranch();
+		BuildMobilityBranch();
 
 		if ( reveal && _selectedRowIndex >= 0 )
 		{
@@ -815,6 +875,222 @@ public sealed class AceArmorySheet : Panel
 		}
 	}
 
+	// ---- mobility branch (ACE Menu Engines / Gearboxes / Fuel Tanks)
+
+	void BuildMobilityBranch()
+	{
+		AddFolderRow( "root:mobility", "Mobility", 0, "directions_car", "mobility" );
+		if ( !IsOpen( "root:mobility" ) ) return;
+
+		// Engines: one row per engine, grouped by the ACE category (B4/B6/V8/...).
+		AddFolderRow( "mob:engines", "Engines", 1, "", "" );
+		if ( IsOpen( "mob:engines" ) )
+		{
+			List<string> engineCats = new List<string>();
+			for ( int i = 0; i < AceEngineDatabase.Engines.Length; i++ )
+			{
+				string cat = AceEngineDatabase.Engines[i].Category ?? "";
+				if ( !engineCats.Contains( cat ) ) engineCats.Add( cat );
+			}
+			for ( int c = 0; c < engineCats.Count; c++ )
+			{
+				string cat = engineCats[c];
+				AddFolderRow( "enginecat:" + cat, cat, 2, "", "" );
+				if ( !IsOpen( "enginecat:" + cat ) ) continue;
+				for ( int i = 0; i < AceEngineDatabase.Engines.Length; i++ )
+				{
+					AceEngineSpec engine = AceEngineDatabase.Engines[i];
+					if ( ( engine.Category ?? "" ) != cat ) continue;
+					string engineId = engine.Id;
+					bool selected = _kind == "engine" && _engineId == engineId;
+					AddLeafRow( engine.Name, 3, "settings", selected, () => SelectEngine( engineId ) );
+				}
+			}
+		}
+
+		// Gearboxes: grouped by ACE category (4-Speed, Automatic, CVT, ...).
+		AddFolderRow( "mob:gearboxes", "Gearboxes", 1, "", "" );
+		if ( IsOpen( "mob:gearboxes" ) )
+		{
+			List<string> gearCats = new List<string>();
+			for ( int i = 0; i < AceGearboxDatabase.Gearboxes.Length; i++ )
+			{
+				string cat = AceGearboxDatabase.Gearboxes[i].Category ?? "";
+				if ( !gearCats.Contains( cat ) ) gearCats.Add( cat );
+			}
+			for ( int c = 0; c < gearCats.Count; c++ )
+			{
+				string cat = gearCats[c];
+				AddFolderRow( "gearboxcat:" + cat, cat, 2, "", "" );
+				if ( !IsOpen( "gearboxcat:" + cat ) ) continue;
+				for ( int i = 0; i < AceGearboxDatabase.Gearboxes.Length; i++ )
+				{
+					AceGearboxSpec gearbox = AceGearboxDatabase.Gearboxes[i];
+					if ( ( gearbox.Category ?? "" ) != cat ) continue;
+					string gearboxId = gearbox.Id;
+					bool selected = _kind == "gearbox" && _gearboxId == gearboxId;
+					AddLeafRow( gearbox.Name, 3, "settings", selected, () => SelectGearbox( gearboxId ) );
+				}
+			}
+		}
+
+		// Fuel tanks: ACE's 50 sizes. Sizes whose model is a GMod/HL2 world prop
+		// (no source model in the ACE repo, so no converted asset) are left out of
+		// the menu rather than shown as placeholder cubes; the data row remains.
+		AddFolderRow( "mob:fueltanks", "Fuel Tanks", 1, "", "" );
+		if ( IsOpen( "mob:fueltanks" ) )
+		{
+			for ( int i = 0; i < AceFuelTankDatabase.Sizes.Length; i++ )
+			{
+				AceFuelTankSizeDef size = AceFuelTankDatabase.Sizes[i];
+				if ( !string.IsNullOrEmpty( size.Model ) && size.Model.StartsWith( "models/props_", StringComparison.OrdinalIgnoreCase ) ) continue;
+				string sizeId = size.Id;
+				bool selected = _kind == "fueltank" && _tankSizeId == sizeId;
+				AddLeafRow( size.Name, 2, "local_gas_station", selected, () => SelectFuelTank( sizeId ) );
+			}
+		}
+	}
+
+	void SelectEngine( string engineId )
+	{
+		AceEngineSpec spec = AceEngineDatabase.Find( engineId );
+		if ( spec == null || _tool == null ) return;
+		_kind = "engine";
+		_engineId = spec.Id;
+		_tool.SpawnKind = 4;
+		_tool.EngineId = spec.Id;
+		OpenSelectionPath();
+		AceLog.Info( $"AceArmory: selected engine '{spec.Id}' ({spec.Name})" );
+		RebuildTree( false );
+		RebuildDetails();
+	}
+
+	void SelectGearbox( string gearboxId )
+	{
+		AceGearboxSpec spec = AceGearboxDatabase.Find( gearboxId );
+		if ( spec == null || _tool == null ) return;
+		_kind = "gearbox";
+		_gearboxId = spec.Id;
+		_tool.SpawnKind = 5;
+		_tool.GearboxId = spec.Id;
+		OpenSelectionPath();
+		AceLog.Info( $"AceArmory: selected gearbox '{spec.Id}' ({spec.Name})" );
+		RebuildTree( false );
+		RebuildDetails();
+	}
+
+	void SelectFuelTank( string sizeId )
+	{
+		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( sizeId );
+		if ( size == null || _tool == null ) return;
+		_kind = "fueltank";
+		_tankSizeId = size.Id;
+		_tool.SpawnKind = 6;
+		_tool.FuelTankSizeId = size.Id;
+		if ( _tool.FuelTankFuelType != "Petrol" && _tool.FuelTankFuelType != "Diesel" && _tool.FuelTankFuelType != "Electric" )
+			_tool.FuelTankFuelType = "Petrol";
+		OpenSelectionPath();
+		AceLog.Info( $"AceArmory: selected fuel tank '{size.Id}' ({size.Name}) type={_tool.FuelTankFuelType}" );
+		RebuildTree( false );
+		RebuildDetails();
+	}
+
+	void ChangeFuelType( string fuelType )
+	{
+		if ( _tool == null ) return;
+		if ( fuelType != "Petrol" && fuelType != "Diesel" && fuelType != "Electric" ) return;
+		if ( _tool.FuelTankFuelType == fuelType ) return;
+		_tool.FuelTankFuelType = fuelType;
+		AceLog.Info( $"AceArmory: fuel tank type = {fuelType}" );
+		RebuildDetailsKeepScroll();
+	}
+
+	void BuildEngineDetails()
+	{
+		AceEngineSpec spec = AceEngineDatabase.Find( _engineId );
+		if ( spec == null ) return;
+		AceEnginePerformance perf = AceEngineMath.CalcPerformance( spec.TorqueCurve, spec.TorqueNm, spec.IdleRpm, spec.LimitRpm );
+		string meta = spec.Id + " · " + ( string.IsNullOrEmpty( spec.Category ) ? "Engine" : spec.Category ) + " · " + spec.FuelType;
+		string desc = "Spawn, then link a fuel tank and a gearbox with RMB (the engine is the master). Wire Active and Throttle (0-100) to run it; unwired it idles at Active=1.";
+		AddIdentity( "mobility", "settings", spec.Name, meta, desc );
+
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		AddStatRow( stats, "Type", spec.EngineType + ( spec.IsTrans ? " (transaxial output)" : "" ) );
+		AddStatRow( stats, "Peak power", perf.PeakPowerKw.ToString( "0.#" ) + " kW @ " + perf.PeakPowerRpm.ToString( "0" ) + " rpm" );
+		AddStatRow( stats, "Peak torque", spec.TorqueNm.ToString( "0" ) + " Nm @ " + perf.PeakTorqueRpm.ToString( "0" ) + " rpm" );
+		AddStatRow( stats, "Powerband", perf.PowerbandMinRpm.ToString( "0" ) + " - " + perf.PowerbandMaxRpm.ToString( "0" ) + " rpm" );
+		AddStatRow( stats, "Idle / redline", spec.IdleRpm.ToString( "0" ) + " / " + spec.LimitRpm.ToString( "0" ) + " rpm" );
+		AddStatRow( stats, "Flywheel", spec.FlywheelMassKg.ToString( "0.###" ) + " kg (inertia " + AceEngineMath.Inertia( spec ).ToString( "0.###" ) + ")" );
+		AddStatRow( stats, "Mass", spec.WeightKg.ToString( "0.#" ) + " kg" );
+		AddStatRow( stats, "Fuel", spec.FuelType );
+		AddStatRow( stats, "Model", string.IsNullOrEmpty( spec.Model ) ? "-" : spec.Model );
+		AddStatRow( stats, "Sound", string.IsNullOrEmpty( spec.Sound ) ? "-" : spec.Sound );
+		AddLabel( _detailPane, "detail-note", "RMB: select the engine, then RMB a fuel tank or gearbox to link (hold E to unlink)." );
+	}
+
+	void BuildGearboxDetails()
+	{
+		AceGearboxSpec spec = AceGearboxDatabase.Find( _gearboxId );
+		if ( spec == null ) return;
+		string kind = spec.Cvt ? "CVT" : spec.Automatic ? "Automatic" : spec.DoubleDiff ? "Double differential" : "Manual";
+		string meta = spec.Id + " · " + ( string.IsNullOrEmpty( spec.Category ) ? "Gearbox" : spec.Category ) + " · " + kind;
+		string desc = "Spawn, then link the engine to it and link wheel props (or another gearbox) to it with RMB. Upstream driveshaft-angle rules apply to engine and gearbox-to-gearbox links; wheel props are checked for validity and stretch.";
+		AddIdentity( "mobility", "settings", spec.Name, meta, desc );
+
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		AddStatRow( stats, "Kind", kind + ( spec.DoubleClutch ? " (dual clutch)" : "" ) + ( spec.Parentable ? " (parentable)" : "" ) );
+		AddStatRow( stats, "Gears", spec.Gears.ToString() );
+		AddStatRow( stats, "Max torque", spec.MaxTorqueNm.ToString( "0" ) + " Nm" );
+		AddStatRow( stats, "Switch time", spec.SwitchSeconds.ToString( "0.##" ) + " s" );
+		AddStatRow( stats, "Weight", spec.WeightKg.ToString( "0.#" ) + " kg" );
+		AddStatRow( stats, "Final drive", spec.FinalDrive.ToString( "0.##" ) );
+		AddStatRow( stats, "Ratios", RatiosSummary( spec ) );
+		if ( spec.Automatic )
+			AddStatRow( stats, "Reverse", spec.ReverseRatio.ToString( "0.###" ) + " (gear " + ( spec.Gears + 1 ) + ")" );
+		if ( spec.Cvt )
+			AddStatRow( stats, "CVT target", spec.CvtTargetMinRpm.ToString( "0" ) + " - " + spec.CvtTargetMaxRpm.ToString( "0" ) + " rpm" );
+		AddStatRow( stats, "Model", string.IsNullOrEmpty( spec.Model ) ? "-" : spec.Model );
+		AddLabel( _detailPane, "detail-note", "RMB: select the gearbox, then RMB the engine (engine is master) or a wheel prop / nested gearbox. Wire Gear (or Gear Up/Down), Clutch and Brake." );
+	}
+
+	string RatiosSummary( AceGearboxSpec spec )
+	{
+		if ( spec.ForwardRatios == null || spec.ForwardRatios.Length == 0 ) return "pass-through (" + spec.NeutralRatio.ToString( "0.##" ) + ")";
+		string text = "";
+		for ( int i = 0; i < spec.ForwardRatios.Length; i++ )
+		{
+			if ( i > 0 ) text += " / ";
+			text += spec.ForwardRatios[i].ToString( "0.###" );
+		}
+		return text;
+	}
+
+	void BuildFuelTankDetails()
+	{
+		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( _tankSizeId );
+		if ( size == null ) return;
+		string fuelType = _tool != null ? _tool.FuelTankFuelType : "Petrol";
+		bool electric = fuelType == "Electric";
+		double capacity = AceFuelMath.CapacityLitres( size.SurfaceArea, size.Volume, electric );
+		double emptyMass = AceFuelMath.EmptyMassKg( size.SurfaceArea );
+		string meta = size.Id + " · " + size.Name + " · " + fuelType;
+		string desc = "Spawn, then link it to an engine with RMB (select the engine first or the tank first; the engine is the master). Fuel type must match the engine's (Multifuel engines accept Petrol/Diesel).";
+		AddIdentity( "mobility", "local_gas_station", size.Name + " Fuel Tank", meta, desc );
+
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		AddStatRow( stats, "Capacity", capacity.ToString( "0.##" ) + ( electric ? " kWh" : " L" ) );
+		AddStatRow( stats, "Empty mass", emptyMass.ToString( "0.##" ) + " kg" );
+		AddStatRow( stats, "Fuel", fuelType + ( electric ? " (battery)" : "" ) );
+		AddStatRow( stats, "Model", string.IsNullOrEmpty( size.Model ) ? "-" : size.Model );
+		AddStatRow( stats, "Surface / volume", size.SurfaceArea.ToString( "0.#" ) + " in2 / " + size.Volume.ToString( "0.#" ) + " in3" );
+		if ( size.NoLinks ) AddLabel( _detailPane, "detail-note", "This tank size does not allow engine links (ACE NoLinks)." );
+
+		List<string> fuelValues = new List<string> { "Petrol", "Diesel", "Electric" };
+		List<string> fuelTitles = new List<string> { "Petrol", "Diesel", "Electric (battery, capacity in kWh)" };
+		AddDropdown( _detailPane, "Fuel type", fuelValues, fuelTitles, fuelType, ChangeFuelType );
+		AddLabel( _detailPane, "detail-note", "RMB: select the tank, then RMB the engine (or select the engine first, then the tank). Hold E to unlink." );
+	}
+
 	// ------------------------------------------------------------------ details
 
 	void RebuildDetails()
@@ -854,6 +1130,9 @@ public sealed class AceArmorySheet : Panel
 
 		if ( _kind == "crate" ) BuildCrateDetails();
 		else if ( _kind == "missile" ) BuildMissileDetails();
+		else if ( _kind == "engine" ) BuildEngineDetails();
+		else if ( _kind == "gearbox" ) BuildGearboxDetails();
+		else if ( _kind == "fueltank" ) BuildFuelTankDetails();
 		else BuildGunDetails();
 
 		if ( keepScroll )

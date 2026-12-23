@@ -342,6 +342,12 @@ $font: Inter;
 				background-color: $badge-yellow-bg;
 				color: $badge-yellow-fg;
 			}
+
+			&.mobility
+			{
+				background-color: $badge-green-bg;
+				color: $badge-green-fg;
+			}
 		}
 	}
 
@@ -395,6 +401,12 @@ $font: Inter;
 			{
 				background-color: $badge-yellow-bg;
 				color: $badge-yellow-fg;
+			}
+
+			&.mobility
+			{
+				background-color: $badge-green-bg;
+				color: $badge-green-fg;
 			}
 		}
 
@@ -1053,6 +1065,8 @@ $badge-orange-bg: #fdf0e1;
 $badge-orange-fg: #bd7832;
 $badge-yellow-bg: #faf1d9;
 $badge-yellow-fg: #9c7620;
+$badge-green-bg: #e3f3e6;
+$badge-green-fg: #3f8a52;
 
 $warn-bg: #fdeeda;
 $warn-border: rgba( 189, 120, 50, 0.6 );
@@ -1095,6 +1109,8 @@ $badge-orange-bg: rgba( 224, 153, 86, 0.2 );
 $badge-orange-fg: #e6ab6e;
 $badge-yellow-bg: rgba( 214, 184, 84, 0.18 );
 $badge-yellow-fg: #d6bc68;
+$badge-green-bg: rgba( 110, 190, 130, 0.18 );
+$badge-green-fg: #9fd6ad;
 
 $warn-bg: rgba( 224, 153, 86, 0.2 );
 $warn-border: rgba( 230, 171, 110, 0.62 );

@@ -1,0 +1,11 @@
+# ACE Menu Mobility + tool spawn check — 2026-12-23 15:32-15:35
+# Stage: tests/integration/_staged/it_wire_dual_probe (editor 314850, host, no model assets in stage -> models fall back).
+# 1) probe-run --equip ace_combat --menu-hold --ui-click sequence (docs/reports/logs/mobility_menu_smoke.log, mobility_menu_smoke2.log; RESULT OK):
+15:33:11 [Generic] Info: [ACE] AceArmory: selected engine '3.2-B4' (3.2L Flat 4 Petrol)
+# UI dump/screenshot: docs/reports/screenshots/mobility_menu_engine.png (Mobility > Engines > B4 > 3.2L Flat 4 Petrol detail:
+# GenericPetrol, 198.3 kW @ 5484 rpm, 378 Nm @ 4672 rpm, 900/6500 rpm, 0.15 kg flywheel, 210 kg, models/engines/b4med.mdl).
+# 2) Toolgun primary is unreachable via injected press in engine 26.12.18 (editor-ctl press attack1 -> button-code-type-missing),
+#    so the tool's private [Rpc.Host] Spawn(kind=4) was invoked through reflection on the equipped AceCombatTool while host:
+15:35:12 [Generic] Info: [ACE] AceCombatTool: spawned 'ACE Engine 3.2L Flat 4 Petrol' category=misc id=3.2-B4 owner=caller visual=[engine: FALLBACK 'models/engines/b4med.vmdl' bounds=(0,0,0)x(50,50,50) error='model not mounted: models/engines/b4med.vmdl']
+15:35:13 [Generic] Info: [ACE] [ToolSpawnTest] tools=1 | spawnMethod=True | invoked | engine=ACE Engine 3.2L Flat 4 Petrol id=3.2-B4 pos=2000,0,2799.189 wire=True
+# (positions: spawned at requested x=2000, placed on the ground at z=2799.19; engine entity + wire companion present; model falls back only because the wire stage carries no model assets.)

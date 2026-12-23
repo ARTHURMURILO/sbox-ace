@@ -1,0 +1,458 @@
+using System;
+using System.Collections.Generic;
+
+/// <summary>
+/// Live play-mode probe for the ACE mobility runtime (engine + gearbox + fuel tank):
+/// spawns through AceSpawner with converted models, exercises the upstream link
+/// rules (engine -> tank/gearbox, gearbox -> wheel prop, incompatible fuel, NoLinks
+/// tank, too far, duplicate, tank-first order), runs the engine (idle, throttle,
+/// fuel burn, heat, looped sound), drives a linked wheel prop through the gearbox,
+/// checks manual and automatic shifting/reverse, and verifies the dry-tank shutdown.
+/// Logs "[AceMobility] ..." lines and one PASS/FAILED line; cleans up its objects.
+/// </summary>
+public sealed class AceMobilityProbe : Component
+{
+	readonly List<string> _failures = new List<string>();
+	TimeSince _since = 0f;
+	int _phase = -1;
+
+	GameObject _engineGo, _tankGo, _gearboxGo, _wheelGo;
+	AceEngineComponent _engine;
+	AceFuelTankComponent _tank;
+	AceGearboxComponent _gearbox;
+	Rigidbody _wheelBody;
+
+	GameObject _autoEngineGo, _autoBoxGo, _autoWheelGo, _autoTankGo;
+	AceEngineComponent _autoEngine;
+	AceGearboxComponent _autoBox;
+	AceFuelTankComponent _autoTank;
+	Rigidbody _autoWheelBody;
+
+	GameObject _dieselGo, _farGo, _nolinkGo, _b6Go;
+
+	double _idleRpm, _idleFuel, _idleHeat;
+	double _maxGearboxReq;
+	double _maxWheelOmega;
+	double _wheelOmega0;
+	float _autoSpeedX = 300f;
+	bool _assetsMounted = true;
+	double _manualGear1Ratio;
+	int _autoGearStart;
+
+	static Vector3 BasePos()
+	{
+		return new Vector3( 0f, 0f, 3000f );
+	}
+
+	protected override void OnStart()
+	{
+		if ( !Game.IsPlaying ) return;
+		if ( !Networking.IsHost )
+		{
+			AceLog.Info( "[AceMobility] skipped (not host)" );
+			_phase = 99;
+			return;
+		}
+		_assetsMounted = AceVisuals.TryLoadModel( "models/engines/b4small.mdl", out _, out _ ) != null;
+		AceLog.Info( $"[AceMobility] begin: engine + gearbox + fuel tank + wheel-prop link test (assetsMounted={_assetsMounted})" );
+		_since = 0f;
+		_phase = 0;
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( _phase < 0 || _phase > 90 ) return;
+		_since += Time.Delta;
+
+		if ( _phase == 0 )
+		{
+			if ( _since < 0.1f ) return;
+			_since = 0f;
+			Setup();
+			_phase = 1;
+			return;
+		}
+		if ( _phase == 1 )
+		{
+			// Let OnStart/links settle, then verify the upstream link rules.
+			if ( _since < 0.5f ) return;
+			_since = 0f;
+			TestLinks();
+			TestB6HugeModel();
+			_phase = 2;
+			return;
+		}
+		if ( _phase == 2 )
+		{
+			if ( _since < 0.8f ) return;
+			_since = 0f;
+			if ( !RequireReady() ) { Finish(); _phase = 97; return; }
+
+			_idleRpm = _engine.FlywheelRpm;
+			_idleFuel = _tank.FuelL;
+			_idleHeat = _engine.EngineHeatC;
+			_wheelOmega0 = WheelOmega( _wheelBody, _gearbox );
+			_manualGear1Ratio = _gearbox.GearRatio;
+			_autoGearStart = _autoBox.Gear;
+			AceLog.Info( $"[AceMobility] idle: rpm={_idleRpm:0.#} fuel={_idleFuel:0.###}L heat={_idleHeat:0.##}C sound={( _engine.SoundPlayed ? "on" : "off" )} event='{_engine.LastSoundEvent}'"
+				+ $" | gearbox gear={_gearbox.Gear} ratio={_gearbox.GearRatio:0.###} links={_gearbox.WheelLinks.Count} wheelOmega={_wheelOmega0:0.###}" );
+
+			if ( _assetsMounted )
+				Check( _engine.SoundPlayed && !string.IsNullOrEmpty( _engine.LastSoundEvent ) && string.IsNullOrEmpty( _engine.LastSoundError ),
+					$"engine loop sound should play (played={_engine.SoundPlayed}, event='{_engine.LastSoundEvent}', error='{_engine.LastSoundError}')" );
+			else AceLog.Info( $"[AceMobility] sound check skipped (no sound assets in stage; event='{_engine.LastSoundEvent}', played={_engine.SoundPlayed})" );
+			Check( _engine.EngineHealthRatio > 0.99, "engine should start at full health" );
+			Check( _engine.Running, "engine should be running at idle once linked to fuel" );
+			Check( _engine.TotalFuel > 0.0, $"engine should report linked fuel (totalFuel={_engine.TotalFuel:0.##})" );
+
+			_engine.Throttle = 1f;
+			_autoEngine.Throttle = 0.6f;
+			_phase = 3;
+			return;
+		}
+		if ( _phase == 3 )
+		{
+			// Track the drivetrain load/spin while the wheel chases the engine.
+			if ( _gearbox != null && _gearbox.IsValid() ) _maxGearboxReq = Math.Max( _maxGearboxReq, _gearbox.RequestedTorque );
+			if ( _wheelBody != null && _wheelBody.IsValid() && _gearbox != null && _gearbox.IsValid() )
+				_maxWheelOmega = Math.Max( _maxWheelOmega, Math.Abs( WheelOmega( _wheelBody, _gearbox ) ) );
+			if ( _since < 1.5f ) return;
+			_since = 0f;
+			if ( !RequireReady() ) { Finish(); _phase = 97; return; }
+
+			double rpm = _engine.FlywheelRpm;
+			double omega = WheelOmega( _wheelBody, _gearbox );
+			AceLog.Info( $"[AceMobility] throttle: rpm={rpm:0.#} torque={_engine.TorqueNm:0.#}Nm power={_engine.PowerKw:0.#}kW fuelUse={_engine.FuelUseLpm:0.##}L/min fuel={_tank.FuelL:0.###}L heat={_engine.EngineHeatC:0.##}C"
+				+ $" | gearbox req={_gearbox.RequestedTorque:0.#} lastWheelDelta={_gearbox.LastWheelOmegaDelta:0.###} wheelOmega={omega:0.###} (was {_wheelOmega0:0.###})" );
+			Check( rpm > _idleRpm + 50.0, $"RPM should rise under throttle ({_idleRpm:0.#} -> {rpm:0.#})" );
+			Check( _tank.FuelL < _idleFuel - 0.0001, $"fuel should burn under throttle ({_idleFuel:0.###} -> {_tank.FuelL:0.###})" );
+			Check( _engine.FuelUseLpm > 0.0, "fuel use readout should be positive" );
+			Check( _engine.EngineHeatC > _idleHeat + 0.001, $"engine heat should rise ({_idleHeat:0.##} -> {_engine.EngineHeatC:0.##})" );
+			Check( _engine.TorqueNm > 0.0, "engine torque should be positive under throttle" );
+			Check( Math.Abs( omega ) > 0.5 && Math.Abs( omega ) > Math.Abs( _wheelOmega0 ) + 0.5, $"linked wheel prop should spin (omega {_wheelOmega0:0.###} -> {omega:0.###})" );
+			Check( _gearbox.LastCalcWheelCount >= 1, "gearbox should see the linked wheel prop" );
+			AceLog.Info( $"[AceMobility] drivetrain peaks: maxGearboxReq={_maxGearboxReq:0.#}Nm maxWheelOmega={_maxWheelOmega:0.###}rad/s" );
+			Check( _maxGearboxReq > 0.0, "gearbox should request torque from the engine while accelerating" );
+
+			// Manual gear 1 -> 2: ratio must change to ForwardRatios[1] * final drive.
+			_gearbox.SetWireInput( "Gear", 2.0 );
+			_phase = 4;
+			return;
+		}
+		if ( _phase == 4 )
+		{
+			if ( _gearbox != null && _gearbox.IsValid() ) _maxGearboxReq = Math.Max( _maxGearboxReq, _gearbox.RequestedTorque );
+			if ( _since < 0.5f ) return;
+			_since = 0f;
+			if ( !RequireReady() ) { Finish(); _phase = 97; return; }
+			AceGearboxSpec boxSpec = _gearbox.Spec;
+			double expectedRatio = boxSpec != null && boxSpec.ForwardRatios.Length > 1 ? boxSpec.ForwardRatios[1] * boxSpec.FinalDrive : 0.0;
+			AceLog.Info( $"[AceMobility] manual gear change: gear={_gearbox.Gear} ratio={_gearbox.GearRatio:0.###} expectedRatio={expectedRatio:0.###} shifts={_gearbox.ShiftCount} shiftSound={_gearbox.LastShiftSoundOk} '{_gearbox.LastShiftSoundEvent}' err='{_gearbox.LastShiftSoundError}'" );
+			Check( _gearbox.Gear == 2, $"manual Gear input should select gear 2 (got {_gearbox.Gear})" );
+			Check( Math.Abs( _gearbox.GearRatio - expectedRatio ) < 0.0001, $"gear 2 ratio should be {expectedRatio:0.###} (got {_gearbox.GearRatio:0.###})" );
+			Check( Math.Abs( _gearbox.GearRatio - _manualGear1Ratio ) > 0.0001, "gear 2 ratio should differ from gear 1" );
+			Check( _gearbox.ShiftCount >= 1, "shifting should be counted" );
+			Check( _gearbox.LastShiftSoundOk, $"shift sound should play (event='{_gearbox.LastShiftSoundEvent}', err='{_gearbox.LastShiftSoundError}')" );
+
+			// Fake auto-gearbox contraption speed so the automatic shifts up (10kph steps = 109.36 in/s).
+			// Move the whole auto rig together so the gearbox prop does not collide with its engine
+			// while carrying the fake speed (a real contraption is constrained together).
+			Vector3 rigVelocity = new Vector3( _autoSpeedX, 0f, 0f );
+			SetVelocity( _autoEngineGo, rigVelocity );
+			SetVelocity( _autoTankGo, rigVelocity );
+			SetVelocity( _autoBoxGo, rigVelocity );
+			SetVelocity( _autoWheelGo, rigVelocity );
+			_phase = 5;
+			return;
+		}
+		if ( _phase == 5 )
+		{
+			if ( _since < 1.6f ) return;
+			_since = 0f;
+			if ( !RequireReady() ) { Finish(); _phase = 97; return; }
+			AceLog.Info( $"[AceMobility] auto gearbox: gear={_autoBox.Gear} (started {_autoGearStart}) ratio={_autoBox.GearRatio:0.###} drive={_autoBox.Drive} speed={_autoBox.LastBodySpeed:0.#}in/s shifts={_autoBox.ShiftCount}" );
+			Check( _autoBox.Gear > _autoGearStart, $"automatic should upshift with contraption speed (started {_autoGearStart}, now {_autoBox.Gear})" );
+			Check( _autoBox.Gear <= _autoBox.Spec.Gears, "automatic gear should stay within its gear count" );
+
+			// Reverse drive: gear = Gears+1, ratio = ReverseRatio * FinalDrive.
+			_autoBox.SetWireInput( "Gear", 2.0 );
+			_phase = 6;
+			return;
+		}
+		if ( _phase == 6 )
+		{
+			if ( _since < 0.6f ) return;
+			_since = 0f;
+			if ( !RequireReady() ) { Finish(); _phase = 97; return; }
+			AceGearboxSpec autoSpec = _autoBox.Spec;
+			double expectedReverse = autoSpec != null ? autoSpec.ReverseRatio * autoSpec.FinalDrive : 0.0;
+			AceLog.Info( $"[AceMobility] auto reverse: drive={_autoBox.Drive} gear={_autoBox.Gear} ratio={_autoBox.GearRatio:0.###} expectedReverse={expectedReverse:0.###}" );
+			Check( _autoBox.Drive == 2, "Gear=2 on an automatic should select reverse drive" );
+			Check( autoSpec != null && _autoBox.Gear == autoSpec.Gears + 1, $"auto reverse gear should be Gears+1 (got {_autoBox.Gear})" );
+			Check( Math.Abs( _autoBox.GearRatio - expectedReverse ) < 0.0001, $"auto reverse ratio should be {expectedReverse:0.###} (got {_autoBox.GearRatio:0.###})" );
+
+			// Unlink path + fuel rules in the live runtime.
+			AceMobilityLinkResult unlinkResult = AceMobilityLink.Unlink( _gearboxGo, _wheelGo, Connection.Local );
+			Check( unlinkResult != null && unlinkResult.Ok, $"gearbox -> wheel unlink should succeed (err='{( unlinkResult != null ? unlinkResult.Error : "null" )}')" );
+			Check( _gearbox.WheelLinks.Count == 0, "wheel link should be gone after unlink" );
+			AceMobilityLinkResult unlinkAgain = AceMobilityLink.Unlink( _gearboxGo, _wheelGo, Connection.Local );
+			Check( unlinkAgain == null || !unlinkAgain.Ok, "unlinking an already unlinked wheel should fail" );
+
+			// Dry-tank shutdown: empty the tank, engine must stop and RPM drop to 0.
+			_tank.FuelL = 0f;
+			_phase = 7;
+			return;
+		}
+		if ( _phase == 7 )
+		{
+			if ( _since < 0.6f ) return;
+			_since = 0f;
+			AceLog.Info( $"[AceMobility] dry tank: running={_engine.Running} rpm={_engine.FlywheelRpm:0.#} hasFuel={_engine.HasFuel} totalFuel={_engine.TotalFuel:0.##} soundPlayed={_engine.SoundPlayed}" );
+			Check( !_engine.Running, "engine should stop when the linked tank runs dry" );
+			Check( _engine.FlywheelRpm <= 0.001, $"engine RPM should be 0 after dry-tank shutdown (got {_engine.FlywheelRpm:0.###})" );
+			Check( !_engine.HasFuel, "engine should report no fuel" );
+			Check( _engine.StoppedCount >= 1, "engine stop should be counted" );
+			Finish();
+			_phase = 97;
+			return;
+		}
+	}
+
+	void Setup()
+	{
+		// --- engine 1 (3.2L B4) + fuel tank + manual 4-speed + wheel prop ---
+		AceEngineSpec engineSpec = AceEngineDatabase.Find( "3.2-B4" );
+		_engineGo = BuildPart( "ProbeEngine1", BasePos(), engineSpec != null ? engineSpec.Model : "", new Vector3( 40f, 30f, 30f ), engineSpec != null ? (float)engineSpec.WeightKg : 200f, "engine" );
+		AceSpawnResult engineResult = _engineGo != null && _engineGo.IsValid() ? AceSpawner.SpawnEngineProp( _engineGo, "3.2-B4", Connection.Local ) : null;
+		_engine = _engineGo != null && _engineGo.IsValid() ? _engineGo.GetComponent<AceEngineComponent>() : null;
+		Check( engineResult != null && engineResult.Success, "SpawnEngineProp should succeed" + ( engineResult != null && !engineResult.Success ? " (" + engineResult.FailureReason + ")" : "" ) );
+
+		AceFuelTankSizeDef tankSize = AceFuelTankDatabase.Find( "Tank_1x2x2" );
+		_tankGo = BuildPart( "ProbeTank1", BasePos() + new Vector3( 80f, 0f, 0f ), tankSize != null ? tankSize.Model : "", new Vector3( 24f, 24f, 24f ), 10f, "tank" );
+		AceSpawnResult tankResult = _tankGo != null && _tankGo.IsValid() ? AceSpawner.SpawnFuelTankProp( _tankGo, "Tank_1x2x2", "Petrol", Connection.Local ) : null;
+		_tank = _tankGo != null && _tankGo.IsValid() ? _tankGo.GetComponent<AceFuelTankComponent>() : null;
+		Check( tankResult != null && tankResult.Success, "SpawnFuelTankProp should succeed" + ( tankResult != null && !tankResult.Success ? " (" + tankResult.FailureReason + ")" : "" ) );
+
+		AceGearboxSpec boxSpec = AceGearboxDatabase.Find( "4Gear-L-S" );
+		// Driveshaft rule: the gearbox sits behind the engine along the engine's forward (+X).
+		_gearboxGo = BuildPart( "ProbeGearbox1", BasePos() + new Vector3( -60f, 0f, 0f ), boxSpec != null ? boxSpec.Model : "", new Vector3( 24f, 16f, 16f ), boxSpec != null ? (float)boxSpec.WeightKg : 60f, "gearbox" );
+		AceSpawnResult boxResult = _gearboxGo != null && _gearboxGo.IsValid() ? AceSpawner.SpawnGearboxProp( _gearboxGo, "4Gear-L-S", Connection.Local ) : null;
+		_gearbox = _gearboxGo != null && _gearboxGo.IsValid() ? _gearboxGo.GetComponent<AceGearboxComponent>() : null;
+		Check( boxResult != null && boxResult.Success, "SpawnGearboxProp should succeed" + ( boxResult != null && !boxResult.Success ? " (" + boxResult.FailureReason + ")" : "" ) );
+
+		if ( _gearbox != null ) _gearbox.ReactionTorqueScale = 0f; // free probe prop: no chassis to absorb reaction
+		_wheelGo = MakeWheel( "ProbeWheel1", BasePos() + new Vector3( -60f, 40f, 0f ), 40f );
+		_wheelBody = _wheelGo != null && _wheelGo.IsValid() ? _wheelGo.GetComponent<Rigidbody>() : null;
+
+		// --- engine 2 (1.4L B4) + automatic 3-speed + wheel prop ---
+		AceEngineSpec autoEngineSpec = AceEngineDatabase.Find( "1.4-B4" );
+		_autoEngineGo = BuildPart( "ProbeAutoEngine", BasePos() + new Vector3( 400f, 0f, 0f ), autoEngineSpec != null ? autoEngineSpec.Model : "", new Vector3( 36f, 24f, 24f ), autoEngineSpec != null ? (float)autoEngineSpec.WeightKg : 60f, "engine" );
+		AceSpawnResult autoEngineResult = _autoEngineGo != null && _autoEngineGo.IsValid() ? AceSpawner.SpawnEngineProp( _autoEngineGo, "1.4-B4", Connection.Local ) : null;
+		_autoEngine = _autoEngineGo != null && _autoEngineGo.IsValid() ? _autoEngineGo.GetComponent<AceEngineComponent>() : null;
+		Check( autoEngineResult != null && autoEngineResult.Success, "auto engine spawn should succeed" + ( autoEngineResult != null && !autoEngineResult.Success ? " (" + autoEngineResult.FailureReason + ")" : "" ) );
+
+		AceFuelTankSizeDef autoTankSize = AceFuelTankDatabase.Find( "Tank_1x1x1" );
+		_autoTankGo = BuildPart( "ProbeAutoTank", BasePos() + new Vector3( 460f, 0f, 0f ), autoTankSize != null ? autoTankSize.Model : "", new Vector3( 20f, 20f, 20f ), 8f, "tank" );
+		AceSpawnResult autoTankResult = _autoTankGo != null && _autoTankGo.IsValid() ? AceSpawner.SpawnFuelTankProp( _autoTankGo, "Tank_1x1x1", "Petrol", Connection.Local ) : null;
+		_autoTank = _autoTankGo != null && _autoTankGo.IsValid() ? _autoTankGo.GetComponent<AceFuelTankComponent>() : null;
+		Check( autoTankResult != null && autoTankResult.Success, "auto tank spawn should succeed" );
+
+		AceGearboxSpec autoSpec = AceGearboxDatabase.Find( "3Gear-A-L-S" );
+		_autoBoxGo = BuildPart( "ProbeAutoGearbox", BasePos() + new Vector3( 340f, 0f, 0f ), autoSpec != null ? autoSpec.Model : "", new Vector3( 24f, 16f, 16f ), autoSpec != null ? (float)autoSpec.WeightKg : 120f, "gearbox" );
+		AceSpawnResult autoBoxResult = _autoBoxGo != null && _autoBoxGo.IsValid() ? AceSpawner.SpawnGearboxProp( _autoBoxGo, "3Gear-A-L-S", Connection.Local ) : null;
+		_autoBox = _autoBoxGo != null && _autoBoxGo.IsValid() ? _autoBoxGo.GetComponent<AceGearboxComponent>() : null;
+		if ( _autoBox != null ) _autoBox.ReactionTorqueScale = 0f;
+		Check( autoBoxResult != null && autoBoxResult.Success, "auto gearbox spawn should succeed" );
+		_autoWheelGo = MakeWheel( "ProbeAutoWheel", BasePos() + new Vector3( 340f, 40f, 0f ), 30f );
+		_autoWheelBody = _autoWheelGo != null && _autoWheelGo.IsValid() ? _autoWheelGo.GetComponent<Rigidbody>() : null;
+
+		// --- link-rule test fixtures ---
+		_dieselGo = MakeTankFixture( "ProbeDieselTank", BasePos() + new Vector3( 0f, 60f, 0f ), "Tank_1x1x1", "Diesel" );
+		_nolinkGo = MakeTankFixture( "ProbeNoLinkTank", BasePos() + new Vector3( 0f, -60f, 0f ), "Transport_Tank", "Petrol" );
+		_farGo = MakeTankFixture( "ProbeFarTank", BasePos() + new Vector3( 900f, 0f, 0f ), "Tank_1x1x1", "Petrol" );
+
+		AceLog.Info( $"[AceMobility] setup: engine={_engine != null} tank={_tank != null} gearbox={_gearbox != null} wheel={_wheelBody != null} autoEngine={_autoEngine != null} autoBox={_autoBox != null} autoWheel={_autoWheelBody != null}" );
+	}
+
+	GameObject BuildPart( string name, Vector3 position, string model, Vector3 fallback, float mass, string kind )
+	{
+		GameObject go = AceSpawner.NewRoot( name, position, Rotation.Identity );
+		AceVisualBuild visual = AceMobilityVisual.Build( go, model, fallback );
+		if ( !visual.Loaded )
+			AceLog.Warning( $"[AceMobility] {kind} '{name}' model '{model}' not loaded ({visual.Error})" );
+		else
+			AceLog.Info( $"[AceMobility] {kind} '{name}' model loaded: '{visual.AssetPath}' bounds=({visual.ColliderCenter})x({visual.ColliderSize})" );
+		Rigidbody body = go.AddComponent<Rigidbody>();
+		if ( body != null )
+		{
+			body.MotionEnabled = true;
+			body.Gravity = false;
+			body.MassOverride = Math.Max( mass, 1f );
+		}
+		return go;
+	}
+
+	GameObject MakeWheel( string name, Vector3 position, float mass )
+	{
+		GameObject go = new GameObject( true, name );
+		go.WorldPosition = position;
+		BoxCollider collider = go.AddComponent<BoxCollider>();
+		if ( collider != null ) collider.Scale = new Vector3( 20f, 20f, 20f );
+		Rigidbody body = go.AddComponent<Rigidbody>();
+		if ( body != null )
+		{
+			body.MotionEnabled = true;
+			body.Gravity = false;
+			body.MassOverride = mass;
+		}
+		return go;
+	}
+
+	GameObject MakeTankFixture( string name, Vector3 position, string sizeId, string fuelType )
+	{
+		GameObject go = AceSpawner.NewRoot( name, position, Rotation.Identity );
+		AceFuelTankComponent tank = go.AddComponent<AceFuelTankComponent>();
+		if ( tank != null )
+		{
+			tank.SizeId = sizeId;
+			tank.FuelType = fuelType;
+			tank.EngineLinks = new List<GameObject>();
+		}
+		go.Enabled = true;
+		return go;
+	}
+
+	void TestLinks()
+	{
+		if ( _engine == null || _tank == null || _gearbox == null || _wheelBody == null )
+		{
+			Check( false, "link fixtures missing" );
+			return;
+		}
+
+		// Tank-first link order (engine is master either way).
+		AceMobilityLinkResult tankLink = AceMobilityLink.Link( _tankGo, _engineGo, Connection.Local );
+		Check( tankLink != null && tankLink.Ok, $"tank -> engine link should succeed (err='{( tankLink != null ? tankLink.Error : "null" )}')" );
+		Check( _engine.FuelLinks.Count == 1 && _tank.EngineLinks.Contains( _engineGo ), "engine/tank link lists should mirror each other" );
+		Check( _tank.FuelL > 0f, "linked tank should hold fuel" );
+
+		// Engine -> gearbox.
+		AceMobilityLinkResult gearLink = AceMobilityLink.Link( _engineGo, _gearboxGo, Connection.Local );
+		Check( gearLink != null && gearLink.Ok, $"engine -> gearbox link should succeed (err='{( gearLink != null ? gearLink.Error : "null" )}')" );
+		Check( _engine.GearLinks.Count == 1 && _gearbox.EngineLinks.Contains( _engineGo ), "engine/gearbox link lists should mirror each other" );
+
+		// Gearbox -> wheel prop (wheel first).
+		AceMobilityLinkResult wheelLink = AceMobilityLink.Link( _wheelGo, _gearboxGo, Connection.Local );
+		Check( wheelLink != null && wheelLink.Ok, $"wheel -> gearbox link should succeed (err='{( wheelLink != null ? wheelLink.Error : "null" )}')" );
+		Check( _gearbox.WheelLinks.Count == 1 && _gearbox.WheelLinks.Contains( _wheelGo ), "gearbox wheel link should be stored" );
+
+		// Auto rig links.
+		AceMobilityLinkResult autoTankLink = AceMobilityLink.Link( _autoTankGo, _autoEngineGo, Connection.Local );
+		Check( autoTankLink != null && autoTankLink.Ok, $"auto tank -> auto engine link should succeed (err='{( autoTankLink != null ? autoTankLink.Error : "null" )}')" );
+		AceMobilityLinkResult autoBoxLink = AceMobilityLink.Link( _autoBoxGo, _autoEngineGo, Connection.Local );
+		Check( autoBoxLink != null && autoBoxLink.Ok, $"auto gearbox -> auto engine link should succeed (err='{( autoBoxLink != null ? autoBoxLink.Error : "null" )}')" );
+		AceMobilityLinkResult autoWheelLink = AceMobilityLink.Link( _autoBoxGo, _autoWheelGo, Connection.Local );
+		Check( autoWheelLink != null && autoWheelLink.Ok, $"auto gearbox -> auto wheel link should succeed (err='{( autoWheelLink != null ? autoWheelLink.Error : "null" )}')" );
+
+		// Duplicate link must fail.
+		AceMobilityLinkResult dupTank = AceMobilityLink.Link( _engineGo, _tankGo, Connection.Local );
+		Check( dupTank != null && !dupTank.Ok && dupTank.Error.Contains( "already linked" ), $"duplicate tank link should fail with 'already linked' (ok={( dupTank != null && dupTank.Ok )}, err='{( dupTank != null ? dupTank.Error : "null" )}')" );
+		AceMobilityLinkResult dupGear = AceMobilityLink.Link( _engineGo, _gearboxGo, Connection.Local );
+		Check( dupGear != null && !dupGear.Ok && dupGear.Error.Contains( "already linked" ), $"duplicate gearbox link should fail with 'already linked' (ok={( dupGear != null && dupGear.Ok )}, err='{( dupGear != null ? dupGear.Error : "null" )}')" );
+
+		// Incompatible fuel type (Petrol engine vs Diesel tank).
+		AceMobilityLinkResult dieselLink = AceMobilityLink.Link( _dieselGo, _engineGo, Connection.Local );
+		Check( dieselLink != null && !dieselLink.Ok && dieselLink.Error.Contains( "fuel type" ), $"Diesel tank should be rejected for a Petrol engine (ok={( dieselLink != null && dieselLink.Ok )}, err='{( dieselLink != null ? dieselLink.Error : "null" )}')" );
+
+		// NoLinks tank (Transport_Tank).
+		AceMobilityLinkResult noLink = AceMobilityLink.Link( _nolinkGo, _engineGo, Connection.Local );
+		Check( noLink != null && !noLink.Ok && noLink.Error.Contains( "doesn't allow linking" ), $"NoLinks tank should be rejected (ok={( noLink != null && noLink.Ok )}, err='{( noLink != null ? noLink.Error : "null" )}')" );
+
+		// Too far away (> 512 in).
+		AceMobilityLinkResult farLink = AceMobilityLink.Link( _farGo, _engineGo, Connection.Local );
+		Check( farLink != null && !farLink.Ok && farLink.Error.Contains( "too far" ), $"tank 900in away should be rejected as too far (ok={( farLink != null && farLink.Ok )}, err='{( farLink != null ? farLink.Error : "null" )}')" );
+
+		// Wrong master: gearbox cannot be linked to a tank as a wheel prop.
+		AceMobilityLinkResult badMaster = AceMobilityLink.Link( _gearboxGo, _tankGo, Connection.Local );
+		Check( badMaster == null || !badMaster.Ok, $"gearbox -> tank must be rejected (err='{( badMaster != null ? badMaster.Error : "null" )}')" );
+
+		// Tank physics sanity: capacity from its ACE size def, mass updated.
+		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( "Tank_1x2x2" );
+		double expectedCapacity = size != null ? AceFuelMath.CapacityLitres( size.SurfaceArea, size.Volume, false ) : 0.0;
+		AceLog.Info( $"[AceMobility] links: tank={_tank.Describe()} | capacity expected={expectedCapacity:0.##}L | {_engine.Describe()} | {_gearbox.Describe()}" );
+		Check( Math.Abs( _tank.CapacityL - expectedCapacity ) < 0.05, $"tank capacity should match ACE size def ({_tank.CapacityL:0.##} vs {expectedCapacity:0.##})" );
+		Check( _tank.FuelL > 0f && Math.Abs( _tank.FuelL - _tank.CapacityL ) < 0.1f, "a fresh tank should spawn full" );
+		Rigidbody tankBody = _tankGo.GetComponent<Rigidbody>();
+		if ( tankBody != null )
+			Check( Math.Abs( tankBody.MassOverride - (float)_tank.TotalMassKg() ) < 0.5f, $"fuel tank mass should follow empty + fuel mass ({tankBody.MassOverride:0.##} vs {_tank.TotalMassKg():0.##})" );
+
+		// Manual gearbox starts in gear 1 (ratio 0.1 * final 0.5) and auto in gear 1.
+		Check( _gearbox.Gear == 1, $"manual 4-speed should start in gear 1 (got {_gearbox.Gear})" );
+		Check( Math.Abs( _gearbox.GearRatio - 0.05 ) < 0.0001, $"4Gear-L-S gear 1 ratio should be 0.1*0.5=0.05 (got {_gearbox.GearRatio:0.###})" );
+		Check( _autoBox.Drive == 1 && _autoBox.Gear == 1, $"automatic should start in forward gear 1 (drive={_autoBox.Drive}, gear={_autoBox.Gear})" );
+	}
+
+	void TestB6HugeModel()
+	{
+		if ( !_assetsMounted )
+		{
+			AceLog.Info( "[AceMobility] b6huge model check skipped (stage has no model assets)" );
+			return;
+		}
+		// 25.9-B6's Source model is models/engines/b6huge.mdl; the converted asset is
+		// B6Huge.vmdl. AceMobilityVisual maps the case and must load the real model.
+		_b6Go = AceSpawner.NewRoot( "ProbeB6Huge", BasePos() + new Vector3( 0f, 0f, 200f ), Rotation.Identity );
+		AceVisualBuild visual = AceMobilityVisual.Build( _b6Go, "models/engines/b6huge.mdl", new Vector3( 80f, 60f, 60f ) );
+		AceLog.Info( $"[AceMobility] b6huge model: loaded={visual.Loaded} asset='{visual.AssetPath}' fallback={visual.FallbackCube} err='{visual.Error}'" );
+		Check( visual.Loaded && visual.AssetPath.EndsWith( "B6Huge.vmdl", StringComparison.OrdinalIgnoreCase ), "B6Huge model should resolve through the case fixup" );
+		if ( _b6Go != null && _b6Go.IsValid() ) _b6Go.Destroy();
+		_b6Go = null;
+	}
+
+	bool RequireReady()
+	{
+		bool ready = _engine != null && _engine.IsValid() && _tank != null && _tank.IsValid() && _gearbox != null && _gearbox.IsValid()
+			&& _autoEngine != null && _autoEngine.IsValid() && _autoBox != null && _autoBox.IsValid();
+		if ( !ready ) Check( false, "mobility probe components disappeared" );
+		return ready;
+	}
+
+	static void SetVelocity( GameObject go, Vector3 velocity )
+	{
+		if ( go == null || !go.IsValid() ) return;
+		Rigidbody body = go.GetComponent<Rigidbody>();
+		if ( body == null || !body.IsValid() || body.PhysicsBody == null ) return;
+		body.MotionEnabled = true;
+		body.PhysicsBody.Velocity = velocity;
+	}
+
+	static double WheelOmega( Rigidbody body, AceGearboxComponent gearbox )
+	{
+		if ( body == null || !body.IsValid() || gearbox == null || !gearbox.IsValid() || body.PhysicsBody == null ) return 0.0;
+		return body.PhysicsBody.AngularVelocity.Dot( gearbox.WorldRotation.Right );
+	}
+
+	void Check( bool condition, string failure )
+	{
+		if ( condition ) return;
+		_failures.Add( failure );
+		AceLog.Warning( "[AceMobility] FAIL " + failure );
+	}
+
+	void Finish()
+	{
+		if ( _failures.Count == 0 )
+			AceLog.Info( "[AceMobility] PASS (spawn/models, link rules, idle/throttle/fuel/heat/sound, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry tank)" );
+		else
+			AceLog.Error( $"[AceMobility] FAILED ({_failures.Count} check(s): {string.Join( "; ", _failures )})" );
+
+		Destroy( _engineGo ); Destroy( _tankGo ); Destroy( _gearboxGo ); Destroy( _wheelGo );
+		Destroy( _autoEngineGo ); Destroy( _autoTankGo ); Destroy( _autoBoxGo ); Destroy( _autoWheelGo );
+		Destroy( _dieselGo ); Destroy( _farGo ); Destroy( _nolinkGo ); Destroy( _b6Go );
+	}
+
+	static void Destroy( GameObject go )
+	{
+		if ( go != null && go.IsValid() ) go.Destroy();
+	}
+}

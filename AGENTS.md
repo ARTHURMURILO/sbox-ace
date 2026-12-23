@@ -40,9 +40,11 @@ light tool window first, GMod ACE information flow second. Read it before touchi
   attributes, namespaces, custom GameResources and source-generation features against
   existing script addons and the engine docs before designing around them.
 - **No E2/Starfall** work in this project. Native Pips + Wirebox signals only.
-- **No mobility implementation in V1**: engines, gearboxes, fuel, wheels, tracked-vehicle
-  drives and crew-seat driving are deferred. Design extension points, but do not spend V1
-  time building them.
+- **Mobility scope (updated 2026-12-23 by direct user request)**: the V1 no-mobility rule is
+  superseded. ACE engines, gearboxes and fuel tanks are ported (models, sounds, linking,
+  wire, internal health); the experimental vehicle HUD, test car, driver seat/input and
+  custom raycast wheel drive are explicitly NOT wanted. Keep raw ACE behaviour and
+  extension points for wheels/tracks/crew seats; do not reintroduce those inventions.
 - **Adopt, don't duplicate**: AD3, Building Tools, Datum, Wirebox, Wiremod Port, Pips and Tool Tweaks are
   external standards (the two wiremods are optional and ACE supports either or both). Build only ACE itself.
 - Never modify `ArmoredCombatExtended/` (the read-only GMod reference at `../ArmoredCombatExtended`),

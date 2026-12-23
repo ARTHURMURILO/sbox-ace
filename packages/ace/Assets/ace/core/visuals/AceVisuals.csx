@@ -6,10 +6,13 @@
 // and a flat ModelRenderer otherwise, derive a BoxCollider from the model's
 // bounds, and fall back to a scaled cube if the asset is missing.
 //
-// ACE's GMod particle effects (`.pcf`) have no S&box equivalent; muzzle flashes
-// and explosions reuse the mounted Sandbox/engine particle prefabs. Cloned
-// engine explosion prefabs carry RadiusDamage/SoundBoxComponent, which are
-// disabled so ACE's own damage and sound stay authoritative.
+// ACE's GMod particle effects (`.pcf`) have no S&box equivalent. Muzzle flashes are
+// now built procedurally by AceMuzzleFx.csx (ACE class recipes: flash/smoke/sparks/
+// ground dust/light, scaled by caliber); the engine `weapon_effects/*_muzzleflash`
+// prefabs below remain only as a last-resort fallback. Explosions are built by
+// AceExplosionFx.csx; the engine explosion prefab clone was the old presentation and
+// carries RadiusDamage/SoundBoxComponent, which are disabled so ACE's own damage and
+// sound stay authoritative.
 using System;
 using System.Collections.Generic;
 
@@ -521,7 +524,10 @@ public static class AceVisuals
 		PlaceOnSurface( root, surfacePosition, null );
 	}
 
-	/// <summary>Muzzle flash prefab best matching the gun class (bigger flash for cannon classes).</summary>
+	/// <summary>
+	/// Muzzle flash prefab best matching the gun class (bigger flash for cannon classes).
+	/// Fallback only: AceMuzzleFx.csx builds the ACE-style procedural effect per shot.
+	/// </summary>
 	public static string MuzzleFlashPrefabFor( AceGunData data )
 	{
 		AceGunClassData cls = data != null ? data.GetClass() : null;
@@ -531,7 +537,11 @@ public static class AceVisuals
 		return "prefabs/weapon_effects/rifle_muzzleflash.prefab";
 	}
 
-	/// <summary>Clones a mounted one-shot muzzle flash prefab at the true muzzle. Never throws.</summary>
+	/// <summary>
+	/// Clones a mounted one-shot muzzle flash prefab at the true muzzle. Never throws.
+	/// Fallback only (AceMuzzleFx is the primary muzzle effect); the stock prefabs are
+	/// tiny single-flash clones with no smoke, no class scaling and no ground dust.
+	/// </summary>
 	public static bool SpawnMuzzleFlash( Vector3 position, Rotation rotation, AceGunData data, out string prefabUsed, out string error )
 	{
 		prefabUsed = "";

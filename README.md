@@ -2,7 +2,7 @@
 
 > **EARLY ALPHA / WIP. UNOFFICIAL FAN PORT. Stuff will be broken.**
 
-This is an unofficial, fan-made port of ACE (Armored Combat Extended) for Garry's Mod to S&box Sandbox. It is not the full ACE experience yet: only the combat core is in so far. No vehicles, no infantry weapons.
+This is an unofficial, fan-made port of ACE (Armored Combat Extended) for Garry's Mod to S&box Sandbox. It is not the full ACE experience yet: combat core plus the ACE mobility layer (engines, gearboxes, fuel tanks) are in; no infantry weapons, crew seats or vehicle HUD.
 
 This is a spare-time fan project, so stuff is missing and it is still being worked on. It started mostly out of impatience for an official ACF/ACE port. It tries to stay close to ACE upstream for the most part (being exactly 1:1 is obviously impossible), and it aims to capture most of the feel of the original. Much love to the ACE team. Do not expect a complete build that is 1:1 with Garry's Mod: an official build from the ACE developers would be preferable, so treat this as a placeholder. Building it has also been quite fun, since S&box allows for more crazy stuff than Garry's Mod does.
 
@@ -24,13 +24,13 @@ Legend: ✅ works, 🟡 partial, ❌ not here yet.
 | Missile racks | ✅ | 27 missile specs, crate-fed loading and launch. Missiles are mostly untested. |
 | ACE Menu, Armor Properties and HUD | ✅ | ACE Menu and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state). |
 | Wiring (Wirebox / Wiremod Port, Pips) | ✅ | Wirebox (BETA) and Wiremod Port inputs and outputs (either or both), Pips signals. |
-| AD3 dupes | ✅ | Duplicate and paste support through Advanced Duplicator 3. |
+| AD3 dupes | ✅ | Duplicate and paste support through Advanced Duplicator 3: crates keep ammo/capacity, guns/racks keep linked stores and fuse config, armor/internal health and mobility links survive; legacy pre-fix dupes are restored from their crate config. |
 | Explosives, cook-off and debris | ✅ | Timed cook-off and internal damage, plus ammo crate cook-off pops. A destroyed prop becomes a dark slag wreck that falls, settles under physics and phases out (colliders off before shrinking); flying debris comes from the explosion particles. |
-| Vehicles and mobility | ❌ | No engines, gearboxes, fuel, wheels, tracks or crew seats. |
+| Vehicles and mobility | 🟡 | ACE engines (114), gearboxes (151) and fuel tanks (50 sizes; 45 models converted) with real models, engine loop sounds, ACE Menu Mobility section, RMB linking (engine↔gearbox↔fuel tank, gearbox↔wheel prop/nested gearbox), Wirebox/Wiremod Port inputs/outputs and internal health/explosions. Wheel props linked to a gearbox are driven like ACE's prop wheel link. No crew seats/driver requirement, no built-in vehicle/HUD/test car, no tracked vehicles; 5 fuel sizes whose HL2 world-prop models are absent are hidden. |
 | Infantry weapons | ❌ | ACE's 41 SWEPs are not ported. |
 | Round types | 🟡 | 13 of 23 (AP, APHE, HE, HEAT, HESH, APFSDS, HVAP, HP and more). 10 are missing. |
 | Missile guidance and fuses | 🟡 | Dumb and IR guidance, Contact / Timed / Radio / Optical fuses. Most guidance types and some fuses are missing. |
-| ACE Menu sections | 🟡 | Guns, Missiles and Ammo / Crate Config are there. Explosives, Mobility, Sensors, Tools, Crew, Extras and Options are missing. |
+| ACE Menu sections | 🟡 | Guns, Missiles, Ammo / Crate Config and Mobility (Engines / Gearboxes / Fuel Tanks) are there. Explosives, Sensors, Tools, Crew, Extras and Options are missing. Every ACE prop also gets the stock-style right-click Collisions (Prop / World Collisions) submenu. |
 | 3D model preview | ❌ | Not implemented. |
 | Radar / RWR HUD | ❌ | Not implemented. |
 | Server config, permissions and legality | 🟡 | Partial. |

@@ -71,14 +71,18 @@ public sealed class AceMissile : AceEntity
 
 	[Property, Title( "Proximity distance (in)" )]
 	public float ProximityDistanceInches { get; set; } = 2000f;
-	/// <summary>Plunging fuse probe depth (in) and delay (s), adopted from the rack.</summary>
+	/// <summary>Plunging fuse probe depth (in) and delay (s), adopted from the rack. [Property] so a captured missile keeps its fuse config.</summary>
+	[Property, Title( "Plunge probe depth (in)" )]
 	public float FusePlungeDepthInches { get; set; } = 50f;
+	[Property, Title( "Plunge delay (s)" )]
 	public float FusePlungeDelaySeconds { get; set; } = 0.1f;
 
-	/// <summary>Command/target position in Source inches, set by the launcher rack.</summary>
+	/// <summary>Command/target position in Source inches, set by the launcher rack. Persisted so a placed/captured missile keeps its aim point.</summary>
+	[Property, Title( "Target position (in)" )]
 	public Vector3 TargetPosInches { get; set; }
 
 	/// <summary>True when TargetPosInches is meaningful (SACLOS guidance, Altitude/Overshoot fuses).</summary>
+	[Property, Title( "Has target position" )]
 	public bool HasTargetPos { get; set; }
 
 	[Property, Title( "Debug draw" )]

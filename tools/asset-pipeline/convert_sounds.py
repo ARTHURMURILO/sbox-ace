@@ -31,13 +31,26 @@ entries point at the compiled `.vsnd` path (without the `_c` suffix). This scrip
    because the runtime encodes the listener distance in Volume/Pitch. A
    deterministic `.meta` (GUID derived from the asset path) is written for every
    new audio/event file so the editor imports it with a stable identity.
+7. converts the ACE engine loop sounds: every `sound` field of every
+   `ACE.DefineEngine` in `lua/acf/shared/engines/*.lua` (76 unique files shared
+   by 114 engines, mostly `acf_engines/*.wav` plus
+   `acf_extra/vehiclefx/engines/**`). Each source gets one asset copy plus one
+   `.sound` event at the canonical folded path (`AceAudio.SourceToEventPath`),
+   with deterministic metas. Events keep the missile-motor loop baseline
+   (Volume 0.8, Distance 20000, attenuation on). S&box has no loop key in the
+   `.sound` JSON: the runtime loops the handle with `SoundHandle.Loopback = true`
+   (same pattern as `AceMissile.EnsureMotorSound`) and drives
+   `SoundHandle.Pitch`/`Volume` from RPM every tick. Per-engine `pitch` values
+   stay in the data table, not in the shared event (24 sound files are shared,
+   and `turbine_{small,medium,large}.wav` are shared across different pitch
+   values).
 
 The `.sound` path for a source path `p` is `sounds/<p without extension>.sound`
 with the same character folding: see `AceAudio.SourceToEventPath` in
 `packages/ace/Assets/ace/audio/AceAudio.csx`.
 
 Run from the repo root:
-  /tmp/venv-assets/bin/python tools/asset-pipeline/convert_sounds.py \
+  python3 tools/asset-pipeline/convert_sounds.py \
       --ace-root ../ArmoredCombatExtended --out packages/ace/Assets
 """
 from __future__ import annotations
@@ -49,6 +62,8 @@ import shutil
 import sys
 import uuid
 from pathlib import Path
+
+from mobility_defs import DEFAULT_ENGINE_PITCH, load_engine_defs
 
 # Extra sounds not named by the gun tables: explosions + metal impacts used by
 # AceCombatEffects detonations/penetrations.
@@ -91,6 +106,19 @@ PENETRATION_SOURCES = [
     f"{PENETRATION_SOUND_DIR}/large/close/pen{i}.mp3" for i in (1, 2, 3)
 ]
 
+# GMod/base-game sounds referenced by the mobility entity scripts. They are not
+# in ACE's sound tree (and are not converted); the asset map records them as
+# explicit gaps.
+MOBILITY_BASE_GAME_SOUNDS = [
+    ("buttons/lever7.wav", "gearbox shift clunk: acf_gearbox/init.lua:683,702 (EmitSound soundlevel 250, pitch 100)"),
+    ("physics/metal/metal_box_impact_bullet1.wav", "engine/gearbox damage impact variant 1: acf_engine/init.lua:355,823,835; acf_gearbox/init.lua:463,470"),
+    ("physics/metal/metal_box_impact_bullet2.wav", "engine/gearbox damage impact variant 2: acf_engine/init.lua:355,823,835; acf_gearbox/init.lua:463,470"),
+    ("physics/metal/metal_box_impact_bullet3.wav", "engine/gearbox damage impact variant 3: acf_engine/init.lua:355,823,835; acf_gearbox/init.lua:463,470"),
+    ("ambient/materials/door_hit1.wav", "engine damage hiss/knock: acf_engine/init.lua:770"),
+    ("ambient/energy/newspark04.wav", "electric fuel tank refuel spark: acf_fueltank/init.lua:471"),
+    ("vehicles/jetski/jetski_no_gas_start.wav", "fuel tank refill: acf_fueltank/init.lua:477"),
+]
+
 AUDIO_EXTS = (".wav", ".mp3", ".ogg")
 
 # Stable namespace for deterministic .meta GUIDs (uuid5 of the asset path), so a
@@ -113,6 +141,32 @@ def asset_rel(source_rel: str) -> str:
 def vsnd_for(source_rel: str) -> str:
     """Upstream sound path -> the engine's compiled .vsnd path (no _c suffix)."""
     return "sounds/" + re.sub(r"\.(wav|mp3|ogg)$", ".vsnd", fold(source_rel), flags=re.I)
+
+
+def source_event_render(source_rel: str) -> str:
+    """Upstream sound path -> event path without the `.sound` suffix (`sounds/...`)."""
+    return re.sub(r"\.(wav|mp3|ogg)$", "", asset_rel(source_rel), flags=re.IGNORECASE)
+
+
+def source_to_event_path(source_rel: str) -> str:
+    """Upstream sound path -> canonical `.sound` event path (`sounds/...sound`)."""
+    return source_event_render(source_rel) + ".sound"
+
+
+def audio_asset_rel(source_rel: str, normalize_ext: bool = False) -> str:
+    """Upstream sound path -> copied audio asset path (`sounds/...`).
+
+    With `normalize_ext`, an uppercase source extension (`.WAV`/`.MP3`/`.OGG`)
+    is lowercased in the destination name so the asset tree matches the rest of
+    the converted sounds on case-sensitive filesystems. Event paths and `.vsnd`
+    references are unchanged (both drop the extension).
+    """
+    rel = asset_rel(source_rel)
+    if normalize_ext:
+        stem, dot, ext = rel.rpartition(".")
+        if dot and ext.lower() in ("wav", "mp3", "ogg") and ext != ext.lower():
+            rel = stem + "." + ext.lower()
+    return rel
 
 
 def ensure_meta(out: Path, asset_path: Path) -> bool:
@@ -443,6 +497,57 @@ def main() -> int:
             "sources": penetration_sources,
         })
 
+    # Engine loop sounds. The event path is the same canonical folded path the
+    # engine code gets from AceAudio.SourceToEventPath(engine.Sound). The event
+    # keeps the loop-friendly settings of the missile motor loops; the runtime
+    # sets SoundHandle.Loopback + Pitch/Volume (see the module docstring).
+    engine_sounds: list[dict] = []
+    engine_sound_missing: list[str] = []
+    engines: list[dict] = []
+    engines_dir = ace / "lua" / "acf" / "shared" / "engines"
+    if engines_dir.is_dir():
+        engines = load_engine_defs(engines_dir)
+    else:
+        print(f"WARN missing ACE engine definitions {engines_dir}", file=sys.stderr)
+
+    engine_users: dict[str, list[dict]] = {}
+    for engine in engines:
+        source_rel = str(engine.get("sound", "")).strip()
+        if not source_rel:
+            continue
+        engine_users.setdefault(source_rel, []).append(engine)
+
+    for source_rel in sorted(engine_users):
+        src = sound_root / source_rel
+        if not src.exists():
+            engine_sound_missing.append(source_rel)
+            continue
+        sound_asset_rel = audio_asset_rel(source_rel, normalize_ext=True)
+        dst = out / sound_asset_rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        ensure_meta(out, dst)
+        event_render = source_event_render(source_rel)
+        write_event(out, event_render, make_event(event_render, "0.8", 20000), with_meta=True)
+        engine_sounds.append({
+            "source": source_rel,
+            "asset": sound_asset_rel,
+            "event": event_render + ".sound",
+            "engines": [
+                {"id": user["id"], "pitch": int(user.get("pitch", DEFAULT_ENGINE_PITCH))}
+                for user in engine_users[source_rel]
+            ],
+        })
+
+    basegame_sounds = [
+        {
+            "source": source_rel,
+            "usage": usage,
+            "present_in_ace": (sound_root / source_rel).exists(),
+        }
+        for source_rel, usage in MOBILITY_BASE_GAME_SOUNDS
+    ]
+
     manifest = {
         "generator": "tools/asset-pipeline/convert_sounds.py",
         "ace_root": str(ace),
@@ -456,6 +561,15 @@ def main() -> int:
         "whistle_events": whistle_events,
         "penetration_events": penetration_events,
         "passby_missing": sorted(set(passby_missing)),
+        "engine_sound_summary": {
+            "engines": len(engines),
+            "unique_sources": len(engine_users),
+            "converted": len(engine_sounds),
+            "missing": len(set(engine_sound_missing)),
+        },
+        "engine_sounds": engine_sounds,
+        "engine_sound_missing": sorted(set(engine_sound_missing)),
+        "mobility_basegame_sounds": basegame_sounds,
     }
     if args.manifest:
         Path(args.manifest).parent.mkdir(parents=True, exist_ok=True)
@@ -471,6 +585,12 @@ def main() -> int:
           f"{len(whistle_events)} whistle events ({whistle_files} variant files), "
           f"{len(set(passby_missing))} referenced but absent in ACE")
     print(f"penetration audio: {len(penetration_events)} aggregate events ({penetration_files} variant files)")
+    engine_usage = sum(len(users) for users in engine_users.values())
+    print(f"engine loops: {len(engine_sounds)} sound events ({engine_usage} engine defs, "
+          f"{len(set(engine_sound_missing))} referenced but absent in ACE)")
+    basegame_absent = [entry["source"] for entry in basegame_sounds if not entry["present_in_ace"]]
+    print(f"mobility base-game sounds: {len(basegame_sounds)} referenced, "
+          f"{len(basegame_absent)} absent from ACE sound/ (not converted)")
     return 0
 
 

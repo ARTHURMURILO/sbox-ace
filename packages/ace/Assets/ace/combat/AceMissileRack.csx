@@ -39,7 +39,8 @@ public sealed class AceMissileRack : AceEntity
 	[Property, Title( "Linked ammo store" )]
 	public GameObject LinkedStore { get; set; }
 
-	/// <summary>All linked ammo crates (host-side list, link order; LinkedStore is the primary/first).</summary>
+	/// <summary>All linked ammo crates (link order; LinkedStore is the primary/first). [Property] so AD3 remaps every internal crate reference and a pasted rack keeps all its links.</summary>
+	[Property, Title( "Linked ammo stores" )]
 	public List<GameObject> LinkedStores { get; set; } = new List<GameObject>();
 
 	[Property, Title( "Link range (in)" )]

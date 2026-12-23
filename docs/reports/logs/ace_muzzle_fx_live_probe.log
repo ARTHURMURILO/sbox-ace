@@ -1,0 +1,399 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceMuzzleFxProbe'], 'until': 'AceMuzzleFxProbe: (PASS|FAIL)', 'wait': 0.3, 'timeout': 420.0, 'grep': 'AceMuzzleFxProbe: (PASS|FAIL)|FAILED|RESULT|problem|Exception|timing|screenshot saved|relaunch', 'all': False, 'log': 'docs/reports/logs/ace_muzzle_fx_live_probe.log', 'shot': 'docs/reports/screenshots/muzzle_fx_probe_live.png', 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=334891
+# probe-run: added ProbeRun_AceMuzzleFxProbe (AceMuzzleFxProbe) id=673bb0e9-7d0e-47f0-9cdf-ac7b0449bfd7
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 336336; play will load the modified scene
+# probe-run: play started; collecting console...
+15:33:41 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:33:43 [Generic] Warn: Borealis.Vulkan: Frame 579 took 6.7 s; at 4.0 s: frame thread outside the device for 792 ms; Graphics reached 614 of 614 flushed (614 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 53 -> 53 MiB
+15:33:44 [Generic] Warn: Agent skill: couldn't run /var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/common/sbox/bin/managed/sbox-cli: An error occurred trying to start process '/var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/common/sbox/bin/managed/sbox-cli' with working directory '/var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/common/sbox'. No such file or directory
+15:33:47 [Generic] Info: Borealis content still loading (models=True, textures=False, passes=0/0, surfaces=0, queuing load=False, draws=0, split=0, compute=0, fallback=0, queued ahead=0, speculative=0, active=0, finished=1038, oldest=none).
+15:33:46 [Generic] Warn: Borealis.Vulkan: Frame 580 took 2.9 s; at 2.0 s: frame thread outside the device for 47 ms; Graphics reached 616 of 616 flushed (616 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 15 driver allocations and 0 frees, reserved 53 -> 162 MiB
+15:33:49 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
+15:33:49 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
+15:33:49 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
+15:33:49 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+15:33:53 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.107s)
+15:33:53 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+15:33:53 [Generic] Info: CleanupSystem: Captured baseline with 390 objects.
+15:33:54 [Generic] Warn: Borealis.Vulkan: Frame 581 took 7.5 s; at 4.0 s: frame thread outside the device for 4033 ms; Graphics reached 641 of 641 flushed (641 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 16 driver allocations and 0 frees, reserved 222 -> 322 MiB
+15:33:55 [Generic] Warn: Borealis.Vulkan: Frame 582 took 1.1 s; at 1.0 s: frame thread outside the device for 241 ms; Graphics reached 668 of 668 flushed (668 submitted), Compute reached 1 of 1 flushed (1 submitted); since the frame began 29 driver allocations and 0 frees, reserved 451 -> 827 MiB
+15:34:01 [Generic] Info: Gave back 2629 MiB of the managed heap after a scene's load (2227 MiB committed, 5016 ms)
+15:34:02 [Generic] Info: Gave back 108 MiB of the managed heap after a scene's load (2120 MiB committed, 198 ms)
+15:34:02 [Generic] Warn: Borealis.Vulkan: Frame 596 took 5.4 s; at 5.2 s: frame thread outside the device for 5160 ms; Graphics reached 965 of 965 flushed (965 submitted), Compute reached 17 of 17 flushed (17 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1080 -> 1080 MiB
+15:34:02 [Generic] Info: game.load success facepunch.sandbox 65041ms [start=0, teardown=8, reset=369, fetch=3, install=0, assemblies=75, resources=16114, fonts=25, scene=48443]
+15:34:02 [Generic] Info: 👋 Arthur has joined the game
+15:34:06 [Generic] Info: [FPL] Startup complete.
+15:34:11 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+15:34:11 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+15:34:11 [Generic] Info: [ACE] AceMuzzleFxProbe: begin (class mapping, direct layer builds, howitzer/MG/AC end-to-end, burst, cap, disabled, lifetime, display)
+15:34:11 [Generic] Warn: Borealis.Vulkan: Frame 597 took 9.5 s; at 8.0 s: frame thread outside the device for 7942 ms; Graphics reached 987 of 987 flushed (987 submitted), Compute reached 18 of 18 flushed (18 submitted); since the frame began 2 driver allocations and 0 frees, reserved 1080 -> 1112 MiB
+15:34:12 [engine/ResourceSystem] Warn: Error loading resource file "materials/generic/rubber_a.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from hydraulics/tool_engine_spring_1m.vmdl
+15:34:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+15:34:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:34:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:34:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+15:34:13 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+15:34:13 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+15:34:13 [Generic] Info: [ACE] AceMuzzleShotProbe: verification probe present; display probe staying idle
+15:34:13 [Generic] Warn: Borealis.Vulkan: Frame 598 took 2.2 s; at 2.0 s: frame thread outside the device for 121 ms; Graphics reached 997 of 997 flushed (998 submitted), Compute reached 18 of 18 flushed (18 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1112 -> 1112 MiB; image 0 acquired 111 ms ago, given back, not submitted for yet
+15:34:14 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+15:34:14 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+15:34:14 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:34:14 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+15:34:14 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+15:34:14 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: eye=-32,320,446.0323 fwd=-1,0,0 side=0,1,-0 groundZ mg=382 ac=382 hw=382 rl=382 fx=382.4
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - class database exposes 16 classes (got 16)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - all 16 gun classes map to the ACE muzzleflash recipe (16/16)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 203mmHW (class HW) -> recipe C
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 7.62mmMG (class MG) -> recipe MG
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 20mmAC (class AC) -> recipe AC
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 40mmGL (class GL) -> recipe MO
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 84mmAT4 (class RL) -> recipe MO
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 84mmAT4 (class RL) requests the backblast extension
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - non-RL classes (HW/MG) have no backblast
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - recipe normalisation: rac->RAC, bogus/''->Default
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - Radius = Caliber/8: 203mm -> 25.375in (got 25.375)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - Radius = Caliber/8: 7.62mm -> 0.9525in
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: estimated budgets: C203(ground)=179 C100(ground)=113 MO120(ground)=56 MG7.62=11 AC20=14 RAC30=9 RL84(forward MO only)=42
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - budgets scale by class/caliber: C203 > C100 > AC20 > MG7.62
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer C ground budget is a large-but-bounded ACE-style burst (179)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 7.62 MG budget stays light for 20 rps fire (11)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 20mm AC budget stays light for high RPM fire (14)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 30mm RAC budget stays light for 1000+ RPM fire (9)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 120mm mortar MO ground budget bounded (56)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: built 203mmHW root=-317.0001,200.0001,395.6668 yaw=150 visualFx=True
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: built 7.62mmMG root=-162.0001,260.0001,384.6666 yaw=162 visualFx=True
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: built 20mmAC root=-227.0001,260.0001,388.8449 yaw=166 visualFx=True
+15:34:14 [engine/ResourceSystem] Warn: Error loading resource file "models/weapons/w_rocket_launcher.vmdl_c" (Error: ERROR_FILEOPEN: File not found)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: built 84mmAT4 root=-187,340.0001,393.8582 yaw=202 visualFx=True
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer gun built (203mmHW)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - machine gun built (7.62mmMG)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - autocannon built (20mmAC)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - rocket launcher built (84mmAT4)
+15:34:14 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - no muzzle FX roots before any shot (live=0)
+15:34:14 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:34:14 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+15:34:15 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=47 ricochets=47 holes=24 segments=97 velocity=85.4 shards=40
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+15:34:15 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+15:34:15 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm direct spawn ok: recipe=C cal=203mm R=25.38in groups=6 particles~184 ground=shockwave/Concrete light=yes shake=yes life=3.15s live=7
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm recipe=C groups=6 (expected C/6)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm caliber/radius echoed (203mm, R=25.38in)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm particle budget > 0 (184)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm ground shockwave=True (expected True)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm ground trace hit with material palette (Concrete)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm has light
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm lifetime bounded (3.15s)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm direct spawn ok: recipe=MO cal=120mm R=15in groups=4 particles~56 ground=shockwave/Concrete light=yes shake=yes life=2.55s live=7
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm recipe=MO groups=4 (expected MO/4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm caliber/radius echoed (120mm, R=15in)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm particle budget > 0 (56)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm ground shockwave=True (expected True)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm ground trace hit with material palette (Concrete)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm has light
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm lifetime bounded (2.55s)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm direct spawn ok: recipe=MG cal=7.6mm R=0.95in groups=4 particles~11 ground=no light=yes shake=no life=0.82s live=7
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm recipe=MG groups=4 (expected MG/4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm caliber/radius echoed (7.6mm, R=0.95in)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm particle budget > 0 (11)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm ground shockwave=False (expected False)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm has light
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.6mm lifetime bounded (0.82s)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm direct spawn ok: recipe=AC cal=20mm R=2.5in groups=4 particles~14 ground=no light=yes shake=yes life=0.93s live=7
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm recipe=AC groups=4 (expected AC/4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm caliber/radius echoed (20mm, R=2.5in)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm particle budget > 0 (14)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm ground shockwave=False (expected False)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm has light
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm lifetime bounded (0.93s)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm direct spawn ok: recipe=RAC cal=30mm R=3.75in groups=3 particles~9 ground=no light=yes shake=yes life=1.55s live=7
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm recipe=RAC groups=3 (expected RAC/3)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm caliber/radius echoed (30mm, R=3.75in)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm particle budget > 0 (9)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm ground shockwave=False (expected False)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm has light
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm lifetime bounded (1.55s)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm direct spawn ok: recipe=MO cal=84mm R=10.5in groups=7 particles~79 ground=shockwave/Concrete light=yes shake=yes backblast~37 life=2.55s live=7
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm = MO forward (4) + backblast smoke/flash/dust (3) = 7 groups (got 7)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm built the rear backblast (particles=37)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm keeps the MO forward ground dust ring
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - six direct roots live (live=7)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm direct root carries a temporary PointLight + AceExplosionFlash
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm direct root carries a temporary PointLight
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: direct spawns: recipe=C cal=203mm R=25.38in groups=6 particles~184 ground=shockwave/Concrete light=yes shake=yes life=3.15s live=7 | recipe=MO cal=120mm R=15in groups=4 particles~56 ground=shockwave/Concrete light=yes shake=yes life=2.55s live=7 | recipe=MG cal=7.6mm R=0.95in groups=4 particles~11 ground=no light=yes shake=no life=0.82s live=7 | recipe=AC cal=20mm R=2.5in groups=4 particles~14 ground=no light=yes shake=yes life=0.93s live=7 | recipe=RAC cal=30mm R=3.75in groups=3 particles~9 ground=no light=yes shake=yes life=1.55s live=7 | recipe=MO cal=84mm R=10.5in groups=7 particles~79 ground=shockwave/Concrete light=yes shake=yes backblast~37 life=2.55s live=7
+15:34:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:34:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+15:34:15 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+15:34:15 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: C 203mm layers: groups=6/6 enabled=6 wired=6 liveParticles=184 names=[smoke,fire,glow,flash,sparks,ground_dust]
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm group count 6 (expected 6)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm every group enabled + renderer/sprite wired (6/6)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm particles alive after 0.5s (184)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm has smoke + fire + flash layers
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm ground_dust layer=True (expected True)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm ground dust ring emitting (110 particles)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C 203mm ground dust group is enabled
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: MO 120mm layers: groups=4/4 enabled=4 wired=4 liveParticles=56 names=[smoke,fire,flash,ground_dust]
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm group count 4 (expected 4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm every group enabled + renderer/sprite wired (4/4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm particles alive after 0.5s (56)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm has smoke + fire + flash layers
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm ground_dust layer=True (expected True)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm ground dust ring emitting (35 particles)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MO 120mm ground dust group is enabled
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: MG 7.62mm layers: groups=4/4 enabled=4 wired=4 liveParticles=11 names=[smoke,fire,sparks,flash]
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm group count 4 (expected 4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm every group enabled + renderer/sprite wired (4/4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm particles alive after 0.5s (11)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm has smoke + fire + flash layers
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm ground_dust layer=False (expected False)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 7.62mm has no ground dust layer (only C/MO shockwave)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: AC 20mm layers: groups=4/4 enabled=4 wired=4 liveParticles=14 names=[smoke,fire,sparks,flash]
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm group count 4 (expected 4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm every group enabled + renderer/sprite wired (4/4)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm particles alive after 0.5s (14)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm has smoke + fire + flash layers
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm ground_dust layer=False (expected False)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC 20mm has no ground dust layer (only C/MO shockwave)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: RAC 30mm layers: groups=3/3 enabled=3 wired=3 liveParticles=9 names=[smoke,fire,flash]
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm group count 3 (expected 3)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm every group enabled + renderer/sprite wired (3/3)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm particles alive after 0.5s (9)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm has smoke + fire + flash layers
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm ground_dust layer=False (expected False)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RAC 30mm has no ground dust layer (only C/MO shockwave)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: RL 84mm backblast layers: groups=7/7 enabled=7 wired=7 liveParticles=79 names=[smoke,fire,flash,ground_dust,backblast,backblast_flash,backblast_dust]
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast group count 7 (expected 7)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast every group enabled + renderer/sprite wired (7/7)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast particles alive after 0.5s (79)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast has smoke + fire + flash layers
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast ground_dust layer=True (expected True)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast ground dust ring emitting (25 particles)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast ground dust group is enabled
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm has rear venturi smoke + flash groups
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm has the ground dust ring behind the launcher (23 particles)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL 84mm backblast groups have live particles (37)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - no cap skips from the six direct spawns (skipped=0)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - registry counted direct spawns (8)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - registry counted C/MO ground shockwaves (3)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - registry counted the RL backblast (1)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - shake registry present (count=7)
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AceGunFx auto-added to the howitzer
+15:34:15 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=998
+15:34:15 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 203mmHW TryFire succeeded
+15:34:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:34:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
+15:34:15 [Generic] Info: [ACE] AceGunFx '203mmHW': shot fx muzzle=(-487,298.2,398.9) attachment=False shootAnim=True flash=True 'procedural:C' fx=C cal=203mm groups=6 particles~184 shockwave=True light=True sound=planned layer=single vol=1 delay=0.034s event='sounds/ace_weapons/multi_sound/howitzer_multi.sound'
+15:34:15 [Generic] Info: [ACE] AceGunFx '203mmHW': shot sound event='sounds/ace_weapons/multi_sound/howitzer_multi.sound' source='ace_weapons/multi_sound/howitzer_multi.mp3' layer='single' vol=1 pitch=1 delay=0.034s ok=True
+15:34:16 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+15:34:16 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+15:34:16 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+15:34:16 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+15:34:16 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+15:34:16 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+15:34:16 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - C light flash + PointLight removed after its short lifetime
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer AceGunFx observed the shot (ShotsFelt=1)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer muzzle FX ok (error='')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer used the procedural particle path (path='particles')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer recipe C (got 'C')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX has 6 groups (smoke/fire/glow/flash/sparks/ground_dust; got 6)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX has the C-only ground shockwave dust ring
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX has the warm flash light
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX caliber 203mm (got 203mm)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer MuzzleFxSpawned counter incremented (1)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer LastMuzzleFlashPrefab names the procedural build ('procedural:C')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: howitzer FX origin=-487.0277,298.1647,398.9391 root=-317.0001,200.0001,395.6668 (ahead=196.3in of root; expected barrel tip=-487.0009,298.1502,398.9668, dist=0in)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX spawned at the barrel tip, ahead of root+MuzzleOffset(60in) (ahead=196.3in)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX origin matches the model forward bounds tip (dist=0in)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX root found in the scene at the reported visual muzzle
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: howitzer root='ACE Muzzle C 203mm' layers: groups=6 enabled=6 wired=6 liveParticles=184 names=[smoke,fire,glow,flash,sparks,ground_dust]
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX root: 6/6 groups enabled and wired
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX has a large live particle count at 0.28s (184)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX root has smoke + fire + flash + ground_dust
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer ground dust ring alive (110)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - howitzer FX root has glow + sparks layers
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AceGunFx auto-added to MG, AC and RL
+15:34:16 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=998
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 7.62mmMG TryFire succeeded
+15:34:16 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=998
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 20mmAC TryFire succeeded
+15:34:16 [Generic] Info: [ACE] AceGun '84mmAT4' fired AP: muzzleVel=244.9 m/s projMass=12.258kg filler=0kg ammoLeft=998
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 84mmAT4 TryFire succeeded (rocket launcher)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AceGunFx auto-added to MG, AC and RL
+15:34:16 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=997
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 7.62mmMG TryFire succeeded
+15:34:16 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=997
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 20mmAC TryFire succeeded
+15:34:16 [Generic] Info: [ACE] AceGun '84mmAT4' fired AP: muzzleVel=244.9 m/s projMass=12.258kg filler=0kg ammoLeft=997
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - 84mmAT4 TryFire succeeded (rocket launcher)
+15:34:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-291,276,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-291,276,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/close.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.02s ok=True
+15:34:16 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/close.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.02s ok=True
+15:34:16 [Generic] Info: [ACE] AceGunFx '84mmAT4': shot fx muzzle=(-242.6,317.5,393.9) attachment=False shootAnim=False (animError='no 'shoot' sequence') flash=True 'procedural:MO' fx=MO cal=84mm groups=7 particles~79 shockwave=True light=True backblast=True sound=planned layer=single vol=1 delay=0.016s event='sounds/ace_weapons/multi_sound/at4_multi.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '84mmAT4': shot fx muzzle=(-242.6,317.5,393.9) attachment=False shootAnim=False (animError='no 'shoot' sequence') flash=True 'procedural:MO' fx=MO cal=84mm groups=7 particles~79 shockwave=True light=True backblast=True sound=planned layer=single vol=1 delay=0.016s event='sounds/ace_weapons/multi_sound/at4_multi.sound'
+15:34:16 [Generic] Info: Couldn't find sound event sounds/ace_weapons/multi_sound/at4_multi.sound
+15:34:16 [Generic] Info: [ACE] AceGunFx '84mmAT4': shot sound event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/at4_multi.mp3' fallbackFrom='sounds/ace_weapons/multi_sound/at4_multi.sound' layer='single' vol=1 pitch=1 delay=0.016s ok=True
+15:34:16 [Generic] Info: Couldn't find sound event sounds/ace_weapons/multi_sound/at4_multi.sound
+15:34:16 [Generic] Info: [ACE] AceGunFx '84mmAT4': shot sound event='sounds/ace_weapons/multi_sound/100mm_multi.sound' source='ace_weapons/multi_sound/at4_multi.mp3' fallbackFrom='sounds/ace_weapons/multi_sound/at4_multi.sound' layer='single' vol=1 pitch=1 delay=0.016s ok=True
+15:34:16 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-187.2,268.2,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-187.2,268.2,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot sound event='sounds/ace_weapons/multi_sound/content/7_62/close.sound' source='ace_weapons/multi_sound/7_62mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.013s ok=True
+15:34:16 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot sound event='sounds/ace_weapons/multi_sound/content/7_62/close.sound' source='ace_weapons/multi_sound/7_62mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.013s ok=True
+15:34:16 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+15:34:16 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+15:34:16 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+15:34:16 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+15:34:16 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+15:34:16 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+15:34:16 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+15:34:16 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG AceGunFx observed the shot (ShotsFelt=2)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG used the procedural path (path='particles' error='')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG recipe MG (got 'MG')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX has 4 groups (smoke/fire/sparks/flash; got 4)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX has no ground shockwave (only C/MO)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX caliber 7.62mm (got 7.62mm)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX has the warm flash light
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX root found at the model muzzle attachment
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: MG root='ACE Muzzle MG 7.6mm' layers: groups=4 enabled=4 wired=4 liveParticles=11 names=[smoke,fire,sparks,flash]
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX root: 4/4 groups enabled and wired
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX live particle count is light at 0.32s (11)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX root has smoke + fire + flash and no ground dust
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC AceGunFx observed the shot (ShotsFelt=2)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC used the procedural path (path='particles' error='')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC recipe AC (got 'AC')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX has 4 groups (smoke/fire/sparks/flash; got 4)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX has no ground shockwave
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX caliber 20mm (got 20mm)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX root found at the model muzzle attachment
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: AC root='ACE Muzzle AC 20mm' layers: groups=4 enabled=4 wired=4 liveParticles=14 names=[smoke,fire,sparks,flash]
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX root: 4/4 groups enabled and wired
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX live particle count is light at 0.32s (14)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AC FX root has smoke + fire + flash and no ground dust
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL AceGunFx observed the shot (ShotsFelt=2)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL used the procedural path (path='particles' error='')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL recipe MO (got 'MO')
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL shot built the rear venturi backblast (LastMuzzleFxBackblast=true)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX has 7 groups: MO forward 4 + backblast smoke/flash/dust 3 (got 7)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX keeps the MO forward ground shockwave dust
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX caliber 84mm (got 84mm)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX root found at the launcher muzzle
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: RL root='ACE Muzzle MO 84mm' layers: groups=7 enabled=7 wired=7 liveParticles=79 backblastParticles=37 names=[smoke,fire,flash,ground_dust,backblast,backblast_flash,backblast_dust]
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX root: 7/7 groups enabled and wired
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX root has backblast smoke + flash
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX backblast has live particles at 0.32s (37)
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - RL FX root has forward + rear ground dust groups
+15:34:16 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=996
+15:34:16 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=995
+15:34:16 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=994
+15:34:16 [Generic] Info: [ACE] AceMuzzleFxProbe: MG burst: first 3 shots fired; second 3 next frame (MuzzleFxSpawned before=2)
+15:34:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '20mmAC': close anim started loadAnim=True rate=1 reloading=False remaining=0s
+15:34:16 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-187.2,268.2,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:34:16 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot sound event='sounds/ace_weapons/multi_sound/content/7_62/close.sound' source='ace_weapons/multi_sound/7_62mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.013s ok=True
+15:34:17 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+15:34:17 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=993
+15:34:17 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=992
+15:34:17 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=991
+15:34:17 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: MG burst result: spawnedDelta=7 mgSpawnedDelta=6 skippedDelta=0 liveBefore=15 liveNow=17
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG 3+3 burst spawned a root per shot (7/6)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG burst hit no live-root cap skips (skipped=0)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG burst roots are live in the scene (live=17)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG MuzzleFxSpawned counts the whole 6-shot burst (+6)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - live roots present before the cap test (17)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: cap test: MaxLive=1 liveBefore=17 attempts=3 skipped=3 spawned=0 skippedCounter+=3
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - live-root cap skipped all 3 over-cap spawns (visual only; results Ok+Skipped)
+15:34:17 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - cap skips counted in Registry.SkippedCap (+3)
+15:34:18 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - ClearAll removed every live muzzle FX root (live=0)
+15:34:18 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - registry live counter resynced to 0 (got 0)
+15:34:18 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - disabled-FX 100mmC gun built
+15:34:18 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=8
+15:34:18 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - disabled-FX gun fired
+15:34:18 [Generic] Info: [ACE] AceMuzzleFxProbe: disabled-FX gun: ShotsFelt-check skipped (no AceGunFx expected); spawnedBefore=24
+15:34:18 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+15:34:19 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - VisualFxEnabled=false shot spawned no muzzle FX root (live=0, before=0)
+15:34:19 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - VisualFxEnabled=false gun has no AceGunFx component
+15:34:19 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - VisualFxEnabled=false gun still fires normally (ShotCount=1)
+15:34:19 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - cleanup MG root spawned: recipe=MG cal=7.6mm R=0.95in groups=4 particles~11 ground=no light=yes shake=no life=0.82s live=1
+15:34:19 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - MG FX root lifetime is short (~0.8-1.3s; muzzle smoke dissipates fast) (got 0.82s)
+15:34:19 [Generic] Info: [ACE] AceGunFx '203mmHW': close anim started loadAnim=True rate=1 reloading=False remaining=0s
+15:34:19 [Generic] Warn: FontManager: Font 'Bahnschrift' not found
+15:34:19 [Generic] Warn: FontManager: Font 'Bahnschrift' not found
+15:34:19 [Generic] Warn: FontManager: Font 'Bahnschrift' not found
+15:34:19 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+15:34:20 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+15:34:20 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+15:34:20 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - AceMuzzleFxLife destroyed the MG root after its lifetime (0.82s)
+15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: check ok - live roots back to 0 after lifetime cleanup (live=0)
+15:34:21 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=997
+15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: PASS — ACE class mapping + direct C/MO/MG/AC/RAC layer builds + howitzer barrel-tip FX (6 layers, shockwave, light) + MG/AC paths + MG burst + live-root cap + VisualFxEnabled=false + lifetime cleanup verified; display running for screenshot
+15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: display: cycling howitzer (now, then every ~0.85s) -> MG burst (+0.28s) -> AC burst (+0.55s), logging SHOW markers for screenshots (pre-marker shot fired=True)
+15:34:21 [Generic] Info: [ACE] AceGunFx '203mmHW': shot fx muzzle=(-487,298.2,398.9) attachment=False shootAnim=True flash=True 'procedural:C' fx=C cal=203mm groups=6 particles~184 shockwave=True light=True sound=planned layer=single vol=1 delay=0.034s event='sounds/ace_weapons/multi_sound/howitzer_multi.sound'
+15:34:21 [Generic] Info: [ACE] AceGunFx '203mmHW': shot sound event='sounds/ace_weapons/multi_sound/howitzer_multi.sound' source='ace_weapons/multi_sound/howitzer_multi.mp3' layer='single' vol=1 pitch=1 delay=0.034s ok=True
+15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW mg 7.62mmMG (12-shot burst over 0.72s)
+15:34:21 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=990
+15:34:21 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=989
+15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW ac 20mmAC (10-shot burst over 0.8s)
+15:34:21 [Generic] Info: [ACE] AceGunFx '7.62mmMG': shot fx muzzle=(-187.2,268.2,384.6) attachment=True shootAnim=True flash=True 'procedural:MG' fx=MG cal=7.6mm groups=4 particles~11 shockwave=False light=True sound=planned layer=close vol=1 delay=0.013s event='sounds/ace_weapons/multi_sound/content/7_62/close.sound'
+15:34:21 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=996
+15:34:21 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-291,276,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:34:21 [Generic] Info: [ACE] AceGunFx '20mmAC': shot sound event='sounds/ace_weapons/multi_sound/content/20/close.sound' source='ace_weapons/multi_sound/20mm_multi.mp3' layer='close' vol=1 pitch=1 delay=0.02s ok=True
+15:34:21 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=995
+15:34:22 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=994
+15:34:22 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=996
+15:34:22 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW howitzer 203mmHW ok=True
+15:34:22 [Generic] Info: [ACE] AceGunFx '203mmHW': shot fx muzzle=(-487,298.2,398.9) attachment=False shootAnim=True flash=True 'procedural:C' fx=C cal=203mm groups=6 particles~184 shockwave=True light=True sound=planned layer=single vol=1 delay=0.034s event='sounds/ace_weapons/multi_sound/howitzer_multi.sound'
+15:34:22 [Generic] Info: [ACE] AceGunFx '203mmHW': shot sound event='sounds/ace_weapons/multi_sound/howitzer_multi.sound' source='ace_weapons/multi_sound/howitzer_multi.mp3' layer='single' vol=1 pitch=1 delay=0.034s ok=True
+15:34:22 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=993
+# probe-run: marker matched (/AceMuzzleFxProbe: (PASS|FAIL)/): 15:34:21 [Generic] Info: [ACE] AceMuzzleFxProbe: PASS — ACE class mapping + direct C/MO/MG/AC/RAC layer builds + howitzer barrel-tip FX (6 layers, shockwave, light) + MG/AC paths + MG burst + live-root cap + VisualFxEnabled=false + lifetime; holding 0.3s
+15:34:22 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=992
+15:34:22 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW mg 7.62mmMG (12-shot burst over 0.72s)
+15:34:22 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=988
+15:34:22 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=987
+15:34:22 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=986
+15:34:22 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW ac 20mmAC (10-shot burst over 0.8s)
+15:34:22 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=991
+15:34:23 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=990
+15:34:23 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=989
+15:34:23 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=995
+15:34:23 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW howitzer 203mmHW ok=True
+15:34:23 [Generic] Info: [ACE] AceGunFx '20mmAC': shot fx muzzle=(-291,276,388.8) attachment=True shootAnim=True flash=True 'procedural:AC' fx=AC cal=20mm groups=4 particles~14 shockwave=False light=True sound=planned layer=close vol=1 delay=0.02s event='sounds/ace_weapons/multi_sound/content/20/close.sound'
+15:34:23 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.SceneTools.CameraScreenshot: waited 3.72 ms for the GPU
+15:34:24 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=988
+15:34:24 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW mg 7.62mmMG (12-shot burst over 0.72s)
+15:34:24 [Generic] Info: [ACE] AceGunFx '20mmAC': close anim started loadAnim=True rate=1 reloading=False remaining=0s
+15:34:24 [Generic] Warn: Borealis.Vulkan: Frame 645 took 1.5 s; at 1.1 s: frame thread outside the device for 1052 ms; Graphics reached 2606 of 2606 flushed (2606 submitted), Compute reached 69 of 69 flushed (69 submitted); since the frame began 15 driver allocations and 0 frees, reserved 1906 -> 2074 MiB
+15:34:24 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=985
+15:34:24 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=984
+15:34:24 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW ac 20mmAC (10-shot burst over 0.8s)
+15:34:24 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=987
+15:34:25 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=986
+15:34:25 [Generic] Info: [ACE] AceGun '203mmHW' fired AP: muzzleVel=467.3 m/s projMass=266.937kg filler=0kg ammoLeft=994
+15:34:25 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW howitzer 203mmHW ok=True
+15:34:25 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=985
+15:34:25 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=984
+15:34:25 [Generic] Info: [ACE] AceGun '20mmAC' fired AP: muzzleVel=461.1 m/s projMass=0.529kg filler=0kg ammoLeft=983
+15:34:25 [Generic] Info: [ACE] AceMuzzleFxProbe: SHOW mg 7.62mmMG (12-shot burst over 0.72s)
+15:34:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=983
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceMuzzleFxProbe (Deleted 'ProbeRun_AceMuzzleFxProbe')
+15:34:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=982
+15:34:25 [Generic] Info: [ACE] AceGun '7.62mmMG' fired AP: muzzleVel=461.1 m/s projMass=0.031kg filler=0kg ammoLeft=981
+15:34:26 [Generic] Warn: A OrientationGizmoSceneObject drew nothing in a view its drawing wasn't recorded for (Translucent overlay, view 7786586e capture 00ea5775): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these.
+# probe-run: timing: total 131.4s, editor-ready 0.1s, relaunch+play-start 90.9s, setup 0.0s, wait 34.9s, ui 3.3s, stop+cleanup 2.1s
+# probe-run: RESULT OK (exit 0)

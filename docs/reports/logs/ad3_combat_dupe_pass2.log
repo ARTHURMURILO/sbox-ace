@@ -1,0 +1,193 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_ace_combat_dupe/it_ace_combat_dupe.sbproj args={'project': 'tests/integration/_staged/it_ace_combat_dupe/it_ace_combat_dupe.sbproj', 'scene': None, 'probe': None, 'until': '\\[ACECombatDupe\\] (PASS|FAILED)', 'wait': None, 'timeout': 200.0, 'grep': 'ACECombatDupe\\] (PASS|FAILED|FAIL |cleanup checked)', 'all': False, 'log': 'docs/reports/logs/ad3_combat_dupe_pass2.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': True, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=281607
+# probe-run: play started; collecting console...
+14:46:05 [Generic] Info: [ACE] AceWorld ready on scene 'ace_combat_dupe' (host=True).
+14:46:08 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
+14:46:08 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+14:46:09 [Generic] Info: CleanupSystem: Captured baseline with 387 objects.
+14:46:09 [Generic] Warn: Borealis.Vulkan: Frame 5164 took 4.1 s; at 4.0 s: frame thread outside the device for 96 ms; Graphics reached 70223 of 70223 flushed (70223 submitted), Compute reached 4249 of 4249 flushed (4249 submitted); since the frame began 8 driver allocations and 0 frees, reserved 1108 -> 1204 MiB
+14:46:11 [Generic] Info: Gave back 761 MiB of the managed heap after a scene's load (2103 MiB committed, 872 ms)
+14:46:11 [Generic] Info: [ACECombatDupe] spawned gun + plate at z=2500 (plate mass=10565.1)
+14:46:11 [Generic] Info: 👋 Arthur has joined the game
+14:46:12 [Generic] Info: [FPL] Startup complete.
+14:46:12 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=6
+14:46:12 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+14:46:12 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ItAceCombatDupePlate' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+14:46:12 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+14:46:12 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+14:46:12 [Generic] Info: [ACECombatDupe] first shot: fired=True outcome=penetrated target=ItAceCombatDupePlate damage=81.631 penetrated=True health 1023.423 -> 941.792 ammo=6
+14:46:12 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (100mmC/AP) to gun '100mmC'.
+14:46:12 [Generic] Info: [ACE] AceGun '100mmC': reloaded 4 rounds from linked crate (10/10 ready, AP).
+14:46:12 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (100mmC/AP) to gun '100mmC'.
+14:46:12 [Generic] Info: [ACE] AceAmmoLink: linked crate '' (SPG-9 ASR/HE) to rack 'SPG-9 ASR'.
+14:46:12 [Generic] Info: [ACECombatDupe] crateA internal damaged: damage=25 health=86.386/111.387 destroyed=False
+14:46:12 [Generic] Info: [ACECombatDupe] setup: gun ammo=10/10 linkedStores=2 crateA=45/49 crateA2=49/49 supply=False crateB=225/225 rack=1/1 mineState=1
+14:46:12 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~47 shockwave=False light=True sound=planned layer=medium vol=0.61 delay=0.167s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:46:12 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.61 pitch=1 delay=0.167s ok=True
+14:46:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+14:46:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+14:46:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+14:46:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+14:46:14 [Generic] Warn: Borealis.Vulkan: Frame 5181 took 1.7 s; at 1.0 s: frame thread outside the device for 23 ms; Graphics reached 70539 of 70539 flushed (70539 submitted), Compute reached 4266 of 4266 flushed (4266 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1394 -> 1394 MiB
+14:46:15 [Generic] Info: [ACECombatDupe] snapshot: armor material='RHA' ductility=0 health=941.792/1023.423 armour=48.006/50 destroyed=False; gun id='100mmC' round='AP' ammo=10/10 interval=0 range=20000 maxImpacts=8 fuseMode='Contact' fuseTime=7.5 fuseDist=1800 linkedStores=2
+14:46:15 [Generic] Info: [ACECombatDupe] snapshot: crateA gun='100mmC' round='AP' ammo=39/49 supply=True dims=40x30x30 loadout=30/60/0 fuse='Contact' timer=7.5 dist=1800 internal=86.386/111.386 destroyed=False
+14:46:15 [Generic] Info: [ACECombatDupe] snapshot: crateA2 ammo=49/49 supply=False internal=111.386; crateB gun='SPG-9 ASR' round='HE' ammo=225/225 loadout=12/70/1500 fuse='Contact' timer=6.5 internal=83.54/83.54
+14:46:15 [Generic] Info: [ACECombatDupe] snapshot: rack missile='SPG-9 ASR' rackId='1x SPG9' loaded=1/1 round='HE'; mine mode='Mine' id='ATL' state=2 filler=50 frag=50 armDelay=2; internal destroyed=True health=0/100
+14:46:15 [Generic] Info: [ACECombatDupe] capture begin: roots=8 gun/plate, crateA/crateA2, rack/crateB, mine, internal
+14:46:15 [Generic] Info: [ACECombatDupe] captured objects=8 bytes=52637 hasArmor=True hasGun=True hasCrate=True hasRack=True hasExplosive=True hasInternal=True hasLink=True hasSpawnMarks=True hasStock=True hasSupply=True hasLinkedStores=True
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceArmor snippet:         {
+          "__type": "AceArmor",
+          "__guid": "7b90abc9-2bba-4fa4-a5d6-ea28eb2ec943",
+          "__enabled": true,
+          "Flags": 0,
+          "ArmourMm": 48.005923908983284,
+          "DerivedAreaCm2": 270900,
+          "Ductility": 0,
+          "EffectiveMassKg": 10565.099609375,
+          "Health": 941.7915024967365,
+          "IsDestroyed": false,
+          "MaterialId": "RHA",
+          "MaxArmourMm": 49.99999815134263,
+          "MaxHealth": 1023.4227427276162,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled":
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceGun snippet:         {
+          "__type": "AceGun",
+          "__guid": "23b0ceaa-9995-4e17-9400-6d3fe4bb429e",
+          "__enabled": true,
+          "Flags": 0,
+          "AmmoCount": 10,
+          "ConeAngle2Deg": 30,
+          "ConeAngleDeg": 45,
+          "DebugDraw": false,
+          "DetDelaySeconds": 0,
+          "FillerVolume": 0,
+          "FireIntervalSeconds": 0,
+          "FlechetteCount": 10,
+          "FlechetteSpread": 5,
+          "FlightGravityInPerSec2": 600,
+          "FlightMaxSubsteps": 20000,
+          "FlightMode": false,
+          "FlightStepSeconds": 0.002,
+          "FuseDistanc
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceAmmoCrate snippet:         {
+          "__type": "AceAmmoCrate",
+          "__guid": "a12790ec-022d-4c2f-9232-80bf00cfc05d",
+          "__enabled": true,
+          "Flags": 0,
+          "AmmoCount": 39,
+          "Capacity": 49,
+          "ConeAngle2Deg": 30,
+          "ConeAngleDeg": 45,
+          "CrateId": "",
+          "DetDelaySeconds": 0,
+          "FillerVolume": 0,
+          "FuseAltitudeInches": 4200,
+          "FuseDistanceInches": 1800,
+          "FuseName": "Contact",
+          "FusePlungeDelaySeconds": 0.2,
+          "FusePlungeDepthInches": 35,
+          "FusePrimerSeconds": 0.25,
+          "FuseTimerSeconds": 7.5,
+          "GuidanceName": "Dumb",
+          "GunId": "100mmC",
+          "HEAllocation": 0.5,
+          "HeightIn": 30,
+          "LengthIn": 40,
+          "LoadoutConfigured": true,
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceInternalComponent snippet:         {
+          "__type": "AceInternalComponent",
+          "__guid": "3b5e0f6d-e399-4a2b-ac8d-290f3a2ddfd4",
+          "__enabled": true,
+          "Flags": 0,
+          "AutoIgniteOnDestroy": true,
+          "BurnDamagePerSecond": 25,
+          "BurnDurationSeconds": 10,
+          "ComponentType": "Ammo",
+          "CookoffAmmoCount": 39,
+          "CookoffCapacity": 49,
+          "CookoffFillerKg": 0.54428095,
+          "CookoffFragKg": 0.
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceMissileRack snippet:         {
+          "__type": "AceMissileRack",
+          "__guid": "06294786-433e-4d6a-af49-1ef50fe36c34",
+          "__enabled": true,
+          "Flags": 0,
+          "AttachGuidance": false,
+          "Capacity": 1,
+          "ConeAngle2Deg": 30,
+          "ConeAngleDeg": 45,
+          "FuseMode": "Contact",
+          "FusePlungeDelaySeconds": 0.1,
+          "FusePlungeDepthInches": 50,
+          "FusePrimerSeconds": 0,
+          "FuseTimerSeconds": 10,
+          "GuidanceHasIRCCM": false,
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceExplosive snippet:         {
+          "__type": "AceExplosive",
+          "__guid": "b8a13803-2ab5-4b2f-96a7-fa4e5c794705",
+          "__enabled": true,
+          "Flags": 0,
+          "ArmDelaySeconds": 2,
+          "ChargeHeightIn": 12,
+          "ChargeLengthIn": 12,
+          "ChargeWidthIn": 12,
+          "ExplosiveId": "ATL",
+          "FillerMassKg": 50,
+          "FragMassKg": 50,
+          "FuseTimeSeconds": 0,
+          "Mode": "Mine",
+          "OnComponentDestroy": null,
+          "OnComponentDisabled
+14:46:15 [Generic] Info: [ACECombatDupe] capture AceContraptionLink snippet:         {
+          "__type": "AceContraptionLink",
+          "__guid": "89582bc2-6b6f-43a5-829c-ae89cb79b9ee",
+          "__enabled": true,
+          "Flags": 0,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+14:46:15 [Generic] Info: [ACECombatDupe] legacy dupe simulation: crates=3 strippedStockKeys=9 (pre-fix [Sync]-only AmmoCount/Capacity/SupplyActive)
+14:46:15 [Generic] Info: [ACECombatDupe] sanitize ok=True roots=8 objects=8 constraints=0 dropped=0 clearedRefs=0 clearedEvents=0 summary=clean
+14:46:16 [Generic] Info: [ACECombatDupe] paste roots=8 problems=0
+14:46:16 [Generic] Info: [ACECombatDupe] legacy sanitize ok=True roots=8 objects=8 dropped=0 summary=clean
+14:46:16 [Generic] Info: [ACE] AceAmmoCrate 'ItAceCombatDupeCrateA2': legacy dupe carried no persisted stock (0/0); restored capacity=49 ammo=49 from its stored 100mmC/AP configuration.
+14:46:16 [Generic] Info: [ACE] AceAmmoCrate 'ItAceCombatDupeCrateB': legacy dupe carried no persisted stock (0/0); restored capacity=225 ammo=225 from its stored SPG-9 ASR/HE configuration.
+14:46:16 [Generic] Info: [ACE] AceAmmoCrate 'ItAceCombatDupeCrateA': legacy dupe carried no persisted stock (0/0); restored capacity=49 ammo=49 from its stored 100mmC/AP configuration.
+14:46:17 [Generic] Info: [ACECombatDupe] legacy paste roots=8 problems=0
+14:46:18 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+14:46:18 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+14:46:18 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+14:46:18 [Generic] Info: [ACECombatDupe] verify paste; gunCopyValid=True plateCopyValid=True crateACopyValid=True rackCopyValid=True
+14:46:18 [Generic] Info: [ACECombatDupe] pasted armor: material='RHA' health=941.792/1023.423 armour=48.006/50 destroyed=False
+14:46:18 [Generic] Info: [ACECombatDupe] pasted gun: id='100mmC' round='AP' ammo=10/10 fuseMode='Contact' fuseTime=7.5 fuseDist=1800 linkedStores=2 primary='ItAceCombatDupeCrateA'
+14:46:18 [Generic] Info: [ACECombatDupe] pasted crateA: gun='100mmC' round='AP' ammo=39/49 supply=True dims=40x30x30 loadout=30/60/0 guidance='Dumb' fuse='Contact' timer=7.5 dist=1800 internal=86.386/111.387
+14:46:18 [Generic] Info: [ACECombatDupe] pasted crateA2: ammo=49/49 supply=False internal=111.386
+14:46:18 [Generic] Info: [ACECombatDupe] pasted crateB: gun='SPG-9 ASR' round='HE' ammo=225/225 supply=True loadout=12/70/1500 fuse='Contact' timer=6.5
+14:46:18 [Generic] Info: [ACECombatDupe] pasted rack: missile='SPG-9 ASR' rackId='1x SPG9' loaded=1/1 round='HE' cooldownOverride=0 linkedStores=1 primary='ItAceCombatDupeCrateB'
+14:46:18 [Generic] Info: [ACECombatDupe] pasted mine: mode='Mine' id='ATL' state=2 filler=50 frag=50 armDelay=2 triggers=30/30/40 charge=12/12/12
+14:46:18 [Generic] Info: [ACECombatDupe] pasted internal: type='Engine' destroyed=True health=0/100 area=7740
+14:46:18 [Generic] Info: [ACECombatDupe] graph: crateA-gun=True crateB-rack=True copyToOriginal=False gun-plateCopy=False linkTargetA='ItAceCombatDupeGun'
+14:46:18 [Generic] Info: [ACECombatDupe] graph parts: gun=True plate=True crateA=True rack=True mine=True world: crateA=True rack=True mine=True internal=True
+14:46:18 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=9
+14:46:18 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=82 shards=40
+14:46:18 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ItAceCombatDupePlate' mat=RHA angle=0 damage=81.631 overkill=101.921 loss=0.32 kill=False ricochet=False continue=True health=860.2 armour=46mm
+14:46:18 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.1 pitch=0.6 delay=0s ok=True
+14:46:18 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+14:46:18 [Generic] Info: [ACECombatDupe] second shot: fired=True target=ItAceCombatDupePlate damage=81.631 health 941.792 -> 860.16 ammo 10 -> 9
+14:46:18 [Generic] Info: [ACE] AceGun '100mmC': reloaded 1 rounds from linked crate (10/10 ready, AP).
+14:46:18 [Generic] Info: [ACECombatDupe] pasted reload: gun ammo 9 -> 10; pasted crateA 39 -> 38; pasted crateA2 49 -> 49 (supply=False); originals unchanged
+14:46:18 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR': visual SkinnedModelRenderer asset='models/munitions/round_100mm_mortar_shot.vmdl' bones=1 anims=1 bounds=(11.2271,0,0)x(24.8903,4.2097,4.2097)
+14:46:18 [Generic] Info: [ACE] AceMissile 'SPG-9 ASR' launched (HE warhead, fuse=Contact primer=0.3s lifetime=60s).
+14:46:18 [Generic] Info: [ACE] AceMissileRack 'SPG-9 ASR': launched round=HE fuse=Contact guidance=Dumb (0 left on rack).
+14:46:18 [Generic] Info: [ACECombatDupe] pasted rack launch: missile='SPG-9 ASR' round='HE' loadout=12/70/1500 fuse='Contact' loadedAfter=0 crateB=225/225
+14:46:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(2060,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~47 shockwave=False light=True sound=planned layer=medium vol=0.52 delay=0.198s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+14:46:18 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.52 pitch=1 delay=0.198s ok=True
+14:46:19 [Generic] Info: [ACECombatDupe] pasted rack auto-reload: LoadedCount=1 crateB ammo 225 -> 224 adopted loadout=12/70/1500
+14:46:19 [Generic] Info: [ACECombatDupe] legacy paste verify: crateA=39/49 (restored from config; snapshot was 39/49) crateA2=49/49 internalA=86.386/111.387 gunAmmo=10 gunStores=2
+14:46:19 [Generic] Info: [ACECombatDupe] cleanup checked 33 entity ids
+14:46:19 [Generic] Info: [ACECombatDupe] PASS (spawn -> shot -> links -> AD3 capture/sanitize/paste -> verify armor+gun+crates+rack+mine+internal+links -> fire/reload pasted gun -> launch/reload pasted rack -> legacy dupe restore -> cleanup)
+# probe-run: marker matched (/\[ACECombatDupe\] (PASS|FAILED)/): 14:46:19 [Generic] Info: [ACECombatDupe] PASS (spawn -> shot -> links -> AD3 capture/sanitize/paste -> verify armor+gun+crates+rack+mine+internal+links -> fire/reload pasted gun -> launch/reload pasted rack -> legacy dupe restore -> cleanup; holding 0.8s
+# probe-run: play stopped
+# probe-run: timing: total 27.8s, editor-ready 10.4s, play-start 1.0s, setup 0.0s, wait 15.5s, ui 0.1s, stop+cleanup 0.7s
+# probe-run: RESULT OK (exit 0)

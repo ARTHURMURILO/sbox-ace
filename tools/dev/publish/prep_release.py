@@ -95,6 +95,19 @@ def publishable_files() -> list[str]:
     return sorted(p for p in out.split("\0") if p and (REPO / p).is_file())
 
 
+# ACE fuel-tank sizes whose upstream Source model is an HL2/GMod world prop that the ACE
+# asset repository does not contain (Fuel_Drum, Jerry_Can, Transport_Tank, Storage_Tank,
+# Gas_Pump). They remain in AceFuelTankData (hidden from the ACE Menu fuel list, spawned
+# only with a cube fallback) so the data stays 1:1 with ACE; they are not release assets.
+UNSHIPPED_FUEL_PROP_MODELS = {
+    "models/props_c17/oildrum001_explosive.mdl",
+    "models/props_junk/gascan001a.mdl",
+    "models/props_wasteland/coolingtank02.mdl",
+    "models/props_wasteland/gaspump001a.mdl",
+    "models/props_wasteland/horizontalcoolingtank04.mdl",
+}
+
+
 def read_fixups() -> tuple[dict[str, str], dict[str, str]]:
     """Read AceVisuals' AssetPathFixups and ModelFallbacks tables."""
     text = (SRC_ASSETS / "ace" / "core" / "visuals" / "AceVisuals.csx").read_text(encoding="utf-8")
@@ -261,7 +274,7 @@ def verify_release() -> list[str]:
         if p.lower().endswith(".mdl"):
             p = p[:-4] + ".vmdl"
         p = fixups.get(p.lower(), p)
-        if resolver.resolve(p) is None and raw.lower() not in fallbacks:
+        if resolver.resolve(p) is None and raw.lower() not in fallbacks and raw.lower() not in UNSHIPPED_FUEL_PROP_MODELS:
             problems.append(f"missing model in release: {raw}")
     for rel in assets:
         if rel.startswith("models/") and rel.endswith(".vmdl"):

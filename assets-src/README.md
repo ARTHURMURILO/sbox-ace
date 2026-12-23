@@ -8,6 +8,11 @@ The raw Source 1 / GMod assets are **not** stored in this repository (1.48 GB).
 - `manifests/model-provenance.csv` — one row per ACE model (510 rows);
 - `manifests/material-provenance.csv` — one row per `.vmt`/`.vtf`;
 - `manifests/sound-provenance.csv` — one row per sound file;
+- `manifests/mobility-assets.json` — mobility runtime asset map (114 engine
+  defs → model + engine-loop `.sound` event + pitch; 151 gearboxes; 50 fuel tank
+  sizes; supporting seat/pod models) plus the engine-loop conversion state and
+  the current `Ace{Engine,Gearbox,FuelTank}Data.csx` cross-check; rendered
+  report: `../docs/reports/mobility-assets.md`;
 - `../tools/asset-pipeline/` — the converter, auditor, validator and self-test;
 - `../docs/reports/assets.md` — the Phase 0 asset report.
 

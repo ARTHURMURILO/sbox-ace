@@ -317,6 +317,145 @@ public static class AceSpawner
 		return Spawn( root, AceSpawnCategories.Rack, owner, spec.Id );
 	}
 
+	// ------------------------------------------------------------------ mobility
+
+	/// <summary>Spawn an ACE engine prop (AceEngineComponent + optional internal health), no wire companions.</summary>
+	public static AceSpawnResult SpawnEngineProp( GameObject root, string engineId, Connection owner )
+	{
+		return SpawnEngineInternal( root, engineId, owner, false );
+	}
+
+	/// <summary>Spawn an ACE engine prop plus its wire companions (WireAceEngine, WmAceEngine) when installed.</summary>
+	public static AceSpawnResult SpawnEnginePropWithWire( GameObject root, string engineId, Connection owner )
+	{
+		return SpawnEngineInternal( root, engineId, owner, true );
+	}
+
+	static AceSpawnResult SpawnEngineInternal( GameObject root, string engineId, Connection owner, bool withWire )
+	{
+		if ( root == null || !root.IsValid() )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = engineId ?? "", Owner = owner, FailureReason = "invalid root" };
+		AceEngineSpec spec = AceEngineDatabase.Find( engineId );
+		if ( spec == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = engineId ?? "", Owner = owner, FailureReason = "unknown ACE engine '" + ( engineId ?? "" ) + "'" };
+		AceEngineComponent engine = root.AddComponent<AceEngineComponent>();
+		if ( engine == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = spec.Id, Owner = owner, FailureReason = "AceEngineComponent creation failed" };
+		engine.EngineId = spec.Id;
+		// Upstream acf_engine health: Area = box surface * 6.45, Health = Area / 264.7 * EngineHPMult.
+		double area = MobilitySurfaceAreaCm2( root );
+		float health = (float)Math.Max( ( area / 264.7 ) * EngineHpMult( spec.EngineType ), 0.5 );
+		AddMobilityInternal( root, "Engine", health, true );
+		if ( withWire ) AddWireCompanions( root, "WireAceEngine", "WmAceEngine" );
+		return Spawn( root, AceSpawnCategories.Misc, owner, spec.Id );
+	}
+
+	/// <summary>Spawn an ACE gearbox prop (AceGearboxComponent + internal health), no wire companions.</summary>
+	public static AceSpawnResult SpawnGearboxProp( GameObject root, string gearboxId, Connection owner )
+	{
+		return SpawnGearboxInternal( root, gearboxId, owner, false );
+	}
+
+	/// <summary>Spawn an ACE gearbox prop plus its wire companions (WireAceGearbox, WmAceGearbox) when installed.</summary>
+	public static AceSpawnResult SpawnGearboxPropWithWire( GameObject root, string gearboxId, Connection owner )
+	{
+		return SpawnGearboxInternal( root, gearboxId, owner, true );
+	}
+
+	static AceSpawnResult SpawnGearboxInternal( GameObject root, string gearboxId, Connection owner, bool withWire )
+	{
+		if ( root == null || !root.IsValid() )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = gearboxId ?? "", Owner = owner, FailureReason = "invalid root" };
+		AceGearboxSpec spec = AceGearboxDatabase.Find( gearboxId );
+		if ( spec == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = gearboxId ?? "", Owner = owner, FailureReason = "unknown ACE gearbox '" + ( gearboxId ?? "" ) + "'" };
+		AceGearboxComponent gearbox = root.AddComponent<AceGearboxComponent>();
+		if ( gearbox == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = spec.Id, Owner = owner, FailureReason = "AceGearboxComponent creation failed" };
+		gearbox.GearboxId = spec.Id;
+		// Gearboxes use the generic ACE prop health (Area / 264.7; upstream has no per-type multiplier).
+		double area = MobilitySurfaceAreaCm2( root );
+		float health = (float)Math.Max( area / 264.7, 0.5 );
+		AddMobilityInternal( root, "Generic", health, false );
+		if ( withWire ) AddWireCompanions( root, "WireAceGearbox", "WmAceGearbox" );
+		return Spawn( root, AceSpawnCategories.Misc, owner, spec.Id );
+	}
+
+	/// <summary>Spawn an ACE fuel tank prop (AceFuelTankComponent + internal health), no wire companions.</summary>
+	public static AceSpawnResult SpawnFuelTankProp( GameObject root, string sizeId, string fuelType, Connection owner )
+	{
+		return SpawnFuelTankInternal( root, sizeId, fuelType, owner, false );
+	}
+
+	/// <summary>Spawn an ACE fuel tank prop plus its wire companions (WireAceFuelTank, WmAceFuelTank) when installed.</summary>
+	public static AceSpawnResult SpawnFuelTankPropWithWire( GameObject root, string sizeId, string fuelType, Connection owner )
+	{
+		return SpawnFuelTankInternal( root, sizeId, fuelType, owner, true );
+	}
+
+	static AceSpawnResult SpawnFuelTankInternal( GameObject root, string sizeId, string fuelType, Connection owner, bool withWire )
+	{
+		if ( root == null || !root.IsValid() )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = sizeId ?? "", Owner = owner, FailureReason = "invalid root" };
+		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( sizeId );
+		if ( size == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = sizeId ?? "", Owner = owner, FailureReason = "unknown ACE fuel tank size '" + ( sizeId ?? "" ) + "'" };
+		string type = string.IsNullOrEmpty( fuelType ) ? "Petrol" : fuelType;
+		if ( type != "Petrol" && type != "Diesel" && type != "Electric" && type != "Multifuel" )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = size.Id, Owner = owner, FailureReason = "unknown ACE fuel type '" + type + "'" };
+		AceFuelTankComponent tank = root.AddComponent<AceFuelTankComponent>();
+		if ( tank == null )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = size.Id, Owner = owner, FailureReason = "AceFuelTankComponent creation failed" };
+		tank.SizeId = size.Id;
+		tank.FuelType = type;
+		// Upstream acf_fueltank health: (Volume / 264.7) * 0.5 using the def's physical volume.
+		float health = (float)Math.Max( ( size.Volume / 264.7 ) * 0.5, 0.5 );
+		AddMobilityInternal( root, "Fuel", health, true );
+		if ( withWire ) AddWireCompanions( root, "WireAceFuelTank", "WmAceFuelTank" );
+		return Spawn( root, AceSpawnCategories.Misc, owner, size.Id );
+	}
+
+	/// <summary>ACE EngineHPMult by engine type (ace_engine_properties.lua).</summary>
+	static double EngineHpMult( string engineType )
+	{
+		if ( engineType == "GenericDiesel" ) return 0.5;
+		if ( engineType == "Turbine" ) return 0.125;
+		if ( engineType == "Wankel" ) return 0.125;
+		if ( engineType == "Radial" ) return 0.3;
+		if ( engineType == "Electric" ) return 0.75;
+		return 0.2;
+	}
+
+	/// <summary>OBB surface area in ACE's cm2 units: ((x*y)+(x*z)+(y*z)) * 6.45 from the world-space box bounds.</summary>
+	static double MobilitySurfaceAreaCm2( GameObject root )
+	{
+		Vector3 size = Vector3.Zero;
+		BoxCollider collider = root != null && root.IsValid() ? root.GetComponent<BoxCollider>() : null;
+		if ( collider != null && collider.IsValid() )
+		{
+			Vector3 scale = root.WorldScale;
+			if ( scale.x <= 0.0001f || scale.y <= 0.0001f || scale.z <= 0.0001f ) scale = Vector3.One;
+			size = new Vector3( MathF.Abs( collider.Scale.x * scale.x ), MathF.Abs( collider.Scale.y * scale.y ), MathF.Abs( collider.Scale.z * scale.z ) );
+		}
+		if ( size.x <= 0.01f || size.y <= 0.01f || size.z <= 0.01f ) size = new Vector3( 40f, 30f, 30f );
+		return ( (double)size.x * size.y + (double)size.x * size.z + (double)size.y * size.z ) * 6.45;
+	}
+
+	/// <summary>Attach the ACE behind-armor internal component (health, ignition, crit damage).</summary>
+	static void AddMobilityInternal( GameObject root, string componentType, float maxHealth, bool autoIgnite )
+	{
+		if ( root == null || !root.IsValid() ) return;
+		AceInternalComponent internalComp = root.GetComponent<AceInternalComponent>();
+		if ( internalComp == null ) internalComp = root.AddComponent<AceInternalComponent>();
+		if ( internalComp == null ) return;
+		internalComp.ComponentType = componentType;
+		internalComp.MaxHealth = maxHealth;
+		internalComp.AutoIgniteOnDestroy = autoIgnite;
+		internalComp.DamageMultiplier = 1f;
+		internalComp.CookoffFillerKg = 0f;
+		internalComp.CookoffFragKg = 0f;
+	}
+
 	/// <summary>
 	/// Adds the wire companions for one ACE device. Adapter types are resolved by name so
 	/// core never references wiremod types at compile time: Wirebox (adapter + WireNode)

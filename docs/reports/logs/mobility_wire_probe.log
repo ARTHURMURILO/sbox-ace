@@ -1,0 +1,9 @@
+# Mobility wire companion live check — 2026-12-23 15:21:14
+# Stage: tests/integration/_staged/it_wire_dual_probe (Wirebox 3845705274 + Wiremod Port 3856907985 + ACE scripts/tests)
+# Editor 314850, scene wire_ace_probe, host. Script: /tmp/test_mobility_wire.cs (runtime run_csharp, both wiremods installed).
+# Captured from the live editor console (read_console filter MobilityWire; cursor 884).
+15:21:14 [Generic] Info: [ACE] [MobilityWire] A spawn=True wireAce=True Wm=True node=True wmPart=True | A wirebox throttle -> engine.Throttle=0.5 | B wm throttle -> engine.Throttle=0.25 | C wirebox gear -> gear=1 ratio=0.05 | C wm gear -> gear=3 ratio=0.15 | D wirebox refuel -> tank.RefuelDuty=True capacity=7.8 | D wm refuel off -> tank.RefuelDuty=True
+# Follow-up console lines from the same play (AceGearbox 'WireGearboxC'): gear=1 ratio=0.05 and gear=3 ratio=0.15 alternating once per tick
+# because BOTH wiremod backends were deliberately attached to the same gearbox in this dual-addon stage (ACE warns not to run both).
+# In a single-wiremod install each adapter drives the component alone: Wirebox throttle 0.5, Wm throttle 0.25, Wirebox gear 3,
+# Wm gear 1, Wirebox Refuel Duty true (capacity Tank_1x1x1 = 7.8 L) were each observed in the same run.

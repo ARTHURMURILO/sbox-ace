@@ -88,9 +88,28 @@ public sealed class AceGunFx : Component
 
 	public bool LastShootAnimOk { get; private set; }
 	public bool LastLoadAnimOk { get; private set; }
+	/// <summary>True when the shot's muzzle effect was presented (procedural build, or the prefab fallback).</summary>
 	public bool LastMuzzleFlashOk { get; private set; }
+	/// <summary>Engine prefab used as fallback, or "procedural:&lt;recipe&gt;" for the ACE-style particle build.</summary>
 	public string LastMuzzleFlashPrefab { get; private set; } = "";
 	public string LastMuzzleFlashError { get; private set; } = "";
+	/// <summary>"particles" (ACE-style build), "prefab" (fallback clone), "capped" (live-root cap) or "none".</summary>
+	public string LastMuzzleFxPath { get; private set; } = "";
+	/// <summary>ACE muzzleflash recipe used ("C"/"MG"/"AC"/"RAC"/"MO"/"Default").</summary>
+	public string LastMuzzleFxRecipe { get; private set; } = "";
+	public int LastMuzzleFxGroups { get; private set; }
+	public int LastMuzzleFxParticles { get; private set; }
+	public bool LastMuzzleFxShockwave { get; private set; }
+	public bool LastMuzzleFxLight { get; private set; }
+	/// <summary>True when the shot built the rocket-launcher rear backblast (class RL).</summary>
+	public bool LastMuzzleFxBackblast { get; private set; }
+	public bool LastMuzzleFxFallback { get; private set; }
+	public float LastMuzzleFxCaliberMm { get; private set; }
+	/// <summary>World position the visible muzzle FX was spawned at (visual barrel tip for rest-rebased howitzers).</summary>
+	public string LastMuzzleFxOrigin { get; private set; } = "";
+	public Vector3 LastMuzzleFxPosition { get; private set; }
+	/// <summary>Shots presented with the procedural ACE-style muzzle FX since load.</summary>
+	public int MuzzleFxSpawned { get; private set; }
 	public bool LastShotSoundOk { get; private set; }
 	public string LastShotSoundEvent { get; private set; } = "";
 	public string LastShotSoundError { get; private set; } = "";
@@ -353,12 +372,68 @@ public sealed class AceGunFx : Component
 		LastMuzzleFlashOk = false;
 		LastMuzzleFlashPrefab = "";
 		LastMuzzleFlashError = "";
+		LastMuzzleFxPath = "none";
+		LastMuzzleFxRecipe = "";
+		LastMuzzleFxGroups = 0;
+		LastMuzzleFxParticles = 0;
+		LastMuzzleFxShockwave = false;
+		LastMuzzleFxLight = false;
+		LastMuzzleFxBackblast = false;
+		LastMuzzleFxFallback = false;
+		LastMuzzleFxCaliberMm = 0f;
+		LastMuzzleFxOrigin = "";
+		LastMuzzleFxPosition = Vector3.Zero;
 		if ( _gun.VisualFxEnabled )
 		{
-			string prefab, error;
-			LastMuzzleFlashOk = AceVisuals.SpawnMuzzleFlash( muzzle, _gun.WorldRotation, data, out prefab, out error );
-			LastMuzzleFlashPrefab = prefab;
-			LastMuzzleFlashError = error;
+			// Primary: ACE-style procedural flash + smoke + (C/MO) ground shockwave + light,
+			// scaled by the gun class's `muzzleflash` recipe and the round caliber. Local
+			// visual on every peer (host + clients both observe ShotCount); no networking.
+			string recipe = AceMuzzleFx.RecipeForData( data );
+			float caliberMm = ResolveShotCaliberMm( data );
+			Vector3 gunVelocity = ResolveGunVelocity();
+			// Rocket launchers (class RL, 84mmAT4) also get a rear venturi backblast +
+			// ground dust behind the launcher (user direction); other classes don't.
+			bool backblast = AceMuzzleFx.UsesBackblast( data );
+			Vector3 rearOrigin = backblast ? ResolveRearOrigin() : Vector3.Zero;
+			AceMuzzleFxResult fx = AceMuzzleFx.Spawn( Scene, muzzle, _gun.WorldRotation.Forward, caliberMm, recipe, _gun.LastShotPropMass, gunVelocity, backblast, rearOrigin, _gun.GunId );
+			LastMuzzleFxRecipe = recipe;
+			LastMuzzleFxCaliberMm = caliberMm;
+			LastMuzzleFxPosition = muzzle;
+			if ( fx != null && fx.Ok && !fx.Skipped )
+			{
+				LastMuzzleFlashOk = true;
+				LastMuzzleFlashPrefab = "procedural:" + fx.Recipe;
+				LastMuzzleFxPath = "particles";
+				LastMuzzleFxGroups = fx.Groups;
+				LastMuzzleFxParticles = fx.ParticleBudget;
+				LastMuzzleFxShockwave = fx.Shockwave;
+				LastMuzzleFxLight = fx.HasLight;
+				LastMuzzleFxBackblast = fx.Backblast;
+				LastMuzzleFxOrigin = muzzle.ToString();
+				MuzzleFxSpawned++;
+			}
+			else if ( fx != null && fx.Skipped )
+			{
+				// Live-root cap: skip the visual only (no prefab spam); the shot, sound and
+				// shell are unaffected.
+				LastMuzzleFlashOk = false;
+				LastMuzzleFlashPrefab = "";
+				LastMuzzleFlashError = "particle fx skipped: " + fx.Error;
+				LastMuzzleFxPath = "capped";
+			}
+			else
+			{
+				// Last resort: the stock engine prefab clone (tiny; kept only for hard failures).
+				string prefab, error;
+				bool prefabOk = AceVisuals.SpawnMuzzleFlash( muzzle, _gun.WorldRotation, data, out prefab, out error );
+				LastMuzzleFlashOk = prefabOk;
+				LastMuzzleFlashPrefab = prefab;
+				LastMuzzleFlashError = prefabOk ? "" : ( ( fx != null ? fx.Error : "particle fx failed" ) + ( error == "" ? "" : "; " + error ) );
+				LastMuzzleFxPath = prefabOk ? "prefab" : "none";
+				LastMuzzleFxFallback = prefabOk;
+				LastMuzzleFxOrigin = muzzle.ToString();
+				AceLog.Warning( $"AceGunFx '{_gun.GunId}': procedural muzzle fx failed ({( fx != null ? fx.Error : "null result" )}); prefab fallback ok={prefabOk}" + ( prefabOk ? "" : $" error='{error}'" ) );
+			}
 		}
 
 		// Layered distance audio: plan the ACE close/medium/far layer for this
@@ -389,9 +464,13 @@ public sealed class AceGunFx : Component
 		_fxLogs++;
 		if ( _fxLogs <= 3 || _fxLogs % 10 == 0 || !LastMuzzleFlashOk || !LastShootAnimOk )
 		{
+			string fxNote = LastMuzzleFxPath == "particles"
+				? $"fx={LastMuzzleFxRecipe} cal={LastMuzzleFxCaliberMm:0.#}mm groups={LastMuzzleFxGroups} particles~{LastMuzzleFxParticles} shockwave={LastMuzzleFxShockwave} light={LastMuzzleFxLight}" + ( LastMuzzleFxBackblast ? " backblast=True" : "" )
+				: ( LastMuzzleFxPath == "capped" ? $"fx=capped({LastMuzzleFxRecipe})" : ( LastMuzzleFxFallback ? $"fx=prefab-fallback({LastMuzzleFxRecipe})" : "fx=none" ) );
 			AceLog.Info( $"AceGunFx '{_gun.GunId}': shot fx muzzle=({muzzle.x:0.#},{muzzle.y:0.#},{muzzle.z:0.#}) attachment={fromAttachment} "
 				+ $"shootAnim={LastShootAnimOk}" + ( animError == "" ? "" : $" (animError='{animError}')" )
 				+ $" flash={LastMuzzleFlashOk}" + ( LastMuzzleFlashOk ? $" '{LastMuzzleFlashPrefab}'" : $" (error='{LastMuzzleFlashError}')" )
+				+ $" {fxNote}"
 				+ $" sound={shotSoundNote}" );
 		}
 
@@ -464,26 +543,131 @@ public sealed class AceGunFx : Component
 	Vector3 ResolveMuzzle( out bool fromAttachment )
 	{
 		fromAttachment = false;
+		Vector3 muzzle;
 		if ( _gun.LastShotFromAttachment || _gun.LastMuzzleWorldPosition.LengthSquared > 0.0001f )
 		{
 			fromAttachment = _gun.LastShotFromAttachment;
-			return _gun.LastMuzzleWorldPosition;
+			muzzle = _gun.LastMuzzleWorldPosition;
 		}
+		else
+		{
+			muzzle = _gun.WorldPosition + _gun.WorldRotation * _gun.MuzzleOffset;
+			try
+			{
+				// Single validated source of truth on the gun: rejects unposed
+				// bind-pose attachments (e.g. rest-rebased howitzers reporting the
+				// muzzle at the root, ~196in off-axis) that used to misplace both
+				// the shot origin and this flash.
+				Vector3 attachPos = Vector3.Zero;
+				if ( _gun.TryGetMuzzleAttachmentWorldPosition( out attachPos ) )
+				{
+					fromAttachment = true;
+					muzzle = attachPos;
+				}
+			}
+			catch { }
+		}
+		return RefineVisualMuzzle( muzzle, fromAttachment );
+	}
+
+	/// <summary>
+	/// The shot origin for rest-rebased howitzers falls back to root + MuzzleOffset
+	/// (60 in) because the model's "muzzle" attachment reports the unposed bind pose.
+	/// The converted howitzer's barrel tip (its true muzzle, matching the Source
+	/// attachment relative_origin) is the model's forward bounds extreme, ~136 in
+	/// further ahead. The shell keeps leaving from the validated shot origin (inside
+	/// the barrel, hidden by the model); the visible muzzle effect belongs at the
+	/// barrel tip, like ACE's attachment origin. Only applied when the attachment was
+	/// rejected and the bounds tip is clearly ahead of the fallback and near the
+	/// barrel axis, so ordinary guns keep their model attachment untouched.
+	/// </summary>
+	Vector3 RefineVisualMuzzle( Vector3 muzzle, bool fromAttachment )
+	{
+		if ( fromAttachment || _renderer == null || !_renderer.IsValid() || _gun == null || !_gun.IsValid() ) return muzzle;
 		try
 		{
-			// Single validated source of truth on the gun: rejects unposed
-			// bind-pose attachments (e.g. rest-rebased howitzers reporting the
-			// muzzle at the root, ~196in off-axis) that used to misplace both
-			// the shot origin and this flash.
-			Vector3 attachPos = Vector3.Zero;
-			if ( _gun.TryGetMuzzleAttachmentWorldPosition( out attachPos ) )
+			Model model = _renderer.Model;
+			if ( model == null || !model.IsValid() || model.IsError || model == Model.Cube ) return muzzle;
+			BBox bounds = model.Bounds;
+			Vector3 size = bounds.Size;
+			if ( size.x < 24f || size.y < 1f || size.z < 1f ) return muzzle;
+			Vector3 localTip = new Vector3( bounds.Center.x + size.x * 0.5f, bounds.Center.y, bounds.Center.z );
+			Vector3 worldTip = _renderer.GameObject.WorldTransform.PointToWorld( localTip );
+			Vector3 rel = worldTip - _gun.WorldPosition;
+			Rotation rot = _gun.WorldRotation;
+			float fwd = rel.Dot( rot.Forward );
+			float right = MathF.Abs( rel.Dot( rot.Right ) );
+			float up = MathF.Abs( rel.Dot( rot.Up ) );
+			if ( fwd < 5f || right > MathF.Max( 30f, fwd * 0.35f ) || up > MathF.Max( 50f, fwd * 0.60f ) ) return muzzle;
+			float muzzleFwd = ( muzzle - _gun.WorldPosition ).Dot( rot.Forward );
+			if ( fwd < muzzleFwd + 16f ) return muzzle;
+			return worldTip;
+		}
+		catch
+		{
+			return muzzle;
+		}
+	}
+
+	/// <summary>Round caliber in millimetres for the last shot (LastShotCaliberCm, round data, then gun class data).</summary>
+	float ResolveShotCaliberMm( AceGunData data )
+	{
+		float cm = 0f;
+		try { cm = _gun.LastShotCaliberCm; }
+		catch { }
+		if ( cm <= 0.01f )
+		{
+			try { if ( _gun.LastRoundData != null ) cm = (float)_gun.LastRoundData.Caliber; }
+			catch { }
+		}
+		if ( cm <= 0.01f && data != null ) cm = (float)data.CaliberCm;
+		float mm = cm * 10f;
+		if ( !float.IsFinite( mm ) || mm <= 0.1f ) mm = 12.7f;
+		return Math.Clamp( mm, 1f, 480f );
+	}
+
+	/// <summary>
+	/// Rear venturi origin for a rocket launcher backblast: the model's rear bounds
+	/// extreme (behind the launcher tube) in world space; falls back to just behind the
+	/// gun root when no usable model is mounted.
+	/// </summary>
+	Vector3 ResolveRearOrigin()
+	{
+		try
+		{
+			if ( _renderer != null && _renderer.IsValid() )
 			{
-				fromAttachment = true;
-				return attachPos;
+				Model model = _renderer.Model;
+				if ( model != null && model.IsValid() && !model.IsError && model != Model.Cube )
+				{
+					BBox bounds = model.Bounds;
+					Vector3 size = bounds.Size;
+					if ( size.x >= 24f )
+					{
+						Vector3 localRear = new Vector3( bounds.Center.x - size.x * 0.5f + 2f, bounds.Center.y, bounds.Center.z );
+						return _renderer.GameObject.WorldTransform.PointToWorld( localRear );
+					}
+				}
 			}
 		}
 		catch { }
-		return _gun.WorldPosition + _gun.WorldRotation * _gun.MuzzleOffset;
+		return _gun.WorldPosition - _gun.WorldRotation.Forward * 10f;
+	}
+
+	/// <summary>Gun/parent rigidbody velocity for smoke/tracer drift (zero when unavailable).</summary>
+	Vector3 ResolveGunVelocity()
+	{
+		try
+		{
+			Rigidbody body = _gun.GetComponentInParent<Rigidbody>();
+			if ( body != null && body.IsValid() && body.PhysicsBody != null && body.PhysicsBody.IsValid() )
+			{
+				Vector3 v = body.PhysicsBody.Velocity;
+				if ( float.IsFinite( v.x ) && float.IsFinite( v.y ) && float.IsFinite( v.z ) ) return v;
+			}
+		}
+		catch { }
+		return Vector3.Zero;
 	}
 
 	/// <summary>True when the mounted model exposes a named animation take.</summary>
