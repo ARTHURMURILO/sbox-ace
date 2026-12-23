@@ -25,7 +25,8 @@ HE/cook-off probes PASS; release rebuilt. Supersedes the prefab-only visual limi
     ring + low dust wave; air bursts stay at the detonation point without shockwave.
   - Layers per blast: glow core, additive fireball, embers, lit main smoke, lit
     material debris chunks, ground ring + dust wave (surface only), delayed lingering
-    smoke (builds enabled, present from the moment of explosion), plus a short
+    smoke (staged behind the fireball via effect `StartDelay`: main +0.12 s, lingering
+    +0.35–0.55 s), plus a short
     `PointLight` + `AceExplosionFlash` (warm colour; ~0.09/0.12/0.16 s).
   - **Duration knob (separate from size):** soft layers (main smoke, delayed smoke,
     dust wave, shockwave ring) live `LifetimeScale(R) = clamp(R/6, 1, 6)` times longer
@@ -58,7 +59,7 @@ burst, bounded by `MaxParticles`):
 | debris (lit, gravity, 1.2–2.3 s) | per palette (below) | 10 | 14 | 18 |
 | shockwave ring (additive, 0.34 s) | `particle_ring_wave_10` | 2 | 3 | 4 |
 | ground dust wave (lit, 0.9–1.5 s) | `smoke/smoke_loop_d` | 8 | 10 | 12 |
-| delayed smoke (lit, builds enabled) | `smoke/smoke_loop_d` | 4 | 6 | 8 |
+| delayed smoke (lit, `StartDelay` +0.35/0.45/0.55 s) | `smoke/smoke_loop_d` | 4 | 6 | 8 |
 | **budget air / ground** | | **79 / 89** | **114 / 127** | **147 / 163** |
 
 Not a particle layer: each root also carries one short warm `PointLight` (`LightColor`
@@ -66,9 +67,10 @@ Not a particle layer: each root also carries one short warm `PointLight` (`Light
 `AceExplosionFlash` for 0.09/0.12/0.16 s, matching ACE's short `RenderLight`; it removes
 itself after the flash (verified in the probe).
 
-All layer sizes/spreads derive from the visual radius (`k = clamp(R_in, 80, 985)`):
-e.g. fireball puffs grow `0.16k -> 0.5k`, smoke puffs are born expanded at `0.6k` and
-expand to `1.0k` (both smoke layers; born-big so the cloud has no gaps), debris chunks
+All layer sizes/spreads derive from the visual radius (`k = max(R_in, 80)`):
+e.g. fireball puffs grow `0.16k -> 0.5k`, main smoke is born at `0.35k` expanding to
+`1.0k` behind the fireball and delayed smoke `0.6k -> 1.0k` (born-big so the cloud
+has no gaps), debris chunks
 `~6–12 + 0.006–0.02k`, velocities `0.16k–1.15k in/s`. So a 30 mm HE (~3 m radius) is a
 small compact burst, a 100–155 mm HE (~12–16 m) a medium fireball + smoke column, and a
 big bomb/cook-off (~20–25 m, clamped) the large recipe.
@@ -97,12 +99,16 @@ palette.
   flicker). Children are particle groups (`ParticleEffect` +
   `ParticleSpriteRenderer` + `ParticleSphereEmitter`) — see the exploration report for
   why this is scriptable.
-- `AceExplosionFxLife` (on the root) destroys the root at 4.4 × duration-scale + 0.5 s
-  (longest particle life + margin): ~4.9 s tiny/small baseline, ~9.2 s for the probe's
-  3.3 kg medium, ~16.3 s for 20 kg large, ~26.9 s at the 6× cap. Smoke alpha starts
-  visible (main smoke 0.60, delayed 0.38) — user playtest fix: earlier curves started
-  at 0 (peaking ~25% into life) and the delayed layer only enabled at +0.6–0.9 s,
-  leaving clean air for ~0.5 s after the fireball.
+- `AceExplosionFxLife` (on the root) destroys the root at delayed-enable +
+  4.4 × duration-scale + 0.5 s (longest particle life + margin): ~5.2 s small,
+  ~9.7 s for the probe's 3.3 kg medium, ~16.8 s for 20 kg large, ~27.4 s at the 6× cap.
+  Smoke staging (two user playtest iterations): alpha-from-0 left clean air for
+  ~0.5 s after the fireball; born-visible-at-full-alpha then obscured the fireball
+  from frame one. Final: flash/fire first, main smoke joins at +0.12 s via
+  `ParticleEffect.StartDelay` (alpha 0.45 → 0.58 peak, born 0.35k expanding behind
+  the fireball), lingering smoke at +0.35/0.45/0.55 s (alpha 0.30 → 0.38, born 0.6k).
+  Staging uses the effect clock, not the watchdog timer (watchdog ticks lag during
+  first-blast hitches — caught by the probe).
 - `AceExplosionFx.Registry` (static readonly holder, no scene references): **no live-root
   cap by default** (`DefaultMaxLiveBlasts = 0` = unlimited; removed at user request after
   20 mm autocannon fire visibly waited for old blasts to expire). Roots self-destruct
@@ -122,9 +128,9 @@ palette.
   3.3 kg → 11.9 m medium, 20 kg → 21.5 m large, clamp 25 m/floor 1 m), palette mappings
   and debris textures, recipe budgets, duration knob pure checks (3 m/6 m → 1×,
   12 m → 2×, 24 m → 4×, 36 m+ → 6× cap), air blast (medium 3.3 kg: ground=no, 6 groups,
-  114 particles, light=yes, lifex=1.98×, life 9.2 s), ground blast (medium 8 kg: snapped,
+  114 particles, light=yes, lifex=1.98×, life 9.7 s), ground blast (medium 8 kg: snapped,
   concrete, 8 groups, shockwave, 127 particles, origin err 3 in), large air blast
-  (20 kg: large, 6 groups, 147, lifex=3.58×, life 17.17 s), renderer/sprite wiring
+  (20 kg: large, 6 groups, 147, lifex=3.58×, life 16.8 s), renderer/sprite wiring
   (enabled groups 6/6 and 8/8 with every group wired; delayed group
   disabled then enabled+wired+alive with 6 particles after its delay), 108/121 live
   particles at 0.65 s, `PointLight`+`AceExplosionFlash` attached on spawn and both gone

@@ -125,16 +125,20 @@ public sealed class AceExplosionFxRegistry
 }
 
 /// <summary>
-/// Per-blast lifetime watchdog: enables the delayed smoke group after its delay and
-/// destroys the whole root once the longest particle layer has expired.
+/// Per-blast lifetime watchdog: stages the smoke layers behind the fireball
+/// (main smoke at EarlyEnableAt, lingering smoke at DelayedEnableAt) and destroys
+/// the whole root once the longest particle layer has expired.
 /// </summary>
 public sealed class AceExplosionFxLife : Component
 {
 	public float LifetimeSeconds = 5.6f;
-	public float DelayedEnableAt = 0.8f;
+	public float EarlyEnableAt = 0.12f;
+	public GameObject EarlySmokeGroup;
+	public float DelayedEnableAt = 0.45f;
 	public GameObject DelayedGroup;
 	public string SizeClass = "";
 	public string MaterialKind = "";
+	public bool EarlyOn { get; private set; }
 	public bool DelayedOn { get; private set; }
 
 	float _age;
@@ -142,6 +146,11 @@ public sealed class AceExplosionFxLife : Component
 	protected override void OnUpdate()
 	{
 		_age += Time.Delta;
+		if ( !EarlyOn && _age >= EarlyEnableAt )
+		{
+			EarlyOn = true;
+			if ( EarlySmokeGroup != null && EarlySmokeGroup.IsValid ) EarlySmokeGroup.Enabled = true;
+		}
 		if ( !DelayedOn && _age >= DelayedEnableAt )
 		{
 			DelayedOn = true;
@@ -432,11 +441,11 @@ public static class AceExplosionFx
 		// near-zero fillers readable.
 		float k = Math.Max( rIn, 80f );
 		float lift = surfaceBlast ? 0.07f * k : 0f;
-		// Delayed smoke builds ENABLED (below): it joins at the moment of explosion.
-		// (User playtest: gating it on the watchdog timer left clean air for ~0.5 s
-		// after the fireball, and the watchdog's first ticks lag during first-blast
-		// hitches. The root is still disabled during construction, so nothing emits
-		// before Spawn enables it.)
+		// Staged smoke (user playtest): the flash/fireball go first; main smoke joins
+		// at +0.12 s expanding behind it, lingering smoke at +0.35..0.55 s, both via
+		// ParticleEffect.StartDelay (the watchdog-timer staging lagged during
+		// first-blast hitches). Previous extremes both looked wrong: alpha-from-0
+		// left clean air for ~0.5 s, born-visible-at-full-alpha hid the fireball.
 		// Duration knob (separate from size): soft layers live longer on big blasts.
 		float lifeScale = LifetimeScale( radiusMeters );
 		float ballisticScale = (float)Math.Sqrt( lifeScale );
@@ -466,17 +475,19 @@ public static class AceExplosionFx
 			}
 			life.SizeClass = size;
 			life.MaterialKind = pal.Name;
-			life.DelayedEnableAt = 0f;
+			float delayedAt = small ? 0.35f : ( medium ? 0.45f : 0.55f );
+			life.EarlyEnableAt = 0.12f;
+			life.DelayedEnableAt = delayedAt;
 			// Root must outlive the delayed smoke (the longest-lived layer).
-			life.LifetimeSeconds = 4.4f * lifeScale + 0.5f;
+			life.LifetimeSeconds = delayedAt + 4.4f * lifeScale + 0.5f;
 
 			int groups = 0;
 			int budget = 0;
 			AceExplosionFxGroup g;
 
-			// --- lit smoke (main cloud) ---
+			// --- lit smoke (main cloud; staged on at +0.12 s behind the fireball) ---
 			g = AddSmoke( scene, root, origin + up * ( lift + 0.03f * k ), k, smokeN, pal, lifeScale );
-			if ( g != null ) { groups++; budget += smokeN; }
+			if ( g != null ) { groups++; budget += smokeN; life.EarlySmokeGroup = g.Go; }
 
 			// --- additive fireball ---
 			g = AddFire( scene, root, origin + up * lift, k, fireN, bright );
@@ -506,7 +517,7 @@ public static class AceExplosionFx
 			}
 
 			// --- delayed lingering smoke (built disabled, enabled by AceExplosionFxLife) ---
-			AceExplosionFxGroup delayed = AddDelayedSmoke( scene, root, origin + up * ( 0.20f * k + lift * 0.5f ), k, delayedN, pal, lifeScale );
+			AceExplosionFxGroup delayed = AddDelayedSmoke( scene, root, origin + up * ( 0.20f * k + lift * 0.5f ), k, delayedN, pal, lifeScale, delayedAt );
 			if ( delayed != null )
 			{
 				groups++;
@@ -848,9 +859,12 @@ public static class AceExplosionFx
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 10;
+		// Staged behind the flash/fireball: the effect clock (not the watchdog) holds
+		// emission for 0.12 s, then smoke billows out expanding to 1.0k.
+		fx.StartDelay = Const( 0.12f );
 		fx.Lifetime = Rng( 2.2f * lifeMul, 4.2f * lifeMul );
-		fx.Scale = LifeScaleCurve( k, 0.60f, 1.0f );
-		fx.Alpha = LifeCurve( new float[] { 0.60f, 0.52f, 0.38f, 0.14f, 0f } );
+		fx.Scale = LifeScaleCurve( k, 0.35f, 1.0f );
+		fx.Alpha = LifeCurve( new float[] { 0.45f, 0.58f, 0.40f, 0.14f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
 		fx.Damping = Const( 1.8f );
 		fx.Roll = Rng( 0f, 360f );
@@ -858,7 +872,7 @@ public static class AceExplosionFx
 		fx.ForceDirection = new Vector3( 0f, 0f, 0.08f * k );
 		fx.ForceScale = Const( 1f );
 		fx.InitialVelocity = VecUp( 0.03f * k, 0.15f * k );
-		FxEmitter( g, count, 0.15f * k, 0.30f * k, 0.45f );
+		FxEmitter( g, count, 0.15f * k, 0.38f * k, 0.45f );
 		return g;
 	}
 
@@ -917,15 +931,16 @@ public static class AceExplosionFx
 		return g;
 	}
 
-	static AceExplosionFxGroup AddDelayedSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul )
+	static AceExplosionFxGroup AddDelayedSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul, float startDelay )
 	{
 		AceExplosionFxGroup g = NewGroup( scene, root, "delayed_smoke", pos, TexSmoke, false, true, 1.15f, 32f, true );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 4;
+		fx.StartDelay = Const( startDelay );
 		fx.Lifetime = Rng( 2.6f * lifeMul, 4.4f * lifeMul );
 		fx.Scale = LifeScaleCurve( k, 0.60f, 1.0f );
-		fx.Alpha = LifeCurve( new float[] { 0.38f, 0.36f, 0.28f, 0.10f, 0f } );
+		fx.Alpha = LifeCurve( new float[] { 0.30f, 0.38f, 0.28f, 0.10f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
 		fx.Damping = Const( 1.2f );
 		fx.Roll = Rng( 0f, 360f );

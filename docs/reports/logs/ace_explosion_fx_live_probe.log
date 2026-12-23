@@ -1,211 +1,180 @@
 # probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceExplosionFxProbe'], 'until': 'AceExplosionFxProbe: (PASS|FAIL)', 'wait': 0.35, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/ace_explosion_fx_live_probe.log', 'shot': 'docs/reports/screenshots/explosion_fx_live.png', 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=181131
-# probe-run: added ProbeRun_AceExplosionFxProbe (AceExplosionFxProbe) id=aca36c89-7aca-49a3-92fc-753fb3e29f0d
+# pid=189850
+# probe-run: added ProbeRun_AceExplosionFxProbe (AceExplosionFxProbe) id=817de565-7896-4f39-a90f-7806dd806420
 # probe-run: scene changed (sweep/probe); relaunching editor so play loads it
-# probe-run: relaunched editor pid 181722; play will load the modified scene
+# probe-run: relaunched editor pid 191030; play will load the modified scene
 # probe-run: play started; collecting console...
-00:14:27 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-00:14:29 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.006s)
-00:14:29 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-00:14:29 [Generic] Warn: Borealis.Vulkan: Frame 2597 took 2.5 s; at 2.0 s: frame thread outside the device for 1999 ms; Graphics reached 35896 of 35896 flushed (35896 submitted), Compute reached 2158 of 2158 flushed (2158 submitted); since the frame began 0 driver allocations and 0 frees, reserved 655 -> 655 MiB
-00:14:30 [Generic] Info: CleanupSystem: Captured baseline with 389 objects.
-00:14:31 [Generic] Info: Gave back 316 MiB of the managed heap after a scene's load (1539 MiB committed, 171 ms)
-00:14:31 [Generic] Info: game.load success facepunch.sandbox 61222ms [start=0, teardown=9, reset=353, fetch=2, install=0, assemblies=58, resources=10687, fonts=30, scene=50080]
-00:14:31 [Generic] Info: 👋 Arthur has joined the game
-00:14:37 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
-00:14:37 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: begin (AceExplosionFx classes, palettes, layers, ground/air, cap, lifetime, display)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: playerEye pos=96,320,446.0323 fwd=-1,0,0 flatFwd=-1,0,0 right=0,1,-0
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: groundPos=-234,320.0001,398.0323 fallbackFloor=True airPos=-234,320.0001,1298.032
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - radius: 0.05 kg filler ~= 3 m (got 2.98)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 0.05 kg -> small
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 3.3 kg -> medium (R=11.9m)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 8 kg -> medium
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 20 kg -> large (R=21.5m)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class thresholds: <10 small, 10 medium
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class thresholds: <20 medium, 20 large
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - visual radius unclamped: huge filler keeps growing (got 357.3 m)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - visual radius: 80 kg filler ~= 34 m, above the old 25 m cap (got 34)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - visual radius floor: zero filler -> 1 m
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 3 m (20 mm-class) unchanged at 1.0x
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 6 m -> 1.0x
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 12 m -> 2.0x
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 24 m -> 4.0x
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 36 m -> capped 6.0x
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: huge radius stays capped at 6.0x
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: concrete -> Concrete
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: metal -> Concrete fallback
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: dirt -> Dirt
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: grass -> Dirt
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: wood -> Wood
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: glass -> Glass
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: sand -> Sand
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: snow -> Snow
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Concrete debris texture
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Wood debris texture
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Glass debris texture
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Dirt debris texture
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: small air = 79
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: small ground = 89
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: medium air = 114
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: medium ground = 127
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: large air = 147
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: large ground = 163
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - explosion cap removed by default (unlimited; MaxLive=0)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air spawn ok: class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.2s live=unlimited
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast did not snap to ground
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast medium class
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast default concrete palette
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast groups = 6 (glow/fire/embers/smoke/debris/delayed)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast budget = 114
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast: no shockwave, delayed smoke present
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast lifetime with duration knob 9.2s
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast duration scale ~1.98x (got 1.98)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast has temporary PointLight + flash
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground spawn ok: class=medium material=Concrete R=15.9m lifex=2.65x groups=8 particles~127 ground=yes shockwave=yes delayed=yes light=yes life=12.15s live=unlimited
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast snapped to static surface (ground=True surface=True)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast medium class
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast concrete palette (got Concrete)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast groups = 8 (+ring +dustwave)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast budget = 127
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast: shockwave + delayed smoke
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast origin snapped near floor (err=3)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large spawn ok: class=large material=Concrete R=21.5m lifex=3.58x groups=6 particles~147 ground=no shockwave=no delayed=yes light=yes life=16.27s live=unlimited
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast large class
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast has temporary PointLight
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large high air blast stays in the air
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large air groups=6 budget=147
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast lifetime with duration knob 16.27s
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast duration scale ~3.58x (got 3.58)
-00:14:37 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - three live blast roots registered (live=3)
-00:14:37 [Generic] Warn: Borealis.Vulkan: Frame 2661 took 6.7 s; at 4.0 s: frame thread outside the device for 3999 ms; Graphics reached 37072 of 37072 flushed (37072 submitted), Compute reached 2225 of 2225 flushed (2225 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1103 -> 1103 MiB
-00:14:39 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-00:14:39 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: air root at 0.65s: groups=6 enabled=6 wired=6 liveParticles=114
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air root: 6 groups, 6 enabled (delayed smoke already on), 6 wired sprites
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air root particles alive (live=114)
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: ground root at 0.65s: groups=8 enabled=8 wired=8 liveParticles=127
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground root: 8 groups, 8 enabled (delayed smoke already on), 8 wired sprites
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground root particles alive (live=127)
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'fire' found=True enabled=True (expected True)
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air fire: group 'fire' found=True enabled=True particles=32
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air smoke: group 'smoke' found=True enabled=True particles=20
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air embers: group 'embers' found=True enabled=True particles=38
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air debris: group 'debris' found=True enabled=True particles=14
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'delayed_smoke' found=True enabled=True (expected True)
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air delayed smoke already present at 0.65 s (no clean-air gap): group 'delayed_smoke' found=True enabled=True particles=6
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground fire: group 'fire' found=True enabled=True particles=32
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground smoke: group 'smoke' found=True enabled=True particles=20
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground embers: group 'embers' found=True enabled=True particles=38
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground debris: group 'debris' found=True enabled=True particles=14
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground dustwave: group 'dustwave' found=True enabled=True particles=10
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'ring' found=True enabled=True (expected True)
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'delayed_smoke' found=True enabled=True (expected True)
-00:14:39 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground delayed smoke already present at 0.65 s (no clean-air gap): group 'delayed_smoke' found=True enabled=True particles=6
-00:14:39 [Generic] Warn: Borealis.Vulkan: Frame 2662 took 1.6 s; at 1.0 s: frame thread outside the device for 900 ms; Graphics reached 37076 of 37076 flushed (37076 submitted), Compute reached 2225 of 2225 flushed (2225 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1103 -> 1103 MiB
-00:14:39 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-00:14:39 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-00:14:39 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-00:14:39 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
-00:14:39 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-00:14:39 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-00:14:39 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-00:14:40 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=49 ricochets=49 holes=24 segments=99 velocity=85.4 shards=40
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
-00:14:40 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-00:14:40 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-00:14:40 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-00:14:40 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
-00:14:40 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air delayed smoke after delay: group 'delayed_smoke' found=True enabled=True particles=6
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground delayed smoke after delay: group 'delayed_smoke' found=True enabled=True particles=6
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'delayed_smoke' renderer wired once enabled
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'delayed_smoke' renderer wired once enabled
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - AceExplosionFxLife enabled the delayed smoke group
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - AceExplosionFxLife lifetime covers delayed smoke
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - light flash + PointLight removed after their short lifetime
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-00:14:40 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ClearAll removed every live root (live=0)
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: cap spawns: max=4 ok=4 skipped=2 bad=0 skippedCap 0->2
-00:14:40 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-00:14:40 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.154s ok=True
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-00:14:40 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-00:14:40 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx skipped=cap live=4 R=11.9m sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-00:14:40 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
-00:14:40 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
-00:14:40 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: 4 small blasts spawned under MaxLive=4 (ok=4)
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: 2 spawns skipped at the cap (skipped=2)
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: skipped spawns stayed Ok/rootless, live ones matched small air recipe (bad=0)
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: Registry.SkippedCap counted both skips (0 -> 3)
-00:14:40 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: at least 4 live roots while capped (live=4)
-00:14:40 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-00:14:41 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-00:14:41 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-00:14:41 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-00:14:41 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
-00:14:41 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-00:14:41 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-00:14:41 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-00:14:41 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-00:14:41 [Generic] Info: [ACE] AceExplosionFxProbe: live blasts after cap clear (other self-tests may add their own): 0
-00:14:41 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup blast spawned: class=small material=Concrete R=6.4m lifex=1.06x groups=8 particles~89 ground=yes shockwave=yes delayed=yes light=yes life=5.17s live=unlimited
-00:14:41 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup blast is a small surface blast
-00:14:41 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup small ground groups=8 budget=89
-00:14:41 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup root lifetime ~5.3s at 1.06x duration (got 5.17s)
-00:14:41 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.67 delay=0.154s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-00:14:41 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-00:14:41 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-00:14:42 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-00:14:42 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-00:14:46 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - AceExplosionFxLife destroyed the root after its lifetime (5.17s)
-00:14:46 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - registry counted spawned blasts (13)
-00:14:46 [Generic] Info: [ACE] AceExplosionFxProbe: counters: spawned=13 skippedCap=3 ground=7 air=6 live=5
-00:14:46 [Generic] Info: [ACE] AceExplosionFxProbe: PASS — size classes, palettes, air/ground layers, delayed smoke, cap skips, ClearAll and lifetime cleanup verified; display running for screenshot
-00:14:48 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
-# probe-run: marker matched (/AceExplosionFxProbe: (PASS|FAIL)/): 00:14:46 [Generic] Info: [ACE] AceExplosionFxProbe: PASS — size classes, palettes, air/ground layers, delayed smoke, cap skips, ClearAll and lifetime cleanup verified; display running for screenshot; holding 0.3s
-00:14:52 [Generic] Info: The main thread waited 1.85 ms for the render thread at    at Sandbox.BorealisVulkanRenderBackend.FinishDrawing()
-   at Sandbox.CameraComponent.RenderToBitmap(Bitmap targetBitmap, Boolean renderUI)
-   at Editor.Mcp.SceneTools.CameraScreenshot(String camera, Int32 width, Int32 height, Boolean includeUi)
-   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
-   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
-   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
-   at Editor.Mcp.ToolRegistry.<>c__DisplayClass22_0.<InvokeOnMainThread>b__0()
-   at Sandbox.MainThread.Queue(Action method)
-   at Editor.Mcp.ToolRegistry.InvokeOnMainThread(String name, MethodDescription method, Object[] args)
-   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
-   at Editor.Mcp.ToolRegistry.InvokeOnMainThread(String name, MethodDescription method, Object[] args)
-   at Editor.Mcp.ToolRegistry.Invoke(String name, JsonObject arguments)
-   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
-   at Editor.Mcp.ToolRegistry.Invoke(String name, JsonObject arguments)
-   at Editor.Mcp.ToolRegistry.Call(String name, JsonObject arguments)
-   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
-   at Editor.Mcp.ToolRegistry.Call(String name, JsonObject arguments)
-   at Editor.Mcp.McpProtocol.<>c__DisplayClass7_0.<ToolsCall>b__0()
-   at Editor.Mcp.McpProtocol.<>c__DisplayClass2_0.<OnMainThreadAsync>b__0()
-   at Sandbox.MainThread.RunMainThreadQueues()
-   at Sandbox.MainThread.RunQueues()
-   at Sandbox.EngineLoop.RunAsyncTasks()
-   at Sandbox.EngineLoop.FrameEnd()
-   at Sandbox.EngineLoop.RunFrame(CMaterialSystem2AppSystemDict appDict, Boolean& wantsQuit)
-   at Sandbox.AppSystem.RunFrame()
-   at Sandbox.AppSystem.Run()
-   at Sandbox.Launcher.Main()
-   at Sandbox.Program.Launch()
-   at Sandbox.Program.Main()
-00:14:52 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.SceneTools.CameraScreenshot: waited 6.33 ms for the GPU
+00:50:02 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+00:50:04 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.022s)
+00:50:04 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+00:50:05 [Generic] Info: CleanupSystem: Captured baseline with 389 objects.
+00:50:05 [Generic] Warn: Borealis.Vulkan: Frame 2961 took 2.9 s; at 2.0 s: frame thread outside the device for 2033 ms; Graphics reached 42071 of 42071 flushed (42071 submitted), Compute reached 2577 of 2577 flushed (2577 submitted); since the frame began 0 driver allocations and 0 frees, reserved 655 -> 655 MiB
+00:50:06 [Generic] Info: Gave back 464 MiB of the managed heap after a scene's load (1527 MiB committed, 225 ms)
+00:50:07 [Generic] Info: game.load success facepunch.sandbox 74162ms [start=0, teardown=9, reset=356, fetch=3, install=0, assemblies=50, resources=11367, fonts=32, scene=62342]
+00:50:07 [Generic] Info: 👋 Arthur has joined the game
+00:50:13 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+00:50:13 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: begin (AceExplosionFx classes, palettes, layers, ground/air, cap, lifetime, display)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: playerEye pos=352,-256,446.0323 fwd=-1,0,0 flatFwd=-1,0,0 right=0,1,-0
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: groundPos=22,-255.9999,398.0323 fallbackFloor=True airPos=22,-255.9999,1298.032
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - radius: 0.05 kg filler ~= 3 m (got 2.98)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 0.05 kg -> small
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 3.3 kg -> medium (R=11.9m)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 8 kg -> medium
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class: 20 kg -> large (R=21.5m)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class thresholds: <10 small, 10 medium
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - class thresholds: <20 medium, 20 large
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - visual radius unclamped: huge filler keeps growing (got 357.3 m)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - visual radius: 80 kg filler ~= 34 m, above the old 25 m cap (got 34)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - visual radius floor: zero filler -> 1 m
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 3 m (20 mm-class) unchanged at 1.0x
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 6 m -> 1.0x
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 12 m -> 2.0x
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 24 m -> 4.0x
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: 36 m -> capped 6.0x
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - duration knob: huge radius stays capped at 6.0x
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: concrete -> Concrete
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: metal -> Concrete fallback
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: dirt -> Dirt
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: grass -> Dirt
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: wood -> Wood
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: glass -> Glass
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: sand -> Sand
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: snow -> Snow
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Concrete debris texture
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Wood debris texture
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Glass debris texture
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - palette: Dirt debris texture
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: small air = 79
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: small ground = 89
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: medium air = 114
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: medium ground = 127
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: large air = 147
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - budget: large ground = 163
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - explosion cap removed by default (unlimited; MaxLive=0)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air spawn ok: class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast did not snap to ground
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast medium class
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast default concrete palette
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast groups = 6 (glow/fire/embers/smoke/debris/delayed)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast budget = 114
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast: no shockwave, delayed smoke present
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast lifetime with duration knob 9.65s
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast duration scale ~1.98x (got 1.98)
+00:50:13 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air blast has temporary PointLight + flash
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground spawn ok: class=medium material=Concrete R=15.9m lifex=2.65x groups=8 particles~127 ground=yes shockwave=yes delayed=yes light=yes life=12.6s live=unlimited
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast snapped to static surface (ground=True surface=True)
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast medium class
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast concrete palette (got Concrete)
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast groups = 8 (+ring +dustwave)
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast budget = 127
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast: shockwave + delayed smoke
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground blast origin snapped near floor (err=3)
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large spawn ok: class=large material=Concrete R=21.5m lifex=3.58x groups=6 particles~147 ground=no shockwave=no delayed=yes light=yes life=16.82s live=unlimited
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast large class
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast has temporary PointLight
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large high air blast stays in the air
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large air groups=6 budget=147
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast lifetime with duration knob 16.82s
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - large blast duration scale ~3.58x (got 3.58)
+00:50:14 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - three live blast roots registered (live=3)
+00:50:14 [Generic] Warn: Borealis.Vulkan: Frame 2983 took 7.2 s; at 4.0 s: frame thread outside the device for 4001 ms; Graphics reached 42489 of 42489 flushed (42489 submitted), Compute reached 2600 of 2600 flushed (2600 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1199 -> 1199 MiB
+00:50:15 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+00:50:15 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: air root at 0.65s: groups=6 enabled=6 wired=6 liveParticles=114
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air root: 6 groups, main smoke staged on behind fireball, >=5 enabled/wired
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air root particles alive (live=114)
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: ground root at 0.65s: groups=8 enabled=8 wired=8 liveParticles=127
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground root: 8 groups, main smoke staged on behind fireball, >=7 enabled/wired
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground root particles alive (live=127)
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'fire' found=True enabled=True (expected True)
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air fire: group 'fire' found=True enabled=True particles=32
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air smoke: group 'smoke' found=True enabled=True particles=20
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air embers: group 'embers' found=True enabled=True particles=38
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air debris: group 'debris' found=True enabled=True particles=14
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'smoke' found=True enabled=True (expected True)
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground fire: group 'fire' found=True enabled=True particles=32
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground smoke: group 'smoke' found=True enabled=True particles=20
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground embers: group 'embers' found=True enabled=True particles=38
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground debris: group 'debris' found=True enabled=True particles=14
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground dustwave: group 'dustwave' found=True enabled=True particles=10
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'ring' found=True enabled=True (expected True)
+00:50:15 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'smoke' found=True enabled=True (expected True)
+00:50:15 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+00:50:15 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+00:50:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+00:50:15 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+00:50:15 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+00:50:16 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.155s ok=True
+00:50:15 [Generic] Warn: Borealis.Vulkan: Frame 2984 took 1.5 s; at 1.0 s: frame thread outside the device for 191 ms; Graphics reached 42493 of 42493 flushed (42493 submitted), Compute reached 2600 of 2600 flushed (2600 submitted); since the frame began 1 driver allocations and 0 frees, reserved 1199 -> 1215 MiB
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+00:50:16 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=47 ricochets=47 holes=24 segments=97 velocity=85.4 shards=40
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+00:50:16 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+00:50:16 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.155s ok=True
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - air delayed smoke after delay: group 'delayed_smoke' found=True enabled=True particles=6
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ground delayed smoke after delay: group 'delayed_smoke' found=True enabled=True particles=6
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'delayed_smoke' renderer wired once enabled
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - group 'delayed_smoke' renderer wired once enabled
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - AceExplosionFxLife enabled the delayed smoke group
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - AceExplosionFxLife lifetime covers delayed smoke
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - light flash + PointLight removed after their short lifetime
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+00:50:16 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.155s ok=True
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - ClearAll removed every live root (live=0)
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: cap spawns: max=4 ok=4 skipped=2 bad=0 skippedCap 0->2
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+00:50:16 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+00:50:16 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx skipped=cap live=4 R=11.9m sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+00:50:16 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+00:50:16 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+00:50:16 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+00:50:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: 4 small blasts spawned under MaxLive=4 (ok=4)
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: 2 spawns skipped at the cap (skipped=2)
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: skipped spawns stayed Ok/rootless, live ones matched small air recipe (bad=0)
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: Registry.SkippedCap counted both skips (0 -> 3)
+00:50:16 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cap: at least 4 live roots while capped (live=4)
+00:50:17 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+00:50:17 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+00:50:17 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+00:50:17 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+00:50:17 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+00:50:17 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+00:50:17 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+00:50:17 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+00:50:17 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'prefabs/weapon_effects/shotgun_muzzleflash.prefab' sound=planned layer=medium vol=0.66 delay=0.155s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+00:50:17 [Generic] Info: [ACE] AceExplosionFxProbe: live blasts after cap clear (other self-tests may add their own): 0
+00:50:17 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup blast spawned: class=small material=Concrete R=6.4m lifex=1.06x groups=8 particles~89 ground=yes shockwave=yes delayed=yes light=yes life=5.52s live=unlimited
+00:50:17 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup blast is a small surface blast
+00:50:17 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup small ground groups=8 budget=89
+00:50:17 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - cleanup root lifetime ~5.3s at 1.06x duration (got 5.52s)
+00:50:17 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+00:50:17 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+00:50:18 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+00:50:18 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+00:50:23 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - AceExplosionFxLife destroyed the root after its lifetime (5.52s)
+00:50:23 [Generic] Info: [ACE] AceExplosionFxProbe: check ok - registry counted spawned blasts (13)
+00:50:23 [Generic] Info: [ACE] AceExplosionFxProbe: counters: spawned=13 skippedCap=3 ground=7 air=6 live=5
+00:50:23 [Generic] Info: [ACE] AceExplosionFxProbe: PASS — size classes, palettes, air/ground layers, delayed smoke, cap skips, ClearAll and lifetime cleanup verified; display running for screenshot
+00:50:23 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
+# probe-run: marker matched (/AceExplosionFxProbe: (PASS|FAIL)/): 00:50:23 [Generic] Info: [ACE] AceExplosionFxProbe: PASS — size classes, palettes, air/ground layers, delayed smoke, cap skips, ClearAll and lifetime cleanup verified; display running for screenshot; holding 0.3s
+00:50:27 [Generic] Info: Synchronous readback (Texture.GetPixels) from Editor.Mcp.SceneTools.CameraScreenshot: waited 5.03 ms for the GPU
 # probe-run: play stopped
 # probe-run: removed ProbeRun_AceExplosionFxProbe (Deleted 'ProbeRun_AceExplosionFxProbe')
-00:15:04 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
-# probe-run: timing: total 243.7s, editor-ready 68.8s, relaunch+play-start 135.9s, setup 0.0s, wait 23.8s, ui 4.3s, stop+cleanup 10.9s
+00:50:39 [Generic] Info: Content build: 0 compiles, 1 adopted, 0 failed, 0 blocked, 0 removed
+# probe-run: timing: total 159.3s, editor-ready 2.3s, relaunch+play-start 118.0s, setup 0.0s, wait 23.8s, ui 4.4s, stop+cleanup 10.8s
 # probe-run: RESULT OK (exit 0)
