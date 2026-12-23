@@ -67,7 +67,8 @@ Not a particle layer: each root also carries one short warm `PointLight` (`Light
 itself after the flash (verified in the probe).
 
 All layer sizes/spreads derive from the visual radius (`k = clamp(R_in, 80, 985)`):
-e.g. fireball puffs grow `0.16k -> 0.5k`, smoke puffs `0.2k -> 0.6k`, debris chunks
+e.g. fireball puffs grow `0.16k -> 0.5k`, smoke puffs are born expanded at `0.6k` and
+expand to `1.0k` (both smoke layers; born-big so the cloud has no gaps), debris chunks
 `~6–12 + 0.006–0.02k`, velocities `0.16k–1.15k in/s`. So a 30 mm HE (~3 m radius) is a
 small compact burst, a 100–155 mm HE (~12–16 m) a medium fireball + smoke column, and a
 big bomb/cook-off (~20–25 m, clamped) the large recipe.

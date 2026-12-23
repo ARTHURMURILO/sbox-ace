@@ -644,6 +644,23 @@ public static class AceExplosionFx
 		return p;
 	}
 
+	/// <summary>Absolute particle-size curve over life (inches): starts at startFrac*k and
+	/// expands to endFrac*k. Smoke uses this so puffs are born at full size and grow
+	/// further, instead of starting small with gaps between them (user playtest).</summary>
+	static ParticleFloat LifeScaleCurve( float k, float startFrac, float endFrac )
+	{
+		Curve c = new Curve();
+		c.AddPoint( 0f, startFrac * k );
+		c.AddPoint( 0.35f, ( startFrac + ( endFrac - startFrac ) * 0.45f ) * k );
+		c.AddPoint( 1f, endFrac * k );
+		c.Fix();
+		ParticleFloat p = new ParticleFloat();
+		p.Type = ParticleFloat.ValueType.Curve;
+		p.Evaluation = ParticleFloat.EvaluationType.Life;
+		p.CurveA = c;
+		return p;
+	}
+
 	static ParticleGradient Grad( Color a, Color b )
 	{
 		ParticleGradient g = new ParticleGradient();
@@ -832,7 +849,7 @@ public static class AceExplosionFx
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 10;
 		fx.Lifetime = Rng( 2.2f * lifeMul, 4.2f * lifeMul );
-		fx.Scale = LifeRng( 0.2f * k, 0.6f * k );
+		fx.Scale = LifeScaleCurve( k, 0.60f, 1.0f );
 		fx.Alpha = LifeCurve( new float[] { 0.60f, 0.52f, 0.38f, 0.14f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
 		fx.Damping = Const( 1.8f );
@@ -907,7 +924,7 @@ public static class AceExplosionFx
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 4;
 		fx.Lifetime = Rng( 2.6f * lifeMul, 4.4f * lifeMul );
-		fx.Scale = LifeRng( 0.28f * k, 0.8f * k );
+		fx.Scale = LifeScaleCurve( k, 0.60f, 1.0f );
 		fx.Alpha = LifeCurve( new float[] { 0.38f, 0.36f, 0.28f, 0.10f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
 		fx.Damping = Const( 1.2f );
