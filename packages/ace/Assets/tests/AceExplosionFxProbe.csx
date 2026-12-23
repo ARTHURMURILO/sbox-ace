@@ -214,6 +214,13 @@ public sealed class AceExplosionFxProbe : Component
 
 		Check( Near( AceExplosionFx.VisualRadiusMeters( 0.0 ), 1f, 0.001f ), "visual radius floor: zero filler -> 1 m" );
 
+		Check( Near( AceExplosionFx.LifetimeScale( 3f ), 1f, 0.001f ), "duration knob: 3 m (20 mm-class) unchanged at 1.0x" );
+		Check( Near( AceExplosionFx.LifetimeScale( 6f ), 1f, 0.001f ), "duration knob: 6 m -> 1.0x" );
+		Check( Near( AceExplosionFx.LifetimeScale( 12f ), 2f, 0.001f ), "duration knob: 12 m -> 2.0x" );
+		Check( Near( AceExplosionFx.LifetimeScale( 24f ), 4f, 0.001f ), "duration knob: 24 m -> 4.0x" );
+		Check( Near( AceExplosionFx.LifetimeScale( 36f ), 6f, 0.001f ), "duration knob: 36 m -> capped 6.0x" );
+		Check( Near( AceExplosionFx.LifetimeScale( 100f ), 6f, 0.001f ), "duration knob: huge radius stays capped at 6.0x" );
+
 		Check( AceExplosionFx.PaletteForKind( "concrete" ).Name == "Concrete", "palette: concrete -> Concrete" );
 		Check( AceExplosionFx.PaletteForKind( "metal" ).Name == "Concrete", "palette: metal -> Concrete fallback" );
 		Check( AceExplosionFx.PaletteForKind( "dirt" ).Name == "Dirt", "palette: dirt -> Dirt" );
@@ -250,7 +257,8 @@ public sealed class AceExplosionFxProbe : Component
 			Check( _airRes.Groups == 6, "air blast groups = 6 (glow/fire/embers/smoke/debris/delayed)" );
 			Check( _airRes.ParticleBudget == 114, "air blast budget = 114" );
 			Check( !_airRes.Shockwave && _airRes.DelayedSmoke, "air blast: no shockwave, delayed smoke present" );
-			Check( _airRes.LifetimeSeconds >= 5.4f && _airRes.LifetimeSeconds <= 6.0f, "air blast lifetime " + _airRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
+			Check( _airRes.LifetimeSeconds >= 9.7f && _airRes.LifetimeSeconds <= 10.3f, "air blast lifetime with duration knob " + _airRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
+			Check( Near( _airRes.LifeScale, 1.98f, 0.06f ), "air blast duration scale ~1.98x (got " + _airRes.LifeScale.ToString( "0.##" ) + ")" );
 			Check( _airRes.HasLight && _airRes.Root.GetComponent<PointLight>() != null && _airRes.Root.GetComponent<AceExplosionFlash>() != null, "air blast has temporary PointLight + flash" );
 		}
 
@@ -280,6 +288,8 @@ public sealed class AceExplosionFxProbe : Component
 			Check( _largeRes.HasLight && _largeRes.Root.GetComponent<PointLight>() != null, "large blast has temporary PointLight" );
 			Check( !_largeRes.SurfaceBlast, "large high air blast stays in the air" );
 			Check( _largeRes.Groups == 6 && _largeRes.ParticleBudget == 147, "large air groups=6 budget=147" );
+			Check( _largeRes.LifetimeSeconds >= 16.8f && _largeRes.LifetimeSeconds <= 17.5f, "large blast lifetime with duration knob " + _largeRes.LifetimeSeconds.ToString( "0.##" ) + "s" );
+			Check( Near( _largeRes.LifeScale, 3.58f, 0.08f ), "large blast duration scale ~3.58x (got " + _largeRes.LifeScale.ToString( "0.##" ) + ")" );
 
 		}
 
@@ -431,7 +441,7 @@ public sealed class AceExplosionFxProbe : Component
 		{
 			Check( _cleanupRes.SizeClass == "small" && _cleanupRes.SurfaceBlast, "cleanup blast is a small surface blast" );
 			Check( _cleanupRes.Groups == 8 && _cleanupRes.ParticleBudget == 89, "cleanup small ground groups=8 budget=89" );
-			Check( _cleanupLife >= 5.35f && _cleanupLife <= 5.75f, "cleanup root lifetime ~5.5s (got " + _cleanupLife.ToString( "0.##" ) + "s)" );
+			Check( _cleanupLife >= 5.6f && _cleanupLife <= 5.9f, "cleanup root lifetime ~5.8s at 1.06x duration (got " + _cleanupLife.ToString( "0.##" ) + "s)" );
 		}
 		if ( _cleanupLife <= 0f ) _cleanupLife = 5.5f;
 

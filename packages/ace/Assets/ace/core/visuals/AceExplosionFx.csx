@@ -13,6 +13,10 @@
 //   large  : radius >= 20 m (filler >= ~15.6 kg)  e.g. big bombs, ammo/fuel cook-offs
 //   with no upper visual-radius clamp (ACE's round effect ace_scaled_explosion is
 //   likewise unclamped, so very large fillers keep growing; removed at user request).
+//   Duration is a separate knob: soft layers (smoke/delayed/dust/ring) scale linearly
+//   with radius like ACE's ground effects (dirt dies at 2R/3, shockwave smoke at
+//   ~R/3), capped at 6x; fire/glow/embers keep ACE's short fixed lives and debris
+//   uses the square root. Small (20 mm-class) blasts are unchanged.
 //
 // Ground material picks the smoke/debris palette (Concrete/Dirt/Sand/Wood/Glass/Snow,
 // ACE DustMaterialColor). A static-ground trace under the blast snaps surface
@@ -58,6 +62,8 @@ public sealed class AceExplosionFxResult
 	public bool DelayedSmoke;
 	public bool HasLight;
 	public float RadiusMeters;
+	/// <summary>Duration multiplier for this blast's soft layers (1.0 small .. 6.0 huge).</summary>
+	public float LifeScale = 1f;
 	public float VisualRadiusInches;
 	public float GroundDistanceInches;
 	public string SizeClass = "";
@@ -170,6 +176,11 @@ public static class AceExplosionFx
 	public const float MediumMaxRadiusMeters = 20f;
 	/// <summary>Smallest visual radius used for very small fillers (metres).</summary>
 	public const float MinVisualRadiusMeters = 1.0f;
+	/// <summary>Duration knob: soft-layer lifetimes scale linearly above this HE radius (metres).
+	/// At/below it (20 mm-class) durations are unchanged.</summary>
+	public const float LifeScaleStartMeters = 6f;
+	/// <summary>Duration knob: maximum soft-layer lifetime multiplier (huge blasts linger ~26 s).</summary>
+	public const float MaxLifeScale = 6f;
 	/// <summary>Default simultaneous live-blast cap; 0 = unlimited (cap removed at user request).</summary>
 	public const int DefaultMaxLiveBlasts = 0;
 	/// <summary>Source/S&amp;box world units per metre (inches per metre).</summary>
@@ -202,6 +213,18 @@ public static class AceExplosionFx
 		if ( radiusMeters < SmallMaxRadiusMeters ) return "small";
 		if ( radiusMeters < MediumMaxRadiusMeters ) return "medium";
 		return "large";
+	}
+
+	/// <summary>
+	/// Duration multiplier for soft layers (smoke, delayed smoke, dust wave, shockwave
+	/// ring): 1.0 at/below 6 m, then linear in radius (ACE ground layers die at ~R/3..2R/3),
+	/// capped at MaxLifeScale. Fire/glow/embers intentionally do not use this (ACE keeps
+	/// them short); debris uses its square root.
+	/// </summary>
+	public static float LifetimeScale( float radiusMeters )
+	{
+		if ( radiusMeters <= LifeScaleStartMeters ) return 1f;
+		return (float)Math.Clamp( radiusMeters / LifeScaleStartMeters, 1.0, MaxLifeScale );
 	}
 
 	/// <summary>Canonical palette kind names accepted by PaletteForKind.</summary>
@@ -410,6 +433,10 @@ public static class AceExplosionFx
 		float k = Math.Max( rIn, 80f );
 		float lift = surfaceBlast ? 0.07f * k : 0f;
 		float delayedAt = small ? 0.6f : ( medium ? 0.8f : 0.9f );
+		// Duration knob (separate from size): soft layers live longer on big blasts.
+		float lifeScale = LifetimeScale( radiusMeters );
+		float ballisticScale = (float)Math.Sqrt( lifeScale );
+		res.LifeScale = lifeScale;
 
 		GameObject root = null;
 		try
@@ -436,14 +463,15 @@ public static class AceExplosionFx
 			life.SizeClass = size;
 			life.MaterialKind = pal.Name;
 			life.DelayedEnableAt = delayedAt;
-			life.LifetimeSeconds = delayedAt + 4.9f;
+			// Root must outlive the delayed smoke (the longest-lived layer).
+			life.LifetimeSeconds = delayedAt + 4.4f * lifeScale + 0.5f;
 
 			int groups = 0;
 			int budget = 0;
 			AceExplosionFxGroup g;
 
 			// --- lit smoke (main cloud) ---
-			g = AddSmoke( scene, root, origin + up * ( lift + 0.03f * k ), k, smokeN, pal );
+			g = AddSmoke( scene, root, origin + up * ( lift + 0.03f * k ), k, smokeN, pal, lifeScale );
 			if ( g != null ) { groups++; budget += smokeN; }
 
 			// --- additive fireball ---
@@ -459,7 +487,7 @@ public static class AceExplosionFx
 			if ( g != null ) { groups++; budget += emberN; }
 
 			// --- material debris chunks ---
-			g = AddDebris( scene, root, origin + up * ( 0.05f * k + lift * 0.5f ), k, debrisN, pal );
+			g = AddDebris( scene, root, origin + up * ( 0.05f * k + lift * 0.5f ), k, debrisN, pal, ballisticScale );
 			if ( g != null ) { groups++; budget += debrisN; }
 
 			// --- ground only: shockwave ring + low dust wave ---
@@ -467,14 +495,14 @@ public static class AceExplosionFx
 			if ( surfaceBlast )
 			{
 				Vector3 ringPos = groundPos + groundNormal * 2.5f + up * 0.02f * k;
-				g = AddShockwaveRing( scene, root, ringPos, k, ringN );
+				g = AddShockwaveRing( scene, root, ringPos, k, ringN, lifeScale );
 				if ( g != null ) { groups++; budget += ringN; shockwave = true; }
-				g = AddDustWave( scene, root, groundPos + groundNormal * ( 2.5f + 0.05f * k ), k, dustN, pal );
+				g = AddDustWave( scene, root, groundPos + groundNormal * ( 2.5f + 0.05f * k ), k, dustN, pal, lifeScale );
 				if ( g != null ) { groups++; budget += dustN; shockwave = true; }
 			}
 
 			// --- delayed lingering smoke (built disabled, enabled by AceExplosionFxLife) ---
-			AceExplosionFxGroup delayed = AddDelayedSmoke( scene, root, origin + up * ( 0.20f * k + lift * 0.5f ), k, delayedN, pal );
+			AceExplosionFxGroup delayed = AddDelayedSmoke( scene, root, origin + up * ( 0.20f * k + lift * 0.5f ), k, delayedN, pal, lifeScale );
 			if ( delayed != null )
 			{
 				groups++;
@@ -546,7 +574,7 @@ public static class AceExplosionFx
 		if ( r.Skipped ) return "skipped=cap live=" + r.LiveAtSpawn + " R=" + r.RadiusMeters.ToString( "0.#" ) + "m";
 		string liveText = r.LiveAtSpawn >= 0 ? r.LiveAtSpawn.ToString() : "unlimited";
 		if ( !r.Ok ) return "FAILED error='" + r.Error + "'";
-		return "class=" + r.SizeClass + " material=" + r.MaterialKind + " R=" + r.RadiusMeters.ToString( "0.#" ) + "m"
+		return "class=" + r.SizeClass + " material=" + r.MaterialKind + " R=" + r.RadiusMeters.ToString( "0.#" ) + "m lifex=" + r.LifeScale.ToString( "0.##" ) + "x"
 			+ " groups=" + r.Groups + " particles~" + r.ParticleBudget
 			+ " ground=" + ( r.SurfaceBlast ? "yes" : "no" )
 			+ " shockwave=" + ( r.Shockwave ? "yes" : "no" )
@@ -793,13 +821,13 @@ public static class AceExplosionFx
 		return g;
 	}
 
-	static AceExplosionFxGroup AddSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal )
+	static AceExplosionFxGroup AddSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul )
 	{
 		AceExplosionFxGroup g = NewGroup( scene, root, "smoke", pos, TexSmoke, false, true, 1.2f, 32f, true );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 10;
-		fx.Lifetime = Rng( 2.2f, 4.2f );
+		fx.Lifetime = Rng( 2.2f * lifeMul, 4.2f * lifeMul );
 		fx.Scale = LifeRng( 0.2f * k, 0.6f * k );
 		fx.Alpha = LifeCurve( new float[] { 0f, 0.44f, 0.34f, 0.11f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
@@ -813,14 +841,14 @@ public static class AceExplosionFx
 		return g;
 	}
 
-	static AceExplosionFxGroup AddDebris( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal )
+	static AceExplosionFxGroup AddDebris( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul )
 	{
 		string tex = string.IsNullOrEmpty( pal.DebrisTexture ) ? "textures/particles/impact/concrete_chunks.vtex" : pal.DebrisTexture;
 		AceExplosionFxGroup g = NewGroup( scene, root, "debris", pos, tex, false, true, 1.0f, 8f, true );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 6;
-		fx.Lifetime = Rng( 1.2f, 2.3f );
+		fx.Lifetime = Rng( 1.2f * lifeMul, 2.3f * lifeMul );
 		fx.Scale = Rng( 6f + 0.006f * k, 12f + 0.02f * k );
 		fx.Alpha = LifeCurve( new float[] { 1f, 1f, 0f } );
 		fx.Gradient = Grad( pal.DebrisDark, pal.DebrisLight );
@@ -834,13 +862,13 @@ public static class AceExplosionFx
 		return g;
 	}
 
-	static AceExplosionFxGroup AddShockwaveRing( Scene scene, GameObject root, Vector3 pos, float k, int count )
+	static AceExplosionFxGroup AddShockwaveRing( Scene scene, GameObject root, Vector3 pos, float k, int count, float lifeMul )
 	{
 		AceExplosionFxGroup g = NewGroup( scene, root, "ring", pos, TexRing, true, false, 1.0f, 8f, true );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 2;
-		fx.Lifetime = Const( 0.34f );
+		fx.Lifetime = Const( 0.34f * lifeMul );
 		fx.Scale = LifeRng( 0.35f * k, 1.18f * k );
 		fx.Alpha = LifeCurve( new float[] { 0.72f, 0.52f, 0.2f, 0f } );
 		fx.Gradient = Grad( new Color( 1f, 0.82f, 0.55f ), new Color( 0.85f, 0.6f, 0.35f ) );
@@ -851,13 +879,13 @@ public static class AceExplosionFx
 		return g;
 	}
 
-	static AceExplosionFxGroup AddDustWave( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal )
+	static AceExplosionFxGroup AddDustWave( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul )
 	{
 		AceExplosionFxGroup g = NewGroup( scene, root, "dustwave", pos, TexSmoke, false, true, 1.1f, 24f, true );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 4;
-		fx.Lifetime = Rng( 0.9f, 1.5f );
+		fx.Lifetime = Rng( 0.9f * lifeMul, 1.5f * lifeMul );
 		fx.Scale = LifeRng( 0.16f * k, 0.5f * k );
 		fx.Alpha = LifeCurve( new float[] { 0.5f, 0.4f, 0.18f, 0f } );
 		fx.Gradient = Grad( pal.SmokeLight, pal.SmokeDark );
@@ -868,13 +896,13 @@ public static class AceExplosionFx
 		return g;
 	}
 
-	static AceExplosionFxGroup AddDelayedSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal )
+	static AceExplosionFxGroup AddDelayedSmoke( Scene scene, GameObject root, Vector3 pos, float k, int count, AceExplosionPalette pal, float lifeMul )
 	{
 		AceExplosionFxGroup g = NewGroup( scene, root, "delayed_smoke", pos, TexSmoke, false, true, 1.15f, 32f, false );
 		if ( g == null ) return null;
 		ParticleEffect fx = g.Effect;
 		fx.MaxParticles = count + 4;
-		fx.Lifetime = Rng( 2.6f, 4.4f );
+		fx.Lifetime = Rng( 2.6f * lifeMul, 4.4f * lifeMul );
 		fx.Scale = LifeRng( 0.28f * k, 0.8f * k );
 		fx.Alpha = LifeCurve( new float[] { 0f, 0.36f, 0.28f, 0.10f, 0f } );
 		fx.Gradient = Grad( pal.SmokeDark, pal.SmokeLight );
