@@ -32,6 +32,9 @@ public sealed class AceDamageGunDefinition
 	public double CaliberCm;
 	public double MaxLengthCm;   // ACE gun.round.maxlength
 	public double PropWeightKg;  // ACE gun.round.propweight
+	public double WeightKg;      // Authoritative munition weight (missile specs; 0 = derive from geometry).
+	                             // BOMB specs deliberately scale length down for crate fit while keeping
+	                             // real weight upstream, so cylinder volume cannot represent filler.
 	public bool HasRoundMinProjLength;
 	public double RoundMinProjLengthCm;
 	public bool HasRoundMinProjRatio;
@@ -230,10 +233,22 @@ public static class AceDamageRoundConverter
 
 		data.MinFillerVol = 0.0;
 		data.MaxFillerVol = Math.Min(data.ProjVolume, capacity.Volume);
+		// BOMB-class measurement fix (user playtest): upstream bomb defs scale length down
+		// to fit crates but keep real weight ("Don't scale down the weight though!"), so
+		// cylinder-at-scaled-dims caps a 1000 kg bomb at ~256 kg filler. For BOMB defs the
+		// authoritative spec weight sets the filler ceiling (55% of weight, typical GP bomb
+		// fill fraction) and the projectile mass; slider and conversion stay consistent.
+		bool bombClass = gun.GunClassId == "BOMB" && gun.WeightKg > 0.0;
+		if ( bombClass )
+		{
+			double bombCapVol = gun.WeightKg * 0.55 / AceDamageConstants.HEDensity * 1000.0;
+			if ( bombCapVol > data.MaxFillerVol ) data.MaxFillerVol = bombCapVol;
+		}
 		data.FillerVol = Math.Min(fillerInput, data.MaxFillerVol);
 		data.FillerMass = data.FillerVol * AceDamageConstants.HEDensity / 1000.0;
 
 		data.ProjMass = Math.Max(data.ProjVolume - data.FillerVol, 0.0) * 7.9 / 1000.0 + data.FillerMass;
+		if ( bombClass ) data.ProjMass = gun.WeightKg; // casing = weight - filler stays meaningful
 		data.MuzzleVel = AceDamageMath.MuzzleVelocity(data.PropMass, data.ProjMass);
 
 		data.ShovePower = spec.ShovePower;

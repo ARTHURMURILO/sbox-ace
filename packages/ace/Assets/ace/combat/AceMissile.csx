@@ -157,6 +157,7 @@ public sealed class AceMissile : AceEntity
 		def.CaliberCm = spec.CaliberCm;
 		def.MaxLengthCm = spec.MaxLengthCm;
 		def.PropWeightKg = spec.PropWeightKg;
+		def.WeightKg = spec.WeightKg;
 		return def;
 	}
 
