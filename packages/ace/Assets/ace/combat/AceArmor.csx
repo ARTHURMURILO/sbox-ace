@@ -190,8 +190,12 @@ public sealed class AceArmor : AceEntity
 		}
 
 		double ductility = AceDamageRoundTypes.Clamp( Ductility, -0.8, 0.8 );
-		double armour = AceDamageMath.CalcArmor( area, ductility, mass / material.MassMod );
-		double health = AceDamageMath.CalcHealth( area, ductility );
+		// Server multipliers (ace_armormod / ace_healthmod), clamped so zero or a
+		// negative value cannot make an invulnerable or dead prop.
+		double armorMod = Math.Max( AceServerConfig.Current.ArmorMod, 0.01 );
+		double healthMod = Math.Max( AceServerConfig.Current.HealthMod, 0.01 );
+		double armour = AceDamageMath.CalcArmor( area, ductility, mass / material.MassMod ) * armorMod;
+		double health = AceDamageMath.CalcHealth( area, ductility ) * healthMod;
 
 		if ( !force && MaxHealth > 0.0 && MaxArmourMm > 0.0 && EffectiveMassKg > 0.0 && DerivedAreaCm2 > 0.0 )
 		{

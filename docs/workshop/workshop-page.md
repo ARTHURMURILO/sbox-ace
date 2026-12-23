@@ -51,15 +51,15 @@ v0.3.0 - Ballistics overhaul update
 - Still early alpha: no vehicles, no infantry weapons, guidance/rendering still being polished.
 ```
 
-## Change log (v0.4 update, next upload)
+## Change log (v0.4.1 update, next upload)
 
 ```
-v0.4.0 - Mobility, dupe and FX update
-- ACE mobility: 114 engines, 151 gearboxes and 50 fuel tank sizes with converted models, engine loop sounds, automatic/manual/CVT shifting and the ACE Menu Mobility section. RMB link engine <-> gearbox/fuel tank, gearbox <-> wheel prop/gearbox; Wirebox (BETA) and Wiremod Port inputs/outputs. Build your own vehicle like ACE: no test car, no HUD, no driver-seat shortcuts.
-- AD3 dupes fixed: ammo crates no longer paste empty (ammo/capacity/loadout survive), linked stores, rack/missile and fuse state, internal health and mobility links round-trip; pre-fix empty dupes are restored from their crate config.
-- Right-click any ACE prop: new stock-style Collisions submenu (Prop Collisions / World Collisions) using the game's collision tags, host-authoritative.
-- Muzzle FX rebuilt from ACE's per-class definitions: visible flash + smoke on every gun class, a proper howitzer blast with ground shockwave/dust and warm light, and rocket-launcher backblast.
-- Shell/explosion FX chain, configurable wire fuses and the BOMB filler fix from the previous builds included.
+v0.4.1 - Mobility corrections + Options menu
+- Fuel tanks are now procedural like ACE: Mobility > Fuel Tanks is a Crate-Config-like panel (fuel type Petrol/Diesel/Electric + Length/Width/Height 5-250 in, default 10x10x10) with live capacity/empty/full mass stats; LMB spawns, LMB an existing tank updates it in place (keeps fill level, unlinks engines if the fuel type changes). Size presets are no longer listed.
+- Mobility linking fixed and explained: engine <-> gearbox must mount the gearbox behind the engine's driveshaft (or on a transaxial turbine's side output), gearbox <-> wheel prop/gearbox must sit beside the gearbox on the left or right within 45 degrees. Success and failure now show real notices with the reason, and ropes with endpoint markers connect the linkage points (tank/engine, engine/gearbox, gearbox/wheel).
+- Engines no longer auto-start from fuel: Active is 0 by default and only a wire Active signal starts the engine (when it has fuel); running dry stops it and clears Active, refuelling needs a fresh Active signal. Engine loop sound fixed (was muted by a misused SoundHandle.Loopback flag), pitched by RPM and restarted when the clip ends; the missile motor loop got the same fix.
+- New ACE Menu > Options section (from the experimental branch): Gunfire, Damage, Spalling, Spalling multiplier, Enforce points budget, Armor modifier and Health modifier, applied live on the host.
+- All v0.4.0 features remain: AD3 dupe persistence overhaul, right-click Collisions submenu for ACE props, per-class muzzle flash/smoke and howitzer blast, rocket backblast.
 - Still early alpha: no infantry weapons, crew seats or vehicle HUD, some round/guidance types and UI sections missing.
 ```
 
@@ -88,8 +88,9 @@ WHAT WORKS RIGHT NOW
 - Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds with a short tracer light and glow halo, reload / ROF / heat, howitzer shoot and close animation. A penetrating shell keeps flying to later plates as a visual continuation after its first impact.
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
-- ACE Menu (Guns, Missiles, Ammo, Mobility) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
-- Mobility: 114 engines, 151 gearboxes and 45 converted fuel tank models; spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props; engine loop sounds, gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs.
+- ACE Menu (Guns, Missiles, Ammo, Mobility, Options) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
+- Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props with angle rules, success/fail notices and visible link ropes; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs.
+- Options: gunfire/damage/spalling (+ multiplier) gates, points budget enforcement, armor and health modifiers, host-local and live.
 - Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
 - Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.
 - Explosives with timed cook-off, internal damage and debris; slagged props fall, settle and phase out.
@@ -99,7 +100,7 @@ NOT HERE YET
 - No crew seats, driver requirements, vehicle HUD, test car or tracked vehicles (wheels are props you link to a gearbox, like ACE). 5 fuel tank sizes whose HL2 world-prop models are not in ACE are hidden.
 - No infantry weapons (ACE's 41 SWEPs).
 - 10 round types, most missile guidance types and some fuses are missing.
-- Missing ACE Menu sections (Explosives, Sensors, Tools, Crew, Extras, Options), the 3D model preview and radar / RWR HUD.
+- Missing ACE Menu sections (Explosives, Sensors, Tools, Crew, Extras), the 3D model preview and radar / RWR HUD.
 - Server config, permissions and legality are partial.
 - Some effects, sounds and animations are placeholders.
 - Spall fragments still do not hurt players (HE blast and fragments do).

@@ -114,8 +114,14 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	[Property, Title( "Gearbox (Gearboxes selection)" )]
 	public string GearboxId { get; set; } = "4Gear-L-S";
 
-	[Property, Title( "Fuel tank size (Fuel Tanks selection)" )]
-	public string FuelTankSizeId { get; set; } = "Tank_1x1x1";
+	[Property, Title( "Fuel tank length (in, 5-250)" )]
+	public float FuelTankLengthIn { get; set; } = 10f;
+
+	[Property, Title( "Fuel tank width (in, 5-250)" )]
+	public float FuelTankWidthIn { get; set; } = 10f;
+
+	[Property, Title( "Fuel tank height (in, 5-250)" )]
+	public float FuelTankHeightIn { get; set; } = 10f;
 
 	[Property, Title( "Fuel tank fuel type (Petrol / Diesel / Electric)" )]
 	public string FuelTankFuelType { get; set; } = "Petrol";
@@ -146,11 +152,14 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		: SpawnKind == 3 ? "Spawn rack"
 		: SpawnKind == 4 ? "Spawn engine"
 		: SpawnKind == 5 ? "Spawn gearbox"
-		: SpawnKind == 6 ? "Spawn fuel tank"
+		: SpawnKind == 6 ? ( AimedFuelTank != null ? "Update fuel tank" : "Spawn fuel tank" )
 		: "Spawn gun";
 
 	/// <summary>The crate currently under the crosshair (null when none).</summary>
 	public AceAmmoCrate AimedCrate => _aimedCrate != null && _aimedCrate.IsValid() ? _aimedCrate : null;
+
+	/// <summary>The fuel tank currently under the crosshair (null when none).</summary>
+	public AceFuelTankComponent AimedFuelTank => _aimedFuelTank != null && _aimedFuelTank.IsValid() ? _aimedFuelTank : null;
 
 	public override string SecondaryAction => "Select / link (hold E to unlink)";
 
@@ -322,8 +331,14 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			ShootEffects( _aim );
 			return;
 		}
+		if ( SpawnKind == 6 && AimedFuelTank != null )
+		{
+			UpdateFuelTank( AimedFuelTank.GameObject, FuelTankLengthIn, FuelTankWidthIn, FuelTankHeightIn, FuelTankFuelType );
+			ShootEffects( _aim );
+			return;
+		}
 		var tx = Placement( _aim, SpawnKind );
-		Spawn( tx, SpawnKind, GunId, MissileId, RackId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse, EngineId, GearboxId, FuelTankSizeId, FuelTankFuelType );
+		Spawn( tx, SpawnKind, GunId, MissileId, RackId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse, EngineId, GearboxId, FuelTankLengthIn, FuelTankWidthIn, FuelTankHeightIn, FuelTankFuelType );
 		ShootEffects( _aim );
 	}
 
@@ -480,7 +495,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		else if ( _aimedFuelTank != null && _aimedFuelTank.IsValid() )
 		{
 			aimedRoot = _aimedFuelTank.GameObject;
-			label = "fuel tank " + ( string.IsNullOrEmpty( _aimedFuelTank.SizeId ) ? "?" : _aimedFuelTank.SizeId );
+			label = "fuel tank " + ( string.IsNullOrEmpty( _aimedFuelTank.FuelType ) ? "?" : _aimedFuelTank.DisplayName );
 		}
 		else if ( _aimedWheelRoot != null && _aimedWheelRoot.IsValid() )
 		{
@@ -495,10 +510,12 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				ClearLinkSelection();
 				LinkFeedback();
 				AceLog.Info( "AceCombatTool: link selection cleared." );
+				AceNotify.Info( Connection.Local, "link_off", "Link selection cleared." );
 			}
 			else
 			{
-				AceLog.Info( "AceCombatTool: link mode — aim at an ACE gun/rack or ammo crate and RMB to select it (R clears)." );
+				AceLog.Info( "AceCombatTool: link mode — aim at an ACE gun/rack/crate/engine/gearbox/tank or a wheel prop and RMB to select it (R clears)." );
+				AceNotify.Info( Connection.Local, "link", "Aim at an ACE part (or a wheel prop) and RMB to select it." );
 			}
 			return;
 		}
@@ -510,6 +527,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			UpdateLinkHighlights();
 			LinkFeedback();
 			AceLog.Info( $"AceCombatTool: link selected {label}. Aim at the target and RMB to {( Input.Down( "use" ) ? "unlink" : "link" )} (hold E to unlink)." );
+			AceNotify.Info( Connection.Local, "link", $"Selected {label}. RMB a target to {( Input.Down( "use" ) ? "unlink" : "link" )} (hold E to unlink, R to clear)." );
 			return;
 		}
 
@@ -518,6 +536,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			ClearLinkSelection();
 			LinkFeedback();
 			AceLog.Info( "AceCombatTool: link selection cleared." );
+			AceNotify.Info( Connection.Local, "link_off", "Link selection cleared." );
 			return;
 		}
 
@@ -573,7 +592,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	}
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
-	void Spawn( Transform tx, int kind, string gunId, string missileId, string rackId, string crateWeaponId, string roundType, string loadoutText, float crateLength, float crateWidth, float crateHeight, string guidance, string fuse, string engineId, string gearboxId, string tankSizeId, string tankFuelType )
+	void Spawn( Transform tx, int kind, string gunId, string missileId, string rackId, string crateWeaponId, string roundType, string loadoutText, float crateLength, float crateWidth, float crateHeight, string guidance, string fuse, string engineId, string gearboxId, float tankLength, float tankWidth, float tankHeight, string tankFuelType )
 	{
 		if ( !FireToolAction( ToolInput.Primary ) ) return;
 
@@ -751,20 +770,22 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		}
 		else if ( kind == 6 )
 		{
-			AceFuelTankSizeDef size = AceFuelTankDatabase.Find( tankSizeId );
-			if ( size == null )
+			string fuelType = string.IsNullOrEmpty( tankFuelType ) ? "Petrol" : tankFuelType;
+			if ( !AceFuelTankComponent.IsValidFuelType( fuelType ) )
 			{
-				AceLog.Warning( $"AceCombatTool: unknown fuel tank size '{tankSizeId}'" );
+				AceLog.Warning( $"AceCombatTool: unknown fuel type '{fuelType}'" );
 				return;
 			}
-			string fuelType = string.IsNullOrEmpty( tankFuelType ) ? "Petrol" : tankFuelType;
-			undoLabel = "ACE Fuel Tank " + size.Name + " " + fuelType;
-			root = AceSpawner.NewRoot( "ACE Fuel Tank " + size.Name, tx.Position, tx.Rotation );
-			float edge = (float)Math.Pow( Math.Max( size.Volume, 64.0 ), 1.0 / 3.0 ) * 0.6f;
-			AceVisualBuild tankVisual = AceMobilityVisual.Build( root, size.Model, new Vector3( edge, edge, edge ) );
-			visualSummary = AceMobilityVisual.Describe( "fuel tank", tankVisual );
+			float tl = AceFuelTankComponent.ClampDimension( tankLength );
+			float tw = AceFuelTankComponent.ClampDimension( tankWidth );
+			float th = AceFuelTankComponent.ClampDimension( tankHeight );
+			string tankLabel = fuelType + " " + AceFuelMath.DimensionLabel( tl, tw, th );
+			undoLabel = "ACE Fuel Tank " + tankLabel;
+			root = AceSpawner.NewRoot( "ACE " + tankLabel + ( fuelType == "Electric" ? " Li-Ion Battery" : " Fuel Tank" ), tx.Position, tx.Rotation );
+			AceVisualBuild tankVisual = AceVisuals.BuildScalableFuelTankVisual( root, tl, tw, th );
+			visualSummary = AceVisuals.DescribeBuild( tankVisual );
 			if ( !tankVisual.Loaded )
-				AceLog.Warning( $"AceCombatTool: fuel tank '{size.Id}' model missing ({tankVisual.Error}); using placeholder cube" );
+				AceLog.Warning( $"AceCombatTool: fuel tank model missing ({tankVisual.Error}); using placeholder cube" );
 			AceVisuals.PlaceOnSurface( root, tx.Position, tankVisual );
 			SeparateFromPlayer( root, callerPlayer );
 			var tankBody = root.AddComponent<Rigidbody>();
@@ -772,9 +793,9 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			{
 				tankBody.MotionEnabled = true;
 				tankBody.Gravity = true;
-				tankBody.MassOverride = 10f; // AceFuelTankComponent.OnStart applies empty + fuel mass
+				tankBody.MassOverride = (float)Math.Max( AceFuelMath.BoxEmptyMassKg( tl, tw, th ), 1.0 );
 			}
-			result = AceSpawner.SpawnFuelTankPropWithWire( root, size.Id, fuelType, Rpc.Caller );
+			result = AceSpawner.SpawnFuelTankPropWithWire( root, tl, tw, th, fuelType, Rpc.Caller );
 		}
 		else
 		{
@@ -850,6 +871,46 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			return;
 		}
 		AceLog.Info( $"AceCombatTool: {message} [{crateWeaponId}/{roundType}]" );
+		FirePostToolAction( ToolInput.Primary );
+	}
+
+	/// <summary>
+	/// ACE Menu LMB on an existing fuel tank (acf_fueltank:Update): resizes the tank and
+	/// changes the fuel type in place, preserving the filled fraction and unlinking
+	/// engines when the fuel type changes. Host-only (same RPC pattern as UpdateCrate).
+	/// </summary>
+	[Rpc.Host( NetFlags.OwnerOnly )]
+	void UpdateFuelTank( GameObject tankGo, float lengthIn, float widthIn, float heightIn, string fuelType )
+	{
+		if ( !FireToolAction( ToolInput.Primary ) ) return;
+		if ( tankGo == null || !tankGo.IsValid() )
+		{
+			AceLog.Warning( "AceCombatTool: fuel tank update needs a valid tank object" );
+			return;
+		}
+		AceFuelTankComponent tank = tankGo.GetComponentInParent<AceFuelTankComponent>( true );
+		if ( tank == null || !tank.IsValid() )
+		{
+			AceLog.Warning( "AceCombatTool: aimed object is not an ACE fuel tank" );
+			return;
+		}
+		if ( Rpc.Caller != null && !AceToolkit.CanEdit( tank.GameObject, Rpc.Caller ) )
+		{
+			AceLog.Warning( "AceCombatTool: fuel tank update denied (no access)" );
+			AceNotify.Fail( Rpc.Caller, "lock", "Cannot update fuel tank: no access." );
+			return;
+		}
+		string message;
+		bool updated = tank.ApplyUpdate( lengthIn, widthIn, heightIn, fuelType, out message );
+		if ( !updated )
+		{
+			AceLog.Warning( "AceCombatTool: fuel tank update failed: " + message );
+			AceNotify.Fail( Rpc.Caller, "error", "Fuel tank update failed: " + message );
+			return;
+		}
+		AceVisuals.RescaleScalableVisual( tank.GameObject, tank.LengthIn, tank.WidthIn, tank.HeightIn );
+		AceLog.Info( $"AceCombatTool: {message} [{tank.LengthIn:0.#}x{tank.WidthIn:0.#}x{tank.HeightIn:0.#}in {tank.FuelType}]" );
+		AceNotify.Success( Rpc.Caller, "local_gas_station", message );
 		FirePostToolAction( ToolInput.Primary );
 	}
 
@@ -936,12 +997,38 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			+ $" physical=on gravity={gun.FlightGravityInPerSec2:0}in/s2 step={gun.FlightStepSeconds:0.###}s range={gun.RangeInches:0}in substeps={gun.FlightMaxSubsteps}" );
 	}
 
+	/// <summary>Local name for a link pair / toast message (engine, gearbox, tank, gun, rack, crate, prop).</summary>
+	string LinkTargetLabel( GameObject go )
+	{
+		if ( go == null || !go.IsValid() ) return "entity";
+		AceEngineComponent engine = go.GetComponentInParent<AceEngineComponent>( true );
+		if ( engine != null && engine.IsValid() ) return "engine " + ( string.IsNullOrEmpty( engine.EngineId ) ? engine.GameObject.Name : engine.EngineId );
+		AceGearboxComponent gearbox = go.GetComponentInParent<AceGearboxComponent>( true );
+		if ( gearbox != null && gearbox.IsValid() ) return "gearbox " + ( string.IsNullOrEmpty( gearbox.GearboxId ) ? gearbox.GameObject.Name : gearbox.GearboxId );
+		AceFuelTankComponent tank = go.GetComponentInParent<AceFuelTankComponent>( true );
+		if ( tank != null && tank.IsValid() ) return "fuel tank " + tank.DisplayName;
+		AceGun gun = go.GetComponentInParent<AceGun>( true );
+		if ( gun != null && gun.IsValid() ) return "gun " + ( string.IsNullOrEmpty( gun.GunId ) ? gun.GameObject.Name : gun.GunId );
+		AceMissileRack rack = go.GetComponentInParent<AceMissileRack>( true );
+		if ( rack != null && rack.IsValid() ) return "rack " + ( string.IsNullOrEmpty( rack.MissileId ) ? rack.GameObject.Name : rack.MissileId );
+		AceAmmoCrate crate = go.GetComponentInParent<AceAmmoCrate>( true );
+		if ( crate != null && crate.IsValid() ) return "crate " + ( string.IsNullOrEmpty( crate.GunId ) ? "unconfigured" : crate.GunId );
+		return "prop " + ( string.IsNullOrEmpty( go.Name ) ? "?" : go.Name );
+	}
+
+	/// <summary>
+	/// Host-side link/unlink action. Marked [Rpc.Host(OwnerOnly)] so a client's RMB
+	/// request reaches the host (the engine/gearbox link rules are host-authoritative);
+	/// RPC.Caller is the requesting player so the success/failure toast goes to them
+	/// (and the host's own player gets a local toast when Caller is null).
+	/// </summary>
 	[Rpc.Host( NetFlags.OwnerOnly )]
 	void RequestLink( GameObject a, GameObject b, bool unlink )
 	{
 		if ( a == null || !a.IsValid() || b == null || !b.IsValid() )
 		{
 			AceLog.Warning( "AceCombatTool: link needs two valid entities" );
+			AceNotify.Fail( Rpc.Caller, "link_off", "Link failed: needs two valid entities." );
 			return;
 		}
 		bool ammoPair = AceMobilityLink.IsAmmoPair( a, b );
@@ -959,18 +1046,16 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		}
 		if ( !ok )
 		{
+			if ( string.IsNullOrEmpty( linkError ) ) linkError = "unknown error";
 			AceLog.Warning( "AceCombatTool: " + ( unlink ? "unlink" : "link" ) + " failed: " + linkError );
+			AceNotify.Fail( Rpc.Caller, unlink ? "link_off" : "link", ( unlink ? "Unlink failed: " : "Link failed: " ) + linkError );
 			return;
 		}
 
 		if ( ammoPair )
 		{
 			AceLog.Info( "AceCombatTool: " + ( unlink ? "unlinked" : "linked" ) + " ammo crate/weapon" );
-			if ( Rpc.Caller != null )
-			{
-				Notices.SendNotice( Rpc.Caller, unlink ? "link_off" : "link", unlink ? Color.White : Color.Green,
-					unlink ? "Ammo unlinked" : "Ammo linked" );
-			}
+			AceNotify.Success( Rpc.Caller, unlink ? "link_off" : "link", unlink ? "Ammo unlinked." : $"Ammo linked: {LinkTargetLabel( a )} ↔ {LinkTargetLabel( b )}." );
 			if ( !unlink )
 			{
 				// A linked crate changes the gun's round, so refresh its ACE ROF/reload feel.
@@ -992,12 +1077,9 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		}
 		else
 		{
-			AceLog.Info( "AceCombatTool: " + ( unlink ? "unlinked" : "linked" ) + " ACE mobility pair" );
-			if ( Rpc.Caller != null )
-			{
-				Notices.SendNotice( Rpc.Caller, unlink ? "link_off" : "link", unlink ? Color.White : Color.Green,
-					unlink ? "ACE unlinked" : "ACE linked" );
-			}
+			string pair = $"{LinkTargetLabel( a )} ↔ {LinkTargetLabel( b )}";
+			AceLog.Info( "AceCombatTool: " + ( unlink ? "unlinked" : "linked" ) + " ACE mobility pair: " + pair );
+			AceNotify.Success( Rpc.Caller, unlink ? "link_off" : "link", ( unlink ? "Unlinked: " : "Linked: " ) + pair + "." );
 		}
 	}
 }

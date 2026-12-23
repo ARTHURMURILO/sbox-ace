@@ -48,6 +48,49 @@ public static class AceFuelMath
 		return ( surfaceArea * WallInches ) * 16.387 * 7.9 / 1000.0;
 	}
 
+	/// <summary>Display label used by ACE for a tank's dimensions: inches / 10, rounded to 1 decimal (10x20x20 -> 1x2x2).</summary>
+	public static string DimensionLabel( double lengthIn, double widthIn, double heightIn )
+	{
+		return FormatFeet( lengthIn ) + "x" + FormatFeet( widthIn ) + "x" + FormatFeet( heightIn );
+	}
+
+	static string FormatFeet( double inches )
+	{
+		return ( Math.Round( inches, 1 ) / 10.0 ).ToString( "0.#", System.Globalization.CultureInfo.InvariantCulture );
+	}
+
+	/// <summary>ACE's procedural/scalable fuel tank (acf_fueltank UpdateFuelTank IsScalable branch):
+	/// outer volume = L*W*H; inner volume = (L-2*wall)*(W-2*wall)*(H-2*wall); capacity in
+	/// litres = inner * CuIToLiter * TankVolumeMul * 0.4774; empty mass from the steel wall
+	/// volume. Electric returns kWh (capacity * LiIonED) and the caller keeps the litre
+	/// basis for mass.</summary>
+	public static double BoxCapacityLitres( double lengthIn, double widthIn, double heightIn, bool electric )
+	{
+		double inner = BoxInnerVolumeIn3( lengthIn, widthIn, heightIn );
+		double litres = inner * CuInchToLitre * TankVolumeMultiplier * CapacityRealism;
+		return electric ? litres * LiIonEnergyDensity : litres;
+	}
+
+	public static double BoxOuterVolumeIn3( double lengthIn, double widthIn, double heightIn )
+	{
+		return Math.Max( lengthIn, 0.0 ) * Math.Max( widthIn, 0.0 ) * Math.Max( heightIn, 0.0 );
+	}
+
+	public static double BoxInnerVolumeIn3( double lengthIn, double widthIn, double heightIn )
+	{
+		double l = Math.Max( lengthIn - WallInches * 2.0, 0.0 );
+		double w = Math.Max( widthIn - WallInches * 2.0, 0.0 );
+		double h = Math.Max( heightIn - WallInches * 2.0, 0.0 );
+		return l * w * h;
+	}
+
+	public static double BoxEmptyMassKg( double lengthIn, double widthIn, double heightIn )
+	{
+		double outer = BoxOuterVolumeIn3( lengthIn, widthIn, heightIn );
+		double inner = BoxInnerVolumeIn3( lengthIn, widthIn, heightIn );
+		return ( outer - inner ) * 16.387 * 7.9 / 1000.0;
+	}
+
 	/// <summary>ACE.FuelDensity in kg per litre. Multifuel burns as diesel here.</summary>
 	public static double Density( string fuelType )
 	{

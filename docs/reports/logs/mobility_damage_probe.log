@@ -1,5 +1,9 @@
-# Mobility health/explosion live check — 2026-12-23 15:22:46
-# Stage: tests/integration/_staged/it_wire_dual_probe (ACE scripts/tests, no model/sound assets), editor 314850, host.
-# Script: /tmp/test_mobility_damage.cs (runtime run_csharp). Captured from live console (read_console filters MobilityDamage / AceFuelTank; cursor 908).
-15:22:46 [Generic] Info: [ACE] AceFuelTank 'DmgTank2': destroyed -> fuel explosion HE=0.421kg (fuel=31.36/31.36, Petrol)
-15:22:47 [Generic] Info: [ACE] [MobilityDamage] spawn=True linked=True internal=True hp=10.23/10.23 full: rpm=1821.8 torque=194.6 ratio=1 | half hp: rpm=2038.3 torque=55.1 ratio=0.5 running=True | destroyed: running=False rpm=0 | fuel tank destroyed: valid=False ic=True
+# Mobility internal health + procedural tank explosion live check — 2026-12-23 17:07
+# packages/ace (editor 351455, testing_scene, host). Script /tmp/test_mobility_damage2.cs:
+# 3.2-B4 engine (20x20x20 Petrol tank, 61.85 L, full 58.26 kg) + a 10x10x10 Petrol tank destroyed.
+# Captured from the live console (read_console filter MobilityDamage2 / DmgEngine / DmgTank2).
+17:07:12 [Generic] Info: [ACE] AceEngine 'DmgEngine': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
+17:07:18 [Generic] Info: [ACE] AceEngine 'DmgEngine': destroyed/low health -> Active cleared
+17:07:18 [Generic] Info: [ACE] AceEngine 'DmgEngine': stopped (destroyed)
+17:07:20 [Generic] Info: [ACE] AceFuelTank 'DmgTank2': destroyed -> fuel explosion HE=0.103kg (fuel=7.64/7.64, Petrol)
+17:07:21 [Generic] Info: [ACE] [MobilityDamage2] spawn=True/True linked=True tank=tank 20x20x20in type=Petrol fuel=61.85/61.85 L mass=58.26kg active=True links=1 internal=True hp=10.23/10.23 full: running=True rpm=1438 torque=80.2 ratio=1 | half hp: torque=20.9 ratio=0.5 running=True | destroyed: active=False running=False rpm=0 | tank2 spawn=True cap=7.64 hp=1.89/1.89 | tank2 destroyed: valid=False ic=True

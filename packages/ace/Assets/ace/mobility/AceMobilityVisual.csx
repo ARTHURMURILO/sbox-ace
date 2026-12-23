@@ -133,6 +133,80 @@ public static class AceMobilityVisual
 		}
 	}
 
+	// ------------------------------------------------------------------ link anchors
+	// Rope endpoints / link distances. Upstream uses the model's driveshaft/input
+	// attachments; the converted engine/gearbox VMDLs keep their Source attachments
+	// as raw bone-local coordinates (some float outside the mesh). These geometry
+	// based anchors keep the rope attached to the visible prop while the angle rules
+	// themselves use root positions (see AceEngineComponent/AceGearboxComponent).
+
+	static bool ColliderWorld( GameObject go, out Vector3 center, out Vector3 size, out Vector3 scale )
+	{
+		center = go != null && go.IsValid() ? go.WorldPosition : Vector3.Zero;
+		size = new Vector3( 20f, 20f, 20f );
+		scale = Vector3.One;
+		if ( go == null || !go.IsValid() ) return false;
+		BoxCollider collider = go.GetComponent<BoxCollider>();
+		if ( collider == null || !collider.IsValid() ) return false;
+		Vector3 s = go.WorldScale;
+		if ( s.x <= 0.0001f || s.y <= 0.0001f || s.z <= 0.0001f ) s = Vector3.One;
+		scale = s;
+		size = new Vector3( MathF.Abs( collider.Scale.x ), MathF.Abs( collider.Scale.y ), MathF.Abs( collider.Scale.z ) );
+		Vector3 localCenter = new Vector3( collider.Center.x * s.x, collider.Center.y * s.y, collider.Center.z * s.z );
+		center = go.WorldPosition + go.WorldRotation * localCenter;
+		return true;
+	}
+
+	/// <summary>Engine output anchor: the engine's prop origin (rear driveshaft on most ACE engine models).</summary>
+	public static Vector3 EngineOutputWorld( GameObject engineGo )
+	{
+		if ( engineGo == null || !engineGo.IsValid() ) return Vector3.Zero;
+		return engineGo.WorldPosition;
+	}
+
+	/// <summary>Gearbox input anchor: top-centre of the gearbox prop (where the engine's rope meets it).</summary>
+	public static Vector3 GearboxInputWorld( GameObject gearboxGo )
+	{
+		Vector3 center, size, scale;
+		if ( !ColliderWorld( gearboxGo, out center, out size, out scale ) ) return gearboxGo != null && gearboxGo.IsValid() ? gearboxGo.WorldPosition : Vector3.Zero;
+		float height = size.z * scale.z;
+		return center + Vector3.Up * ( height * 0.35f );
+	}
+
+	/// <summary>Gearbox output anchor on the target's side: left (+Y) or right (-Y) face of the gearbox.</summary>
+	public static Vector3 GearboxOutputWorld( GameObject gearboxGo, Vector3 targetWorld )
+	{
+		Vector3 center, size, scale;
+		if ( !ColliderWorld( gearboxGo, out center, out size, out scale ) ) return gearboxGo != null && gearboxGo.IsValid() ? gearboxGo.WorldPosition : Vector3.Zero;
+		if ( gearboxGo == null || !gearboxGo.IsValid() ) return center;
+		Vector3 local = gearboxGo.WorldTransform.PointToLocal( targetWorld );
+		float sideSign = local.y < 0f ? -1f : 1f;
+		Vector3 sideDir = gearboxGo.WorldRotation * new Vector3( 0f, sideSign, 0f );
+		float halfWidth = size.y * scale.y * 0.5f;
+		float height = size.z * scale.z;
+		return center + sideDir * halfWidth + Vector3.Up * ( height * 0.1f );
+	}
+
+	/// <summary>Fuel tank anchor: upper-centre of the tank prop.</summary>
+	public static Vector3 TankAnchorWorld( GameObject tankGo )
+	{
+		Vector3 center, size, scale;
+		if ( !ColliderWorld( tankGo, out center, out size, out scale ) ) return tankGo != null && tankGo.IsValid() ? tankGo.WorldPosition : Vector3.Zero;
+		float height = size.z * scale.z;
+		return center + Vector3.Up * ( height * 0.35f );
+	}
+
+	/// <summary>Target anchor for a gearbox link: nested gearbox input, tank top, or a wheel prop's centre.</summary>
+	public static Vector3 TargetAnchorWorld( GameObject target )
+	{
+		if ( target == null || !target.IsValid() ) return Vector3.Zero;
+		if ( target.GetComponent<AceGearboxComponent>() != null ) return GearboxInputWorld( target );
+		if ( target.GetComponent<AceFuelTankComponent>() != null ) return TankAnchorWorld( target );
+		Vector3 center, size, scale;
+		if ( ColliderWorld( target, out center, out size, out scale ) ) return center;
+		return target.WorldPosition + Vector3.Up * 10f;
+	}
+
 	/// <summary>One-line build summary for logs/probes.</summary>
 	public static string Describe( string kind, AceVisualBuild build )
 	{

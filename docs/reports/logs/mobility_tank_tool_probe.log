@@ -1,0 +1,11 @@
+# Procedural fuel tank tool spawn + LMB update + Fuel Tanks config UI — 2026-12-23 16:56/16:57
+# Editor 351455 (packages/ace hit testing_scene, host). Script /tmp/test_tank_tool.cs invokes the equipped
+# AceCombatTool Spawn (kind 6) and UpdateFuelTank host RPCs through reflection (the harness cannot inject LMB).
+# Captured from console:
+16:57:32 [Generic] Info: [ACE] AceCombatTool: spawned 'ACE Diesel 2x1.5x1.2 Fuel Tank' category=misc id=Diesel 2x1.5x1.2 owner=caller visual=[ModelRenderer asset='models/fueltank/fueltank_1x1x1.vmdl' bones=1 anims=1 bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743)]
+16:57:32 [Generic] Info: [ACE] AceCombatTool: Fuel tank successfully updated. New fuel type loaded, fuel tank unlinked. [16x10x10in Petrol]
+16:57:33 [Generic] Info: [ACE] [TankToolTest] tool=True | spawnMethod=True | spawn invoked | spawned name='ACE Diesel 2x1.5x1.2 Fuel Tank' dims=20x15x12 type=Diesel cap=27.72 scale=1.9279,1.4292,1.1912 | updMethod=True | updated dims=16x10x10 type=Petrol cap=12.26 scale=1.5423,0.9528,0.9926
+# Menu tree smoke: docs/reports/logs/mobility_tank_menu_smoke.log — `AceArmory: selected Fuel Tanks config (10x10x10in Petrol)`, RESULT OK;
+# tree rows: Mobility > Engines / Gearboxes / Fuel Tanks; detail: Fuel Tank Config (Procedural tank · Box · Petrol · 1x1x1),
+# Fuel type dropdown Petrol/Diesel/Electric, Length/Width/Height sliders, Name/Capacity/Empty mass/Full mass/Volume stats.
+# Screenshot: docs/reports/screenshots/mobility_fuel_tank_config.png

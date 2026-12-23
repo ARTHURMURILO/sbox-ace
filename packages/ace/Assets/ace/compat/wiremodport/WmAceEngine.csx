@@ -13,6 +13,8 @@ public sealed class WmAceEngine : Component
 	readonly WmAceVisualGuard _guard = new WmAceVisualGuard();
 	bool _probeActive;
 	bool _probeThrottle;
+	bool _activeStateKnown;
+	bool _lastActiveWired;
 
 	Component Part
 	{
@@ -35,12 +37,6 @@ public sealed class WmAceEngine : Component
 		if ( part == null ) return;
 		part.PartKind = WmAceParts.EngineKind;
 		_guard.Capture( GameObject, part );
-		AceEngineComponent engine = GetComponent<AceEngineComponent>();
-		if ( engine != null && engine.IsValid() )
-		{
-			var active = part.GetInput( "Active" );
-			engine.Active = active != null && active.IsLinked ? part.InNum( "Active" ) > 0.0 : true;
-		}
 	}
 
 	protected override void OnFixedUpdate()
@@ -51,9 +47,24 @@ public sealed class WmAceEngine : Component
 		AceEngineComponent engine = GetComponent<AceEngineComponent>();
 		if ( engine == null || !engine.IsValid() ) return;
 
+		// Active is edge-triggered (upstream wire TriggerInput): one call per change;
+		// unwired stays off (upstream acf_engine Active defaults false).
 		var activeInput = part.GetInput( "Active" );
 		bool activeWired = ( activeInput != null && activeInput.IsLinked ) || _probeActive;
-		engine.Active = activeWired ? part.InNum( "Active" ) > 0.0 : true;
+		if ( activeWired )
+		{
+			bool active = part.InNum( "Active" ) > 0.0;
+			if ( !_activeStateKnown || active != _lastActiveWired )
+			{
+				_activeStateKnown = true;
+				_lastActiveWired = active;
+				engine.TriggerActiveInput( active );
+			}
+		}
+		else
+		{
+			_activeStateKnown = false;
+		}
 		var throttleInput = part.GetInput( "Throttle" );
 		if ( ( throttleInput != null && throttleInput.IsLinked ) || _probeThrottle )
 			engine.SetWireInput( "Throttle", part.InNum( "Throttle" ) );

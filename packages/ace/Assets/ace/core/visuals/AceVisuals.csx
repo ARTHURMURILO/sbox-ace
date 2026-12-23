@@ -472,6 +472,67 @@ public static class AceVisuals
 	}
 
 	/// <summary>
+	/// Procedural fuel tank visual (ACE's modern scalable fuel tank): one tank model
+	/// scaled to the exact X:Y:Z dimensions in inches. Upstream builds a box from
+	/// geometry; the S&amp;box port scales the smallest ACE tank model so it reads as a
+	/// fuel tank while keeping the procedural size. Falls back to a scaled cube when no
+	/// tank model loads.
+	/// </summary>
+	public static AceVisualBuild BuildScalableFuelTankVisual( GameObject root, float lengthIn, float widthIn, float heightIn )
+	{
+		Vector3 size = new Vector3(
+			Math.Clamp( lengthIn, 5f, 250f ),
+			Math.Clamp( widthIn, 5f, 250f ),
+			Math.Clamp( heightIn, 5f, 250f ) );
+
+		string chosen = "";
+		string[] candidates = new string[] { "models/fueltank/fueltank_1x1x1.mdl", "models/fueltank/fueltank_1x1x2.mdl", "models/fueltank/fueltank_2x2x2.mdl" };
+		for ( int i = 0; i < candidates.Length; i++ )
+		{
+			string assetPath;
+			string error;
+			if ( TryLoad( candidates[i], out assetPath, out error ) != null )
+			{
+				chosen = candidates[i];
+				break;
+			}
+		}
+		AceVisualBuild build = BuildModelOn( root, chosen, size, Vector3.Zero, false );
+		if ( !build.FallbackCube && build.ColliderSize.x > 0.01f && build.ColliderSize.y > 0.01f && build.ColliderSize.z > 0.01f )
+		{
+			root.WorldScale = new Vector3( size.x / build.ColliderSize.x, size.y / build.ColliderSize.y, size.z / build.ColliderSize.z );
+		}
+		return build;
+	}
+
+	/// <summary>
+	/// Rescales an existing scalable prop (crate/tank model or cube fallback) in place
+	/// to new X:Y:Z inches, keeping its bottom at the same world height. The collider
+	/// scales with the root; its base center/size stay as built.
+	/// </summary>
+	public static void RescaleScalableVisual( GameObject root, float lengthIn, float widthIn, float heightIn )
+	{
+		if ( root == null || !root.IsValid() ) return;
+		BoxCollider collider = root.GetComponent<BoxCollider>();
+		if ( collider == null || !collider.IsValid() ) return;
+		Vector3 baseSize = collider.Scale;
+		if ( baseSize.x <= 0.01f || baseSize.y <= 0.01f || baseSize.z <= 0.01f ) return;
+		Vector3 size = new Vector3(
+			Math.Clamp( lengthIn, 5f, 250f ),
+			Math.Clamp( widthIn, 5f, 250f ),
+			Math.Clamp( heightIn, 5f, 250f ) );
+		Vector3 oldScale = root.WorldScale;
+		if ( oldScale.x <= 0.0001f || oldScale.y <= 0.0001f || oldScale.z <= 0.0001f ) oldScale = Vector3.One;
+		float localBottom = collider.Center.z - baseSize.z * 0.5f;
+		float oldBottomWorld = root.WorldPosition.z + localBottom * oldScale.z;
+		Vector3 newScale = new Vector3( size.x / baseSize.x, size.y / baseSize.y, size.z / baseSize.z );
+		root.WorldScale = newScale;
+		Vector3 pos = root.WorldPosition;
+		pos.z = oldBottomWorld - localBottom * newScale.z;
+		root.WorldPosition = pos;
+	}
+
+	/// <summary>
 	/// Applies the HMG long-barrel bodygroup to an existing gun renderer (used when a
 	/// gun component is configured after its visual). Returns true when the bodygroup
 	/// now reports the long-barrel choice.

@@ -1,0 +1,17 @@
+# Options menu (ported from experimental) — 2026-12-23 17:03-17:04
+# packages/ace (editor 351455, testing_scene, host).
+# 1) AceConfigModsProbe live PASS:
+17:03:22 [Generic] Info: [ACE] AceConfigModsProbe: begin (host, armor/health multipliers + spalling multiplier)
+17:03:22 [Generic] Info: [ACE] AceConfigModsProbe: base armour=50 health=1023.423; modded armour=100 health=3070.268
+17:03:22 [Generic] Info: [ACE] AceConfigModsProbe: spall multiplier 1 -> count=100 has=True; multiplier 2 -> count=128 has=True
+17:03:22 [Generic] Info: [ACE] AceConfigModsProbe: PASS (armor/health multipliers applied to derived stats, spall multiplier scales the spall model, config restored)
+# 2) Real ACE Menu clicks (editor-ctl equip ace_combat, menu on, ui-click rows), config read back through run_csharp, then restored:
+17:03:54 [Generic] Info: [ACE] AceArmory: option armor cycled (armorx=2 healthx=1 spallx=1)
+17:04:48 [Generic] Info: [ACE] AceArmory: option gunfire toggled (gunfire=False damage=True spalling=True spallx=1 points=False armorx=1 healthx=1)
+17:04:49 [Generic] Info: [ACE] AceArmory: option spalling toggled (gunfire=False damage=True spalling=False spallx=1 points=False armorx=1 healthx=1)
+17:04:51 [Generic] Info: [ACE] AceArmory: option points toggled (gunfire=False damage=True spalling=False spallx=1 points=True armorx=1 healthx=1)
+17:04:52 [Generic] Info: [ACE] AceArmory: option armor cycled (armorx=2 healthx=1 spallx=1)
+17:04:54 [Generic] Info: [ACE] AceArmory: option health cycled (armorx=2 healthx=2 spallx=1)
+17:04:55 [Generic] Info: [ACE] AceArmory: option spallmul cycled (armorx=2 healthx=2 spallx=2)
+# read_options -> gunfire=False damage=True spalling=False spallx=2 points=True armorx=2 healthx=2; reset_options restored defaults.
+# Screenshot with Options expanded: docs/reports/screenshots/options_menu.png

@@ -2,22 +2,25 @@ using System;
 
 /// <summary>
 /// Wirebox companion for AceEngineComponent (upstream acf_engine wire ports).
-/// Ports: Active (Number in; unwired defaults to 1 like upstream's default Active
-/// input), Throttle (Number in, 0-100); RPM, Torque, Power, Fuel Use, Total Fuel,
-/// Entity, Mass, Physical Mass, EngineHeat (out). Host-authoritative actions; the
-/// adapter polls inputs each tick and pushes the live engine readouts back.
+/// Ports: Active (Number in; edge-triggered: 1 starts the engine when it has usable
+/// fuel, 0 stops it; unwired stays off like upstream acf_engine), Throttle (Number
+/// in, 0-100); RPM, Torque, Power, Fuel Use, Total Fuel, Entity, Mass, Physical
+/// Mass, EngineHeat (out). Host-authoritative actions; the adapter polls inputs
+/// each tick and pushes the live engine readouts back.
 /// </summary>
 public sealed class WireAceEngine : Component
 {
 	Component _nodeComp;
 	bool _probeActive;
 	bool _probeThrottle;
+	bool _activeStateKnown;
+	bool _lastActiveWired;
 
 	void DefinePorts()
 	{
 		var node = _nodeComp as WireNode;
 		if ( node == null ) return;
-		node.AddInput( "Active", WireType.Number, "1 = engine running (unwired default 1)" );
+		node.AddInput( "Active", WireType.Number, "1 = start/run the engine (needs usable linked fuel); 0 = stop; unwired stays off" );
 		node.AddInput( "Throttle", WireType.Number, "Throttle 0-100" );
 		node.AddOutput( "RPM", WireType.Number, "Flywheel RPM" );
 		node.AddOutput( "Torque", WireType.Number, "Current engine torque (Nm)" );
@@ -36,12 +39,6 @@ public sealed class WireAceEngine : Component
 		if ( _nodeComp == null ) _nodeComp = AddComponent<WireNode>();
 		var node = _nodeComp as WireNode;
 		if ( node != null ) { node.WireName = "ACE Engine"; DefinePorts(); }
-		var engine = GetComponent<AceEngineComponent>();
-		if ( engine != null && engine.IsValid() )
-		{
-			if ( node != null && node.IsLinked( "Active" ) ) engine.Active = node.InputNumber( "Active" ) > 0.0;
-			else engine.Active = true;
-		}
 		PushState();
 	}
 
@@ -67,8 +64,24 @@ public sealed class WireAceEngine : Component
 		AceEngineComponent engine = GetComponent<AceEngineComponent>();
 		if ( engine == null || !engine.IsValid() ) return;
 
+		// Upstream wire Active is edge-triggered: only a change (or a first wired value)
+		// reaches the engine. A refused start (no fuel) or a dry-tank shutdown must not
+		// re-trigger while the wire keeps sending the same value.
 		bool activeWired = node.IsLinked( "Active" ) || _probeActive;
-		engine.Active = activeWired ? node.InputNumber( "Active" ) > 0.0 : true;
+		if ( activeWired )
+		{
+			bool active = node.InputNumber( "Active" ) > 0.0;
+			if ( !_activeStateKnown || active != _lastActiveWired )
+			{
+				_activeStateKnown = true;
+				_lastActiveWired = active;
+				engine.TriggerActiveInput( active );
+			}
+		}
+		else
+		{
+			_activeStateKnown = false;
+		}
 		if ( node.IsLinked( "Throttle" ) || _probeThrottle )
 			engine.SetWireInput( "Throttle", node.InputNumber( "Throttle" ) );
 

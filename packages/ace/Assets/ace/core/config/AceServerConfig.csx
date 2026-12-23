@@ -16,9 +16,10 @@ using System;
 /// - Points budget: PointsBudget (default AcePoints.PointsLimit = 10000) + EnforcePointsBudget
 ///   (default false = display only, matching pre-task-35 behaviour).
 /// - ace_gunfire / damage toggles: GunFireEnabled, DamageEnabled gate AceCombatActions.TryFire.
-/// - ace_healthmod/armormod/ammomod, spalling, debris, wind, recoil pushes, restrict-info,
-///   legality-ignore flags: fields recorded for parity; not yet wired (Damage-side hooks / later
-///   slices). Documented in the report, not silently dropped.
+/// - ace_healthmod / ace_armormod: multiply derived armour/health in AceArmor.
+/// - ace_spalling / ace_spalling_multiplier: gate & scale gun spall in AceGun.
+/// - ace_ammomod, debris, wind, recoil pushes, restrict-info, legality-ignore flags: fields
+///   recorded for parity; not yet wired (later slices). Documented in the report, not silently dropped.
 /// </summary>
 public sealed class AceServerConfig
 {
@@ -50,12 +51,13 @@ public sealed class AceServerConfig
 	/// <summary>Master damage toggle for the combat shell: when false, fire is denied.</summary>
 	public bool DamageEnabled = true;
 
-	// Recorded ACE parity fields (not yet wired to Damage-side hooks in this slice).
-	public double HealthMod = 1.0;      // ace_healthmod
-	public double ArmorMod = 1.0;       // ace_armormod
-	public double AmmoMod = 2.6;        // ace_ammomod
-	public bool SpallingEnabled = true; // ace_spalling
-	public bool RestrictInfo = true;    // ace_restrictinfo (readout restriction needs synced config; deferred)
+	// Wired ACE parity settings (Options menu): health/armour multipliers + spall gate/scale.
+	public double HealthMod = 1.0;      // ace_healthmod (AceArmor derived health; clamped >= 0.01)
+	public double ArmorMod = 1.0;       // ace_armormod (AceArmor derived armour; clamped >= 0.01)
+	public double AmmoMod = 2.6;        // ace_ammomod (not enforced yet: upstream only uses it for the rack refill bonus)
+	public bool SpallingEnabled = true; // ace_spalling (wired in AceGun)
+	public double SpallingMultiplier = 1.0; // ace_spalling_multiplier (AceGun spall count; clamped 1..5 like ACE)
+	public bool RestrictInfo = true;    // ace_restrictinfo (not enforced yet: readout restriction needs synced config)
 
 	/// <summary>Scene-global cap for a category (0 = unlimited, including unknown categories).</summary>
 	public int GlobalLimitFor( string category )

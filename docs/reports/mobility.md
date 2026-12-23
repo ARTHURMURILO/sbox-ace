@@ -1,288 +1,231 @@
-# ACE mobility port: engines, gearboxes, fuel tanks (runtime, links, wire, assets)
+# ACE mobility: engines, gearboxes, procedural fuel tanks, linking, ropes and sound
 
-Date: 2026-12-23. Branch: `stable` (uncommitted worktree at time of writing).
-Status: **implemented and live-verified** — offline suites green, live `AceMobilityProbe`
-PASS on `packages/ace` with assets (models + loop sound), staged dual-wire probe PASS on
-drivetrain, wire companion checks and damage checks verified live.
+Date: 2026-12-23 (revision after user playtest feedback). Branch: `stable`.
+Base commit before this revision: `545a781`; this file describes the corrected build.
 
-The user asked to port mobility from `experimental` to `stable` **without the experimental
-inventions** — no vehicle HUD, no test car, no driver seat/`BaseChair` input, no custom
-raycast `AceWheelDrive`, no `AceDrivetrainModel` clutch approximation — and with raw ACE
-behaviour 1:1: all engine/gearbox/fueltank definitions, models, sounds, linking logic and
-the wire surface expected of the ACE mobility system.
+Status: **live-verified** on `packages/ace` (`AceMobilityProbe` PASS, all checks green), staged dual-wire
+probe PASS (`mobility_wire_probe.log`, fails=0), damage/explosion probe, fuel-tank menu + tool
+spawn/update and link-toast/rope capture. Offline suites: mobility 3,402 checks, damage 66,111,
+guns 5,168, points 200, lua-extract PASS, asset selftest OK.
 
-## What shipped (and what was deliberately left out)
+## What the user reported after the first mobility port
 
-| Piece | Status |
+1. Fuel tanks were exposed as 50 presets (`1×1×1` ...). ACE's current fuel tank is **procedural**:
+   the menu offers a fuel type and an X:Y:Z size (like a Crate Config), not a preset list.
+2. Linking was unusable: every attempt said "excessive driveshaft angle", nothing sensible could be
+   linked, there was no in-game success/failure feedback, and there was no rope joining the two
+   linkage points.
+3. Engines powered on by themselves as soon as fuel was linked (no input), and there was no audible
+   engine sound at all.
+
+## 1. Procedural fuel tanks (upstream modern path)
+
+Reference: `lua/entities/acf_fueltank/{init,cl_init}.lua` (`ACE_MakeFuelTank` scalable branch +
+`ACE_FuelTankGUICreate` / `Update`), `ACE.ModelData` Box shape, `ACE.TankVolumeMul`,
+`ACE.FuelDensity`, `ACE.LiIonED`.
+
+- **Menu**: `Mobility > Fuel Tanks` is now a single config leaf (no size list), exactly like
+  `Ammo > Crate Config`. It has:
+  - Fuel type dropdown: **Petrol** (0.745 kg/L), **Diesel** (0.832 kg/L), **Electric** (Li-ion,
+    capacity shown in kWh).
+  - Tank dimensions: Length / Width / Height in inches, 5-250, 0.5 step, default 10×10×10 (Box).
+  - Live stats: display name (`Petrol 1×1×1 Fuel Tank` / `1×1×1 Li-Ion Battery`, ACE's inches/10
+    naming), Capacity (L, or kWh for Electric), Empty mass, Full mass, outer volume.
+- **Formulas (1:1 upstream scalable branch)**:
+  - outer volume = L·W·H; wall = 0.03937 in (1 mm);
+  - inner volume = (L-2w)(W-2w)(H-2w); capacity = inner · 0.0163871 · TankVolumeMul(1) · 0.4774
+    (Electric: × LiIonED 0.27 → kWh; the litre basis is kept for battery mass);
+  - empty mass = (outer - inner) · 16.387 · 7.9/1000 kg;
+  - mass = empty + fuel mass (electric: litre basis × 1.35 kg/L); full 10×10×10 Petrol =
+    7.64 L / 3.03 kg empty / 8.73 kg full (live numbers match).
+  - health (internal component, upstream `ACF_Activate`): `(L·W·H / 264.7) · 0.5`
+    (10×10×10 → 1.89 hp; 20×20×20 → 15.11 hp).
+- **Spawning** (`AceCombatTool` kind 6): builds a `fueltank_1x1x1` model scaled to the exact
+  X:Y:Z box dimensions (cube fallback if the model is missing), places it on the surface, clears
+  the player, spawns with `AceSpawner.SpawnFuelTankPropWithWire(root, L, W, H, fuelType, owner)`
+  (category `misc`, upstream health, optional wire companions). Example live: `ACE Diesel
+  2x1.5x1.2 Fuel Tank`, 20×15×12 in, 27.72 L, scale 1.93×1.43×1.19.
+- **Editing an existing tank** (LMB while aiming at a tank, like updating a crate/upstream
+  `acf_fueltank:Update`): `AceCombatTool.UpdateFuelTank` host RPC calls
+  `AceFuelTankComponent.ApplyUpdate`: resizes and changes fuel type in place, **preserves the
+  filled fraction**, recomputes capacity/mass/health-relevant volume, rescales the prop while
+  keeping its bottom on the ground, and **unlinks engines when the fuel type changes**
+  ("Fuel tank successfully updated. New fuel type loaded, fuel tank unlinked."). Live:
+  20×15×12 Diesel → 16×10×10 Petrol, capacity 27.72 → 12.26 L, scale changed; probe verifies
+  same-type resize keeps the engine link and full fill.
+- Legacy preset data (`AceFuelTankData.csx`, 50 sizes) remains in the repo as upstream data /
+  asset audit reference, but runtime, menu and tool no longer expose or use presets. 45 tank
+  models remain in the asset tree; the procedural visual uses `fueltank_1x1x1.vmdl` scaled.
+  Shapes other than Box (Wedge/Prism/Cylinder/Sphere/Cone) are not implemented; the Box shape
+  is ACE's default and the one the Crate Config parity uses.
+- AD3: `LengthIn`, `WidthIn`, `HeightIn`, `Shape`, `FuelType` are `[Property]` and `FuelL` is
+  `[Property, Sync]`, so dupes persist dimension/type/remaining fuel.
+
+## 2. Linking overhaul: rules, feedback, ropes
+
+### Angle / distance rules (host-authoritative)
+
+S&box axes: `Forward = +X`, `Right = -Y` (local `+Y` is left), `Up = +Z`. Root positions are
+used for the cosine checks so the rule is stable with the models' attachment quirks; geometry-
+based anchors shape the rope.
+
+- **Engine -> gearbox** (upstream `Checkdriveshaft`, cos >= 0.7 ≈ 45°):
+  - normal engines: the gearbox must sit **behind** the engine (engine forward = +X); a gearbox
+    placed in front/side is rejected;
+  - transaxial turbines (`istrans`: Turbine-*-Trans models): the gearbox must sit on the
+    turbine's **side output** (S&box Right / -Y direction from the engine; mount the gearbox on
+    the turbine's left (+Y) side within 45°).
+  - Error text now explains the fix: "Cannot link due to excessive driveshaft angle! Place the
+    gearbox behind the engine's driveshaft (or on a transaxial turbine's side output), within
+    45°."
+- **Gearbox -> wheel prop / nested gearbox** (upstream `acf_gearbox:Checkdriveshaft`,
+  driveshaftL/R lateral output): the target must sit **beside the gearbox on its left or right
+  side**, within 45° of the lateral axis (`|lateral| / distance >= 0.7`). Wheel props are now
+  angle-checked like upstream (the first port skipped this). Rejection: "Cannot link due to
+  excessive driveshaft angle! Place the wheel prop beside the gearbox on its left or right side
+  (within 45°)." (nested gearbox variant says "target gearbox").
+- Other upstream rules unchanged: duplicate/double-link, engine↔engine, gearbox→tank, wrong
+  fuel type (Multifuel accepts non-Electric), 512 in fuel max distance, fuel/engine rope
+  stretch (>1.5× link length) and re-validation every 0.5 s (engine→gearbox and gearbox->target
+  both now re-check angle and stretch; gearbox links previously only pruned dead entries).
+- An engine↔tank link has no angle rule (upstream); distance 512 in, same fuel type. Rope is
+  drawn for it too (see below) even though GMod only ropes drivetrain links.
+
+### Feedback (success and failure, including single-player/host)
+
+- New `AceNotify` helper uses the parent Sandbox gamemode's `Notices` panel: local host/single-
+  player gets `Notices.AddNotice` (the previous code only called `Notices.SendNotice` when
+  `Rpc.Caller != null`, so single-player saw nothing); remote callers get the RPC notice.
+- `AceCombatTool.RequestLink` is now `[Rpc.Host(NetFlags.OwnerOnly)]` so a client's RMB link
+  request actually reaches the host (previously the client failed with "not host").
+- Tool feedback:
+  - selecting a part: "Selected engine 3.2-B4. RMB a target to link (hold E to unlink, R to
+    clear)."
+  - success: "Linked: engine 3.2-B4 ↔ gearbox 4Gear-L-S." / "… ↔ fuel tank Petrol 2x2x2 Fuel
+    Tank." / "prop DemoWheel ↔ gearbox 4Gear-L-S." (unlink: "Unlinked: …");
+  - failure: "Link failed: <upstream reason + placement hint>" in red;
+  - clear/Selection: "Link selection cleared." / "Aim at an ACE part (or a wheel prop) and RMB
+    to select it."
+  - Console logs keep the full pair/reason too.
+- Live screenshot (`docs/reports/screenshots/mobility_links_ropes.png`) shows three green link
+  notices, one red rejection with the behind-45° hint, ropes and endpoint markers.
+
+### Rope visuals (`AceMobilityRopeSystem`)
+
+- A per-scene `GameObjectSystem` rebuilds rope visuals every frame from the live link lists
+  (presentation only: `NotSaved | NotNetworked`, no colliders/physics) so ropes follow moving
+  props and disappear on unlink, stretch, angle violation, destruction or tank fuel-type
+  change.
+- Each rope is a thin dark cable (2 sagging segments, 1.0-1.7 in thick) between two warm amber
+  endpoint markers. Endpoints use geometry anchors (`AceMobilityVisual`):
+  - engine output → engine prop origin (rear driveshaft area on most engines);
+  - gearbox input / target nested gearbox → upper-centre of the prop;
+  - fuel tank → upper-centre of the tank;
+  - gearbox output → left/right face of the gearbox toward the target;
+  - wheel prop → prop collider centre.
+- Rope count is exposed for probes; live probe sees 7 ropes for 7 links; the demo screenshot
+  shows the tank-engine-gearbox-wheel cables and markers.
+- Upstream `ace_mobility_rope_links` defaults to 1; ropes are always on here (no convar).
+  Host-drawn from link lists (link lists are host-side, so two-client rope replication is not
+  verified).
+
+## 3. Engine start state and sound
+
+### Off until an Active input (upstream `acf_engine`)
+
+- `AceEngineComponent.Active` now defaults **false** (upstream `Initialize`: `self.Active =
+  false`). Linking fuel alone does nothing: no start, no RPM, no sound.
+- Only `TriggerActiveInput(true)` (upstream `TriggerInput("Active", value > 0)`) starts it, and
+  only when it has usable linked fuel (`RequiresFuel` true) - otherwise the request is refused
+  (`LastStartRefused = "no usable linked fuel"`, "Active input ignored" log). Upstream warns the
+  owner to fuel/activate in the right order.
+- Dry tank: when fuel runs out, the engine stops, clears `Active` (upstream `TriggerInput
+  ("Active", 0)` inside CalcRPM) and the loop stops. Refuelling alone does **not** restart it;
+  a fresh Active signal is required. Live probe covers: off after fuel link → Active starts →
+  dry stop clears Active → Active requested while dry refused → refill stays off → Active
+  starts → Active off stops.
+- Destroyed/low-health (≤2.5%) also clears Active and stops (upstream health branch).
+- Wire companions updated to upstream **edge-triggered** semantics: `WireAceEngine` and
+  `WmAceEngine` poll `Active` and call `TriggerActiveInput` once per value change (and once for
+  the first wired value); unwired engines stay off. A wire held at 1 through a dry-out/refill
+  will not auto-restart (must toggle 0→1), matching upstream; a refused start while fuel is
+  missing also does not retry until the wire changes. `Throttle` remains a live 0-100 poll.
+  Old "unwired default 1" behaviour and the adapters writing `engine.Active` directly every
+  tick are gone.
+
+### Audible loop sound (root cause found)
+
+- `SoundHandle.Loopback` is **not** loop playback: S&box documents it as the local voice-
+  loopback filter ("won't be played unless voice_loopback is 1"). The first port (and the
+  existing missile motor loop) set `Loopback = true`, which muted the engine loop. Removed.
+- `EnsureSound` now plays a normal positional sound (`Sound.Play(event, pos, 0.5f)`), sets
+  Volume/Pitch and parents it to the prop with `SetParent(GameObject)`.
+- Converted engine WAVs have no loop cue (1.26-10.7 s); `UpdateSound` watches
+  `Finished`/`IsPlaying` and replays the clip when it ends (`SoundLoopRestarts` counter).
+  Live probe: the 3.2-B4 loop plays (`playing=True`, `loopback=False`); the 1.26 s Turbine-Small
+  loop restarts (`rpm≈2947`, `restarts=1`, still playing). Pitch = ACE `SoundPitchValue / 100`
+  (upstream 20..255 GMod pitch scale mapped to S&box multiplier), volume = upstream formula.
+- The missile motor loop used the same wrong `Loopback=true`; fixed to positional playback +
+  restart-on-finished as well (same pattern, no live audition; follow-up for missile audio).
+
+## 4. Other runtime details (kept from the first port)
+
+- Engines (114 defs), gearboxes (151 defs) from ACE data with models/sounds; extraction fixes:
+  real gear-table semantics (final drive `[-1]`, auto reverse `[-2]`, neutral `[0]`, CVT targets
+  `[-3]/[-2]`, double-clutch, parentable, transaxial), engine `Model`/`Sound`/`SoundPitch`/
+  `Category`/`FlywheelOverride`/`IsTrans`, `b6huge` case fixup.
+- Engine torque curve/drag/flywheel, fuel consumption (petrol/diesel density formula, electric
+  branch), heat, mass ratio via `AceContraptionGraph`, health-scaled torque, loop sound.
+- Gearbox auto/manual/CVT shifting, reverse, double-differential steering, nested gearboxes;
+  wheel props driven by direct angular-velocity integration (`Rigidbody.ApplyTorque` is a no-op
+  in this engine build; `ActWheel` uses estimated wheel inertia, 60% gap clamp and ±3 rad/s/tick,
+  wakes sleeping bodies). Shift sound = ACE `clunk` (GMod `lever7` absent).
+- Fuel tanks: Refuel Duty (400 in, 15/200 L or 1/200 kWh per tick) to nearby same-fuel non-duty
+  tanks; mass update; destruction explodes with `(min(Fuel,Capacity)/density)*0.01` kg HE and
+  removes the tank. No leak/probabilistic on-damage explosion or refuel sounds yet.
+- ACE Menu Mobility: Engines/Gearboxes tree as before; Fuel Tanks config as above; engine detail
+  now says Active is 0 by default; gearbox detail explains placement; no test car/HUD/seat.
+- Not ported (per user): vehicle HUD, test car, driver seat/input, custom raycast wheel drive,
+  crew-seat requirement, tracked vehicles; wheels are linked props (ACF `tire` class absent).
+
+## 5. Verification (this revision)
+
+| Check | Result / evidence |
 |---|---|
-| 114 engine definitions (`AceEngineDatabase`) + data fields | ported, regenerated with model/sound/pitch/category/flywheel-override/transaxial |
-| 151 gearbox definitions (`AceGearboxDatabase`) | ported, regenerated with the real ACE gear-table semantics + model/double-clutch/parentable |
-| 50 fuel-tank sizes (`AceFuelTankDatabase`) + NoLinks/explosive metadata | ported, NoLinks fixed |
-| Pure models: `AceEngineModel`, `AceFuelModel`, `AceGearboxModel`, `AceMobilityGraph` | ported from `experimental`; offline suite (now 3,402 checks) green |
-| `AceEngineComponent`, `AceGearboxComponent`, `AceFuelTankComponent` | **rewritten** as ACE-faithful runtime entities (see below) |
-| `AceMobilityLink` + ACE Menu RMB linking | new; engine-〉gearbox/fueltank, gearbox-〉wheel prop/gearbox, unlink, upstream rules |
-| ACE Menu Mobility branch (Engines / Gearboxes / Fuel Tanks) + tool spawn kinds 4/5/6 | new |
-| Wirebox companions `WireAceEngine`, `WireAceGearbox`, `WireAceFuelTank` | new |
-| Wiremod Port companions `WmAceEngine`, `WmAceGearbox`, `WmAceFuelTank` + `WmAceParts` kinds | new |
-| Engine loop sounds | 76 unique sources for 114 engines converted (~60.8 MB) by `mobility-assets`; see [mobility-assets.md](mobility-assets.md) |
-| Models | engine 61 model groups / 114 engines, gearbox 13 / 151, fuel tank 45 / 50 already converted; `b6huge` case fixup added |
-| Damage hooks | engine/fuel/gearbox get `AceInternalComponent` with ACE health formulas; engine health scales torque and shuts down at ≤2.5 %; destroyed fuel tank explodes once (`ACE_ScaledExplosion` fuel formula) and is removed |
-| HUD / test car / driver seat / wheel-raycast drive | **not ported** (per request) |
-| Crew-seat driver requirement / `RequiresDriver` | **not ported** (no crew seats); engines run when fuelled + Active |
-| `AceDrivetrainModel` experimental clutch | **not ported** |
+| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS**, `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` (11.9 s run) |
+| Staged dual-wire mobility test (`it_wire_dual_probe`) | **RESULT OK**, `fails=0` - `docs/reports/logs/mobility_wire_probe.log` |
+| Health / tank explosion (procedural) | Engine full (torque 80.2 @ throttle .5) → half health ratio 0.5 torque 20.9 → destroyed active=False/running=False; 10×10×10 Petrol destroyed → HE=0.103 kg, tank removed - `docs/reports/logs/mobility_damage_probe.log` |
+| Fuel Tank Config UI | `mobility_tank_menu_smoke.log`, screenshot `docs/reports/screenshots/mobility_fuel_tank_config.png` |
+| Tank tool spawn + update | `ACE Diesel 2x1.5x1.2 Fuel Tank` 20×15×12 → updated 16×10×10 Petrol, 27.72 → 12.26 L, scale changed - `docs/reports/logs/mobility_tank_tool_probe.log` |
+| Link feedback + ropes | `mobility_links_ropes_demo.log`; screenshot `docs/reports/screenshots/mobility_links_ropes.png` (3 success toasts + 1 red rejection to the right, cables + amber endpoint markers on the props) |
+| Offline | mobility 3,402 / 0; damage 66,111 / 0; guns 5,168 / 0; points 200 / 0; lua-extract PASS; asset selftest OK (`/tmp/offline_suites_v2.log`) |
 
-## Data extraction fixes (raw ACE 1:1)
+Probe v2 coverage: procedural tank formulas (10×10×10 Petrol 7.64 L / 3.03 kg / 8.73 kg,
+health 1.89; 20×20×20 Petrol 61.85 L), same-type resize preserves link/fill, fuel-type change
+unlinks and capacities match, link rules + clear rejection messages (front gearbox, front
+wheel), duplicate/diesel/far/gearbox-tank rejections, engine off after fuel link, Active starts,
+sound playing + Loopback false, 1.26 s turbine loop restart, throttle/fuel/heat, wheel spin via
+gearbox, gearbox request peaks, manual gear 2, automatic 1→3, reverse, unlink, dry-tank Active
+clear, refused dry Active, refill no auto-start, reactivate, Active-off stop, rope count 7.
 
-The experimental extractor had several gearbox/data mistakes; all fixed in the tracked
-generators (`tools/data-gen/generate_{engines,gearboxes,fueltanks}.{lua,py}`) and the data
-is regenerated from `../ArmoredCombatExtended`:
+## 6. Known limits / honest gaps
 
-- **Gear table semantics** (`acf_gearbox/init.lua`, `cl_acemenu_gui.lua`):
-  - `FinalDrive` is `geartable[-1]` (the old generator hardcoded 1.0 and mis-read `[-1]` as reverse).
-  - `ReverseRatio` is `geartable[-2]` for automatics (negative); CVT uses `[2] = -0.1` as gear 2 / reverse.
-  - `NeutralRatio` is `geartable[0]` (1 for clutch/straight-through gearboxes; 0 normally).
-  - CVT target band comes from `geartable[-3]` (min RPM) and `[-2]` (max RPM).
-  - Manual gearboxes keep the upstream negative last gear (e.g. `4Gear-L-S`: 0.1/0.2/0.3/-0.1, final 0.5).
-  - `DoubleClutch` and `Parentable` flags extracted (`Parentable` -> auto-shift speed reads the physical-parent body as upstream).
-- **Engines**: `Model`, `Sound`, `SoundPitch`, `Category`, `FlywheelOverride`, `IsTrans`
-  (`istrans`: 6 transaxial turbines use `-Right` as driveshaft direction). `iselec` is
-  equivalent to `FuelType == "Electric"` in the current defs (verified 21/21).
-- **Fuel tanks**: `NoLinks` now parsed from the full definition block — `Transport_Tank`,
-  `Storage_Tank`, `Gas_Pump` are `NoLinks = true` (the old regex stopped at `dims` and
-  always produced false). 3/50 tanks.
-- Asset audit (`docs/reports/mobility-assets.md` + `assets-src/manifests/mobility-assets.json`):
-  114 engines -> 61 model groups, 151 gearboxes -> 13 model groups, 50 tanks -> 45
-  converted models; the only case mismatch across all refs is `models/engines/b6huge.mdl`
-  -> converted `B6Huge.vmdl`, handled by `AceMobilityVisual` (verified live).
-  5 fuel sizes use GMod/HL2 world props with no model in the ACE repo (Fuel_Drum,
-  Jerry_Can, Transport_Tank, Storage_Tank, Gas_Pump); they stay in the data table but are
-  hidden from the Fuel Tanks menu rather than shown as placeholder cubes.
-
-## Runtime (upstream formulas)
-
-### Engine (`AceEngineComponent : AceEntity`, `AceType "AceEngine"`)
-
-- Properties: `EngineId`, `RequiresFuel` (default true, `ACE.EnginesRequireFuel = 1`),
-  `SoundEnabled`, `FuelLinks`, `GearLinks` (both `[Property]` for AD3). Wire inputs
-  `Active` (unwired default 1, upstream default input) and `Throttle` (0..100 -> 0..1).
-- Runtime tick = upstream `acf_engine:CalcRPM`:
-  - First usable linked tank (`Fuel > 0 && Active`) feeds fuel; consumption uses the
-    previous tick's torque/RPM: petrol `Load(0.3+0.7*throttle) * FuelUse * (rpm/PeakPowerRpm) * dt / density`,
-    electric `(Torque*RPM/9548.8) * FuelUse * dt` (`FuelUse = 10 * Efficiency * PeakPowerKw / 3600`;
-    electric rate `4/(eff*3600)`). Fuel is drawn with `tank.Consume` (host).
-  - `torque = throttle * curve(remap(RPM, idle, limit)) * PeakTorque * (RPM < limit)`,
-    `PeakTorque = spec.TorqueNm * DamageTorqueMultiplier(engineType, healthRatio)`
-    (`clamp(((1-torqueScale)/0.5)*(health-1)+1, torqueScale, 1)`), drag with
-    `PowerbandMaxRpm` (electric: `FlywheelOverride`), then
-    `RPM = clamp(RPM + torque/inertia - drag, 0, limit)` (`inertia = flywheelMass * 3.1416²`).
-  - Gearboxes: `ReqTq = gb.Calc(RPM, inertia)` for each valid `GearLinks` entry;
-    `torqueDiff = max(RPM-idle,0)*inertia`; `availRatio = min(torqueDiff/TotalReqTq/Boxes, 1)`;
-    each `gb.Act(ReqTq*availRatio*massRatio, dt, massRatio)`; then
-    `RPM -= min(torqueDiff, TotalReqTq)/inertia`. `massRatio = physMass/totalMass` using
-    the verified `AceContraptionGraph` (external wheel contraptions add their mass to the
-    denominator, upstream `CalcMassRatio`).
-  - 10-sample smoothed RPM drives `PowerKw`, sound pitch/volume and the synced readouts:
-    `RPM`, `Torque`, `Power`, `Fuel Use` (L/min), `Total Fuel`, `Has Fuel`, `Running`,
-    `EngineHeat` (upstream `ACE_HeatFromEngine`: petrol 0.005 / diesel 0.003 / electric
-    0.00125 / turbine 0.0025 coefficient, ambient 20 C, cool 0.25 %/tick).
-  - Loop sound: event `AceAudio.SourceToEventPath(spec.Sound)`; `SoundHandle.Loopback = true`,
-    `SetParent(GameObject)`; per tick `Pitch = SoundPitchValue/100` (`min(20 + smoothRpm*(pitch/100)/50, 255)`),
-    `Volume = 0.25 + (0.1+0.9*(rpm/limit)^1.5)*throttle/1.5`. Stop cuts volume, unloops,
-    0.25 s fade (same pattern as the missile motor loop).
-  - `RequiresFuel`: when true, no usable fuel means engine stops; dry tank live test: running=False, RPM=0.
-  - Internal health: optional `AceInternalComponent`; health ratio scales torque; destroyed
-    or ≤2.5 % health stops the engine (ACE shock/heat self-damage is not simulated yet).
-- Start: `RPM = 1.5 * idle`, `Torque = spec.TorqueNm * multiplier`, sound starts (upstream `ACFInit`).
-
-### Gearbox (`AceGearboxComponent : AceEntity`, `AceType "AceGearbox"`)
-
-- Properties: `GearboxId`, `EngineLinks`, `WheelLinks` (`[Property]`), `ShiftPointsCsv`
-  (empty = ACE menu default 10 km/h per gear = 109.36 in/s), `ShiftScale`,
-  `WheelTorqueScale`, `ReactionTorqueScale`. Synced: `Gear`, `Drive`, `GearRatio`,
-  `RequestedTorque`, `InputRpm`, `InGear`.
-- `Calc(inputRpm, inputInertia)`: auto-shift (`AutoShift` while Drive=1, upshift above
-  `ShiftPoints[gear]*ShiftScale`, downshift below `ShiftPoints[gear-1]*ShiftScale`, Hold
-  disables upshifts, shift switch time from the def; `Parentable` uses the physical parent
-  body speed); ratio block (`UpdateRatio`: CVT gear 1 computed/fixed, auto reverse =
-  `ReverseRatio*FinalDrive`, manual/CVT gear = `ForwardRatios[gear-1]*FinalDrive`, neutral
-  = `NeutralRatio*FinalDrive`); per-wheel request:
-  - wheel prop: `rpm = CalcWheel` = `(wheelAngVel - gearboxAngVel)·Right * 57.29578 / gearRatio / -6`
-    (upstream `CalcWheel` with rad/s -> deg/s), `ReqTq = min(clutch, (inputRpm - rpm)*inputInertia)`
-    while pushing; double-diff adds the clamped steering torque term;
-  - nested gearbox: `childReq = nextBox.Calc(inputRpm*ratio, inertia/ratio)` and
-    `ReqTq = min(clutch, |childReq*ratio|)`.
-  - Returns `min(TotalReqTq, MaxTorqueNm)`; wheel requests cached for `Act`.
-- `Act(torque, dt, massRatio)`: torque loss from internal health
-  (`clamp(((1-0.4)/0.5)*(health-1)+1, 0.4, 1)`), automatic slop 0.9,
-  `availTq = min(|torque|/TotalReqTq,1)/GearRatio * sign * loss * slop`, wheel torque
-  `ReqTq*availTq`; nested gearboxes recurse; reaction on the gearbox body (scaled; welded
-  chassis absorbs it in a real contraption).
-- **Wheel drive in S&box**: upstream applies `ApplyTorqueCenter(axis * clamp(deg(-T - brake)*dt, ...))`.
-  This engine build's `Rigidbody.ApplyTorque` and `PhysicsBody.ApplyTorque` are no-ops
-  (live test: -3 and -300 on a free 40 kg body left `AngularVelocity` at 0,0,0, while
-  setting `PhysicsBody.AngularVelocity` gave 0,-5,0). The component therefore applies the
-  same ACE idea directly: `delta = -wheelTorque / estimatedWheelInertia * dt * WheelTorqueScale`
-  (solid-cylinder estimate from collider size/mass), clamped to 60 % of the clutch target
-  gap and ±3 rad/s per tick, wakes the body (`Sleeping = false`), then sets
-  `PhysicsBody.AngularVelocity = current + Right*delta`. Brake opposes current rotation
-  (scaled 8*dt). `WheelTorqueScale`/`ReactionTorqueScale` are exposed tunables.
-- Wire inputs: `Gear` (manual gear / auto drive 0-1-2), `Gear Up`/`Gear Down` (rising edge),
-  `Clutch`, `Brake`, `Left/Right Clutch`, `Left/Right Brake`, `CVT Ratio`, `Steer Rate`,
-  `Hold Gear`, `Shift Speed Scale`. Outputs: `Ratio`, `Current Gear`, `Min/Max Target RPM`,
-  `Entity`.
-- Shift sound: upstream uses GMod's base `buttons/lever7.wav` (not in ACE assets); the
-  converted ACE `acf_extra/tankfx/clunk.wav` is used instead (`sounds/acf_extra/tankfx/clunk.sound`).
-- Link rules (`LinkWheel`): accepts wheel props (any Rigidbody non-engine/non-tank root,
-  the `prop_physics` path) and nested gearboxes; rejects engines/tanks; gearbox→gearbox
-  uses the upstream 0.7 driveshaft cosine (engine→gearbox uses the same rule, live angle
-  0.981 for a gearbox 60 in behind the engine); wheel props are not angle-gated.
-  `CheckRopes` semantics: engine unlinks a gearbox when the distance exceeds 1.5× the
-  link-time distance or the driveshaft angle fails; fuel link distance 512 in.
-
-### Fuel tank (`AceFuelTankComponent : AceEntity`, `AceType "AceFuelTank"`)
-
-- Properties: `SizeId`, `FuelType`, `EngineLinks`, `FuelL` (`[Property, Sync]` so AD3
-  keeps remaining fuel; -1 sentinel = fill to capacity on first start). `CapacityL` and
-  `EmptyMassKg` come from `AceFuelMath.CapacityLitres/EmptyMassKg` (wall-thickness
-  reduced inner volume, realism factor; `Capacity * LiIonED` for Electric).
-- Host mass: `EmptyMassKg + fuel mass` (electric: litre-equivalent * density), applied to
-  `Rigidbody.MassOverride` at start and when it changes by ≥5 kg or 12 s (upstream
-  `UpdateFuelMass`).
-- Inputs `Active` (default true), `Refuel Duty`; outputs `Fuel`, `Capacity`, `Leaking` (0),
-  `Entity`. `Refuel Duty` transfers `(electric ? 1 : 15)/200` per tick to same-fuel,
-  non-refuel-duty tanks within 400 in (upstream `RefillDistance`), with no sound yet.
-- Link rules: engine fuel type must match exactly, except `Multifuel` accepts any
-  non-Electric tank; `NoLinks` tanks reject links; 512 in max distance; duplicates rejected.
-- Destruction: `AceInternalComponent` (`ComponentType "Fuel"`, ACE health
-  `(size.Volume/264.7)*0.5`, auto-ignite); when destroyed, tank explodes once with
-  `HE = (min(Fuel,Capacity)/FuelDensity)*0.01` (upstream `ACE_ScaledExplosion` fuel branch;
-  live: 31.36 L Petrol -> 0.421 kg HE), using `AceCombatEffects`' HE queue/FX/audio, then
-  the tank is destroyed like upstream `ACE_ScaledExplosion(self, true)`. On-damage
-  probabilistic explosion/leak chance is not simulated yet.
-
-### Linking UX (ACE Menu)
-
-- `AceMobilityLink` mirrors upstream `linkEnts`: an engine on either side is master and
-  links gearboxes/fuel tanks (tank-first or engine-first both work); otherwise the
-  gearbox is master and links wheel props or nested gearboxes. Unlink with Hold-E (the
-  tool's existing modifier). Engine↔engine, gearbox↔tank-as-wheel, duplicates, wrong fuel
-  type, NoLinks, too-far and angle/stretch violations return upstream-style errors.
-  Access checks (`AceToolkit.CanEdit`) apply to both roots.
-- `AceCombatTool` spawn kinds 4 (engine), 5 (gearbox), 6 (fuel tank); builds the converted
-  model, per-model collider, rigidbody with ACE weight, places on surface, clears the
-  player, spawns through `AceSpawner.SpawnEnginePropWithWire/SpawnGearboxPropWithWire/
-  SpawnFuelTankPropWithWire` (category `misc` = upstream `_ace_misc`), attaches the
-  internal health component and wire companions.
-- `AceArmorySheet` Mobility branch: Engines grouped by category (B4/B6/V8/...), Gearboxes
-  grouped by category (4-Speed/Automatic/CVT/...), Fuel Tanks (45 sizes; 5 HL2-prop sizes
-  hidden); detail pane shows spec stats and a Petrol/Diesel/Electric dropdown for tanks;
-  clicking a leaf sets the tool's spawn kind + id.
-- `AceSpawner` spawns through the normal host-authoritative path (ownership, limits,
-  marker, tags, `NetworkSpawn`), so AD3 persistence and material-bank undo labels
-  ("ACE Engine <id>", "ACE Gearbox <id>", "ACE Fuel Tank <size> <fuel>") apply.
-
-## Damage integration (wired to the existing internal-component system)
-
-- Engine: `AceInternalComponent` `ComponentType "Engine"`, `MaxHealth =
-  (boxSurfaceAreaCm2/264.7) * EngineHPMult[engineType]` (petrol 0.2, diesel 0.5, turbine /
-  Wankel 0.125, radial 0.3, electric 0.75), auto-ignite; health ratio scales torque and
-  stops the engine at destroyed/≤2.5 % (live: 10.23 hp -> half = 55.1 Nm vs 194.6 Nm full,
-  destroyed = running false / RPM 0).
-- Fuel tank: `ComponentType "Fuel"`, `(volume/264.7)*0.5`, auto-ignite; destroyed ->
-  fuel explosion + removal (live above).
-- Gearbox: generic internal health, `(boxArea/264.7)`; health ratio feeds the `Act` loss
-  (not live-damage-tested yet).
-- Existing `AceGun` direct hits / HE blast / spall on non-armor props already resolve
-  `AceInternalComponent` in the parent chain, so engines/tanks/gearboxes are valid targets
-  without new damage code. GMod's HEAT-on-engine/fuel bonus multipliers are not
-  additionally applied (the internal damage model governs).
-
-## Verification
-
-Offline (2026-12-23, `/tmp/offline_suites_final.log`):
-
-| Suite | Result |
-|---|---|
-| `tests/mobility/run.sh` | **3402 checks, 0 failures** (pure models + new engine/gearbox/fuel data field checks: models/sounds/category, gear-table final/reverse/neutral/CVT, double-clutch/parentable, NoLinks, damage torque multiplier, sound pitch/volume formulas) |
-| `tests/damage/run.sh` | 66,111 checks, 0 failures |
-| `tools/golden-compare/guns/run.sh` | 5,168 checks, 0 failures |
-| `tools/golden-compare/points/run.sh` | 200 checks, 0 failures |
-| `python3 tools/lua-extract/verify.py` | PASS |
-| `python3 tools/asset-pipeline/selftest.py --ace-root ../ArmoredCombatExtended` | SELFTEST OK |
-
-Live:
-
-- `AceMobilityProbe` on `packages/ace` (assets mounted): **PASS**, `probe-run` RESULT OK
-  exit 0, `docs/reports/logs/ace_mobility_probe_pass.log` (editor 328613, 12.0 s, play
-  0.4 s). Covers: spawn via `AceSpawner` for engine/gearbox/tank; converted models load
-  (`b4med.vmdl`, `b4small.vmdl`, `linear_s.vmdl`, `fueltank_1x2x2.vmdl`,
-  `fueltank_1x1x1.vmdl`, `B6Huge.vmdl` case fixup); link rules (tank-first, engine→gearbox,
-  wheel→gearbox, duplicates, incompatible Diesel tank for a Petrol engine, `Transport_Tank`
-  NoLinks, 900 in too-far, gearbox→tank wrong master); tank capacity 31.36 L/mass 31.47 kg;
-  gear-1 ratio 0.05; idle 900 RPM with loop sound `sounds/acf_engines/b4_petrollarge.sound`
-  playing; throttle 1.0 -> 1603.7 RPM, 180 Nm, 26.7 kW, 2.56 L/min, fuel 31.356 -> 31.341 L,
-  heat 20.19 -> 20.83 C; linked wheel prop spins to omega -8.638 rad/s; gearbox requests up
-  to 171.2 Nm; manual Gear=2 -> ratio 0.1 + shift sound `clunk.sound`; automatic upshifts
-  1 -> 3 at 300 in/s; reverse Drive=2 -> gear 4, ratio -0.05; wheel unlink + second unlink
-  rejection; dry tank -> running=False, RPM 0, sound stopped.
-- Isolated staged run (`it_wire_dual_probe`, no model/sound assets): **PASS** drivetrain
-  with assets checks skipped (`docs/reports/logs/ace_mobility_gearbox_diag6.log`, RESULT OK
-  exit 0, 20.9 s). Used to isolate the Breen/deferred-compiler issues without editor
-  contention.
-- Wire companions live in `it_wire_dual_probe` (`docs/reports/logs/mobility_wire_probe.log`):
-  `SpawnEnginePropWithWire`/`SpawnGearboxPropWithWire`/`SpawnFuelTankPropWithWire` attach
-  both `WireAce*` + `WireNode` and `WmAce*` + `WmWirePart`; Wirebox Throttle 50 -> engine
-  0.5, Wiremod Port Throttle 25 -> engine 0.25; Wirebox Gear 3 -> ratio 0.15, Wm Gear 1 ->
-  ratio 0.05; Wirebox Refuel Duty -> tank.RefuelDuty true (Tank_1x1x1 capacity 7.8 L).
-  Both adapters attached to one gearbox in the dual stage wilfully fight over inputs on
-  alternating ticks (documented dual-wiremod caveat: install one; ACE already warns).
-- Damage (`docs/reports/logs/mobility_damage_probe.log`): engine internal 10.23/10.23 hp
-  -> half health torque 55.1 vs 194.6 Nm (ratio 0.5) -> destroyed stops engine; fuel tank
-  destroyed -> `fuel explosion HE=0.421kg`, tank removed.
-- Menu/tool (`docs/reports/logs/mobility_menu_tool_probe.log`,
-  `docs/reports/screenshots/mobility_menu_engine.png`): ACE Menu > Mobility > Engines >
-  B4 > 3.2L Flat 4 Petrol selected live (`AceArmory: selected engine '3.2-B4'`), detail
-  pane renders the real spec (GenericPetrol, 198.3 kW @ 5484 rpm, 378 Nm @ 4672 rpm,
-  900/6500 rpm, 0.15 kg flywheel, 210 kg, b4med model, loop sound path). Toolgun primary
-  spawn for kind 4 verified on the equipped `AceCombatTool` (`AceCombatTool: spawned 'ACE
-  Engine 3.2L Flat 4 Petrol' category=misc id=3.2-B4 owner=caller`, engine + wire
-  companion created at the aimed ground position). The real LMB press could not be
-  injected in engine 26.12.18 (`editor-ctl press attack1` returns
-  `button-code-type-missing`; same harness limit noted for 26.12.17), so the RPC was
-  invoked reflectively on the equipped tool instead. Gearbox/tank tool branches use the
-  same pattern and spawner calls (static path verified by the probe); only engine was
-  invoked through the tool itself.
-- `editor-ctl check --pid 328613`: OK, 0 Code errors, 0 script diagnostics (at 15:21).
-
-## Breen / S&box findings (for future ports)
-
-- **Deferred-method syntax limit:** the monolithic gearbox `Calc` body compiled fine
-  offline but threw `Breen.ScriptException: This syntax is not supported.` at the first
-  call, caught by a surrounding try/catch. Splitting it into small methods with hoisted
-  locals (no duplicate/conditional locals) compiled and ran; exact offending construct
-  was not isolated. Keep large tick bodies in small helpers and keep a stage label in the
-  catch message when debugging.
-- **`Rigidbody.ApplyTorque` and `PhysicsBody.ApplyTorque` are no-ops** in this build
-  (verified live); apply angular-velocity changes through
-  `Rigidbody.PhysicsBody.AngularVelocity = ...`.
-- **Sleeping bodies must be woken** (`wb.Sleeping = false`) before script-applied drive
-  changes take effect (same as the experimental wheel spike finding).
-- `Rigidbody.PhysicsBody.AngularVelocity` reads in rad/s; `VH` geometry world units are
-  Source inches, so the upstream `deg/s / -6` conversion stays as written.
-- `Simulate` rest of notes: `SoundHandle` has no `Stop()` — loop stop = Volume 0, Loopback
-  false, Fadeout; `Sound.Play(event, pos)` takes no volume; `.sound` events don't have a
-  loop key, so loop via `Loopback = true` + `SetParent` (the missile motor pattern).
-
-## Menu / docs notes
-
-- 5 fuel sizes hidden: Fuel_Drum, Jerry_Can, Transport_Tank, Storage_Tank, Gas_Pump (HL2
-  props not in ACE repo assets).
-- Gearbox shift audio uses the ACE clunk instead of GMod's base `buttons/lever7.wav`;
-  fuel refuel/leak sounds (`ambient/energy/newspark04.wav`, `vehicles/jetski/...`) are
-  GMod base sounds and not converted; refuel transfer is silent for now.
-- No HUD card, no vehicle seat/driver input, no test vehicle spawn, no built-in raycast
-  wheel drive (all explicitly excluded by the request). Wheels are linked props as in
-  ACE's gearbox `WheelLink` path; ACF's `tire` entity class is not available in the
-  reference checkout.
-- Two-client mobility sync is not tested; simulation is host-authoritative with `[Sync]`
-  readouts and the standard spawner/ownership path.
+- Fuel tank shapes beyond Box are not implemented; legacy preset sizes are data-only (not shown
+  in the menu); tank model is `fueltank_1x1x1` scaled to the box (upstream's procedural tank is
+  a plain scaled cube, so the look is a scaled tank prop).
+- Rope visuals are host-drawn (link lists are host-side); two-client rope sync/link replication
+  is not verified. Feedback toasts use Sandbox's Notices; on a remote client the RPC notice was
+  not two-client tested.
+- Engine↔fuel-tank links get a rope here although GMod only ropes drivetrain links (extra
+  clarity; no convar toggle).
+- Sound loop uses restart-on-finished (no loop cue in converted WAVs) - short gap at the loop
+  seam; engine pitch at idle is low (ACE raw formula). Missile motor loop was fixed by code
+  pattern but not auditioned live.
+- Still no fuel leak/probabilistic damage explosion, no refuel sounds, no engine heat/self-
+  damage, no on-damage explosion chance; shift sound is ACE `clunk`; `Leaking` wire output is 0.
+- `AceEngineComponent` Active is wire/default-driven only (no E2/Starfall default-active API).
+- Engine health internal component is on the root; half-health torque capture at redline can
+  read 0 at full throttle, so the damage probe uses throttle 0.5.
+- Development tooling: the harness cannot inject LMB/RMB (`editor-ctl press` fails with
+  `button-code-type-missing` in 26.12.18), so tool spawn/update/link were exercised through the
+  real tool methods via reflection while playing, and menu clicks through `editor-ctl ui-click`.

@@ -381,38 +381,42 @@ public static class AceSpawner
 		return Spawn( root, AceSpawnCategories.Misc, owner, spec.Id );
 	}
 
-	/// <summary>Spawn an ACE fuel tank prop (AceFuelTankComponent + internal health), no wire companions.</summary>
-	public static AceSpawnResult SpawnFuelTankProp( GameObject root, string sizeId, string fuelType, Connection owner )
+	/// <summary>Spawn an ACE procedural fuel tank prop (AceFuelTankComponent + internal health), no wire companions.</summary>
+	public static AceSpawnResult SpawnFuelTankProp( GameObject root, float lengthIn, float widthIn, float heightIn, string fuelType, Connection owner )
 	{
-		return SpawnFuelTankInternal( root, sizeId, fuelType, owner, false );
+		return SpawnFuelTankInternal( root, lengthIn, widthIn, heightIn, fuelType, owner, false );
 	}
 
-	/// <summary>Spawn an ACE fuel tank prop plus its wire companions (WireAceFuelTank, WmAceFuelTank) when installed.</summary>
-	public static AceSpawnResult SpawnFuelTankPropWithWire( GameObject root, string sizeId, string fuelType, Connection owner )
+	/// <summary>Spawn an ACE procedural fuel tank prop plus its wire companions (WireAceFuelTank, WmAceFuelTank) when installed.</summary>
+	public static AceSpawnResult SpawnFuelTankPropWithWire( GameObject root, float lengthIn, float widthIn, float heightIn, string fuelType, Connection owner )
 	{
-		return SpawnFuelTankInternal( root, sizeId, fuelType, owner, true );
+		return SpawnFuelTankInternal( root, lengthIn, widthIn, heightIn, fuelType, owner, true );
 	}
 
-	static AceSpawnResult SpawnFuelTankInternal( GameObject root, string sizeId, string fuelType, Connection owner, bool withWire )
+	static AceSpawnResult SpawnFuelTankInternal( GameObject root, float lengthIn, float widthIn, float heightIn, string fuelType, Connection owner, bool withWire )
 	{
 		if ( root == null || !root.IsValid() )
-			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = sizeId ?? "", Owner = owner, FailureReason = "invalid root" };
-		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( sizeId );
-		if ( size == null )
-			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = sizeId ?? "", Owner = owner, FailureReason = "unknown ACE fuel tank size '" + ( sizeId ?? "" ) + "'" };
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = "", Owner = owner, FailureReason = "invalid root" };
 		string type = string.IsNullOrEmpty( fuelType ) ? "Petrol" : fuelType;
-		if ( type != "Petrol" && type != "Diesel" && type != "Electric" && type != "Multifuel" )
-			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = size.Id, Owner = owner, FailureReason = "unknown ACE fuel type '" + type + "'" };
+		if ( !AceFuelTankComponent.IsValidFuelType( type ) )
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = "", Owner = owner, FailureReason = "unknown ACE fuel type '" + type + "'" };
+		float l = AceFuelTankComponent.ClampDimension( lengthIn );
+		float w = AceFuelTankComponent.ClampDimension( widthIn );
+		float h = AceFuelTankComponent.ClampDimension( heightIn );
 		AceFuelTankComponent tank = root.AddComponent<AceFuelTankComponent>();
 		if ( tank == null )
-			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = size.Id, Owner = owner, FailureReason = "AceFuelTankComponent creation failed" };
-		tank.SizeId = size.Id;
+			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = "", Owner = owner, FailureReason = "AceFuelTankComponent creation failed" };
+		tank.LengthIn = l;
+		tank.WidthIn = w;
+		tank.HeightIn = h;
 		tank.FuelType = type;
-		// Upstream acf_fueltank health: (Volume / 264.7) * 0.5 using the def's physical volume.
-		float health = (float)Math.Max( ( size.Volume / 264.7 ) * 0.5, 0.5 );
+		tank.Shape = "Box";
+		// Upstream acf_fueltank health: (phys volume / 264.7) * 0.5 -> outer box volume L*W*H.
+		float health = (float)Math.Max( ( l * w * h / 264.7 ) * 0.5, 0.5 );
 		AddMobilityInternal( root, "Fuel", health, true );
 		if ( withWire ) AddWireCompanions( root, "WireAceFuelTank", "WmAceFuelTank" );
-		return Spawn( root, AceSpawnCategories.Misc, owner, size.Id );
+		string spawnId = type + " " + AceFuelMath.DimensionLabel( l, w, h );
+		return Spawn( root, AceSpawnCategories.Misc, owner, spawnId );
 	}
 
 	/// <summary>ACE EngineHPMult by engine type (ace_engine_properties.lua).</summary>

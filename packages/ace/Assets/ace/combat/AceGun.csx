@@ -1876,12 +1876,14 @@ public sealed class AceGun : AceEntity
 					else if ( roundType == AceDamageRoundTypes.HEATFS ) { spallSpent += 0.2; spallCaliber = round.Caliber * 4.0; }
 					else { spallSpent += 0.2; spallCaliber = round.Caliber * 2.0; }
 				}
+				// ACE.SpallMult goes through the model so its 128-fragment cap and the
+				// derived area/energy stay consistent (clamped 1..5 upstream).
 				AceDamageSpallResult spall = AceDamageSpallMath.Compute(
 					AceArmorMaterialDatabase.Get( armor.MaterialId ),
-					spallSpent, spallCaliber, true, 1.0, 1.0 );
+					spallSpent, spallCaliber, true, Math.Clamp( AceServerConfig.Current.SpallingMultiplier, 1.0, 5.0 ), 1.0 );
 				record.SpallCount = spall.HasSpall ? spall.Count : 0;
 				record.SpallVelocity = spall.HasSpall ? spall.SpallVelocity : 0.0;
-				if ( spall.HasSpall && combat != null )
+				if ( spall.HasSpall && combat != null && AceServerConfig.Current.SpallingEnabled )
 				{
 					List<GameObject> spallIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, hitGo );
 					combat.SpallAttacker = shotAttackerGo;
@@ -1909,8 +1911,9 @@ public sealed class AceGun : AceEntity
 				{
 					AceDamageSpallResult heshSpall = AceDamageSpallMath.Compute(
 						AceArmorMaterialDatabase.Get( armor.MaterialId ),
-						round.FillerMass * AceDamageConstants.HEPower, round.Caliber, true, 1.0, 1.0 );
-					if ( heshSpall.HasSpall )
+						round.FillerMass * AceDamageConstants.HEPower, round.Caliber, true,
+						Math.Clamp( AceServerConfig.Current.SpallingMultiplier, 1.0, 5.0 ), 1.0 );
+					if ( heshSpall.HasSpall && AceServerConfig.Current.SpallingEnabled )
 					{
 						List<GameObject> heshIgnore = BuildSpallIgnores( ignored, shotAttackerGo, hitPos, dir, hitGo );
 						combat.SpallAttacker = shotAttackerGo;

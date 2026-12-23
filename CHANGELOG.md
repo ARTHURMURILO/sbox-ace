@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-23, follow-up to `545a781`) — mobility corrections + Options
+
+### Mobility feedback fixes (user playtest)
+
+- Fuel tanks are procedural like upstream ACE: Mobility > Fuel Tanks is a Crate-Config-style
+  panel (fuel type Petrol/Diesel/Electric, Box, Length/Width/Height 5-250 in, default
+  10x10x10) with ACE's scalable tank formulas for capacity/empty/full mass; LMB spawns and LMB
+  on an existing tank resizes/retypes it in place (keeps filled fraction, unlinks engines on
+  fuel-type change, rescales the prop). Legacy preset sizes are data-only, no longer in the
+  menu/tool.
+- Linking works and explains itself: engine -> gearbox requires the gearbox behind the engine's
+  driveshaft (or on a transaxial turbine's side output); gearbox -> wheel/nested gearbox
+  requires the target beside the gearbox on its left/right within 45 degrees (0.7 cosine,
+  stretch 1.5x, revalidation every 0.5 s). `RequestLink` is a host RPC so client RMB works;
+  success/failure/selection toasts go through Sandbox Notices (host/local and remote).
+- Link ropes: `AceMobilityRopeSystem` draws sagging cables with amber endpoint markers for
+  engine<->tank, engine<->gearbox and gearbox<->wheel/gearbox; host-drawn from live links.
+- Engines no longer start from fuel alone: `Active` defaults false; only an edge-triggered wire
+  `Active` signal starts an engine with usable fuel. Dry tanks stop the engine and clear
+  Active; refuelling does not restart without a new signal; Active off stops; destroyed/low
+  health clears Active. Wirebox/Wiremod Port adapters updated to edge-triggered semantics.
+- Engine sound fixed: `SoundHandle.Loopback` is voice-loopback (muted every loop); removed,
+  positional playback parented to the prop, restarted when the clipped WAV ends, RPM-pitched.
+  Missile motor loop got the same fix.
+
+### Options menu (from `experimental`)
+
+- ACE Menu > Options: Gunfire, Damage, Spalling, Spalling multiplier (1-5x), Enforce points
+  budget, Armor modifier, Health modifier; host-local, applied live.
+- `AceServerConfig.SpallingMultiplier` added. Wired `SpallingEnabled`/`SpallingMultiplier` into
+  `AceGun` spall, and `ArmorMod`/`HealthMod` into `AceArmor` derived stats (experimental hooks),
+  with `AceConfigModsProbe` extended for the spall multiplier.
+
+### Verification
+
+- `AceMobilityProbe` v2 PASS; staged dual-wire mobility test fails=0; procedural tank damage/
+  explosion probe; Fuel Tank Config menu smoke; tank tool spawn/update; link feedback + rope
+  screenshot; `AceConfigModsProbe` PASS; Options row clicks live; offline suites green.
+
 ## Unreleased (stable, 2026-12-23) — base `ec58a75`
 
 ### Mobility port (engines, gearboxes, fuel tanks)

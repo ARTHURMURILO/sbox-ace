@@ -52,9 +52,13 @@ public sealed class AceEngineComponent : AceEntity
 	[Property, Title( "Linked gearboxes" )]
 	public List<GameObject> GearLinks { get; set; } = new List<GameObject>();
 
-	// ---- wire inputs (not persisted; unwired defaults match ACE's default Active input) ----
-	/// <summary>Wire `Active` input; upstream default is 1 when unwired.</summary>
-	public bool Active { get; set; } = true;
+	// ---- wire inputs (not persisted) ----
+	/// <summary>
+	/// Wire `Active` input / effective running request. Upstream acf_engine initializes
+	/// Active=false and only a wire `Active` value > 0 (with usable fuel) turns it on;
+	/// an unwired engine stays off. <see cref="TriggerActiveInput"/> drives it.
+	/// </summary>
+	public bool Active { get; private set; }
 
 	/// <summary>Wire `Throttle` input, 0..1 (wire value 0..100 divided by 100).</summary>
 	public float Throttle { get; set; }
@@ -114,6 +118,10 @@ public sealed class AceEngineComponent : AceEntity
 	bool _soundOn;
 	double _soundPitchValue;
 	double _soundVolumeValue;
+	double _soundStartedAt;
+	double _nextSoundRetry;
+	double _lastSoundStopAt;
+	bool _soundEnded;
 	bool _soundMissingLogged;
 
 	// Drivetrain scratch (reused each tick).
@@ -126,8 +134,13 @@ public sealed class AceEngineComponent : AceEntity
 	public double SoundPitchValue => _soundPitchValue;
 	public double SoundVolumeValue => _soundVolumeValue;
 	public bool SoundPlayed { get; private set; }
+	public bool SoundPlaying => _sound != null && _sound.IsValid && _sound.IsPlaying;
+	public bool SoundLoopback => _sound != null && _sound.IsValid && _sound.Loopback;
+	public int SoundLoopRestarts { get; private set; }
 	public string LastSoundEvent { get; private set; } = "";
 	public string LastSoundError { get; private set; } = "";
+	public string LastStartRefused { get; private set; } = "";
+	public string LastStopReason { get; private set; } = "";
 	public double LastMassRatio => _massRatio;
 	public double LastPhysicalMass => _physMass;
 	public double LastTotalMass => _totalMass;
@@ -169,8 +182,46 @@ public sealed class AceEngineComponent : AceEntity
 	public void SetWireInput( string name, double value )
 	{
 		if ( !Networking.IsHost ) return;
-		if ( name == "Active" ) Active = value != 0.0;
+		if ( name == "Active" ) TriggerActiveInput( value != 0.0 );
 		else if ( name == "Throttle" ) Throttle = (float)Math.Clamp( value, 0.0, 100.0 ) / 100f;
+	}
+
+	/// <summary>
+	/// Upstream acf_engine `Active` wire trigger. Turning on only takes effect when the
+	/// engine has usable linked fuel (same as upstream TriggerInput("Active", 1)); a
+	/// refused turn-on leaves Active false. Turning off stops the engine. This is
+	/// edge-triggered like the in-game wire: after a dry-tank shutdown the owner must
+	/// send Active 0 then 1 again (the engine clears Active when it runs out of fuel).
+	/// </summary>
+	public void TriggerActiveInput( bool on )
+	{
+		if ( !Networking.IsHost ) return;
+		if ( on )
+		{
+			if ( Active ) return;
+			ResolveSpec();
+			if ( _spec == null ) return;
+			ValidateLinks( Time.NowDouble );
+			AceFuelTankComponent tank = FirstUsableTank();
+			bool hasFuel = !RequiresFuel || tank != null;
+			if ( !hasFuel )
+			{
+				LastStartRefused = "no usable linked fuel";
+				AceLog.Info( $"AceEngine '{GameObject.Name}': Active input ignored (requires an Active linked fuel tank with fuel)" );
+				return;
+			}
+			LastStartRefused = "";
+			Active = true;
+			_nextLinkCheck = 0.0;
+			string tankName = tank != null ? tank.GameObject.Name : "none";
+			AceLog.Info( $"AceEngine '{GameObject.Name}': Active input on (fuel tank '{tankName}')" );
+		}
+		else
+		{
+			if ( !Active ) return;
+			Active = false;
+			AceLog.Info( $"AceEngine '{GameObject.Name}': Active input off" );
+		}
 	}
 
 	// ------------------------------------------------------------------ links
@@ -225,15 +276,15 @@ public sealed class AceEngineComponent : AceEntity
 		}
 		if ( !CheckDriveshaft( gearbox ) )
 		{
-			error = "Cannot link due to excessive driveshaft angle!";
+			error = "Cannot link due to excessive driveshaft angle! Place the gearbox behind the engine's driveshaft (or on a transaxial turbine's side output), within 45°.";
 			return false;
 		}
 
 		GearLinks.Add( gearbox.GameObject );
 		gearbox.BindEngine( GameObject );
-		_gearRopeLen.Add( gearbox.WorldPosition.Distance( GameObject.WorldPosition ) );
+		_gearRopeLen.Add( (float)GearRopeDistance( gearbox ) );
 		_nextLinkCheck = 0.0;
-		AceLog.Info( $"AceEngine '{GameObject.Name}': linked gearbox '{gearbox.GameObject.Name}' ({gearbox.GearboxId}) angle={DriveshaftDot( gearbox ):0.###} links={GearLinks.Count}" );
+		AceLog.Info( $"AceEngine '{GameObject.Name}': linked gearbox '{gearbox.GameObject.Name}' ({gearbox.GearboxId}) angle={DriveshaftDot( gearbox ):0.###} rope={_gearRopeLen[_gearRopeLen.Count - 1]:0.#}in links={GearLinks.Count}" );
 		return true;
 	}
 
@@ -248,12 +299,6 @@ public sealed class AceEngineComponent : AceEntity
 		if ( !FuelTypesCompatible( _spec.FuelType, tank.FuelType ) )
 		{
 			error = "Cannot link because fuel type is incompatible.";
-			return false;
-		}
-		tank.EnsureSize();
-		if ( tank.Size != null && tank.Size.NoLinks )
-		{
-			error = "This fuel tank doesn't allow linking.";
 			return false;
 		}
 		if ( EnsureFuelList().Contains( tank.GameObject ) )
@@ -271,7 +316,7 @@ public sealed class AceEngineComponent : AceEntity
 		FuelLinks.Add( tank.GameObject );
 		tank.BindEngine( GameObject );
 		_nextLinkCheck = 0.0;
-		AceLog.Info( $"AceEngine '{GameObject.Name}': linked fuel tank '{tank.GameObject.Name}' ({tank.SizeId}/{tank.FuelType}) distance={distance:0.#}in links={FuelLinks.Count}" );
+		AceLog.Info( $"AceEngine '{GameObject.Name}': linked fuel tank '{tank.GameObject.Name}' ({tank.DisplayName}) distance={distance:0.#}in links={FuelLinks.Count}" );
 		return true;
 	}
 
@@ -326,19 +371,28 @@ public sealed class AceEngineComponent : AceEntity
 		return FuelLinks;
 	}
 
+	/// <summary>
+	/// Upstream Checkdriveshaft for engine -> gearbox: the gearbox must sit on the
+	/// engine's output side within 45 degrees (cos >= 0.7). Normal engines output
+	/// towards their rear (-Forward): mount the gearbox behind the engine. Transaxial
+	/// turbines output sideways: mount the gearbox on the turbine's side output.
+	/// Uses root positions so the 0.7 rule is stable regardless of attachment offsets
+	/// (attachments only define the rope's visual endpoints).
+	/// </summary>
 	double DriveshaftDot( AceGearboxComponent gearbox )
 	{
-		Vector3 outPos;
-		if ( !AceMobilityVisual.TryGetAttachmentWorld( GameObject, "driveshaft", out outPos ) )
-			outPos = GameObject.WorldPosition;
-		Vector3 inPos;
-		if ( !AceMobilityVisual.TryGetAttachmentWorld( gearbox.GameObject, "input", out inPos ) )
-			inPos = gearbox.WorldPosition;
-		Vector3 delta = outPos - inPos;
+		Vector3 delta = GameObject.WorldPosition - gearbox.WorldPosition;
 		if ( delta.LengthSquared < 1e-6f ) return 1.0;
-		// Upstream: Direction = IsTrans and -GetRight() or GetForward().
-		Vector3 direction = _spec != null && _spec.IsTrans ? -WorldRotation.Right : WorldRotation.Forward;
+		// S&box Right is local -Y, which is the same side as upstream's -GetRight().
+		Vector3 direction = _spec != null && _spec.IsTrans ? WorldRotation.Right : WorldRotation.Forward;
 		return delta.Normal.Dot( direction );
+	}
+
+	double GearRopeDistance( AceGearboxComponent gearbox )
+	{
+		Vector3 from = AceMobilityVisual.EngineOutputWorld( GameObject );
+		Vector3 to = AceMobilityVisual.GearboxInputWorld( gearbox.GameObject );
+		return from.Distance( to );
 	}
 
 	/// <summary>Upstream Checkdriveshaft: engine output -> gearbox input must point along engine forward (cos >= 0.7).</summary>
@@ -368,10 +422,13 @@ public sealed class AceEngineComponent : AceEntity
 				{
 					_gearRopeLen.Clear();
 					for ( int j = 0; j < GearLinks.Count; j++ )
-						_gearRopeLen.Add( GearLinks[j] != null && GearLinks[j].IsValid() ? GearLinks[j].WorldPosition.Distance( GameObject.WorldPosition ) : 0f );
+					{
+						AceGearboxComponent g = GearLinks[j] != null && GearLinks[j].IsValid() ? GearLinks[j].GetComponent<AceGearboxComponent>() : null;
+						_gearRopeLen.Add( g != null ? (float)GearRopeDistance( g ) : 0f );
+					}
 				}
 				float ropeLen = i < _gearRopeLen.Count ? _gearRopeLen[i] : 0f;
-				double distance = gb.WorldPosition.Distance( GameObject.WorldPosition );
+				double distance = GearRopeDistance( gb );
 				if ( ropeLen > 0.1f && distance > ropeLen * 1.5 )
 				{
 					AceLog.Info( $"AceEngine '{GameObject.Name}': gearbox '{gb.GameObject.Name}' stretched link ({distance:0.#}in > {ropeLen * 1.5f:0.#}in); unlinking." );
@@ -525,20 +582,29 @@ public sealed class AceEngineComponent : AceEntity
 	void EnsureSound()
 	{
 		if ( !SoundEnabled || _soundOn || _spec == null || string.IsNullOrEmpty( _spec.Sound ) ) return;
+		double now = Time.NowDouble;
+		if ( now < _nextSoundRetry ) return;
+		_nextSoundRetry = now + 1.0;
 		string eventPath = AceAudio.SourceToEventPath( _spec.Sound );
 		LastSoundEvent = eventPath;
 		LastSoundError = "";
 		try
 		{
-			SoundHandle handle = Sound.Play( eventPath, GameObject.WorldPosition );
+			// IMPORTANT: SoundHandle.Loopback is NOT loop playback - it is the local
+			// voice-loopback filter ("won't be played unless voice_loopback is 1"), so
+			// setting it muted every engine sound. Play a normal positional sound instead,
+			// parent it to the prop, and restart it when the file ends (the converted
+			// engine WAVs have no loop cue; 1.3-10.7 s long).
+			SoundHandle handle = Sound.Play( eventPath, GameObject.WorldPosition, 0.5f );
 			if ( handle != null && handle.IsValid )
 			{
 				_sound = handle;
 				_soundOn = true;
+				_soundEnded = false;
+				_soundStartedAt = now;
 				SoundPlayed = true;
 				try
 				{
-					handle.Loopback = true; // upstream CreateSound loop; follows the prop
 					handle.Volume = 0.5f;
 					handle.Pitch = 1f;
 					handle.SetParent( GameObject );
@@ -568,10 +634,34 @@ public sealed class AceEngineComponent : AceEntity
 
 	void UpdateSound()
 	{
+		if ( !_running || !SoundEnabled )
+		{
+			if ( _soundOn ) StopSound();
+			return;
+		}
+
+		// Restart when the non-looping WAV finishes (SoundHandle has no loop switch;
+		// .sound events here carry no loop points). A fresh Sound.Play starts immediately.
+		bool ended = false;
+		if ( _sound == null || !_sound.IsValid ) ended = true;
+		else if ( _sound.Finished ) ended = true;
+		else if ( !_sound.IsPlaying && Time.NowDouble - _soundStartedAt > 0.25 ) ended = true;
+		if ( ended )
+		{
+			bool wasPlaying = _soundOn;
+			_soundOn = false;
+			_sound = null;
+			SoundPlayed = false;
+			_soundEnded = true;
+			if ( wasPlaying ) SoundLoopRestarts++;
+			EnsureSound();
+		}
+
 		if ( !_soundOn || _sound == null || !_sound.IsValid ) return;
 		try
 		{
-			// Upstream ChangePitch takes the 20..255 GMod scale; S&box pitch is a multiplier.
+			// Upstream ChangePitch takes the 20..255 GMod scale; S&box pitch is a multiplier
+			// (100 = normal speed), so divide the ACE percent value by 100.
 			_sound.Pitch = (float)Math.Clamp( _soundPitchValue / 100.0, 0.05, 3.0 );
 			_sound.Volume = (float)Math.Clamp( _soundVolumeValue, 0.0, 1.0 );
 		}
@@ -580,17 +670,15 @@ public sealed class AceEngineComponent : AceEntity
 
 	void StopSound()
 	{
-		if ( !_soundOn ) return;
+		if ( !_soundOn && _sound == null ) return;
 		_soundOn = false;
 		SoundPlayed = false;
 		if ( _sound != null )
 		{
 			try
 			{
-				// No Stop() in this API (same pattern as AceMissile motor loop): cut volume,
-				// unloop and fade out.
+				// No Stop() in this API: cut volume and fade out.
 				_sound.Volume = 0f;
-				_sound.Loopback = false;
 				_sound.Fadeout = 0.25f;
 			}
 			catch { }
@@ -607,8 +695,11 @@ public sealed class AceEngineComponent : AceEntity
 		_flyRpm = _spec.IdleRpm * 1.5;
 		_torque = _spec.TorqueNm * AceEngineMath.DamageTorqueMultiplier( _spec.EngineType, healthRatio );
 		FillHistory( _flyRpm );
+		SoundLoopRestarts = 0;
+		_nextSoundRetry = 0.0;
 		EnsureSound();
 		AceLog.Info( $"AceEngine '{GameObject.Name}': started ({_spec.Id}, fuel={_spec.FuelType}, idle={_spec.IdleRpm:0} limit={_spec.LimitRpm:0} flywheel={_spec.FlywheelMassKg:0.###}kg inertia={AceEngineMath.Inertia( _spec ):0.###})" );
+		UpdateSound();
 	}
 
 	void StopEngine( string reason )
@@ -622,6 +713,7 @@ public sealed class AceEngineComponent : AceEntity
 		_fuelUseLpm = 0.0;
 		FillHistory( 0.0 );
 		StopSound();
+		_lastSoundStopAt = Time.NowDouble;
 		AceLog.Info( $"AceEngine '{GameObject.Name}': stopped ({reason})" );
 	}
 
@@ -654,15 +746,36 @@ public sealed class AceEngineComponent : AceEntity
 		bool hasFuel = !RequiresFuel || tank != null;
 		HasFuel = hasFuel;
 
+		// Upstream: when fuel is required and runs out, TriggerInput("Active", 0) turns
+		// the engine off and clears Active; it needs a fresh Active signal after refuel.
+		if ( Active && !hasFuel )
+		{
+			Active = false;
+			LastStopReason = "no fuel";
+			AceLog.Info( $"AceEngine '{GameObject.Name}': out of usable fuel -> Active cleared" );
+		}
+		if ( Active && destroyed )
+		{
+			// Upstream CalcRPM calls TriggerInput("Active", 0) when health drops to <=2.5%.
+			Active = false;
+			LastStopReason = "destroyed";
+			AceLog.Info( $"AceEngine '{GameObject.Name}': destroyed/low health -> Active cleared" );
+		}
 		bool wantsActive = Active && !destroyed;
 		if ( !wantsActive || !hasFuel )
 		{
-			if ( _running ) StopEngine( destroyed ? "destroyed" : ( !Active ? "active off" : "no fuel" ) );
+			if ( _running || destroyed )
+			{
+				string reason = destroyed ? "destroyed" : ( hasFuel ? "active off" : "no fuel" );
+				LastStopReason = reason;
+				StopEngine( reason );
+			}
 			FlywheelRpm = 0.0;
 			TorqueNm = 0.0;
 			PowerKw = 0.0;
 			FuelUseLpm = 0.0;
 			Running = false;
+			UpdateSound();
 			HeatTick( false, dt );
 			return;
 		}

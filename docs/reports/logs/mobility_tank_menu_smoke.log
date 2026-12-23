@@ -1,0 +1,80 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': None, 'wait': None, 'timeout': 600, 'grep': None, 'all': False, 'log': 'docs/reports/logs/mobility_tank_menu_smoke.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': 'ace_combat', 'menu_hold': True, 'exec': None, 'press': None, 'ui_shot': '/tmp/tank_ui.png', 'panel': None, 'dump': '/tmp/tank_ui.json', 'dump_depth': 25, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': ['text:Mobility', 'text:Fuel Tanks']}
+# pid=351455
+# probe-run: play started; collecting console...
+# probe-run: equip ace_combat rc=0 result=equipped ace_combat
+# probe-run: menu pin rc=0 result=menu-open=True
+# probe-run: UI ready in 0.79s (menu=True, targets=['toolstab'])
+16:56:19 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+16:56:22 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.006s)
+16:56:22 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+16:56:22 [Generic] Warn: Borealis.Vulkan: Frame 360683 took 2.8 s; at 2.0 s: frame thread outside the device for 2023 ms; Graphics reached 5790471 of 5790471 flushed (5790471 submitted), Compute reached 361738 of 361738 flushed (361738 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1778 -> 1778 MiB
+16:56:22 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+16:56:24 [Generic] Info: Gave back 829 MiB of the managed heap after a scene's load (6280 MiB committed, 532 ms)
+16:56:24 [Generic] Info: 👋 Arthur has joined the game
+16:56:24 [Generic] Info: [FPL] Startup complete.
+16:56:24 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+16:56:24 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+16:56:24 [Generic] Info: [ProbeRun] equip tool ace_combat
+16:56:24 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+16:56:24 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+16:56:24 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+16:56:24 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+16:56:24 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+16:56:24 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+16:56:24 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+16:56:24 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+16:56:24 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+16:56:24 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+16:56:24 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+16:56:24 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+16:56:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:56:24 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.64 pitch=1 delay=0.161s ok=True
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+16:56:25 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=45 ricochets=45 holes=24 segments=95 velocity=85.4 shards=40
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+16:56:25 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+16:56:25 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+16:56:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:56:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.64 pitch=1 delay=0.161s ok=True
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+16:56:25 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+16:56:25 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+16:56:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:56:25 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.64 pitch=1 delay=0.161s ok=True
+# probe-run: ui click text 'Mobility' rc=0 -> clicked Label (Mobility) event=onclick
+# probe-run: ui click text 'Fuel Tanks' rc=0 -> clicked Label (Fuel Tanks) event=onclick
+16:56:27 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+16:56:27 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+16:56:27 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+16:56:27 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+16:56:27 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+16:56:27 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+16:56:27 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+16:56:27 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:56:27 [Generic] Warn: Borealis.Vulkan: Frame 360797 took 1.3 s; at 1.0 s: frame thread outside the device for 1 ms; Graphics reached 5792565 of 5792565 flushed (5792565 submitted), Compute reached 361857 of 361857 flushed (361857 submitted); since the frame began 0 driver allocations and 0 frees, reserved 2249 -> 2249 MiB; image 2 acquired 1 ms ago, given back, not submitted for yet
+16:56:27 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+16:56:27 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+16:56:27 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+16:56:27 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+16:56:27 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+16:56:27 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+16:56:27 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+16:56:27 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+16:56:27 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.64 delay=0.161s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+16:56:27 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+16:56:28 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+16:56:28 [Generic] Info: [ACE] AceArmory: selected Fuel Tanks config (10x10x10in Petrol)
+16:56:28 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+16:56:28 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+16:56:28 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+# probe-run: UI dump saved -> /tmp/tank_ui.json
+# probe-run: UI screenshot saved -> /tmp/tank_ui.png
+16:56:28 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+# probe-run: play stopped
+# probe-run: timing: total 11.5s, editor-ready 0.4s, play-start 0.5s, setup 5.9s, wait 0.0s, ui 4.3s, stop+cleanup 0.4s
+# probe-run: RESULT OK (exit 0)

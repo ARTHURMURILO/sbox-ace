@@ -145,6 +145,7 @@ public sealed class AceMissile : AceEntity
 	AcePassByTracker _passBy = new AcePassByTracker();
 	SoundHandle _motorSound;
 	bool _motorSoundOn;
+	double _motorSoundStartedAt;
 	List<GameObject> _ignores = new List<GameObject>();
 
 	public override string AceType => TypeId;
@@ -399,7 +400,14 @@ public sealed class AceMissile : AceEntity
 		if ( thrusting )
 		{
 			// The handle is parented to this GameObject (SetParent), so it follows
-			// the missile by itself; nothing to update per frame.
+			// the missile by itself. The motor WAVs have no loop cue and S&box
+			// SoundHandle.Loopback is voice-loopback (mutes playback), so restart the
+			// clip when it ends instead of setting Loopback.
+			if ( _motorSoundOn && _motorSound != null && ( !_motorSound.IsValid || _motorSound.Finished || ( !_motorSound.IsPlaying && Time.NowDouble - _motorSoundStartedAt > 0.25 ) ) )
+			{
+				_motorSound = null;
+				_motorSoundOn = false;
+			}
 			EnsureMotorSound();
 		}
 		else
@@ -602,7 +610,8 @@ public sealed class AceMissile : AceEntity
 			{
 				_motorSound = handle;
 				_motorSoundOn = true;
-				try { handle.Loopback = true; handle.Volume = 0.55f; } catch { }
+				_motorSoundStartedAt = Time.NowDouble;
+				try { handle.Volume = 0.55f; } catch { }
 				// Parent the voice to the missile so it follows the flight
 				// (setting handle.Position per frame does not move the voice).
 				try { handle.SetParent( GameObject ); } catch { }
@@ -621,7 +630,6 @@ public sealed class AceMissile : AceEntity
 			// No Stop() in this API and the loops are 6-14s samples: cut volume
 			// first so nothing drones on after burnout/detonation.
 			_motorSound.Volume = 0f;
-			_motorSound.Loopback = false;
 			_motorSound.Fadeout = 0.2f;
 		}
 		catch { }

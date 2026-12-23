@@ -82,6 +82,8 @@ public sealed class AceGearboxComponent : AceEntity
 	AceGearboxState _state;
 	double _changeFinishedTime = -1.0;
 	bool _calculating;
+	readonly List<float> _wheelRopeLen = new List<float>();
+	double _nextLinkCheck;
 	double _lastActTime = -1.0;
 
 	// Wire inputs (host). Clutch sentinel -1 = full clutch (upstream LClutch/RClutch = MaxTorque).
@@ -697,8 +699,10 @@ public sealed class AceGearboxComponent : AceEntity
 	/// <summary>
 	/// Links a wheel prop or nested gearbox (upstream acf_gearbox:Link). Accepts any
 	/// non-ACE prop with a Rigidbody (the prop_physics path) and gearboxes; rejects
-	/// engines/fuel tanks, duplicates and duplicate self-links. Gearbox->gearbox links
-	/// follow the upstream 0.7 driveshaft cosine rule; wheel props are not angle-gated.
+	/// engines/fuel tanks, duplicates and duplicate self-links. Both wheel props and
+	/// nested gearboxes follow the upstream 0.7 driveshaft rule: the target must sit on
+	/// the gearbox's left or right side within 45 degrees (upstream's lateral output
+	/// direction derived from driveshaftL/R).
 	/// </summary>
 	public bool LinkWheel( GameObject target, out string error )
 	{
@@ -722,14 +726,19 @@ public sealed class AceGearboxComponent : AceEntity
 			return false;
 		}
 
-		if ( targetGearbox != null && !CheckGearboxDriveshaft( targetGearbox ) )
+		double angle = GearboxDriveshaftDot( target );
+		if ( angle < 0.7 )
 		{
-			error = "Cannot link due to excessive driveshaft angle!";
+			error = targetGearbox != null
+				? "Cannot link due to excessive driveshaft angle! Place the target gearbox beside this gearbox on its left or right side (within 45°)."
+				: "Cannot link due to excessive driveshaft angle! Place the wheel prop beside the gearbox on its left or right side (within 45°).";
 			return false;
 		}
 
 		WheelLinks.Add( target );
-		AceLog.Info( $"AceGearbox '{GameObject.Name}': linked {( targetGearbox != null ? "gearbox" : "wheel prop" )} '{target.Name}' (links={WheelLinks.Count})" );
+		_wheelRopeLen.Add( (float)WheelRopeDistance( target ) );
+		_nextLinkCheck = 0.0;
+		AceLog.Info( $"AceGearbox '{GameObject.Name}': linked {( targetGearbox != null ? "gearbox" : "wheel prop" )} '{target.Name}' angle={angle:0.###} rope={_wheelRopeLen[_wheelRopeLen.Count - 1]:0.#}in (links={WheelLinks.Count})" );
 		return true;
 	}
 
@@ -737,32 +746,43 @@ public sealed class AceGearboxComponent : AceEntity
 	{
 		error = "";
 		if ( !Networking.IsHost ) { error = "links are host-authoritative"; return false; }
-		if ( target == null || WheelLinks == null || !WheelLinks.Remove( target ) )
-		{
-			error = "That entity is not linked to this gearbox!";
-			return false;
-		}
+		if ( target == null || WheelLinks == null ) { error = "That entity is not linked to this gearbox!"; return false; }
+		int index = WheelLinks.IndexOf( target );
+		if ( index < 0 ) { error = "That entity is not linked to this gearbox!"; return false; }
+		WheelLinks.RemoveAt( index );
+		if ( index < _wheelRopeLen.Count ) _wheelRopeLen.RemoveAt( index );
 		AceLog.Info( $"AceGearbox '{GameObject.Name}': unlinked '{target.Name}' (links={WheelLinks.Count})" );
 		return true;
 	}
 
-	/// <summary>Upstream gearbox->gearbox driveshaft check (0.7 cosine of the output direction).</summary>
-	bool CheckGearboxDriveshaft( AceGearboxComponent next )
+	/// <summary>
+	/// Upstream Checkdriveshaft for gearbox outputs: the wheel/gearbox target must be
+	/// out to the gearbox's left (+Y) or right (-Y) side within 45 degrees. S&box right
+	/// is -Y; the side is chosen from the target's lateral offset, matching upstream's
+	/// driveshaftL/R selection. Uses root positions so the result is independent of
+	/// attachment offsets; the attachments/anchors only shape the rope.
+	/// </summary>
+	public double GearboxDriveshaftDot( GameObject target )
 	{
-		if ( next == null ) return false;
-		Vector3 inPos;
-		if ( !AceMobilityVisual.TryGetAttachmentWorld( next.GameObject, "input", out inPos ) )
-			inPos = next.WorldPosition;
-		if ( !AceMobilityVisual.TryGetAttachmentWorld( GameObject, "driveshaftR", out Vector3 outR ) )
-			outR = WorldPosition + WorldRotation.Right * 8f;
-		if ( !AceMobilityVisual.TryGetAttachmentWorld( GameObject, "driveshaftL", out Vector3 outL ) )
-			outL = WorldPosition - WorldRotation.Right * 8f;
-		// Upstream: use OutR unless the target is on the local -Y side, then OutL.
-		Vector3 local = WorldTransform.PointToLocal( inPos );
-		Vector3 outPos = local.y < 0f ? outR : outL;
-		Vector3 dir = ( outPos - inPos ).Normal;
-		if ( dir.LengthSquared < 1e-6f ) return true;
-		return dir.Dot( WorldRotation.Right ) >= 0.7f;
+		if ( target == null || !target.IsValid() ) return 0.0;
+		Vector3 delta = target.WorldPosition - GameObject.WorldPosition;
+		if ( delta.LengthSquared < 1e-6f ) return 1.0;
+		Vector3 local = WorldTransform.PointToLocal( target.WorldPosition );
+		float sideSign = local.y < 0f ? -1f : 1f;
+		Vector3 outward = WorldRotation * new Vector3( 0f, sideSign, 0f );
+		return delta.Normal.Dot( outward );
+	}
+
+	bool CheckGearboxDriveshaft( GameObject target )
+	{
+		return GearboxDriveshaftDot( target ) >= 0.7;
+	}
+
+	double WheelRopeDistance( GameObject target )
+	{
+		Vector3 from = AceMobilityVisual.GearboxOutputWorld( GameObject, target != null && target.IsValid() ? target.WorldPosition : GameObject.WorldPosition );
+		Vector3 to = AceMobilityVisual.TargetAnchorWorld( target );
+		return from.Distance( to );
 	}
 
 	protected override void OnFixedUpdate()
@@ -786,9 +806,47 @@ public sealed class AceGearboxComponent : AceEntity
 			for ( int i = WheelLinks.Count - 1; i >= 0; i-- )
 			{
 				GameObject w = WheelLinks[i];
-				if ( w == null || !w.IsValid() || w == GameObject ) { WheelLinks.RemoveAt( i ); continue; }
+				if ( w == null || !w.IsValid() || w == GameObject )
+				{
+					WheelLinks.RemoveAt( i );
+					if ( i < _wheelRopeLen.Count ) _wheelRopeLen.RemoveAt( i );
+					continue;
+				}
 				Rigidbody wb = w.GetComponent<Rigidbody>();
-				if ( wb == null || !wb.IsValid() ) { WheelLinks.RemoveAt( i ); continue; }
+				if ( wb == null || !wb.IsValid() )
+				{
+					WheelLinks.RemoveAt( i );
+					if ( i < _wheelRopeLen.Count ) _wheelRopeLen.RemoveAt( i );
+					continue;
+				}
+			}
+		}
+
+		// Upstream CheckRopes (Thinks every 5-10 s): unlink wheel props / nested gearboxes
+		// that were dragged beyond 1.5x their link rope length or left the side cone.
+		double now = Time.NowDouble;
+		if ( now >= _nextLinkCheck && WheelLinks != null )
+		{
+			_nextLinkCheck = now + 0.5;
+			if ( _wheelRopeLen.Count != WheelLinks.Count )
+			{
+				_wheelRopeLen.Clear();
+				for ( int j = 0; j < WheelLinks.Count; j++ ) _wheelRopeLen.Add( (float)WheelRopeDistance( WheelLinks[j] ) );
+			}
+			for ( int i = WheelLinks.Count - 1; i >= 0; i-- )
+			{
+				GameObject w = WheelLinks[i];
+				if ( w == null || !w.IsValid() ) continue;
+				float ropeLen = i < _wheelRopeLen.Count ? _wheelRopeLen[i] : 0f;
+				double distance = WheelRopeDistance( w );
+				bool tooFar = ropeLen > 0.1f && distance > ropeLen * 1.5;
+				bool badAngle = !CheckGearboxDriveshaft( w );
+				if ( tooFar || badAngle )
+				{
+					AceLog.Info( $"AceGearbox '{GameObject.Name}': unlinked '{w.Name}' ({( tooFar ? "stretched" : "angle" )}: distance={distance:0.#} rope={ropeLen:0.#} angle={GearboxDriveshaftDot( w ):0.###})" );
+					string ignored = "";
+					Unlink( w, out ignored );
+				}
 			}
 		}
 	}

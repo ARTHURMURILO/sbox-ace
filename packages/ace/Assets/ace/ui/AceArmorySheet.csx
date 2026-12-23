@@ -39,7 +39,6 @@ public sealed class AceArmorySheet : Panel
 	string _missileId = "";
 	string _engineId = "";
 	string _gearboxId = "";
-	string _tankSizeId = "";
 
 	// Expanded tree folders by stable key ("root:guns", "class:C", ...).
 	readonly Dictionary<string, bool> _open = new Dictionary<string, bool>();
@@ -82,6 +81,12 @@ public sealed class AceArmorySheet : Panel
 	Label _tracerToggleNote;
 	readonly List<AceLoadoutSliderRow> _loadoutSliders = new List<AceLoadoutSliderRow>();
 	bool _syncingLoadout;
+
+	// Live procedural Fuel Tank Config preview labels.
+	Label _tankCapLabel;
+	Label _tankEmptyLabel;
+	Label _tankFullLabel;
+	Label _tankNameLabel;
 
 	// ---------------------------------------------------------------- lifecycle
 
@@ -464,15 +469,12 @@ public sealed class AceArmorySheet : Panel
 		}
 		if ( _tool.SpawnKind == 6 )
 		{
-			AceFuelTankSizeDef size = AceFuelTankDatabase.Find( _tool.FuelTankSizeId );
-			if ( size == null && AceFuelTankDatabase.Sizes.Length > 0 ) size = AceFuelTankDatabase.Sizes[0];
-			if ( size != null )
-			{
-				_kind = "fueltank";
-				_tankSizeId = size.Id;
-				_tool.FuelTankSizeId = size.Id;
-				return;
-			}
+			_kind = "fueltank";
+			_tool.FuelTankLengthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankLengthIn );
+			_tool.FuelTankWidthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankWidthIn );
+			_tool.FuelTankHeightIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankHeightIn );
+			if ( !AceFuelTankComponent.IsValidFuelType( _tool.FuelTankFuelType ) ) _tool.FuelTankFuelType = "Petrol";
+			return;
 		}
 
 		AceGunData fallback = AceGunDatabase.Get( _tool.GunId );
@@ -541,7 +543,6 @@ public sealed class AceArmorySheet : Panel
 		else if ( _kind == "fueltank" )
 		{
 			_open["root:mobility"] = true;
-			_open["mob:fueltanks"] = true;
 		}
 		else
 		{
@@ -720,6 +721,7 @@ public sealed class AceArmorySheet : Panel
 		BuildMissilesBranch();
 		BuildAmmoBranch();
 		BuildMobilityBranch();
+		BuildOptionsBranch();
 
 		if ( reveal && _selectedRowIndex >= 0 )
 		{
@@ -934,21 +936,10 @@ public sealed class AceArmorySheet : Panel
 			}
 		}
 
-		// Fuel tanks: ACE's 50 sizes. Sizes whose model is a GMod/HL2 world prop
-		// (no source model in the ACE repo, so no converted asset) are left out of
-		// the menu rather than shown as placeholder cubes; the data row remains.
-		AddFolderRow( "mob:fueltanks", "Fuel Tanks", 1, "", "" );
-		if ( IsOpen( "mob:fueltanks" ) )
-		{
-			for ( int i = 0; i < AceFuelTankDatabase.Sizes.Length; i++ )
-			{
-				AceFuelTankSizeDef size = AceFuelTankDatabase.Sizes[i];
-				if ( !string.IsNullOrEmpty( size.Model ) && size.Model.StartsWith( "models/props_", StringComparison.OrdinalIgnoreCase ) ) continue;
-				string sizeId = size.Id;
-				bool selected = _kind == "fueltank" && _tankSizeId == sizeId;
-				AddLeafRow( size.Name, 2, "local_gas_station", selected, () => SelectFuelTank( sizeId ) );
-			}
-		}
+		// Fuel Tanks: one config leaf like upstream's Mobility > Fuel Tanks node
+		// (procedural fuel type + dimensions; no preset size list).
+		bool tankSelected = _kind == "fueltank";
+		AddLeafRow( "Fuel Tanks", 1, "local_gas_station", tankSelected, () => SelectFuelTank() );
 	}
 
 	void SelectEngine( string engineId )
@@ -979,18 +970,17 @@ public sealed class AceArmorySheet : Panel
 		RebuildDetails();
 	}
 
-	void SelectFuelTank( string sizeId )
+	void SelectFuelTank()
 	{
-		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( sizeId );
-		if ( size == null || _tool == null ) return;
+		if ( _tool == null ) return;
 		_kind = "fueltank";
-		_tankSizeId = size.Id;
 		_tool.SpawnKind = 6;
-		_tool.FuelTankSizeId = size.Id;
-		if ( _tool.FuelTankFuelType != "Petrol" && _tool.FuelTankFuelType != "Diesel" && _tool.FuelTankFuelType != "Electric" )
-			_tool.FuelTankFuelType = "Petrol";
+		_tool.FuelTankLengthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankLengthIn );
+		_tool.FuelTankWidthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankWidthIn );
+		_tool.FuelTankHeightIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankHeightIn );
+		if ( !AceFuelTankComponent.IsValidFuelType( _tool.FuelTankFuelType ) ) _tool.FuelTankFuelType = "Petrol";
 		OpenSelectionPath();
-		AceLog.Info( $"AceArmory: selected fuel tank '{size.Id}' ({size.Name}) type={_tool.FuelTankFuelType}" );
+		AceLog.Info( $"AceArmory: selected Fuel Tanks config ({_tool.FuelTankLengthIn:0.#}x{_tool.FuelTankWidthIn:0.#}x{_tool.FuelTankHeightIn:0.#}in {_tool.FuelTankFuelType})" );
 		RebuildTree( false );
 		RebuildDetails();
 	}
@@ -998,11 +988,11 @@ public sealed class AceArmorySheet : Panel
 	void ChangeFuelType( string fuelType )
 	{
 		if ( _tool == null ) return;
-		if ( fuelType != "Petrol" && fuelType != "Diesel" && fuelType != "Electric" ) return;
+		if ( !AceFuelTankComponent.IsValidFuelType( fuelType ) ) return;
 		if ( _tool.FuelTankFuelType == fuelType ) return;
 		_tool.FuelTankFuelType = fuelType;
 		AceLog.Info( $"AceArmory: fuel tank type = {fuelType}" );
-		RebuildDetailsKeepScroll();
+		RefreshFuelTankStats();
 	}
 
 	void BuildEngineDetails()
@@ -1011,7 +1001,7 @@ public sealed class AceArmorySheet : Panel
 		if ( spec == null ) return;
 		AceEnginePerformance perf = AceEngineMath.CalcPerformance( spec.TorqueCurve, spec.TorqueNm, spec.IdleRpm, spec.LimitRpm );
 		string meta = spec.Id + " · " + ( string.IsNullOrEmpty( spec.Category ) ? "Engine" : spec.Category ) + " · " + spec.FuelType;
-		string desc = "Spawn, then link a fuel tank and a gearbox with RMB (the engine is the master). Wire Active and Throttle (0-100) to run it; unwired it idles at Active=1.";
+		string desc = "Spawn, then link a fuel tank and a gearbox with RMB (the engine is the master). Wire Active and Throttle (0-100) to run it: Active is 0 by default, so an unwired engine stays off until a signal turns it on (and needs usable linked fuel).";
 		AddIdentity( "mobility", "settings", spec.Name, meta, desc );
 
 		Panel stats = _detailPane.AddChild<Panel>( "stats" );
@@ -1034,7 +1024,7 @@ public sealed class AceArmorySheet : Panel
 		if ( spec == null ) return;
 		string kind = spec.Cvt ? "CVT" : spec.Automatic ? "Automatic" : spec.DoubleDiff ? "Double differential" : "Manual";
 		string meta = spec.Id + " · " + ( string.IsNullOrEmpty( spec.Category ) ? "Gearbox" : spec.Category ) + " · " + kind;
-		string desc = "Spawn, then link the engine to it and link wheel props (or another gearbox) to it with RMB. Upstream driveshaft-angle rules apply to engine and gearbox-to-gearbox links; wheel props are checked for validity and stretch.";
+		string desc = "Spawn, then link the engine to it and link wheel props (or another gearbox) to it with RMB. Mount the gearbox behind the engine's driveshaft (or on a transaxial turbine's side output, ±45°); wheel props and nested gearboxes go beside the gearbox on its left or right side (±45°).";
 		AddIdentity( "mobility", "settings", spec.Name, meta, desc );
 
 		Panel stats = _detailPane.AddChild<Panel>( "stats" );
@@ -1067,28 +1057,170 @@ public sealed class AceArmorySheet : Panel
 
 	void BuildFuelTankDetails()
 	{
-		AceFuelTankSizeDef size = AceFuelTankDatabase.Find( _tankSizeId );
-		if ( size == null ) return;
-		string fuelType = _tool != null ? _tool.FuelTankFuelType : "Petrol";
-		bool electric = fuelType == "Electric";
-		double capacity = AceFuelMath.CapacityLitres( size.SurfaceArea, size.Volume, electric );
-		double emptyMass = AceFuelMath.EmptyMassKg( size.SurfaceArea );
-		string meta = size.Id + " · " + size.Name + " · " + fuelType;
-		string desc = "Spawn, then link it to an engine with RMB (select the engine first or the tank first; the engine is the master). Fuel type must match the engine's (Multifuel engines accept Petrol/Diesel).";
-		AddIdentity( "mobility", "local_gas_station", size.Name + " Fuel Tank", meta, desc );
+		if ( _tool == null ) return;
+		_tool.FuelTankLengthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankLengthIn );
+		_tool.FuelTankWidthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankWidthIn );
+		_tool.FuelTankHeightIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankHeightIn );
+		if ( !AceFuelTankComponent.IsValidFuelType( _tool.FuelTankFuelType ) ) _tool.FuelTankFuelType = "Petrol";
+		string fuelType = _tool.FuelTankFuelType;
+		string dims = AceFuelMath.DimensionLabel( _tool.FuelTankLengthIn, _tool.FuelTankWidthIn, _tool.FuelTankHeightIn );
+
+		AddIdentity( "mobility", "local_gas_station", "Fuel Tank Config", "Procedural tank · Box · " + fuelType + " · " + dims,
+			"Adjust like a Crate Config: fuel type + X:Y:Z dimensions in inches (5-250, default 10x10x10). LMB spawns the tank; LMB an existing fuel tank updates it in place, keeping its fill level and unlinking engines if the fuel type changes." );
+
+		// Fuel type: upstream acf_fueltank lists every ACE.FuelDensity key.
+		AddDropdown( _detailPane, "Fuel type", new List<string> { "Petrol", "Diesel", "Electric" },
+			new List<string> { "Petrol (0.745 kg/L)", "Diesel (0.832 kg/L)", "Electric (Li-ion battery, capacity in kWh)" },
+			fuelType, ChangeFuelType );
+
+		Panel dimsBlock = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( dimsBlock, "mini-label", "Tank dimensions" );
+		AddSlider( dimsBlock, "Length", "in", 5f, 250f, 0.5f, _tool.FuelTankLengthIn, v =>
+		{
+			if ( _tool == null ) return;
+			_tool.FuelTankLengthIn = AceFuelTankComponent.ClampDimension( v );
+			RefreshFuelTankStats();
+		} );
+		AddSlider( dimsBlock, "Width", "in", 5f, 250f, 0.5f, _tool.FuelTankWidthIn, v =>
+		{
+			if ( _tool == null ) return;
+			_tool.FuelTankWidthIn = AceFuelTankComponent.ClampDimension( v );
+			RefreshFuelTankStats();
+		} );
+		AddSlider( dimsBlock, "Height", "in", 5f, 250f, 0.5f, _tool.FuelTankHeightIn, v =>
+		{
+			if ( _tool == null ) return;
+			_tool.FuelTankHeightIn = AceFuelTankComponent.ClampDimension( v );
+			RefreshFuelTankStats();
+		} );
 
 		Panel stats = _detailPane.AddChild<Panel>( "stats" );
-		AddStatRow( stats, "Capacity", capacity.ToString( "0.##" ) + ( electric ? " kWh" : " L" ) );
-		AddStatRow( stats, "Empty mass", emptyMass.ToString( "0.##" ) + " kg" );
-		AddStatRow( stats, "Fuel", fuelType + ( electric ? " (battery)" : "" ) );
-		AddStatRow( stats, "Model", string.IsNullOrEmpty( size.Model ) ? "-" : size.Model );
-		AddStatRow( stats, "Surface / volume", size.SurfaceArea.ToString( "0.#" ) + " in2 / " + size.Volume.ToString( "0.#" ) + " in3" );
-		if ( size.NoLinks ) AddLabel( _detailPane, "detail-note", "This tank size does not allow engine links (ACE NoLinks)." );
+		_tankNameLabel = AddStatRow( stats, "Name", "" );
+		_tankCapLabel = AddStatRow( stats, "Capacity", "" );
+		_tankEmptyLabel = AddStatRow( stats, "Empty mass", "" );
+		_tankFullLabel = AddStatRow( stats, "Full mass", "" );
+		AddStatRow( stats, "Volume", AceFuelMath.BoxOuterVolumeIn3( _tool.FuelTankLengthIn, _tool.FuelTankWidthIn, _tool.FuelTankHeightIn ).ToString( "0.#" ) + " in3 (outer)" );
+		AddStatRow( stats, "Shape", "Box" );
+		AddLabel( _detailPane, "detail-note", "RMB: select the tank, then RMB the engine (or select the engine first, then the tank). Hold E to unlink. A tank feeds an engine only while it has fuel and is Active; the engine also needs an Active wire signal." );
+		RefreshFuelTankStats();
+	}
 
-		List<string> fuelValues = new List<string> { "Petrol", "Diesel", "Electric" };
-		List<string> fuelTitles = new List<string> { "Petrol", "Diesel", "Electric (battery, capacity in kWh)" };
-		AddDropdown( _detailPane, "Fuel type", fuelValues, fuelTitles, fuelType, ChangeFuelType );
-		AddLabel( _detailPane, "detail-note", "RMB: select the tank, then RMB the engine (or select the engine first, then the tank). Hold E to unlink." );
+	void RefreshFuelTankStats()
+	{
+		if ( _tool == null ) return;
+		AceFuelTankComponent.ClampDimension( _tool.FuelTankLengthIn );
+		_tool.FuelTankLengthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankLengthIn );
+		_tool.FuelTankWidthIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankWidthIn );
+		_tool.FuelTankHeightIn = AceFuelTankComponent.ClampDimension( _tool.FuelTankHeightIn );
+		string fuelType = AceFuelTankComponent.IsValidFuelType( _tool.FuelTankFuelType ) ? _tool.FuelTankFuelType : "Petrol";
+		bool electric = fuelType == "Electric";
+		float l = _tool.FuelTankLengthIn;
+		float w = _tool.FuelTankWidthIn;
+		float h = _tool.FuelTankHeightIn;
+		double inner = AceFuelMath.BoxInnerVolumeIn3( l, w, h );
+		double innerLitres = inner * AceFuelMath.CuInchToLitre * AceFuelMath.TankVolumeMultiplier * AceFuelMath.CapacityRealism;
+		double capacity = electric ? innerLitres * AceFuelMath.LiIonEnergyDensity : innerLitres;
+		double emptyMass = AceFuelMath.BoxEmptyMassKg( l, w, h );
+		double fuelMass = electric ? innerLitres * AceFuelMath.Density( "Electric" ) : innerLitres * AceFuelMath.Density( fuelType );
+		string dims = AceFuelMath.DimensionLabel( l, w, h );
+		string name = electric ? dims + " Li-Ion Battery" : fuelType + " " + dims + " Fuel Tank";
+		if ( _tankNameLabel != null ) SetLabelText( _tankNameLabel, name );
+		if ( _tankCapLabel != null ) SetLabelText( _tankCapLabel, capacity.ToString( "0.##" ) + ( electric ? " kWh" : " L" ) );
+		if ( _tankEmptyLabel != null ) SetLabelText( _tankEmptyLabel, emptyMass.ToString( "0.##" ) + " kg" );
+		if ( _tankFullLabel != null ) SetLabelText( _tankFullLabel, ( emptyMass + fuelMass ).ToString( "0.##" ) + " kg" );
+	}
+
+	// ------------------------------------------------------------------ Options
+	// Server/ACE options brought over from the experimental branch as an ACE Menu
+	// section (host-local settings, applied live). Kept intentionally as the same
+	// simple toggle/cycle rows: gunfire/damage gates, spalling gate + count scale,
+	// points-budget enforcement, derived armour/health multipliers.
+
+	void BuildOptionsBranch()
+	{
+		AddFolderRow( "root:options", "Options", 0, "settings", "options" );
+		if ( !IsOpen( "root:options" ) ) return;
+
+		// AceServerConfig is host-local: a client's copy holds defaults, so showing
+		// editable server settings there would lie about the host's configuration.
+		if ( !Networking.IsHost )
+		{
+			Panel row = _treePane.AddChild<Panel>( "tree-row leaf" );
+			row.Style.PaddingLeft = 14f;
+			AddIcon( row, "row-icon", "lock" );
+			AddLabel( row, "row-label", "Host-only settings" );
+			_treeRowIndex++;
+			return;
+		}
+
+		AceServerConfig cfg = AceServerConfig.Current;
+		AddLeafRow( "Gunfire: " + OnOff( cfg.GunFireEnabled ), 1, "gps_fixed", _kind == "options", () => ToggleBoolOption( "gunfire" ) );
+		AddLeafRow( "Damage: " + OnOff( cfg.DamageEnabled ), 1, "gps_fixed", false, () => ToggleBoolOption( "damage" ) );
+		AddLeafRow( "Spalling: " + OnOff( cfg.SpallingEnabled ), 1, "gps_fixed", false, () => ToggleBoolOption( "spalling" ) );
+		AddLeafRow( "Spalling multiplier: " + cfg.SpallingMultiplier.ToString( "0.##" ), 1, "auto_awesome", false, () => CycleNumberOption( "spallmul" ) );
+		AddLeafRow( "Enforce points budget: " + OnOff( cfg.EnforcePointsBudget ), 1, "gps_fixed", false, () => ToggleBoolOption( "points" ) );
+		AddLeafRow( "Armor modifier: " + cfg.ArmorMod.ToString( "0.##" ), 1, "shield", false, () => CycleNumberOption( "armor" ) );
+		AddLeafRow( "Health modifier: " + cfg.HealthMod.ToString( "0.##" ), 1, "favorite", false, () => CycleNumberOption( "health" ) );
+	}
+
+	string OnOff( bool value )
+	{
+		return value ? "ON" : "OFF";
+	}
+
+	void ToggleBoolOption( string key )
+	{
+		if ( !Networking.IsHost ) return;
+		AceServerConfig cfg = AceServerConfig.Current;
+		if ( key == "gunfire" ) cfg.GunFireEnabled = !cfg.GunFireEnabled;
+		else if ( key == "damage" ) cfg.DamageEnabled = !cfg.DamageEnabled;
+		else if ( key == "spalling" ) cfg.SpallingEnabled = !cfg.SpallingEnabled;
+		else if ( key == "points" ) cfg.EnforcePointsBudget = !cfg.EnforcePointsBudget;
+		AceLog.Info( $"AceArmory: option {key} toggled (gunfire={cfg.GunFireEnabled} damage={cfg.DamageEnabled} spalling={cfg.SpallingEnabled} spallx={cfg.SpallingMultiplier:0.##} points={cfg.EnforcePointsBudget} armorx={cfg.ArmorMod:0.##} healthx={cfg.HealthMod:0.##})" );
+		_kind = "options";
+		RebuildTree( false );
+		RebuildDetailsKeepScroll();
+	}
+
+	void CycleNumberOption( string key )
+	{
+		if ( !Networking.IsHost ) return;
+		AceServerConfig cfg = AceServerConfig.Current;
+		if ( key == "armor" ) cfg.ArmorMod = NextPreset( cfg.ArmorMod, new double[] { 0.5, 1.0, 2.0, 5.0 } );
+		else if ( key == "health" ) cfg.HealthMod = NextPreset( cfg.HealthMod, new double[] { 0.5, 1.0, 2.0, 5.0 } );
+		else if ( key == "spallmul" ) cfg.SpallingMultiplier = NextPreset( cfg.SpallingMultiplier, new double[] { 1.0, 2.0, 3.0, 5.0 } );
+		AceLog.Info( $"AceArmory: option {key} cycled (armorx={cfg.ArmorMod:0.##} healthx={cfg.HealthMod:0.##} spallx={cfg.SpallingMultiplier:0.##})" );
+		_kind = "options";
+		RebuildTree( false );
+		RebuildDetailsKeepScroll();
+	}
+
+	double NextPreset( double current, double[] presets )
+	{
+		for ( int i = 0; i < presets.Length; i++ )
+			if ( presets[i] > current + 0.0001 ) return presets[i];
+		return presets[0];
+	}
+
+	void BuildOptionsDetails()
+	{
+		AceServerConfig cfg = AceServerConfig.Current;
+		AddIdentity( "options", "settings", "Options", "ACE server settings · host-local · applied live",
+			"Values mirror ACE's server convars (ace_gunfire, ace_damage, ace_spalling, ace_spalling_multiplier, ace_armormod, ace_healthmod, points budget) and apply to gameplay as soon as they change on the host." );
+		if ( !Networking.IsHost )
+		{
+			AddLabel( _detailPane, "detail-note", "Editable on the host only; a client's local copy holds defaults." );
+			return;
+		}
+		Panel stats = _detailPane.AddChild<Panel>( "stats" );
+		AddStatRow( stats, "Gunfire", OnOff( cfg.GunFireEnabled ) );
+		AddStatRow( stats, "Damage", OnOff( cfg.DamageEnabled ) );
+		AddStatRow( stats, "Spalling", OnOff( cfg.SpallingEnabled ) );
+		AddStatRow( stats, "Spalling multiplier", cfg.SpallingMultiplier.ToString( "0.##" ) + "× (clamped 1-5 in gun spall)" );
+		AddStatRow( stats, "Enforce points budget", OnOff( cfg.EnforcePointsBudget ) );
+		AddStatRow( stats, "Armor modifier", cfg.ArmorMod.ToString( "0.##" ) + "× (derived armour, new/recalculated)" );
+		AddStatRow( stats, "Health modifier", cfg.HealthMod.ToString( "0.##" ) + "× (derived health, new/recalculated)" );
+		AddLabel( _detailPane, "detail-note", "Click a row to toggle/cycle. Armor/Health modifiers affect props whose armour stats are (re)calculated after the change; Spalling gates all gun spall and scales the count (1-5x)." );
 	}
 
 	// ------------------------------------------------------------------ details
@@ -1127,12 +1259,17 @@ public sealed class AceArmorySheet : Panel
 		_tracerToggleNote = null;
 		_loadoutSliders.Clear();
 		_syncingLoadout = false;
+		_tankCapLabel = null;
+		_tankEmptyLabel = null;
+		_tankFullLabel = null;
+		_tankNameLabel = null;
 
 		if ( _kind == "crate" ) BuildCrateDetails();
 		else if ( _kind == "missile" ) BuildMissileDetails();
 		else if ( _kind == "engine" ) BuildEngineDetails();
 		else if ( _kind == "gearbox" ) BuildGearboxDetails();
 		else if ( _kind == "fueltank" ) BuildFuelTankDetails();
+		else if ( _kind == "options" ) BuildOptionsDetails();
 		else BuildGunDetails();
 
 		if ( keepScroll )
