@@ -61,9 +61,9 @@ is `FlightMaxSubsteps × FlightStepSeconds` (set per shell at spawn); range is
 | class | step | substeps | lifetime | range |
 |---|---|---|---|---|
 | artillery/howitzer/mortar (rps ≤ 1.5) | 8 ms | 6500 | **52 s** | 300000 in (**7.6 km**) |
-| rotary (rps > 40) | 16 ms | 120 | **1.92 s** | 30000 in (762 m) |
-| autocannon/HMG/MG (rps > 8) | 16 ms | 320 | **5.12 s** | 50000 in (1270 m) |
-| other single-shot/low-rate | 8 ms | 800 | **6.4 s** | 80000 in (2032 m) |
+| rotary (rps > 40) | 16 ms | 1250 | **20 s** | 300000 in (**7.6 km**) |
+| autocannon/HMG/MG (rps > 8) | 16 ms | 1250 | **20 s** | 300000 in (**7.6 km**) |
+| other single-shot/low-rate | 8 ms | 2500 | **20 s** | 300000 in (**7.6 km**) |
 | defaults (spawner/probe guns, no tool feel) | 2 ms | 20000 | 40 s | 20000 in (508 m) — range binds first |
 
 Expiry behaviour (verified in probe): when lifetime or range runs out the shell is
@@ -71,13 +71,16 @@ Expiry behaviour (verified in probe): when lifetime or range runs out the shell 
 So lifetime expiry never explained the mid-air burst; the stale 10 s timer did. The
 reported 203 mm gun is artillery-class (52 s / 7.6 km), far beyond a ~12 s lob.
 
-Interference assessment on large S&box maps: mostly fine for artillery/tank guns.
-The binding constraints are the high-RPM range caps (1270 m / 762 m — shells vanish
-silently past them) and the 508 m default range on non-tool guns. Budgets exist to
-bound concurrent live shells during sustained bursts (e.g. 22 rps × long flights);
-ACE also removes bullets eventually (out-of-skybox after 100 s in GMod). Left
-unchanged this pass; raising the high-RPM/default ranges is a possible follow-up if
-long-range autocannon play feels cut off.
+Interference assessment on large S&box maps: the original high-RPM caps (762 m–
+1270 m range, ~2–5 s lifetime) could silently eat deliberate long shots, so the
+non-artillery ceilings were raised the same evening at user request: every menu gun
+now has a 7.6 km range ceiling and 20 s lifetime (artillery keeps 52 s for slow
+lobs). Remaining purpose is only as far-off safety valves against unbounded
+live-shell pile-up — ~99% of shells strike terrain/world bounds long before, and
+mag/reload limits bound sustained bursts. Expiry past the ceiling is still silent
+removal. Non-tool default guns keep the 508 m default range (probe/spawner
+determinism); menu-tool guns are the play path. `AceHighRpmPhysicalProbe` PASS on
+the new budgets (sky burst drains at the 20.12 s ceiling).
 
 ## Evidence
 

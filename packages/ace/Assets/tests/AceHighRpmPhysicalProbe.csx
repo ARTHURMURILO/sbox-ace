@@ -84,8 +84,8 @@ public sealed class AceHighRpmPhysicalProbe : Component
 		double rps = 1.0 / Math.Max( _gun.FireIntervalSeconds, 0.0001f );
 		Check( rps > 11.0, $"20mmHAC is a high-RPM gun (rps={rps:0.##})" );
 		Check( Math.Abs( _gun.FlightStepSeconds - 0.016f ) < 0.0001f, $"high-RPM flight step is 16 ms (got {_gun.FlightStepSeconds:0.####})" );
-		Check( _gun.FlightMaxSubsteps == 320, $"high-RPM flight budget is 320 steps (got {_gun.FlightMaxSubsteps})" );
-		Check( Math.Abs( _gun.RangeInches - 50000f ) < 1f, $"high-RPM range is 50000 in (got {_gun.RangeInches:0})" );
+		Check( _gun.FlightMaxSubsteps == 1250, $"high-RPM flight budget is 1250 steps/20 s ceiling (got {_gun.FlightMaxSubsteps})" );
+		Check( Math.Abs( _gun.RangeInches - 300000f ) < 1f, $"high-RPM range is 300000 in (got {_gun.RangeInches:0})" );
 		Log.Info( $"[{Marker}] setup 20mmHAC rps={rps:0.##} interval={_gun.FireIntervalSeconds:0.####}s step={_gun.FlightStepSeconds:0.###}s substeps={_gun.FlightMaxSubsteps} range={_gun.RangeInches:0}" );
 
 		// Unlimited ready rounds, one shot per frame; the sky aim keeps early shells
@@ -223,7 +223,7 @@ public sealed class AceHighRpmPhysicalProbe : Component
 	void Drain()
 	{
 		int shells = Scene.GetAllComponents<AcePhysicalShell>().Count();
-		if ( shells == 0 || _phaseTime > 9f )
+		if ( shells == 0 || _phaseTime > 30f )
 		{
 			Log.Info( $"[{Marker}] drain: shells={shells} after {_phaseTime:0.##}s" );
 			Check( shells == 0, $"all physical shells drained within the high-RPM flight budget (remaining={shells})" );

@@ -737,8 +737,10 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		// component defaults (PhysicalShells/FlightMode off) so deterministic probe
 		// expectations stay straight-line unless a probe opts in.
 		// 8 ms steps are 2x finer than ACE's own per-tick (66 Hz) ballistics; high-RPM
-		// automatic guns use 16 ms steps (ACE tick parity) with a shorter range and
-		// flight budget so sustained bursts cannot pile up hundreds of long-lived shells.
+		// automatic guns use 16 ms steps (ACE tick parity). Flight budgets below are
+		// far-off safety ceilings only (user playtest: they must not cut off deliberate
+		// long shots on large S&box maps; ~99% of shells strike terrain/world bounds,
+		// and mag/reload limits bound sustained-burst pile-up).
 		gun.FlightMode = true;
 		gun.FlightGravityInPerSec2 = 600f;
 		gun.FlightStepSeconds = 0.008f;
@@ -756,25 +758,25 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		}
 		else if ( rotary )
 		{
-			// Rotary autocannons (60+ rps): close-range burst weapons with a tight
-			// shell budget so the air does not fill with hundreds of live shells.
+			// Rotary autocannons (60+ rps): same generous ceiling as other classes;
+			// belts/reload breaks bound pile-up in practice.
 			gun.FlightStepSeconds = 0.016f;
-			gun.RangeInches = 30000f;
-			gun.FlightMaxSubsteps = 120; // 1.92 s at 16 ms
+			gun.RangeInches = 300000f;
+			gun.FlightMaxSubsteps = 1250; // 20 s at 16 ms
 		}
 		else if ( highRpm )
 		{
-			// Autocannons / HMGs / machineguns: ACE-tick (16 ms) steps and a ~5 s
-			// flight budget that bounds concurrent physical shells during long bursts.
+			// Autocannons / HMGs / machineguns: ACE-tick (16 ms) steps, generous
+			// range/lifetime ceilings so long deliberate shots are never cut off.
 			gun.FlightStepSeconds = 0.016f;
-			gun.RangeInches = 50000f;
-			gun.FlightMaxSubsteps = 320; // 5.12 s at 16 ms
+			gun.RangeInches = 300000f;
+			gun.FlightMaxSubsteps = 1250; // 20 s at 16 ms
 		}
 		else
 		{
-			// Single-shot / low-rate guns: full flat-fire reach (2032 m).
-			gun.RangeInches = 80000f;
-			gun.FlightMaxSubsteps = 800; // 6.4 s at 8 ms
+			// Single-shot / low-rate guns: same generous ceilings.
+			gun.RangeInches = 300000f;
+			gun.FlightMaxSubsteps = 2500; // 20 s at 8 ms
 		}
 		AceLog.Info( $"AceCombatTool: gun '{data.Id}' feel rps={rps:0.###} interval={gun.FireIntervalSeconds:0.###}s reload={gun.ReloadSeconds:0.##}s"
 			+ ( gun.MagReloadSeconds > 0f ? $"+mag={gun.MagReloadSeconds:0.#}s(empty)" : "" )
