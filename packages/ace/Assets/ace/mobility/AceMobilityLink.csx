@@ -89,6 +89,55 @@ public static class AceMobilityLink
 	}
 
 	/// <summary>
+	/// Detects a target prop that S&box's own Wheel / Motor tools drive through their own
+	/// joints. ACE gearboxes drive plain wheel props directly (angular velocity about the
+	/// gearbox Right axis), so an S&box WheelEntity/WheelJoint or MotorEntity/HingeJoint
+	/// target either blocks the drive (misaligned axle) or fights it — and because the
+	/// wheel never spins, the gearbox request stays high and the engine sits pinned at
+	/// idle. Returns "wheel" / "motor" / "".
+	/// </summary>
+	public static string SboxToolDriveKind( GameObject target )
+	{
+		if ( target == null || !target.IsValid() ) return "";
+		try
+		{
+			// Breen scripts cannot call Object.GetType(); use type checks instead.
+			if ( target.GetComponentInChildren<WheelJoint>( true ) != null ) return "wheel";
+			if ( target.GetComponentInChildren<WheelEntity>( true ) != null ) return "wheel";
+			if ( target.GetComponentInChildren<MotorEntity>( true ) != null ) return "motor";
+			// S&box's Motor tool puts the HingeJoint + MotorEntity on a child of the first
+			// prop and points Joint.Body at the second prop. If the linked target is the
+			// second prop, the joint is not in its children, so scan scene joints.
+			Scene scene = target.Scene;
+			if ( scene != null )
+			{
+				foreach ( Joint joint in scene.GetAllComponents<Joint>() )
+				{
+					if ( joint == null || !joint.IsValid() || joint.GameObject == null ) continue;
+					if ( joint.GameObject.GetComponent<MotorEntity>() == null ) continue;
+					if ( IsSameOrAncestor( target, joint.Body ) || IsSameOrAncestor( target, joint.AnchorBody ) || IsSameOrAncestor( target, joint.GameObject ) )
+						return "motor";
+				}
+			}
+		}
+		catch { }
+		return "";
+	}
+
+	static bool IsSameOrAncestor( GameObject target, GameObject other )
+	{
+		if ( target == null || other == null || !other.IsValid() ) return false;
+		GameObject p = other;
+		int guard = 0;
+		while ( p != null && guard++ < 32 )
+		{
+			if ( p == target ) return true;
+			p = p.Parent;
+		}
+		return false;
+	}
+
+	/// <summary>
 	/// Client-side mirror of one host link change (called by the link sync broadcast RPC).
 	/// Updates the same per-component link lists the host mutates, without running any
 	/// validation or physics: rope rendering, link state and local UIs just read these

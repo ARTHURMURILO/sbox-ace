@@ -740,6 +740,21 @@ public sealed class AceGearboxComponent : AceEntity
 			return false;
 		}
 
+		// S&box's own Wheel / Motor tools create joint-driven props that their tools drive.
+		// ACE gearboxes instead apply angular velocity directly to a plain prop, so those
+		// tool props either block the drive (misaligned WheelJoint/HingeJoint) or fight it;
+		// the wheel then never turns, load stays at max and the engine stays pinned at idle.
+		// Reject them with a concrete hint instead of accepting a dead link.
+		string toolDrive = AceMobilityLink.SboxToolDriveKind( target );
+		if ( toolDrive.Length > 0 )
+		{
+			error = toolDrive == "wheel"
+				? "That wheel is driven by S&box's Wheel tool (WheelJoint/WheelEntity). ACE gearboxes drive plain wheel props — remove the S&box Wheel tool and link a normal prop instead."
+				: "That prop is driven by S&box's Motor tool (HingeJoint/MotorEntity). ACE gearboxes drive plain wheel props — remove the S&box Motor tool and link a normal prop instead.";
+			AceLog.Warning( $"AceGearbox '{GameObject.Name}': rejected wheel link to '{target.Name}' (S&box {toolDrive} tool prop)" );
+			return false;
+		}
+
 		double angle = GearboxDriveshaftDot( target );
 		if ( angle < 0.7 )
 		{

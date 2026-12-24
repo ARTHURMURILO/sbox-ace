@@ -157,6 +157,47 @@ plus Source attachment/bounds data give per-family corrections, all in
 - Screenshot: `docs/reports/screenshots/mobility_engine_nubs.png` (inline6l flywheel rope +
   radial hub rope; no sideways floating cubes).
 
+### 2.2 Wheel props must be plain props — S&box Wheel/Motor tools rejected (Steam Workshop report, 2026-12-24)
+
+A Workshop commenter reported: 0.8L I2 diesel → 4-speed manual transaxle → an "S&box wheel",
+then an "S&box motor": both links accepted, but in gear no power and the engine refused to
+rev above idle even with the contraption lifted off the ground. Reproduced on the exact rig
+(static welded chassis, engine + Diesel tank + `4Gear-T-S`, gear 1; `mobility_comment_rig.log`):
+
+| Target at the transaxle -X output | Engine (full throttle) | Wheel / target omega | Result |
+|---|---|---|---|
+| C1 plain free wheel prop | 500 → **2950 rpm** | 0 → **15.45 rad/s** | works as intended |
+| C2 S&box Wheel-tool prefab, aligned with gearbox Right | 500 → **2950 rpm** | 0 → **15.45 rad/s** | works only while aligned |
+| C3 same Wheel prefab rotated 90° (WheelJoint axle misaligned) | **pinned at idle 500** | ~0 about gearbox axis | wheel joint blocks drive; request stays 640 |
+| C4 S&box Motor-tool prop (HingeJoint + MotorEntity, inactive) | **pinned at idle 500** | ~1.8 rad/s on its own axis, 0 about gearbox | request stays 639 |
+
+- **Root cause:** ACE gearboxes drive a linked prop by writing angular velocity about the
+  gearbox `Right` axis and read wheel RPM about that same axis (`CalcWheel`). S&box's Wheel tool
+  puts `WheelJoint` + `WheelEntity` on its prefab (spinning on the joint's axle, with
+  suspension/steering); the Motor tool puts `HingeJoint` + `MotorEntity` on a hinge prop. If
+  the wheel's axle doesn't match the gearbox Right axis (very common; the wheel prefab is
+  rotated by the tool) or the motor hinge holds it, the wheel does not turn about the gearbox
+  axis → `WheelRpm` stays 0 → request `(InputRpm - 0) * InputInertia` stays high → the ACE
+  split `min(TorqueDiff, TotalReq)/Inertia` eats every bit of idle torque, so the engine sits
+  at idle and no power appears at the wheels. Linking both targets leaves at least one stalled
+  target; it is not an engine or gearbox calculation bug (C1/C2 rev to 2950).
+- **Fix:** `AceGearboxComponent.LinkWheel` now rejects targets carrying S&box Wheel/Motor tool
+  components via `AceMobilityLink.SboxToolDriveKind`: `WheelJoint`/`WheelEntity` anywhere in
+  the target subtree, or `MotorEntity` on the target / on a scene joint whose Body or anchor
+  is the target (covers both Motor-tool props). The link fails with a concrete notice:
+  *"That wheel is driven by S&box's Wheel tool (WheelJoint/WheelEntity). ACE gearboxes drive
+  plain wheel props — remove the S&box Wheel tool and link a normal prop instead."* (motor
+  variant names the Motor tool). Plain props still link and drive.
+- **Live evidence:** `docs/reports/logs/mobility_sbox_tool_reject.log` — plain wheel accepted &
+  drove (2950 rpm, 15.45 rad/s); Wheel-tool prefab, Motor-tool prop and Motor-tool base all
+  rejected with the tool-specific message; `WheelLinks=0`. Breen note: `Object.GetType()` is
+  unavailable in `.csx` scripts (throws `ScriptException`), so detection uses `is` / generic
+  component lookups, not type-name reflection.
+- **Guidance (README/workshop):** wheels must be plain physics props with the axle aligned to
+  the gearbox Right axis; weld engine/gearbox to the chassis if you want it to stay oriented.
+  An engine sitting at idle in gear means the linked wheel is blocked/held/jointed and not
+  turning; a small clutch can also slip behind a big engine (fit a bigger clutch/gearbox).
+
 ### Angle / distance rules (host-authoritative, attachment-based)
 
 - **Engine -> gearbox**: `(gearboxInputNub - engineDriveshaftNub)·outward >= 0.7` where outward
@@ -441,6 +482,8 @@ log).
 | Transaxial turbine side link rule (corrected sign) | superseded by nub-front rule (§2.1/§4.3): transaxial beyond -X OK, +X/-Y rejected; normal beyond +Y end OK - `docs/reports/logs/mobility_transaxial_link.log` |
 | Engine nub placement + direction (12 models) | **PASS**: inline6l/inline2s/inline4m/v12l/v8l/v4m/v10big/radial7l/turbine_s/gasturbine_s/wankel_3_med/b4med nubs at expected flywheel/hub positions; beyond-nub gearbox links, opposite side rejected - `docs/reports/logs/mobility_transaxial_link.log` |
 | Engine nub demo screenshot | `docs/reports/screenshots/mobility_engine_nubs.png` (inline6l flywheel + radial hub ropes on nubs) |
+| Workshop report rig (0.8L-I2 + 4Gear-T-S) | Plain wheel: 500→2950 rpm, wheel 15.45 rad/s; aligned S&box wheel prefab: same; misaligned S&box wheel prefab: idle-pinned 500 (req 640); S&box Motor-tool prop: idle-pinned 500 (req 639) - `docs/reports/logs/mobility_comment_rig.log` |
+| S&box Wheel/Motor tool target rejection | **PASS**: plain wheel accepted & drove; Wheel-tool prefab/Motor-tool prop/Motor-tool base rejected with tool hint; `WheelLinks=0` - `docs/reports/logs/mobility_sbox_tool_reject.log` |
 | Clutch reaction + engine load | Fixed wheel: 1.4-B4 pinned at idle 600 at full throttle (req 403, clutchOm 0 after fix; was spinning to 1.71 rad/s). Free wheel revs to 4410 with cap-aware requests (wheel capped at 39.27 rad/s) - `docs/reports/logs/mobility_clutch_load.log` |
 | V8 load vs clutch size (ACE slip) | Fixed wheel, full throttle: Clutch-S-S (1140 Nm) → 2474 rpm (slips); Clutch-S-L (14000 Nm) → 500 rpm idle. Cap probe: setting 120 rad/s clamps to 39.27 - `docs/reports/logs/mobility_v8_load.log` |
 | Nub-anchored rope demo | `mobility_nub_links.png`: driveshaft→input and output→wheel ropes on visible nubs, 2 ropes, no tank rope; markers `mobility_attachment_markers.png` |

@@ -51,7 +51,16 @@ v0.3.0 - Ballistics overhaul update
 - Still early alpha: no vehicles, no infantry weapons, guidance/rendering still being polished.
 ```
 
-## Change log (v0.4.3 update, next upload)
+## Change log (v0.4.4 update, next upload)
+
+```
+v0.4.4 - Mobility linking: S&box Wheel/Motor tools rejected, plain wheel props only
+- ACE gearboxes now reject S&box Wheel-tool wheel prefabs (WheelJoint/WheelEntity) and Motor-tool hinge props (HingeJoint/MotorEntity) with a clear hint instead of accepting a dead link that pins the engine at idle.
+- Wheel props must be plain physics props, with the axle lined up with the gearbox's Right axis; weld engine/gearbox to the chassis if you want it to stay oriented. A linked engine sitting at idle in gear means the wheel is blocked/welded/jointed and not turning.
+- Verified with the reported 0.8L-I2 + 4-Speed Transaxial transaxle: plain wheel revs to 2950 rpm and spins 15.4 rad/s; S&box wheel (misaligned WheelJoint) and S&box motor targets were the idle-pin cause and are now rejected.
+```
+
+## Change log (v0.4.3 update)
 
 ```
 v0.4.3 - Mobility networking pass + attachment-nub link fixes + stability

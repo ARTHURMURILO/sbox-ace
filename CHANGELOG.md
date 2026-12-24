@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-24, follow-up to `7ad5154`) — S&box Wheel/Motor tools rejected; wheels must be plain props
+
+Investigation of the Steam Workshop report ("0.8L I2 diesel + 4-speed manual transaxle + an
+S&box wheel and then an S&box motor: links accepted, in gear no power and engine refuses to
+rev above idle even lifted off the ground"):
+
+- **Reproduced on the reported rig** (`mobility_comment_rig.log`): 0.8L-I2 (idle 500, 158 Nm,
+  flywheel 0.12 kg) + Diesel tank + 4Gear-T-S transaxle welded to a static chassis:
+  - C1 plain free wheel prop behind the -X output: engine revs 500 → **2950 rpm**, wheel
+    spins to **15.45 rad/s** — the ACE drivetrain path itself works.
+  - C2 S&box Wheel-tool prefab (WheelJoint + WheelEntity attached to the chassis) **aligned**
+    with the gearbox Right axis: also revs to 2950, wheel spins 15.45 rad/s.
+  - C3 same prefab rotated 90° (WheelJoint axle not aligned): **engine pinned at idle 500 rpm**,
+    request stays ~640, wheel cannot turn about the gearbox axis.
+  - C4 S&box Motor-tool prop (HingeJoint + MotorEntity): **engine pinned at idle 500 rpm**,
+    request ~639, wheel turns on its own hinge axis not the gearbox axis.
+  - Linking both (as reported) leaves at least one non-spinning target, so load stays above
+    idle torque and the engine never leaves idle.
+- **Root cause:** ACE's gearbox drives linked props by setting angular velocity about the
+  gearbox's Right axis and measures wheel RPM about that same axis. S&box's Wheel/Motor tools
+  put their own joints/motors on the prop; when those block rotation about the gearbox axis
+  (or the prop is not aligned), wheel RPM stays 0 → the ACE request formula
+  `(InputRpm - WheelRpm) * InputInertia` stays high → `min(TorqueDiff, TotalReq)/Inertia`
+  eats all idle torque and the engine holds at idle. Upstream ACE also expects plain props;
+  the port was wrong to accept S&box tool-driven targets silently.
+- **Fix:** `LinkWheel` now rejects targets carrying S&box Wheel/Motor tool components
+  (`AceMobilityLink.SboxToolDriveKind`: WheelJoint/WheelEntity anywhere in the target subtree;
+  MotorEntity on the target or on a scene joint referencing it, covering both Motor-tool
+  props). Clear rejection notices: *"That wheel is driven by S&box's Wheel tool
+  (WheelJoint/WheelEntity). ACE gearboxes drive plain wheel props — remove the S&box Wheel tool
+  and link a normal prop instead."* / *"... driven by S&box's Motor tool (HingeJoint/MotorEntity)
+  ..."*. Plain props still link and drive. Evidence:
+  `docs/reports/logs/mobility_sbox_tool_reject.log` — plain wheel accepted & drove (2950 rpm,
+  15.45 rad/s), S&box wheel/motor/base all rejected, `WheelLinks=0`.
+- **Docs:** README mobility row + Quick controls + Known limits now say wheels must be plain
+  props with the axle aligned to the gearbox Right axis, and that an engine idling in gear
+  means the linked wheel is blocked/held. Workshop v0.4.4 text added.
+- Probe regression, offline suites, editor check and release rebuild re-run before commit.
+
 ## Unreleased (stable, 2026-12-23, follow-up to `5cb5081`) — link connections on real model attachment nubs
 
 - **Anchor correction:** removed the made-up collider/top-centre link anchors. `AceMobilityVisual`
