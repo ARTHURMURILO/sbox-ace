@@ -7,13 +7,16 @@ using Sandbox;
 /// (keyframe_rope between engine output and gearbox input, and between gearbox
 /// output and wheel/gearbox targets). The port draws a thin sagging cable between
 /// the link anchors with a small warm marker at each endpoint:
-///   engine -> gearbox   engine output anchor  -> gearbox input anchor
-///   engine -> fuel tank engine output anchor  -> tank upper-centre anchor
-///   gearbox -> target   gearbox side output   -> wheel prop / nested gearbox anchor
+///   engine -> gearbox   engine `driveshaft` nub -> gearbox `input` nub
+///   gearbox -> target   chosen `driveshaftL/R` nub -> wheel prop origin / nested gearbox `input` nub
+/// Fuel-tank links have no rope (upstream ACE only ropes drivetrain links). Anchors
+/// come from the model attachments (AceMobilityVisual), so cables/markers sit on the
+/// actual visible nubs instead of made-up collider/top-centre positions.
 /// Ropes are presentation only (no colliders, no physics, NotSaved + NotNetworked);
 /// they are rebuilt from live link lists every frame, so they follow moving props and
-/// vanish on unlink / stretch / angle violations. Host/offline playback only unless
-/// the link lists themselves replicate to clients.
+/// vanish on unlink / stretch / angle violations. With the networking pass the link
+/// lists are mirrored to clients, so the rope system also runs there (real two-client
+/// rendering is still unverified).
 /// </summary>
 public sealed class AceMobilityRopeSystem : GameObjectSystem
 {
@@ -116,16 +119,9 @@ public sealed class AceMobilityRopeSystem : GameObjectSystem
 		{
 			if ( engine == null || !engine.IsValid() || !engine.Enabled ) continue;
 			Vector3 engineOut = AceMobilityVisual.EngineOutputWorld( engine.GameObject );
-			if ( engine.FuelLinks != null )
-			{
-				for ( int i = 0; i < engine.FuelLinks.Count; i++ )
-				{
-					GameObject tankGo = engine.FuelLinks[i];
-					if ( tankGo == null || !tankGo.IsValid() ) continue;
-					if ( tankGo.GetComponent<AceFuelTankComponent>() == null ) continue;
-					used = AddRope( used, engineOut, AceMobilityVisual.TankAnchorWorld( tankGo ) );
-				}
-			}
+			// Upstream ACE only creates link ropes for drivetrain links (engine -> gearbox,
+			// gearbox -> wheel/nested gearbox). Fuel-tank links have no rope in ACE, so the
+			// old engine-to-tank line (with a made-up tank anchor) is gone.
 			if ( engine.GearLinks != null )
 			{
 				for ( int i = 0; i < engine.GearLinks.Count; i++ )
@@ -146,7 +142,7 @@ public sealed class AceMobilityRopeSystem : GameObjectSystem
 			{
 				GameObject target = gearbox.WheelLinks[i];
 				if ( target == null || !target.IsValid() ) continue;
-				Vector3 outPos = AceMobilityVisual.GearboxOutputWorld( gearbox.GameObject, target.WorldPosition );
+				Vector3 outPos = AceMobilityVisual.GearboxOutputWorld( gearbox.GameObject, target );
 				Vector3 inPos = AceMobilityVisual.TargetAnchorWorld( target );
 				used = AddRope( used, outPos, inPos );
 			}

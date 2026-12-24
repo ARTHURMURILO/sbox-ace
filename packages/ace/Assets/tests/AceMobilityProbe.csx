@@ -4,8 +4,9 @@ using System.Collections.Generic;
 /// <summary>
 /// Live play-mode probe for the ACE mobility runtime (engine + gearbox + procedural
 /// fuel tank): spawns through AceSpawner with converted models, verifies the upstream
-/// link rules (tank-first, engine->gearbox behind engine, gearbox->wheel on the side,
-/// wrong-angle rejection with reasons, duplicate, incompatible fuel, too far),
+/// link rules on real attachment nubs (tank-first, engine output nub -> gearbox input
+/// nub behind it, gearbox output nub -> wheel in front of the chosen nub, wrong-angle
+/// rejection with reasons, duplicate, incompatible fuel, too far),
 /// exercises procedural fuel tanks (Box capacity/mass formulas, LMB-style in-place
 /// resize + fuel type change preserving fill and unlinking engines), confirms engines
 /// stay OFF after linking fuel until an Active input starts them, checks the audible
@@ -123,7 +124,7 @@ public sealed class AceMobilityProbe : Component
 			Check( _engine.EngineHealthRatio > 0.99, "engine should start at full health" );
 			Check( _engine.TotalFuel > 0.0, $"engine should report linked fuel (totalFuel={_engine.TotalFuel:0.##})" );
 			Check( _tank.FuelL <= _tank.CapacityL + 0.01f, "tank fuel should not exceed capacity" );
-			Check( ropeCount >= 7, $"mobility rope visuals should be drawn for the 7 links (ropes={ropeCount})" );
+			Check( ropeCount >= 4, $"mobility rope visuals should be drawn for the 4 drivetrain links only (ropes={ropeCount})" );
 
 			// Networking/client-presentation plumbing that runs even in singleplayer:
 			// the host link-sync system observes all 7 link edges for client mirroring,
@@ -369,7 +370,8 @@ public sealed class AceMobilityProbe : Component
 		Check( boxResult != null && boxResult.Success, "SpawnGearboxProp should succeed" + ( boxResult != null && !boxResult.Success ? " (" + boxResult.FailureReason + ")" : "" ) );
 
 		if ( _gearbox != null ) _gearbox.ReactionTorqueScale = 0f; // free probe prop: no chassis to absorb reaction
-		_wheelGo = MakeWheel( "ProbeWheel1", BasePos() + new Vector3( -60f, 40f, 0f ), 40f );
+		// Inline gearbox (linear_s) outputs are its front/back nubs: put the wheel behind the gearbox.
+		_wheelGo = MakeWheel( "ProbeWheel1", BasePos() + new Vector3( -102f, 0f, 0f ), 40f );
 		_wheelBody = _wheelGo != null && _wheelGo.IsValid() ? _wheelGo.GetComponent<Rigidbody>() : null;
 
 		// --- engine 2 (1.4L B4) + automatic 3-speed + 10x10x10 Petrol tank + wheel prop ---
@@ -390,7 +392,7 @@ public sealed class AceMobilityProbe : Component
 		_autoBox = _autoBoxGo != null && _autoBoxGo.IsValid() ? _autoBoxGo.GetComponent<AceGearboxComponent>() : null;
 		if ( _autoBox != null ) _autoBox.ReactionTorqueScale = 0f;
 		Check( autoBoxResult != null && autoBoxResult.Success, "auto gearbox spawn should succeed" );
-		_autoWheelGo = MakeWheel( "ProbeAutoWheel", BasePos() + new Vector3( 340f, 40f, 0f ), 30f );
+		_autoWheelGo = MakeWheel( "ProbeAutoWheel", BasePos() + new Vector3( 300f, 0f, 0f ), 30f );
 		_autoWheelBody = _autoWheelGo != null && _autoWheelGo.IsValid() ? _autoWheelGo.GetComponent<Rigidbody>() : null;
 
 		// --- engine 3 (short-loop sound): Turbine-Small has a 1.26 s engine loop ---
@@ -410,7 +412,8 @@ public sealed class AceMobilityProbe : Component
 		_frontGearGo = BuildPart( "ProbeFrontGearbox", BasePos() + new Vector3( 140f, -80f, 0f ), boxSpec != null ? boxSpec.Model : "", new Vector3( 24f, 16f, 16f ), 60f, "gearbox" );
 		AceSpawnResult frontGearResult = _frontGearGo != null && _frontGearGo.IsValid() ? AceSpawner.SpawnGearboxProp( _frontGearGo, "4Gear-L-S", Connection.Local ) : null;
 		Check( frontGearResult != null && frontGearResult.Success, "front-gearbox angle fixture should spawn" );
-		_frontWheelGo = MakeWheel( "ProbeFrontWheel", BasePos() + new Vector3( 20f, 50f, 0f ), 20f );
+		// Beside the main gearbox (90 deg off its front/back output axis): must be rejected.
+		_frontWheelGo = MakeWheel( "ProbeFrontWheel", BasePos() + new Vector3( -60f, 45f, 0f ), 20f );
 
 		AceLog.Info( $"[AceMobility] setup: engine={_engine != null} tank={_tank != null} gearbox={_gearbox != null} wheel={_wheelBody != null} autoEngine={_autoEngine != null} autoBox={_autoBox != null} autoWheel={_autoWheelBody != null} loopEngine={_loopEngine != null}" );
 	}
@@ -500,9 +503,9 @@ public sealed class AceMobilityProbe : Component
 		Check( gearLink != null && gearLink.Ok, $"engine -> gearbox link should succeed (err='{( gearLink != null ? gearLink.Error : "null" )}')" );
 		Check( _engine.GearLinks.Count == 1 && _gearbox.EngineLinks.Contains( _engineGo ), "engine/gearbox link lists should mirror each other" );
 
-		// Gearbox -> wheel prop on the gearbox's side (wheel first).
+		// Gearbox -> wheel prop in front of one of the inline gearbox's output nubs (wheel first, wheel behind the gearbox).
 		AceMobilityLinkResult wheelLink = AceMobilityLink.Link( _wheelGo, _gearboxGo, Connection.Local );
-		Check( wheelLink != null && wheelLink.Ok, $"wheel -> gearbox link on the side should succeed (err='{( wheelLink != null ? wheelLink.Error : "null" )}')" );
+		Check( wheelLink != null && wheelLink.Ok, $"wheel -> gearbox link in front of an output nub should succeed (err='{( wheelLink != null ? wheelLink.Error : "null" )}')" );
 		Check( _gearbox.WheelLinks.Count == 1 && _gearbox.WheelLinks.Contains( _wheelGo ), "gearbox wheel link should be stored" );
 
 		// Link-rule rejection with clear reasons: gearbox in FRONT of the engine.
@@ -512,12 +515,12 @@ public sealed class AceMobilityProbe : Component
 			$"front gearbox rejection should explain the angle + behind rule (err='{( frontGearLink != null ? frontGearLink.Error : "null" )}')" );
 		Check( _engine.GearLinks.Count == 1, "rejected front gearbox must not be added" );
 
-		// Wheel prop in FRONT of the gearbox (not on its side) must be rejected with the side hint.
-		AceMobilityLinkResult frontWheelLink = AceMobilityLink.Link( _frontWheelGo, _gearboxGo, Connection.Local );
-		Check( frontWheelLink != null && !frontWheelLink.Ok, "wheel prop in front of the gearbox must be rejected" );
-		Check( frontWheelLink != null && frontWheelLink.Error.Contains( "excessive driveshaft angle" ) && frontWheelLink.Error.Contains( "beside" ),
-			$"front wheel rejection should explain the angle + beside rule (err='{( frontWheelLink != null ? frontWheelLink.Error : "null" )}')" );
-		Check( _gearbox.WheelLinks.Count == 1, "rejected front wheel must not be added" );
+		// Wheel prop BESIDE the gearbox (not in front of its front/back output nubs) must be rejected with the output-nub hint.
+		AceMobilityLinkResult sideWheelLink = AceMobilityLink.Link( _frontWheelGo, _gearboxGo, Connection.Local );
+		Check( sideWheelLink != null && !sideWheelLink.Ok, "wheel prop beside the inline gearbox must be rejected" );
+		Check( sideWheelLink != null && sideWheelLink.Error.Contains( "excessive driveshaft angle" ) && sideWheelLink.Error.Contains( "output nub" ),
+			$"side wheel rejection should explain the angle + output nub rule (err='{( sideWheelLink != null ? sideWheelLink.Error : "null" )}')" );
+		Check( _gearbox.WheelLinks.Count == 1, "rejected side wheel must not be added" );
 
 		// Auto rig links.
 		AceMobilityLinkResult autoTankLink = AceMobilityLink.Link( _autoTankGo, _autoEngineGo, Connection.Local );
@@ -654,7 +657,7 @@ public sealed class AceMobilityProbe : Component
 	void Finish()
 	{
 		if ( _failures.Count == 0 )
-			AceLog.Info( "[AceMobility] PASS (procedural tank formulas/update, link rules + rejection reasons, rope visuals, engine off until Active, audible Time-seek loop sound (no restart gaps), throttle/fuel/heat, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry-tank Active clear, refuel needs Active, Active off, tank type change unlinks)" );
+			AceLog.Info( "[AceMobility] PASS (procedural tank formulas/update, attachment-nub link rules + rejection reasons, drivetrain-only rope visuals on nubs, engine off until Active, audible Time-seek loop sound (no restart gaps), throttle/fuel/heat, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry-tank Active clear, refuel needs Active, Active off, tank type change unlinks)" );
 		else
 			AceLog.Error( $"[AceMobility] FAILED ({_failures.Count} check(s): {string.Join( "; ", _failures )})" );
 

@@ -8,7 +8,10 @@ Status: **live-verified** on `packages/ace` (`AceMobilityProbe` PASS, all checks
 probe PASS (`mobility_wire_probe.log`, fails=0), damage/explosion probe, fuel-tank menu + tool
 spawn/update and link-toast/rope capture, radial loop audio capture, transaxial side-link test.
 Networking pass: link-sync/mirror, client-audio path and spawn-health fixes verified in a
-single-editor host smoke (client branches via tools; **no real two-client test**). Offline suites:
+single-editor host smoke (client branches via tools; **no real two-client test**). Attachment
+nub correction: link rules and rope anchors now use each model's real `driveshaft`/`input`/
+`driveshaftL/R` attachments (verified across all 6 gearbox families + transaxial rule live).
+Offline suites:
 mobility 3,402 checks + loop-duration table, damage 66,111, guns 5,168, points 200, lua-extract
 PASS, asset selftest OK.
 
@@ -65,35 +68,79 @@ Reference: `lua/entities/acf_fueltank/{init,cl_init}.lua` (`ACE_MakeFuelTank` sc
 - AD3: `LengthIn`, `WidthIn`, `HeightIn`, `Shape`, `FuelType` are `[Property]` and `FuelL` is
   `[Property, Sync]`, so dupes persist dimension/type/remaining fuel.
 
-## 2. Linking overhaul: rules, feedback, ropes
+## 2. Linking: model attachment nubs, rules, feedback, ropes
 
-### Angle / distance rules (host-authoritative)
+### Attachment-nub correction (this pass; supersedes the first port's made-up anchors)
 
-S&box axes: `Forward = +X`, `Right = -Y` (local `+Y` is left), `Up = +Z`. Root positions are
-used for the cosine checks so the rule is stable with the models' attachment quirks; geometry-
-based anchors shape the rope.
+The first port's rope endpoints and gearbox-output rule were **made up**: rope cubes floated at
+collider centres / top-centre points, and gearbox→wheel demanded the target "beside the gearbox
+on its left or right", so inline gearboxes (which output front/back) seemed to need sideways
+connections and nothing sat on the visible nubs. The user's screenshots showed the gold cubes
+in empty space next to the real nubs. Fixed:
 
-- **Engine -> gearbox** (upstream `Checkdriveshaft`, cos >= 0.7 ≈ 45°):
-  - normal engines: the gearbox must sit **behind** the engine (engine forward = +X); a gearbox
-    placed in front/side is rejected;
-  - transaxial turbines (`istrans`: Turbine-*-Trans models): the gearbox must sit on the
-    turbine's **side output** (S&box Right / -Y direction from the engine; mount the gearbox on
-    the turbine's left (+Y) side within 45°).
-  - Error text now explains the fix: "Cannot link due to excessive driveshaft angle! Place the
-    gearbox behind the engine's driveshaft (or on a transaxial turbine's side output), within
-    45°."
-- **Gearbox -> wheel prop / nested gearbox** (upstream `acf_gearbox:Checkdriveshaft`,
-  driveshaftL/R lateral output): the target must sit **beside the gearbox on its left or right
-  side**, within 45° of the lateral axis (`|lateral| / distance >= 0.7`). Wheel props are now
-  angle-checked like upstream (the first port skipped this). Rejection: "Cannot link due to
-  excessive driveshaft angle! Place the wheel prop beside the gearbox on its left or right side
-  (within 45°)." (nested gearbox variant says "target gearbox").
+- **Real Source attachments.** `AceMobilityVisual` reads the model's own attachments:
+  engine `driveshaft`; gearbox `input`, `driveshaftL`, `driveshaftR`. The converted flat VMDLs
+  store these as parent-bone-relative values in a Y-up frame; the axis map
+  `(x, y, z) → (x, -z, y)` lands every sampled model's attachment on its visible nub (rendered
+  markers: `docs/reports/screenshots/mobility_attachment_markers.png`; transaxial input on -Y,
+  outputs on ±X; t5 input at one end, outputs at the other; linear outputs front/back, input on
+  top). No geometry/collider anchor is used when an attachment exists; geometry is fallback only
+  for placeholder models.
+- **Engine -> gearbox** now uses `OutPos = engine driveshaft nub`, `InPos = gearbox input nub`:
+  `(OutPos - InPos).normalized · Direction >= 0.7`. Direction is engine Forward (+X) for normal
+  engines, or upstream `-GetRight()` for transaxial turbines. S&box `Right` is -Y, so upstream
+  `-GetRight()` is **+Y local = `-WorldRotation.Right`** (the earlier port had used
+  `WorldRotation.Right` — inverted side). Live: `Turbine-Small-Trans` links a gearbox on the
+  **-Y (S&box right) side** (`angle=0.977, rope=61.4in`), rejects behind (-X) and +Y; normal
+  `Turbine-Small` links behind (`angle=0.985, rope=66.9in`), rejects both sides.
+- **Gearbox -> wheel prop / nested gearbox** now selects a real output nub and points at its
+  outward direction. `GearboxOutputWorlds` gives `driveshaftR`/`driveshaftL`; each outward
+  direction is the horizontal (gearbox-local XY) vector from the model-bounds centre to that
+  nub; `TryGetGearboxOutputForTarget` picks the output whose outward direction best matches the
+  target. Target anchor is the nested gearbox `input` nub, or a wheel prop's **origin**
+  (upstream `InPos = vector_origin`, not its collider centre). The rule is then
+  `(targetAnchor - chosenOutputNub).normalized · outward >= 0.7`: the target must sit **in front
+  of that nub** within 45°, not beside the gearbox. Rejection text now says "Place the wheel
+  prop in front of one of this gearbox's output nubs (front/back for inline gearboxes, side for
+  T5/flywheel), within 45°." (nested gearbox variant says target gearbox input).
+- **Per-family live results** (`docs/reports/logs/mobility_nub_rules.log`; engine 3.2-B4,
+  6 gearbox models, wheels 38 in along +X/-X/+Y/-Y):
+  - `linear_s`, `linear_m`, `linear_l` (4Gear-L-S/M/L): outputs R/L at model x = +8/-9.6,
+    +12/-14.4, +20/-24 in, z = 3.2/4.8/8 in; input on top (z = 11.6/17.4/29). Front(+X) and
+    back(-X) wheels **link** (angle 0.997, rope 28.1 in); both side wheels **rejected**.
+  - `transaxial_s` (4Gear-T-S): outputs front/back (±8 in, z 3.2), input on -Y side (-8 in);
+    front/back link, sides rejected.
+  - `t5small` (4Gear-ST-S): both outputs at +Y 20 in, input at the -Y end (origin); +Y wheel
+    links, front/back/-Y rejected.
+  - `flywheelclutchs` (Clutch-S-S): outputs at +Y 3 in, input at origin; +Y wheel links, all
+    other directions rejected.
+  All six models' engine/gearbox anchors matched the expected attachment positions exactly
+  (`anchors=OK`).
+- **Fuel-tank links have no rope** (upstream ACE only ropes drivetrain links; the old
+  engine→tank rope and its upper-centre anchor were made up). Drivetrain ropes only:
+  engine `driveshaft` nub → gearbox `input` nub; chosen gearbox output nub → wheel origin /
+  nested `input` nub. Live probe now reports 4 ropes for its 4 drivetrain links (was 7 with the
+  three fuel links); the sync smoke reports 2 (tank link + engine→gearbox + gearbox→wheel).
+- Screenshot of the corrected links: `docs/reports/screenshots/mobility_nub_links.png`
+  (b4med rear driveshaft nub → linear_s top input nub; linear_s back output nub → wheel origin;
+  no tank rope; no floating cubes).
+
+### Angle / distance rules (host-authoritative, attachment-based)
+
+- **Engine -> gearbox**: `(engineDriveshaftNub - gearboxInputNub)·Direction >= 0.7`; normal
+  engine Direction = Forward (+X) → input nub behind driveshaft nub; transaxial turbine
+  Direction = upstream `-GetRight()` = +Y local (S&box `-WorldRotation.Right`) → input nub on
+  the -Y side of the driveshaft nub. Error: "Cannot link due to excessive driveshaft angle!
+  Place the gearbox input nub behind the engine's driveshaft nub along its output direction (or
+  on a transaxial turbine's side output), within 45°."
+- **Gearbox -> wheel prop / nested gearbox**: choose `driveshaftR/L` by horizontal outward
+  direction; require target anchor in front of the chosen nub (cos >= 0.7). Wheel props are
+  angle-checked like upstream (the first port skipped this). Rejection text above.
 - Other upstream rules unchanged: duplicate/double-link, engine↔engine, gearbox→tank, wrong
-  fuel type (Multifuel accepts non-Electric), 512 in fuel max distance, fuel/engine rope
-  stretch (>1.5× link length) and re-validation every 0.5 s (engine→gearbox and gearbox->target
-  both now re-check angle and stretch; gearbox links previously only pruned dead entries).
-- An engine↔tank link has no angle rule (upstream); distance 512 in, same fuel type. Rope is
-  drawn for it too (see below) even though GMod only ropes drivetrain links.
+  fuel type (Multifuel accepts non-Electric), 512 in fuel max distance, rope stretch (>1.5×
+  attachment distance, links re-checked every 0.5 s) and angle re-validation for engine→gearbox
+  and gearbox→target.
+- Engine↔tank link has no angle rule (upstream); distance 512 in, same fuel type, no rope.
 
 ### Feedback (success and failure, including single-player/host)
 
@@ -118,7 +165,9 @@ based anchors shape the rope.
     to select it."
   - Console logs keep the full pair/reason too.
 - Live screenshot (`docs/reports/screenshots/mobility_links_ropes.png`) shows three green link
-  notices, one red rejection with the behind-45° hint, ropes and endpoint markers.
+  notices, one red rejection with the behind-45° hint, ropes and endpoint markers. That capture
+  predates the attachment-nub correction (its cubes sit at the old made-up anchors and include
+  the old tank rope); the corrected endpoints are in `mobility_nub_links.png`.
 
 ### Rope visuals (`AceMobilityRopeSystem`)
 
@@ -127,14 +176,15 @@ based anchors shape the rope.
   props and disappear on unlink, stretch, angle violation, destruction or tank fuel-type
   change.
 - Each rope is a thin dark cable (2 sagging segments, 1.0-1.7 in thick) between two warm amber
-  endpoint markers. Endpoints use geometry anchors (`AceMobilityVisual`):
-  - engine output → engine prop origin (rear driveshaft area on most engines);
-  - gearbox input / target nested gearbox → upper-centre of the prop;
-  - fuel tank → upper-centre of the tank;
-  - gearbox output → left/right face of the gearbox toward the target;
-  - wheel prop → prop collider centre.
-- Rope count is exposed for probes; live probe sees 7 ropes for 7 links; the demo screenshot
-  shows the tank-engine-gearbox-wheel cables and markers.
+  endpoint markers sitting on the model attachments (`AceMobilityVisual`):
+  - engine output → engine `driveshaft` nub;
+  - gearbox input / target nested gearbox → gearbox `input` nub;
+  - gearbox output → chosen `driveshaftL` or `driveshaftR` nub (rope and angle rule agree);
+  - wheel prop → prop origin (centre of the wheel prop);
+  - fuel tank → no rope (upstream has no fuel-link rope).
+- Rope count is exposed for probes; live probe sees 4 ropes for its 4 drivetrain links (tank
+  links excluded); `mobility_sync_smoke.log` sees 2; screenshots `mobility_nub_links.png` +
+  `mobility_attachment_markers.png`.
 - Upstream `ace_mobility_rope_links` defaults to 1; ropes are always on here (no convar).
   The rope system runs on every peer. Link lists are mirrored to clients by the networking
   pass below, so client ropes are expected to appear; end-to-end two-client rendering is not
@@ -281,11 +331,14 @@ host-authoritative and still replicate readouts via `[Sync]`.
   remains per-owner limited via `AceSpawner`. Not implemented: team/faction policies,
   per-contraption edit locks, or anti-spam rate limits beyond the 1024 in radius.
 
-### 4.3 Transaxial turbine side-link rule (live-verified)
+### 4.3 Transaxial turbine side-link rule (live-verified; side sign corrected)
 
-`Turbine-Small-Trans` (`IsTrans=true`, output = S&box `WorldRotation.Right`, i.e. the local +Y
-side): gearbox on +Y side links OK (`angle=1`); behind (-X) rejected; right side (-Y) rejected.
-Contrast normal `Turbine-Small`: behind (-X) links OK (`angle=1`); +Y side rejected. Log:
+With attachment-based anchors, upstream direction for `IsTrans` is `-GetRight()`, which in S&box
+is **-WorldRotation.Right = local +Y**. `Turbine-Small-Trans` (driveshaft nub at local (7.5,0,0),
+gearbox input nub at (1.6,0,11.6)) therefore links a gearbox on the **-Y (S&box right) side**
+(`angle=0.977, rope=61.4in`) and rejects behind (-X) and +Y. Normal `Turbine-Small` links behind
+(-X) (`angle=0.985, rope=66.9in`) and rejects both sides. The earlier pass used
+`WorldRotation.Right` and tested +Y — the sign was inverted; corrected and re-verified. Log:
 `docs/reports/logs/mobility_transaxial_link.log`.
 
 ### 4.4 Host smoke evidence (single editor)
@@ -351,26 +404,29 @@ log).
 
 | Check | Result / evidence |
 |---|---|
-| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (final log has seeks=1, restarts=0; `net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0`), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
-| Networking/client-presentation host smoke | `sync trackedEdges=3`, `ropes=3`, mirror add/remove OK, host broadcast safe, health ×4 `16.08/16.08`, client-audio `voices=2 seeks=2 shifts=0 err=''` → after `Gear=2`: `shifts=1` → hook off: `voices=0` - `docs/reports/logs/mobility_sync_smoke.log` |
-| Transaxial turbine side link rules | +Y side OK (angle=1), behind/right rejected; normal turbine behind OK, side rejected - `docs/reports/logs/mobility_transaxial_link.log` |
+| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (final log has seeks=1, restarts=0; `net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0`; attachment-nub rules; 4 drivetrain-only ropes), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
+| Networking/client-presentation host smoke | `sync trackedEdges=3`, `ropes=2` (drivetrain only), mirror add/remove OK, host broadcast safe, health ×4 `16.08/16.08`, client-audio `voices=2 seeks=2 shifts=0 err=''` → after `Gear=2`: `shifts=1` → hook off: `voices=0` - `docs/reports/logs/mobility_sync_smoke.log` |
+| Attachment-nub link rules (6 gearbox models) | **PASS**: all anchors match model attachment positions (`anchors=OK`); linear/transaxial front+back OK & sides rejected; t5/flywheel +Y OK & others rejected; engine→gearbox behind OK for all - `docs/reports/logs/mobility_nub_rules.log` |
+| Transaxial turbine side link rule (corrected sign) | -Y side OK (`angle=0.977`), behind/+Y rejected; normal turbine behind OK (`angle=0.985`), both sides rejected - `docs/reports/logs/mobility_transaxial_link.log` |
+| Nub-anchored rope demo | `mobility_nub_links.png`: driveshaft→input and output→wheel ropes on visible nubs, 2 ropes, no tank rope; markers `mobility_attachment_markers.png` |
 | Radial 24.0-R7 loop audio (before/after) | Before: 25 low-energy RMS windows (150-250 ms dropouts every loop; min 50 ms RMS 0.013 vs 0.074 median). After: 0 low windows, 0 quiet windows after onset, min 0.032 vs 0.063; seeks=3/restarts=0 - `docs/reports/logs/radial_engine_loop_fix.log` |
 | `AceMissileProbe` after motor loop change | **PASS** (`RESULT OK`) - `docs/reports/logs/ace_missile_probe_soundfix.log` |
 | Staged dual-wire mobility test (`it_wire_dual_probe`) | **RESULT OK**, `fails=0` - `docs/reports/logs/mobility_wire_probe.log` |
 | Health / tank explosion (procedural) | Engine full (torque 80.2 @ throttle .5) → half health ratio 0.5 torque 20.9 → destroyed active=False/running=False; 10×10×10 Petrol destroyed → HE=0.103 kg, tank removed - `docs/reports/logs/mobility_damage_probe.log` |
 | Fuel Tank Config UI | `mobility_tank_menu_smoke.log`, screenshot `docs/reports/screenshots/mobility_fuel_tank_config.png` |
 | Tank tool spawn + update | `ACE Diesel 2x1.5x1.2 Fuel Tank` 20×15×12 → updated 16×10×10 Petrol, 27.72 → 12.26 L, scale changed - `docs/reports/logs/mobility_tank_tool_probe.log` |
-| Link feedback + ropes | `mobility_links_ropes_demo.log`; screenshot `docs/reports/screenshots/mobility_links_ropes.png` (3 success toasts + 1 red rejection to the right, cables + amber endpoint markers on the props) |
+| Link feedback + ropes | `mobility_links_ropes_demo.log`; screenshot `docs/reports/screenshots/mobility_links_ropes.png` (3 success toasts + 1 red rejection to the right; old made-up anchor positions, superseded by `mobility_attachment_markers.png` + `mobility_nub_links.png`) |
 | Offline | mobility 3,402 / 0 + `check_loop_durations.py` PASS (80 engine/motor WAV loops match `AceLoopSound.LoopSeconds`); damage 66,111 / 0; guns 5,168 / 0; points 200 / 0; lua-extract PASS; asset selftest OK (`/tmp/offline_suites_v3.log`) |
 
 Probe v2 coverage: procedural tank formulas (10×10×10 Petrol 7.64 L / 3.03 kg / 8.73 kg,
 health 1.89; 20×20×20 Petrol 61.85 L), same-type resize preserves link/fill, fuel-type change
-unlinks and capacities match, link rules + clear rejection messages (front gearbox, front
-wheel), duplicate/diesel/far/gearbox-tank rejections, engine off after fuel link, Active starts,
-sound playing + seek loop active + Loopback false, 1.26 s turbine loop Time-seek wrap
-(seeks≥1, restarts≤1), throttle/fuel/heat, wheel spin via gearbox, gearbox request peaks,
-manual gear 2, automatic 1→3, reverse, unlink, dry-tank Active clear, refused dry Active,
-refill no auto-start, reactivate, Active-off stop, rope count 7.
+unlinks and capacities match, attachment-nub link rules + clear rejection messages (front
+gearbox, side wheel), duplicate/diesel/far/gearbox-tank rejections, engine off after fuel link,
+Active starts, sound playing + seek loop active + Loopback false, 1.26 s turbine loop Time-seek
+wrap (seeks≥1, restarts≤1), throttle/fuel/heat, wheel spin via gearbox (wheel behind the
+inline output nub), gearbox request peaks, manual gear 2, automatic 1→3, reverse, unlink,
+dry-tank Active clear, refused dry Active, refill no auto-start, reactivate, Active-off stop,
+rope count 4 (drivetrain links only).
 
 ## 7. Known limits / honest gaps
 
@@ -401,8 +457,16 @@ refill no auto-start, reactivate, Active-off stop, rope count 7.
   (my test-rig issue); full car traction/drive was not verified and was deprioritised per user
   ("mostly trust the drivetrain"). Wheel props need to rotate freely relative to the chassis
   (hinge/wheel joint, not a rigid weld) and touch the ground for contact friction.
-- Transaxial turbine side rule now live-verified (see §4.3); rope anchors remain approximate
-  geometry, and rope rendering on a real client is unverified.
+- Transaxial turbine side rule now live-verified with the corrected side sign (see §4.3).
+  Ropes now use real model attachment nubs (no geometry anchors for loaded models); rope
+  rendering on a real client is still unverified.
+- Attachment nubs: all 6 gearbox model families verified live against their visible nubs.
+  Engine outputs use each model's `driveshaft` attachment with the same `(x,-z,y)` conversion
+  as upstream's Source attachment data (e.g. b4/b6 at origin, v10 rear, radial/turbine side).
+  A few large ACE engine models ship source attachments that sit outside the visible mesh
+  (e.g. `inline6l` y=30 vs mesh half-width ~14; `v8l` y=25.6 vs ~22.6) — these are the values
+  ACE's own attachment data provides, not hand-invented; no per-engine hand override was added.
+- Fuel-tank links have no rope now (matches ACE; only drivetrain links are roped).
 - RPC hardening is ownership (`CanEdit`) + 1024 in range only; default servers have
   `sandbox.ownership.checks=false`, so any nearby player can still edit/link unowned props;
   team/faction/anti-spam policies are not implemented.

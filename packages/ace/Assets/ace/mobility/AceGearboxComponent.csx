@@ -700,9 +700,10 @@ public sealed class AceGearboxComponent : AceEntity
 	/// Links a wheel prop or nested gearbox (upstream acf_gearbox:Link). Accepts any
 	/// non-ACE prop with a Rigidbody (the prop_physics path) and gearboxes; rejects
 	/// engines/fuel tanks, duplicates and duplicate self-links. Both wheel props and
-	/// nested gearboxes follow the upstream 0.7 driveshaft rule: the target must sit on
-	/// the gearbox's left or right side within 45 degrees (upstream's lateral output
-	/// direction derived from driveshaftL/R).
+	/// nested gearboxes follow the upstream 0.7 driveshaft rule using the gearbox
+	/// model's real output attachments: the target's anchor must lie in front of one
+	/// of the driveshaftL/driveshaftR nubs, within 45 degrees of that output's outward
+	/// direction (inline/linear gearboxes: front/back nubs; t5/flywheel: side nubs).
 	/// </summary>
 	public bool LinkWheel( GameObject target, out string error )
 	{
@@ -730,8 +731,8 @@ public sealed class AceGearboxComponent : AceEntity
 		if ( angle < 0.7 )
 		{
 			error = targetGearbox != null
-				? "Cannot link due to excessive driveshaft angle! Place the target gearbox beside this gearbox on its left or right side (within 45°)."
-				: "Cannot link due to excessive driveshaft angle! Place the wheel prop beside the gearbox on its left or right side (within 45°).";
+				? "Cannot link due to excessive driveshaft angle! Place the target gearbox input in front of one of this gearbox's output nubs (front/back for inline gearboxes, side for T5/flywheel), within 45°."
+				: "Cannot link due to excessive driveshaft angle! Place the wheel prop in front of one of this gearbox's output nubs (front/back for inline gearboxes, side for T5/flywheel), within 45°.";
 			return false;
 		}
 
@@ -756,21 +757,31 @@ public sealed class AceGearboxComponent : AceEntity
 	}
 
 	/// <summary>
-	/// Upstream Checkdriveshaft for gearbox outputs: the wheel/gearbox target must be
-	/// out to the gearbox's left (+Y) or right (-Y) side within 45 degrees. S&box right
-	/// is -Y; the side is chosen from the target's lateral offset, matching upstream's
-	/// driveshaftL/R selection. Uses root positions so the result is independent of
-	/// attachment offsets; the attachments/anchors only shape the rope.
+	/// Upstream Checkdriveshaft for gearbox outputs, resolved on the real model nubs:
+	/// choose the output (driveshaftR/L) whose horizontal outward direction best
+	/// matches the target, then require the target anchor to sit in front of that
+	/// output nub, within 45 degrees (cos >= 0.7). Target anchor is the nested
+	/// gearbox input attachment or a wheel prop's origin (upstream InPos = 0,0,0).
 	/// </summary>
 	public double GearboxDriveshaftDot( GameObject target )
 	{
 		if ( target == null || !target.IsValid() ) return 0.0;
-		Vector3 delta = target.WorldPosition - GameObject.WorldPosition;
-		if ( delta.LengthSquared < 1e-6f ) return 1.0;
-		Vector3 local = WorldTransform.PointToLocal( target.WorldPosition );
-		float sideSign = local.y < 0f ? -1f : 1f;
-		Vector3 outward = WorldRotation * new Vector3( 0f, sideSign, 0f );
-		return delta.Normal.Dot( outward );
+		Vector3 outputWorld, outward, targetAnchor;
+		int side;
+		if ( !AceMobilityVisual.TryGetGearboxOutputForTarget( GameObject, target, out outputWorld, out outward, out side ) )
+		{
+			// No usable attachment/output direction on this model: fall back to old side rule.
+			Vector3 deltaOld = target.WorldPosition - GameObject.WorldPosition;
+			if ( deltaOld.LengthSquared < 1e-6f ) return 1.0;
+			Vector3 local = WorldTransform.PointToLocal( target.WorldPosition );
+			float sideSign = local.y < 0f ? -1f : 1f;
+			Vector3 outwardOld = WorldRotation * new Vector3( 0f, sideSign, 0f );
+			return deltaOld.Normal.Dot( outwardOld );
+		}
+		targetAnchor = AceMobilityVisual.TargetAnchorWorld( target );
+		Vector3 beyond = targetAnchor - outputWorld;
+		if ( beyond.LengthSquared < 1e-4f ) return 1.0; // target at the nub: aligned enough
+		return beyond.Normal.Dot( outward );
 	}
 
 	bool CheckGearboxDriveshaft( GameObject target )
@@ -780,7 +791,7 @@ public sealed class AceGearboxComponent : AceEntity
 
 	double WheelRopeDistance( GameObject target )
 	{
-		Vector3 from = AceMobilityVisual.GearboxOutputWorld( GameObject, target != null && target.IsValid() ? target.WorldPosition : GameObject.WorldPosition );
+		Vector3 from = AceMobilityVisual.GearboxOutputWorld( GameObject, target );
 		Vector3 to = AceMobilityVisual.TargetAnchorWorld( target );
 		return from.Distance( to );
 	}

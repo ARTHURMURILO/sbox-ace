@@ -54,11 +54,12 @@ v0.3.0 - Ballistics overhaul update
 ## Change log (v0.4.3 update, next upload)
 
 ```
-v0.4.3 - Mobility networking pass + stability
+v0.4.3 - Mobility networking pass + attachment-nub link fixes + stability
+- Link connection points now sit on the models' real nubs (engine `driveshaft`, gearbox `input`/`driveshaftL`/`driveshaftR`): inline gearboxes output front/back and take input on top, T5/flywheel output to the side, transaxial side input is on -Y. Gearbox->wheel now requires the wheel in front of a real output nub instead of beside the gearbox; fuel-tank links have no rope (like ACE).
 - Link state now mirrors host -> clients (reliable broadcast RPC, full refresh for joining clients), so clients can render link ropes and see the link graph like the host. Client engines/gearboxes play the engine loop and shift clunk from synced RPM/throttle/gear (host keeps its own audio).
 - Synced EngineId/GearboxId/SoundEnabled/Throttle, tank dimensions/type/shape and contraption mass readouts; link/tank-update RPCs are ownership-checked and now also range-limited (1024 in) for remote callers.
 - Fixed an intermittent fresh-spawn internal health=0 (engine looked destroyed) and made internal start-up defensive; health initialization verified x4.
-- Transaxial turbine side link rule live-tested (gearbox on the +Y side links; behind/right rejected; normal engines behind only).
+- Transaxial turbine side rule live-verified with the corrected upstream side (Turbine-*-Trans takes the gearbox on its -Y/right side; behind and +Y rejected; normal turbines accept behind only).
 - Single-editor smoke only: ropes/audio on a real second client, late join, MP dupes and client-side missile/tank FX are not yet verified.
 ```
 
@@ -108,7 +109,7 @@ WHAT WORKS RIGHT NOW
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
 - ACE Menu (Guns, Missiles, Ammo, Mobility, Options) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
-- Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props with angle rules, success/fail notices and visible link ropes; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs. Link state/ropes and engine/shift audio are mirrored to clients from the host (single-editor smoke tested; real two-client run still pending).
+- Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props using the models' real attachment nubs (inline gearbox outputs front/back, input top; gearbox->wheel in front of an output nub) with angle rules, success/fail notices and drivetrain-only link ropes; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs. Link state/ropes and engine/shift audio are mirrored to clients from the host (single-editor smoke tested; real two-client run still pending).
 - Options: gunfire/damage/spalling (+ multiplier) gates, points budget enforcement, armor and health modifiers, host-local and live.
 - Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
 - Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.

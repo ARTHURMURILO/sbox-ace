@@ -10,8 +10,9 @@ using System.Collections.Generic;
 ///
 /// The converted engine/gearbox/fueltank models keep their Source attachments
 /// (`driveshaft` on engines; `input`, `driveshaftL`, `driveshaftR` on gearboxes);
-/// <see cref="TryGetAttachmentWorld"/> reads them in model space, matching the
-/// flat/no-skeleton route the asset pipeline used for these 80+ models.
+/// <see cref="AttachmentModelPos"/>/<see cref="TryGetAttachmentWorld"/> apply the
+/// conversion's attachment axis map so rope endpoints and link rules sit on the
+/// real visible nubs (no made-up collider/top-centre anchors).
 /// </summary>
 public static class AceMobilityVisual
 {
@@ -89,9 +90,44 @@ public static class AceMobilityVisual
 	}
 
 	/// <summary>
-	/// Resolves a named attachment to world space. Skinned models use the bone-driven
-	/// world transform; flat models (engines/gearboxes/fueltanks) use the model-space
-	/// attachment transformed by the renderer's WorldTransform.
+	/// Converts a converted-model attachment position to model space.
+	/// The flat ACE engine/gearbox VMDLs store their Source attachments as
+	/// parent-bone-relative coordinates authored in a Y-up frame; the conversion
+	/// kept those raw numbers while the rendered FBX mesh is Z-up. Every sampled
+	/// model's visible nub lands on the same map: (x, y, z) -> (x, -z, y). This is
+	/// the axis fix used for all link anchors/rope endpoints (verified by rendering
+	/// transaxial_s input/output nubs and t5small end nubs under marker cubes:
+	/// transaxial input at -Y, outputs at +X/-X; t5 input at the -Y end, outputs at
+	/// the +Y end; inline linear gearboxes output at +X/-X and input on top).
+	/// </summary>
+	public static Vector3 AttachmentModelPos( GameObject go, string attachmentName, out bool found )
+	{
+		found = false;
+		if ( go == null || !go.IsValid() || string.IsNullOrEmpty( attachmentName ) ) return Vector3.Zero;
+		ModelRenderer renderer = go.GetComponent<ModelRenderer>();
+		if ( renderer == null ) renderer = go.GetComponentInChildren<ModelRenderer>( true );
+		if ( renderer == null ) return Vector3.Zero;
+		Model model = renderer.Model;
+		if ( model == null || !model.IsValid() || model.IsError ) return Vector3.Zero;
+		try
+		{
+			var attachment = model.GetAttachment( attachmentName );
+			if ( attachment == null ) return Vector3.Zero;
+			Vector3 raw = attachment.Value.Position;
+			found = true;
+			return new Vector3( raw.x, -raw.z, raw.y );
+		}
+		catch
+		{
+			return Vector3.Zero;
+		}
+	}
+
+	/// <summary>
+	/// Resolves a named attachment to world space. Skinned models use the live
+	/// script-bound attachment (bone-driven, includes animation); flat ACE mobility
+	/// models use <see cref="AttachmentModelPos"/> transformed by the renderer's
+	/// object world transform.
 	/// </summary>
 	public static bool TryGetAttachmentWorld( GameObject go, string attachmentName, out Vector3 world )
 	{
@@ -115,30 +151,22 @@ public static class AceMobilityVisual
 			return false;
 		}
 
+		bool found;
+		Vector3 modelPos = AttachmentModelPos( go, attachmentName, out found );
+		if ( !found ) return false;
 		ModelRenderer renderer = go.GetComponent<ModelRenderer>();
 		if ( renderer == null ) renderer = go.GetComponentInChildren<ModelRenderer>( true );
 		if ( renderer == null ) return false;
-		Model model = renderer.Model;
-		if ( model == null || !model.IsValid() || model.IsError ) return false;
-		try
-		{
-			var attachment = model.GetAttachment( attachmentName );
-			if ( attachment == null ) return false;
-			world = renderer.GameObject.WorldTransform.PointToWorld( attachment.Value.Position );
-			return true;
-		}
-		catch
-		{
-			return false;
-		}
+		world = renderer.GameObject.WorldTransform.PointToWorld( modelPos );
+		return true;
 	}
 
 	// ------------------------------------------------------------------ link anchors
-	// Rope endpoints / link distances. Upstream uses the model's driveshaft/input
-	// attachments; the converted engine/gearbox VMDLs keep their Source attachments
-	// as raw bone-local coordinates (some float outside the mesh). These geometry
-	// based anchors keep the rope attached to the visible prop while the angle rules
-	// themselves use root positions (see AceEngineComponent/AceGearboxComponent).
+	// Rope endpoints and link-angle checks use the model's real Source attachment
+	// points (engine driveshaft; gearbox input + driveshaftL/R), matching upstream
+	// ACE's ACE_CreateLinkRope / Checkdriveshaft. The previous collider/top-centre
+	// "anchors" were made-up positions and put the rope cubes in empty air away from
+	// the visible nubs. Geometry is only a fallback for missing/placeholder models.
 
 	static bool ColliderWorld( GameObject go, out Vector3 center, out Vector3 size, out Vector3 scale )
 	{
@@ -157,54 +185,151 @@ public static class AceMobilityVisual
 		return true;
 	}
 
-	/// <summary>Engine output anchor: the engine's prop origin (rear driveshaft on most ACE engine models).</summary>
+	/// <summary>Model-space bounds centre mapped to world (used as the gearbox hub for output direction).</summary>
+	public static Vector3 ModelCenterWorld( GameObject go )
+	{
+		if ( go == null || !go.IsValid() ) return Vector3.Zero;
+		ModelRenderer renderer = go.GetComponent<ModelRenderer>();
+		if ( renderer == null ) renderer = go.GetComponentInChildren<ModelRenderer>( true );
+		if ( renderer != null && renderer.Model != null && renderer.Model.IsValid() && !renderer.Model.IsError )
+		{
+			try
+			{
+				Vector3 c = renderer.Model.Bounds.Center;
+				return renderer.GameObject.WorldTransform.PointToWorld( c );
+			}
+			catch { }
+		}
+		Vector3 center, size, scale;
+		if ( ColliderWorld( go, out center, out size, out scale ) ) return center;
+		return go.WorldPosition;
+	}
+
+	/// <summary>Engine output anchor: the engine model's <c>driveshaft</c> attachment (or root origin fallback).</summary>
 	public static Vector3 EngineOutputWorld( GameObject engineGo )
 	{
 		if ( engineGo == null || !engineGo.IsValid() ) return Vector3.Zero;
+		Vector3 world;
+		if ( TryGetAttachmentWorld( engineGo, "driveshaft", out world ) ) return world;
 		return engineGo.WorldPosition;
 	}
 
-	/// <summary>Gearbox input anchor: top-centre of the gearbox prop (where the engine's rope meets it).</summary>
+	/// <summary>Gearbox input anchor: the gearbox model's <c>input</c> attachment (old top-centre fallback only if the model has no input).</summary>
 	public static Vector3 GearboxInputWorld( GameObject gearboxGo )
 	{
+		if ( gearboxGo == null || !gearboxGo.IsValid() ) return Vector3.Zero;
+		Vector3 world;
+		if ( TryGetAttachmentWorld( gearboxGo, "input", out world ) ) return world;
 		Vector3 center, size, scale;
-		if ( !ColliderWorld( gearboxGo, out center, out size, out scale ) ) return gearboxGo != null && gearboxGo.IsValid() ? gearboxGo.WorldPosition : Vector3.Zero;
+		if ( !ColliderWorld( gearboxGo, out center, out size, out scale ) ) return gearboxGo.WorldPosition;
 		float height = size.z * scale.z;
 		return center + Vector3.Up * ( height * 0.35f );
 	}
 
-	/// <summary>Gearbox output anchor on the target's side: left (+Y) or right (-Y) face of the gearbox.</summary>
-	public static Vector3 GearboxOutputWorld( GameObject gearboxGo, Vector3 targetWorld )
+	/// <summary>
+	/// World positions of a gearbox's two output attachments (<c>driveshaftR</c> and
+	/// <c>driveshaftL</c>; on inline/linear models these are the front and back nubs,
+	/// on t5/flywheel models the side nubs) plus the hub centre used to derive the
+	/// outward direction for each output. Falls back to the old side-of-collider
+	/// estimate only when the model exposes no driveshaft attachments.
+	/// </summary>
+	public static void GearboxOutputWorlds( GameObject gearboxGo, out Vector3 outR, out Vector3 outL, out Vector3 center )
 	{
-		Vector3 center, size, scale;
-		if ( !ColliderWorld( gearboxGo, out center, out size, out scale ) ) return gearboxGo != null && gearboxGo.IsValid() ? gearboxGo.WorldPosition : Vector3.Zero;
-		if ( gearboxGo == null || !gearboxGo.IsValid() ) return center;
-		Vector3 local = gearboxGo.WorldTransform.PointToLocal( targetWorld );
-		float sideSign = local.y < 0f ? -1f : 1f;
-		Vector3 sideDir = gearboxGo.WorldRotation * new Vector3( 0f, sideSign, 0f );
-		float halfWidth = size.y * scale.y * 0.5f;
-		float height = size.z * scale.z;
-		return center + sideDir * halfWidth + Vector3.Up * ( height * 0.1f );
+		outR = Vector3.Zero;
+		outL = Vector3.Zero;
+		center = gearboxGo != null && gearboxGo.IsValid() ? gearboxGo.WorldPosition : Vector3.Zero;
+		if ( gearboxGo == null || !gearboxGo.IsValid() ) return;
+		center = ModelCenterWorld( gearboxGo );
+		bool hasR = TryGetAttachmentWorld( gearboxGo, "driveshaftR", out outR );
+		bool hasL = TryGetAttachmentWorld( gearboxGo, "driveshaftL", out outL );
+		if ( hasR && hasL ) return;
+		if ( hasR ) { outL = outR; return; }
+		if ( hasL ) { outR = outL; return; }
+		Vector3 colCenter, size, scale;
+		if ( ColliderWorld( gearboxGo, out colCenter, out size, out scale ) )
+		{
+			float halfWidth = size.y * scale.y * 0.5f;
+			outR = colCenter + gearboxGo.WorldRotation * new Vector3( 0f, -halfWidth, 0f ) + Vector3.Up * ( size.z * scale.z * 0.1f );
+			outL = colCenter + gearboxGo.WorldRotation * new Vector3( 0f, halfWidth, 0f ) + Vector3.Up * ( size.z * scale.z * 0.1f );
+			return;
+		}
+		outR = center;
+		outL = center;
 	}
 
-	/// <summary>Fuel tank anchor: upper-centre of the tank prop.</summary>
-	public static Vector3 TankAnchorWorld( GameObject tankGo )
+	/// <summary>
+	/// Outward output direction for a gearbox output nub: from the hub centre to the
+	/// output attachment, projected to the gearbox's horizontal plane (local XY).
+	/// ACE's inline outputs point along the model's long axis (front/back); t5 and
+	/// flywheel clutches point along the side axis; the vertical hub-to-nub drop is
+	/// not part of the upstream angle rule.
+	/// </summary>
+	public static Vector3 GearboxOutputDirection( GameObject gearboxGo, Vector3 outputWorld, Vector3 centerWorld )
 	{
-		Vector3 center, size, scale;
-		if ( !ColliderWorld( tankGo, out center, out size, out scale ) ) return tankGo != null && tankGo.IsValid() ? tankGo.WorldPosition : Vector3.Zero;
-		float height = size.z * scale.z;
-		return center + Vector3.Up * ( height * 0.35f );
+		if ( gearboxGo == null || !gearboxGo.IsValid() ) return Vector3.Zero;
+		Vector3 localOut = gearboxGo.WorldTransform.PointToLocal( outputWorld );
+		Vector3 localCenter = gearboxGo.WorldTransform.PointToLocal( centerWorld );
+		Vector3 d = localOut - localCenter;
+		d.z = 0f;
+		if ( d.LengthSquared < 1e-6f ) return Vector3.Zero;
+		return ( gearboxGo.WorldRotation * d ).Normal;
 	}
 
-	/// <summary>Target anchor for a gearbox link: nested gearbox input, tank top, or a wheel prop's centre.</summary>
+	/// <summary>
+	/// Returns the semantically chosen gearbox output (R/L) for a target plus its
+	/// outward horizontal direction and world position. Used by both the angle rule
+	/// and the rope renderer so the check and the cable agree on the same nub.
+	/// </summary>
+	public static bool TryGetGearboxOutputForTarget( GameObject gearboxGo, GameObject target, out Vector3 outputWorld, out Vector3 outwardDir, out int side )
+	{
+		outputWorld = Vector3.Zero;
+		outwardDir = Vector3.Zero;
+		side = 0;
+		Vector3 outR, outL, center;
+		GearboxOutputWorlds( gearboxGo, out outR, out outL, out center );
+		if ( gearboxGo == null || !gearboxGo.IsValid() ) return false;
+		Vector3 dirR = GearboxOutputDirection( gearboxGo, outR, center );
+		Vector3 dirL = GearboxOutputDirection( gearboxGo, outL, center );
+		if ( target == null || !target.IsValid() )
+		{
+			outputWorld = outR;
+			outwardDir = dirR;
+			return dirR.LengthSquared > 0.01f;
+		}
+		Vector3 targetAnchor = TargetAnchorWorld( target );
+		Vector3 toTarget = targetAnchor - center;
+		toTarget = toTarget - Vector3.Up * toTarget.Dot( Vector3.Up );
+		double dotR = toTarget.LengthSquared > 1e-6f && dirR.LengthSquared > 1e-6f ? toTarget.Normal.Dot( dirR ) : -2.0;
+		double dotL = toTarget.LengthSquared > 1e-6f && dirL.LengthSquared > 1e-6f ? toTarget.Normal.Dot( dirL ) : -2.0;
+		bool useR = dotR >= dotL;
+		outputWorld = useR ? outR : outL;
+		outwardDir = useR ? dirR : dirL;
+		side = useR ? 0 : 1;
+		return outwardDir.LengthSquared > 0.01f;
+	}
+
+	/// <summary>
+	/// Picks the gearbox output whose outward direction best matches the target and
+	/// returns that output's world position (rope endpoint). <paramref name="target"/>
+	/// is a wheel prop (origin anchor) or nested gearbox (its input attachment).
+	/// </summary>
+	public static Vector3 GearboxOutputWorld( GameObject gearboxGo, GameObject target )
+	{
+		Vector3 outputWorld, outwardDir;
+		int side;
+		if ( TryGetGearboxOutputForTarget( gearboxGo, target, out outputWorld, out outwardDir, out side ) ) return outputWorld;
+		if ( gearboxGo == null || !gearboxGo.IsValid() ) return Vector3.Zero;
+		Vector3 outR, outL, center;
+		GearboxOutputWorlds( gearboxGo, out outR, out outL, out center );
+		return outR;
+	}
+
+	/// <summary>Target anchor for a gearbox link: nested gearbox input attachment, otherwise the prop origin (upstream InPos = vector_origin).</summary>
 	public static Vector3 TargetAnchorWorld( GameObject target )
 	{
 		if ( target == null || !target.IsValid() ) return Vector3.Zero;
 		if ( target.GetComponent<AceGearboxComponent>() != null ) return GearboxInputWorld( target );
-		if ( target.GetComponent<AceFuelTankComponent>() != null ) return TankAnchorWorld( target );
-		Vector3 center, size, scale;
-		if ( ColliderWorld( target, out center, out size, out scale ) ) return center;
-		return target.WorldPosition + Vector3.Up * 10f;
+		return target.WorldPosition;
 	}
 
 	/// <summary>One-line build summary for logs/probes.</summary>

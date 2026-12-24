@@ -320,7 +320,7 @@ public sealed class AceEngineComponent : AceEntity
 		}
 		if ( !CheckDriveshaft( gearbox ) )
 		{
-			error = "Cannot link due to excessive driveshaft angle! Place the gearbox behind the engine's driveshaft (or on a transaxial turbine's side output), within 45°.";
+			error = "Cannot link due to excessive driveshaft angle! Place the gearbox input nub behind the engine's driveshaft nub along its output direction (or on a transaxial turbine's side output), within 45°.";
 			return false;
 		}
 
@@ -416,19 +416,22 @@ public sealed class AceEngineComponent : AceEntity
 	}
 
 	/// <summary>
-	/// Upstream Checkdriveshaft for engine -> gearbox: the gearbox must sit on the
-	/// engine's output side within 45 degrees (cos >= 0.7). Normal engines output
-	/// towards their rear (-Forward): mount the gearbox behind the engine. Transaxial
-	/// turbines output sideways: mount the gearbox on the turbine's side output.
-	/// Uses root positions so the 0.7 rule is stable regardless of attachment offsets
-	/// (attachments only define the rope's visual endpoints).
+	/// Upstream Checkdriveshaft (acf_engine) on the real attachments: OutPos is the
+	/// engine's driveshaft nub, InPos is the gearbox's input nub; the vector from the
+	/// gearbox input to the engine output must point along the engine's output
+	/// direction (Forward for normal engines, upstream -GetRight for transaxial
+	/// turbines, i.e. S&box -WorldRotation.Right = local +Y) with cos >= 0.7.
 	/// </summary>
 	double DriveshaftDot( AceGearboxComponent gearbox )
 	{
-		Vector3 delta = GameObject.WorldPosition - gearbox.WorldPosition;
-		if ( delta.LengthSquared < 1e-6f ) return 1.0;
-		// S&box Right is local -Y, which is the same side as upstream's -GetRight().
-		Vector3 direction = _spec != null && _spec.IsTrans ? WorldRotation.Right : WorldRotation.Forward;
+		if ( gearbox == null || !gearbox.IsValid() ) return 0.0;
+		Vector3 outNub = AceMobilityVisual.EngineOutputWorld( GameObject );
+		Vector3 inNub = AceMobilityVisual.GearboxInputWorld( gearbox.GameObject );
+		Vector3 delta = outNub - inNub;
+		if ( delta.LengthSquared < 1e-4f ) return 1.0;
+		// S&box Right is local -Y. Upstream -GetRight() is +Y (S&box left), which is
+		// -WorldRotation.Right; transaxial turbines output to that side.
+		Vector3 direction = _spec != null && _spec.IsTrans ? -WorldRotation.Right : WorldRotation.Forward;
 		return delta.Normal.Dot( direction );
 	}
 

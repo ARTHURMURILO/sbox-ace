@@ -1,131 +1,135 @@
-# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': '\\[AceMobility\\] (PASS|FAILED)', 'wait': 0.8, 'timeout': 90.0, 'grep': 'AceMobility|Exception|error CS|Unsupported|net systems|FAILED', 'all': False, 'log': 'docs/reports/logs/ace_mobility_probe_pass_v2.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': 'Startup complete', 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/add_mobility_probe.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
-# pid=407800
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': None, 'until': '\\[AceMobility\\] (PASS|FAILED)', 'wait': 0.8, 'timeout': 90.0, 'grep': 'AceMobility|error CS|Exception|FAILED|net systems', 'all': False, 'log': '/tmp/probe_attach_run2.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': False, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': True, 'allow_compile_errors': False, 'ready': 'Startup complete', 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': ['/tmp/add_mobility_probe.cs'], 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=418878
 # probe-run: play started; collecting console...
-20:59:22 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
-20:59:24 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.007s)
-20:59:24 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
-20:59:24 [Generic] Warn: Borealis.Vulkan: Frame 10160 took 1.9 s; at 1.0 s: frame thread outside the device for 1037 ms; Graphics reached 159979 of 159979 flushed (159979 submitted), Compute reached 9791 of 9791 flushed (9791 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1076 -> 1076 MiB
-20:59:24 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
-20:59:25 [Generic] Info: Gave back 1112 MiB of the managed heap after a scene's load (2568 MiB committed, 353 ms)
-20:59:25 [Generic] Info: 👋 Arthur has joined the game
-20:59:25 [Generic] Info: [FPL] Startup complete.
-20:59:29 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
-20:59:29 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
-20:59:29 [Generic] Warn: Borealis.Vulkan: Frame 10191 took 4.2 s; at 4.0 s: frame thread outside the device for 4047 ms; Graphics reached 160574 of 160574 flushed (160574 submitted), Compute reached 9824 of 9824 flushed (9824 submitted); since the frame began 0 driver allocations and 1 frees, reserved 1267 -> 1263 MiB
-# probe-run: ready (/Startup complete/) after 8.27s
-# probe-run: exec /tmp/add_mobility_probe.cs -> AceMobilityProbe added to scene 'testing_scene' at 84da6b5f-a0a5-49e5-8d72-4b7281719548
-20:59:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
-20:59:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
-20:59:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
-20:59:30 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
-20:59:30 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
-20:59:30 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
-20:59:31 [Generic] Info: [ACE] [AceMobility] begin: engine + gearbox + procedural fuel tank + wheel-prop link test (assetsMounted=True)
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
-20:59:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
-20:59:31 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
-20:59:31 [Generic] Info: [ACE] [AceMobility] engine 'ProbeEngine1' model loaded: 'models/engines/b4med.vmdl' bounds=(10.889,0,2.7912)x(23.3766,30.6733,15.8333)
-20:59:31 [Generic] Info: [ACE] [AceMobility] tank 'ProbeTank1' visual: loaded=True asset='models/fueltank/fueltank_1x1x1.vmdl' fallback=False bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743) scale=1.9279,1.9056,1.9853
-20:59:31 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeGearbox1' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
-20:59:31 [Generic] Info: [ACE] [AceMobility] engine 'ProbeAutoEngine' model loaded: 'models/engines/b4small.vmdl' bounds=(8.7112,0,2.233)x(18.7012,24.5386,12.6667)
-20:59:31 [Generic] Info: [ACE] [AceMobility] tank 'ProbeAutoTank' visual: loaded=True asset='models/fueltank/fueltank_1x1x1.vmdl' fallback=False bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743) scale=0.9639,0.9528,0.9926
-20:59:31 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeAutoGearbox' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
-20:59:31 [Generic] Info: [ACE] [AceMobility] engine 'ProbeLoopEngine' model loaded: 'models/engines/gasturbine_s.vmdl' bounds=(0,-2.3458,3.6932)x(19,46.1917,24.2791)
-20:59:31 [Generic] Info: [ACE] [AceMobility] tank 'ProbeLoopTank' visual: loaded=True asset='models/fueltank/fueltank_1x1x1.vmdl' fallback=False bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743) scale=0.9639,0.9528,0.9926
-20:59:31 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeFrontGearbox' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
-20:59:31 [Generic] Info: [ACE] [AceMobility] setup: engine=True tank=True gearbox=True wheel=True autoEngine=True autoBox=True autoWheel=True loopEngine=True
-20:59:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-20:59:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.156s ok=True
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
-20:59:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=46 ricochets=46 holes=24 segments=96 velocity=85.4 shards=40
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
-20:59:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
-20:59:31 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
-20:59:31 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked fuel tank 'ProbeTank1' (Petrol 2x2x2 Fuel Tank) distance=80in links=1
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked gearbox 'ProbeGearbox1' (4Gear-L-S) angle=1 rope=61.9in links=1
-20:59:31 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': linked wheel prop 'ProbeWheel1' angle=1 rope=37.1in (links=1)
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked fuel tank 'ProbeAutoTank' (Petrol 1x1x1 Fuel Tank) distance=60in links=1
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked gearbox 'ProbeAutoGearbox' (3Gear-A-L-S) angle=1 rope=61.9in links=1
-20:59:31 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': linked wheel prop 'ProbeAutoWheel' angle=1 rope=37.1in (links=1)
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeLoopEngine': linked fuel tank 'ProbeLoopTank' (Petrol 1x1x1 Fuel Tank) distance=40in links=1
-20:59:31 [Generic] Info: [ACE] [AceMobility] tank formulas: auto tank 10x10x10in type=Petrol capacity=7.64L (expected 7.64) empty=3.03kg (expected 3.03) full=8.73kg
-20:59:31 [Generic] Info: [ACE] [AceMobility] links: tank=tank 20x20x20in type=Petrol fuel=61.85/61.85 L mass=58.26kg active=True links=1 | capacity expected=61.85L | engine '3.2-B4' (3.2L Flat 4 Petrol) active=False throttle=0 running=False rpm=0 torque=0Nm power=0kW fuel=0L/min heat=20C links fuel=1 gear=1 ratio=1 sound=off | gearbox '4Gear-L-S' auto=False cvt=False drive=0 gear=1 ratio=0.05 req=0Nm in=0rpm engineLinks=1 wheelLinks=1 shifts=0
-20:59:31 [Generic] Info: [ACE] AceFuelTank 'ProbeTank1': update 22x20x20in type=Petrol capacity=68.06 fuel=68.06 full=1
-20:59:31 [Generic] Info: [ACE] AceFuelTank 'ProbeTank1': update 20x20x20in type=Petrol capacity=61.85 fuel=61.85 full=1
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input on (fuel tank 'ProbeTank1')
-20:59:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': Active input on (fuel tank 'ProbeAutoTank')
-20:59:31 [Generic] Info: [ACE] [AceMobility] b6huge model: loaded=True asset='models/engines/B6Huge.vmdl' fallback=False err=''
-20:59:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-20:59:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.156s ok=True
-20:59:32 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
-20:59:32 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': started (1.4-B4, fuel=Petrol, idle=600 limit=4500 flywheel=0.06kg inertia=0.592)
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
-20:59:32 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
-20:59:32 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-20:59:32 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.156s ok=True
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
-20:59:32 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
-20:59:32 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
-20:59:32 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=4 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
-20:59:32 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
-20:59:32 [Generic] Info: [ACE] [AceMobility] idle: active=True rpm=900 fuel=61.849L heat=20.06C sound=on playing=True seekLoop=True loopback=False event='sounds/acf_engines/b4_petrollarge.sound' wav='sounds/acf_engines/b4_petrollarge.wav' dur=10.697 pitch=0.434 vol=0.25 seeks=0 restarts=0 | gearbox gear=1 ratio=0.05 links=1 wheelOmega=-3.6 | ropes=7
-20:59:32 [Generic] Info: [ACE] [AceMobility] net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0
-20:59:32 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-20:59:32 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
-20:59:32 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
-20:59:32 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
-20:59:32 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
-20:59:32 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
-20:59:32 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
-20:59:32 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
-20:59:32 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.156s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
-20:59:33 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
-20:59:33 [Generic] Info: [ACE] [AceMobility] throttle: active=True rpm=1142.4 torque=129Nm power=13.6kW fuelUse=1.82L/min fuel=61.843L heat=20.26C | gearbox req=81.4 lastWheelDelta=-0.173 wheelOmega=-6.155 (was -3.6)
-20:59:33 [Generic] Info: [ACE] [AceMobility] drivetrain peaks: maxGearboxReq=171.2Nm maxWheelOmega=6.155rad/s
-20:59:33 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': gear=2 ratio=0.1 switch=0.15s
-20:59:33 [Generic] Info: [ACE] AceEngine 'ProbeLoopEngine': Active input on (fuel tank 'ProbeLoopTank')
-20:59:33 [Generic] Info: [ACE] AceEngine 'ProbeLoopEngine': started (Turbine-Small, fuel=Multifuel, idle=1400 limit=10000 flywheel=2.9kg inertia=28.622)
-20:59:33 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
-20:59:33 [Generic] Info: [ACE] [AceMobility] manual gear change: gear=2 ratio=0.1 expectedRatio=0.1 shifts=1 shiftSound=True 'sounds/acf_extra/tankfx/clunk.sound' err=''
-20:59:34 [Generic] Info: [ACE] [AceMobility] auto gearbox: gear=3 (started 1) ratio=0.15 drive=1 speed=300in/s shifts=0
-20:59:34 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': drive=reverse gear=4 ratio=-0.05
-20:59:34 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
-20:59:34 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
-20:59:34 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
-20:59:34 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
-20:59:35 [Generic] Info: [ACE] [AceMobility] auto reverse: drive=2 gear=4 ratio=-0.05 expectedReverse=-0.05
-20:59:35 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': unlinked 'ProbeWheel1' (links=0)
-20:59:35 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': out of usable fuel -> Active cleared
-20:59:35 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': stopped (no fuel)
-20:59:35 [Generic] Info: [ACE] [AceMobility] dry tank: active=False running=False rpm=0 hasFuel=False totalFuel=0 soundPlayed=False soundPlaying=False reason='no fuel'
-20:59:35 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input ignored (requires an Active linked fuel tank with fuel)
-20:59:35 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
-20:59:35 [Generic] Info: [ACE] [AceMobility] active refused dry: active=False running=False refused='no usable linked fuel'
-20:59:35 [Generic] Info: [ACE] [AceMobility] refuel no auto-start: active=False running=False fuel=61.85/61.85
-20:59:35 [Generic] Info: [ACE] [AceMobility] loop sound: running=True rpm=3666.9 playing=True seekLoop=True dur=1.262 seeks=1 attempts=1 obsT=0.576 seekErr='' restarts=0 endInfo='' loopback=False event='sounds/acf_engines/turbine_small.sound' wav='sounds/acf_engines/turbine_small.wav' pitch=0.909 vol=0.443 err=''
-20:59:35 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input on (fuel tank 'ProbeTank1')
-20:59:35 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
-20:59:36 [Generic] Info: [ACE] [AceMobility] reactivated: active=True running=True rpm=3727.7 soundPlaying=True
-20:59:36 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input off
-20:59:36 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': stopped (active off)
-20:59:36 [Generic] Info: [ACE] [AceMobility] active off: active=False running=False rpm=0 reason='active off' stopped=2 soundPlaying=False
-20:59:36 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': unlinked fuel tank 'ProbeTank1' links=0
-20:59:36 [Generic] Info: [ACE] AceFuelTank 'ProbeTank1': update 12x8x10in type=Diesel capacity=7.33 fuel=7.33 full=1
-20:59:36 [Generic] Info: [ACE] [AceMobility] tank update: type=Diesel dims=12x8x10in capacity=7.33L (expected 7.33) fuel=7.33 frac=1 msg='Fuel tank successfully updated. New fuel type loaded, fuel tank unlinked.' | engine fuelLinks=0 tank engineLinks=0 engineTotalFuel=0 scale=1.1567,0.7622,0.9926
-20:59:36 [Generic] Info: [ACE] [AceMobility] PASS (procedural tank formulas/update, link rules + rejection reasons, rope visuals, engine off until Active, audible Time-seek loop sound (no restart gaps), throttle/fuel/heat, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry-tank Active clear, refuel needs Active, Active off, tank type change unlinks)
-# probe-run: marker matched (/\[AceMobility\] (PASS|FAILED)/): 20:59:36 [Generic] Info: [ACE] [AceMobility] PASS (procedural tank formulas/update, link rules + rejection reasons, rope visuals, engine off until Active, audible Time-seek loop sound (no restart gaps), throttle/fuel/heat, gearbox->wheel dr; holding 0.8s
+21:47:23 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+21:47:25 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.026s)
+21:47:25 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+21:47:26 [Generic] Info: CleanupSystem: Captured baseline with 388 objects.
+21:47:26 [Generic] Warn: Borealis.Vulkan: Frame 121340 took 3.3 s; at 2.0 s: frame thread outside the device for 2036 ms; Graphics reached 1943311 of 1943311 flushed (1943311 submitted), Compute reached 121629 of 121629 flushed (121629 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1155 -> 1155 MiB
+21:47:29 [Generic] Info: Gave back 840 MiB of the managed heap after a scene's load (2709 MiB committed, 649 ms)
+21:47:29 [Generic] Info: 👋 Arthur has joined the game
+21:47:29 [Generic] Info: [FPL] Startup complete.
+21:47:29 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+21:47:29 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+# probe-run: ready (/Startup complete/) after 7.30s
+# probe-run: exec /tmp/add_mobility_probe.cs -> AceMobilityProbe added to scene 'testing_scene' at 3cfa9b2d-ddb1-4049-972d-25d028b7b8d5
+21:47:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+21:47:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+21:47:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+21:47:29 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+21:47:30 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+21:47:30 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+21:47:30 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+21:47:30 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+21:47:30 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+21:47:30 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+21:47:30 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+21:47:30 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+21:47:30 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+21:47:30 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+21:47:30 [Generic] Info: [ACE] [AceMobility] begin: engine + gearbox + procedural fuel tank + wheel-prop link test (assetsMounted=True)
+21:47:30 [Generic] Info: [ACE] [AceMobility] engine 'ProbeEngine1' model loaded: 'models/engines/b4med.vmdl' bounds=(10.889,0,2.7912)x(23.3766,30.6733,15.8333)
+21:47:30 [Generic] Info: [ACE] [AceMobility] tank 'ProbeTank1' visual: loaded=True asset='models/fueltank/fueltank_1x1x1.vmdl' fallback=False bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743) scale=1.9279,1.9056,1.9853
+21:47:30 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeGearbox1' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
+21:47:30 [Generic] Info: [ACE] [AceMobility] engine 'ProbeAutoEngine' model loaded: 'models/engines/b4small.vmdl' bounds=(8.7112,0,2.233)x(18.7012,24.5386,12.6667)
+21:47:30 [Generic] Info: [ACE] [AceMobility] tank 'ProbeAutoTank' visual: loaded=True asset='models/fueltank/fueltank_1x1x1.vmdl' fallback=False bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743) scale=0.9639,0.9528,0.9926
+21:47:30 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeAutoGearbox' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
+21:47:30 [Generic] Info: [ACE] [AceMobility] engine 'ProbeLoopEngine' model loaded: 'models/engines/gasturbine_s.vmdl' bounds=(0,-2.3458,3.6932)x(19,46.1917,24.2791)
+21:47:30 [Generic] Info: [ACE] [AceMobility] tank 'ProbeLoopTank' visual: loaded=True asset='models/fueltank/fueltank_1x1x1.vmdl' fallback=False bounds=(0.2878,-0.2889,-0.274)x(10.374,10.4957,10.0743) scale=0.9639,0.9528,0.9926
+21:47:30 [Generic] Info: [ACE] [AceMobility] gearbox 'ProbeFrontGearbox' model loaded: 'models/engines/linear_s.vmdl' bounds=(-0.503,0,7.4)x(18.194,8,16.4)
+21:47:30 [Generic] Info: [ACE] [AceMobility] setup: engine=True tank=True gearbox=True wheel=True autoEngine=True autoBox=True autoWheel=True loopEngine=True
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+21:47:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=45 ricochets=45 holes=24 segments=95 velocity=85.4 shards=40
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+21:47:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+21:47:31 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+21:47:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+21:47:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked fuel tank 'ProbeTank1' (Petrol 2x2x2 Fuel Tank) distance=80in links=1
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': linked gearbox 'ProbeGearbox1' (4Gear-L-S) angle=0.981 rope=59.5in links=1
+21:47:31 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': linked wheel prop 'ProbeWheel1' angle=0.995 rope=32.6in (links=1)
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked fuel tank 'ProbeAutoTank' (Petrol 1x1x1 Fuel Tank) distance=60in links=1
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': linked gearbox 'ProbeAutoGearbox' (3Gear-A-L-S) angle=0.981 rope=59.5in links=1
+21:47:31 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': linked wheel prop 'ProbeAutoWheel' angle=0.995 rope=30.6in (links=1)
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeLoopEngine': linked fuel tank 'ProbeLoopTank' (Petrol 1x1x1 Fuel Tank) distance=40in links=1
+21:47:31 [Generic] Info: [ACE] [AceMobility] tank formulas: auto tank 10x10x10in type=Petrol capacity=7.64L (expected 7.64) empty=3.03kg (expected 3.03) full=8.73kg
+21:47:31 [Generic] Info: [ACE] [AceMobility] links: tank=tank 20x20x20in type=Petrol fuel=61.85/61.85 L mass=58.26kg active=True links=1 | capacity expected=61.85L | engine '3.2-B4' (3.2L Flat 4 Petrol) active=False throttle=0 running=False rpm=0 torque=0Nm power=0kW fuel=0L/min heat=20C links fuel=1 gear=1 ratio=1 sound=off | gearbox '4Gear-L-S' auto=False cvt=False drive=0 gear=1 ratio=0.05 req=0Nm in=0rpm engineLinks=1 wheelLinks=1 shifts=0
+21:47:31 [Generic] Info: [ACE] AceFuelTank 'ProbeTank1': update 22x20x20in type=Petrol capacity=68.06 fuel=68.06 full=1
+21:47:31 [Generic] Info: [ACE] AceFuelTank 'ProbeTank1': update 20x20x20in type=Petrol capacity=61.85 fuel=61.85 full=1
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input on (fuel tank 'ProbeTank1')
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': Active input on (fuel tank 'ProbeAutoTank')
+21:47:31 [Generic] Info: [ACE] [AceMobility] b6huge model: loaded=True asset='models/engines/B6Huge.vmdl' fallback=False err=''
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
+21:47:31 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': started (1.4-B4, fuel=Petrol, idle=600 limit=4500 flywheel=0.06kg inertia=0.592)
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+21:47:31 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+21:47:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+21:47:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.67 pitch=1 delay=0.153s ok=True
+21:47:31 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+21:47:31 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+21:47:31 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+21:47:31 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=4 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+21:47:31 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+21:47:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+21:47:31 [Generic] Info: [ACE] [AceMobility] idle: active=True rpm=900 fuel=61.848L heat=20.1C sound=on playing=True seekLoop=True loopback=False event='sounds/acf_engines/b4_petrollarge.sound' wav='sounds/acf_engines/b4_petrollarge.wav' dur=10.697 pitch=0.416 vol=0.25 seeks=0 restarts=0 | gearbox gear=1 ratio=0.05 links=1 wheelOmega=-3.6 | ropes=4
+21:47:31 [Generic] Info: [ACE] [AceMobility] net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+21:47:31 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+21:47:31 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, no collision, phases out).
+21:47:31 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls and phases out; explosion particles carry the flying debris).
+21:47:31 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+21:47:31 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+21:47:31 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+21:47:31 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.67 delay=0.153s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+21:47:32 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+21:47:32 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+21:47:32 [Generic] Info: [ACE] [AceMobility] throttle: active=True rpm=1697.1 torque=190.2Nm power=29.9kW fuelUse=2.71L/min fuel=61.832L heat=20.85C | gearbox req=120.1 lastWheelDelta=-0.255 wheelOmega=-9.141 (was -3.6)
+21:47:32 [Generic] Info: [ACE] [AceMobility] drivetrain peaks: maxGearboxReq=171.2Nm maxWheelOmega=9.141rad/s
+21:47:32 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': gear=2 ratio=0.1 switch=0.15s
+21:47:32 [Generic] Info: [ACE] AceEngine 'ProbeLoopEngine': Active input on (fuel tank 'ProbeLoopTank')
+21:47:32 [Generic] Info: [ACE] AceEngine 'ProbeLoopEngine': started (Turbine-Small, fuel=Multifuel, idle=1400 limit=10000 flywheel=2.9kg inertia=28.622)
+21:47:32 [Generic] Info: [ACE] [AceMobility] manual gear change: gear=2 ratio=0.1 expectedRatio=0.1 shifts=1 shiftSound=True 'sounds/acf_extra/tankfx/clunk.sound' err=''
+21:47:33 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+21:47:33 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+21:47:33 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+21:47:33 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 4 constructed (PhysicsFilter only)
+21:47:33 [Generic] Info: [ACE] [AceMobility] auto gearbox: gear=3 (started 1) ratio=0.15 drive=1 speed=300in/s shifts=0
+21:47:33 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': drive=reverse gear=4 ratio=-0.05
+21:47:33 [Generic] Info: [ACE] AceContraptionSelfTest: PASS (weld, parent, cycle, isolate, split, merge, filter, physical-parent, ACE entities)
+21:47:33 [Generic] Info: [ACE] [AceMobility] auto reverse: drive=2 gear=4 ratio=-0.05 expectedReverse=-0.05
+21:47:33 [Generic] Info: [ACE] AceGearbox 'ProbeGearbox1': unlinked 'ProbeWheel1' (links=0)
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': out of usable fuel -> Active cleared
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': stopped (no fuel)
+21:47:34 [Generic] Info: [ACE] [AceMobility] dry tank: active=False running=False rpm=0 hasFuel=False totalFuel=0 soundPlayed=False soundPlaying=False reason='no fuel'
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input ignored (requires an Active linked fuel tank with fuel)
+21:47:34 [Generic] Info: [ACE] [AceMobility] active refused dry: active=False running=False refused='no usable linked fuel'
+21:47:34 [Generic] Info: [ACE] [AceMobility] refuel no auto-start: active=False running=False fuel=61.85/61.85
+21:47:34 [Generic] Info: [ACE] [AceMobility] loop sound: running=True rpm=3928.3 playing=True seekLoop=True dur=1.262 seeks=1 attempts=1 obsT=0.277 seekErr='' restarts=0 endInfo='' loopback=False event='sounds/acf_engines/turbine_small.sound' wav='sounds/acf_engines/turbine_small.wav' pitch=0.962 vol=0.458 err=''
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input on (fuel tank 'ProbeTank1')
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': gearbox 'ProbeAutoGearbox' driveshaft angle 0.637 < 0.7; unlinking.
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeAutoEngine': unlinked gearbox 'ProbeAutoGearbox' links=0
+21:47:34 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': unlinked 'ProbeAutoWheel' (angle: distance=31.7 rope=30.6 angle=-0.645)
+21:47:34 [Generic] Info: [ACE] AceGearbox 'ProbeAutoGearbox': unlinked 'ProbeAutoWheel' (links=0)
+21:47:34 [Generic] Info: [ACE] [AceMobility] reactivated: active=True running=True rpm=3945.9 soundPlaying=True
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': Active input off
+21:47:34 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': stopped (active off)
+21:47:35 [Generic] Info: [ACE] [AceMobility] active off: active=False running=False rpm=0 reason='active off' stopped=2 soundPlaying=False
+21:47:35 [Generic] Info: [ACE] AceEngine 'ProbeEngine1': unlinked fuel tank 'ProbeTank1' links=0
+21:47:35 [Generic] Info: [ACE] AceFuelTank 'ProbeTank1': update 12x8x10in type=Diesel capacity=7.33 fuel=7.33 full=1
+21:47:35 [Generic] Info: [ACE] [AceMobility] tank update: type=Diesel dims=12x8x10in capacity=7.33L (expected 7.33) fuel=7.33 frac=1 msg='Fuel tank successfully updated. New fuel type loaded, fuel tank unlinked.' | engine fuelLinks=0 tank engineLinks=0 engineTotalFuel=0 scale=1.1567,0.7622,0.9926
+21:47:35 [Generic] Info: [ACE] [AceMobility] PASS (procedural tank formulas/update, attachment-nub link rules + rejection reasons, drivetrain-only rope visuals on nubs, engine off until Active, audible Time-seek loop sound (no restart gaps), throttle/fuel/heat, gearbox->wheel drive, manual+auto shift, reverse, unlink, dry-tank Active clear, refuel needs Active, Active off, tank type change unlinks)
+# probe-run: marker matched (/\[AceMobility\] (PASS|FAILED)/): 21:47:35 [Generic] Info: [ACE] [AceMobility] PASS (procedural tank formulas/update, attachment-nub link rules + rejection reasons, drivetrain-only rope visuals on nubs, engine off until Active, audible Time-seek loop sound (no restart gaps); holding 0.8s
 # probe-run: play stopped
-# probe-run: timing: total 17.8s, editor-ready 0.5s, play-start 1.0s, setup 9.1s, wait 6.7s, ui 0.1s, stop+cleanup 0.4s
+21:47:36 [Generic] Warn: Couldnt start TcpSocket on port 55333: Address already in use
+# probe-run: timing: total 15.9s, editor-ready 0.6s, play-start 0.7s, setup 8.2s, wait 5.7s, ui 0.1s, stop+cleanup 0.6s
 # probe-run: RESULT OK (exit 0)
