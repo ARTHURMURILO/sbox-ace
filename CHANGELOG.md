@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-23, follow-up to `e3fd091`) — mobility networking pass + stability
+
+- **Link-state replication (host → clients):** new `AceMobilityLinkSyncSystem` scans the host's
+  link lists every 0.15 s, tracks edges (engine→tank, engine→gearbox, gearbox→wheel/nested
+  gearbox), diffs changes and broadcasts `AceEngineComponent.RpcMobilityLinkMirror`
+  (`[Rpc.Broadcast(HostOnly|Reliable)]`); resends every edge when a client joins; singleplayer
+  sends no RPC. Clients apply via `AceMobilityLink.ApplyMirroredEdge` → `MirrorEdgeLists`
+  (idempotent, host no-op) so link lists/ropes/link status now exist on clients. Covers tool
+  links, auto-unlinks and AD3 links because it observes the lists.
+- **Client audio:** new `AceMobilityClientAudioSystem` (non-host only) drives the engine loop
+  from synced `Running/SoundEnabled/EngineId/FlywheelRpm/Throttle` using the same
+  `AceLoopSound` Time-seek loop (locally smoothed, 0.15 s guard, fade stop) and plays ACE's
+  shift clunk on synced `Gear` changes (0.12 s rate limit). Host audio path unchanged.
+- **More synced fields:** engine `EngineId`, `SoundEnabled`, `Throttle`,
+  `ContraptionMassKg`, `PhysicalMassKg`; gearbox `GearboxId`; tank `LengthIn/WidthIn/HeightIn/
+  FuelType/Shape`; Wirebox/Wiremod `Mass`/`Physical Mass` outputs read the synced values.
+- **RPC hardening:** link/unlink/tank-update were already ownership-checked through
+  `AceToolkit.CanEdit`/`OwnableExtensions.HasAccess`; added `AceToolkit.CallerCanReach`
+  (remote caller must have a live player within 1024 in of both endpoints) to `RequestLink`
+  and `UpdateFuelTank`. Note default `sandbox.ownership.checks=false` means ownership checks
+  allow everyone, so the range guard matters on default servers.
+- **Spawn health stability:** `AceSpawner.AddMobilityInternal` initializes `Health` (and
+  `DerivedAreaCm2`) directly instead of relying only on `OnStart`; `AceInternalComponent.OnStart`
+  is defensive around a Breen receiver-type exception observed in scripted spawns. Four
+  consecutive fresh engines read 16.08/16.08.
+- **Transaxial turbine link rule live-verified:** `Turbine-Small-Trans` links a +Y-side gearbox
+  (angle=1) and rejects behind/right; normal `Turbine-Small` links behind and rejects +Y side.
+- **Host smoke evidence:** `docs/reports/logs/mobility_sync_smoke.log` — link sync tracked
+  edges, ropes=3, mirror add/remove, host-safe broadcast, health×4, client-audio path via
+  `ForceForTest` (`voices=2 seeks=2 shifts=0 err=''`, shift → `shifts=1`, off → `voices=0`).
+  `AceMobilityProbe` asserts `linkSync=True trackedEdges=7 clientAudio=True clientVoices=0` and
+  PASSes. Evidence reports updated (`docs/reports/mobility.md` §4).
+- **Honest limits:** no real two-client run (single-editor host smoke only); client ropes/audio
+  not observed over a network; late-join refresh, MP dupes, wheel transform sync, client missile
+  motor audio and client tank-explosion FX unverified/unimplemented; drivetrain torque-to-wheel
+  and single-wheel roll verified, but a full jointed-chassis drive test was inconclusive (rig
+  hovered above roof in the ad-hoc script; deprioritised per user); no crew/HUD/test-car/tire
+  physics/tracked vehicles; Box-only tanks; no fuel leaks/refuel sounds.
+
 ## Unreleased (stable, 2026-12-23, follow-up to `4b8b025`) — radial engine loop sound fix
 
 - Found why the radial engine loop sounded "a little off": restart-on-finished left an

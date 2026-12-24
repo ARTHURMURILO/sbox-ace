@@ -454,6 +454,13 @@ public static class AceSpawner
 		if ( internalComp == null ) return;
 		internalComp.ComponentType = componentType;
 		internalComp.MaxHealth = maxHealth;
+		// A freshly spawned mobility part is at full internal health. Also set it here
+		// rather than relying only on AceInternalComponent.OnStart: components added to
+		// a spawn-root before NetworkSpawn(true) can miss the start callback in some
+		// call contexts (observed intermittently in scripted spawns), which left
+		// Health = 0 and made a fresh engine look destroyed (health ratio 0).
+		if ( internalComp.Health <= 0f && !internalComp.IsDestroyed ) internalComp.Health = maxHealth;
+		if ( internalComp.DerivedAreaCm2 <= 0f ) internalComp.RecalculateFromPhysics();
 		internalComp.AutoIgniteOnDestroy = autoIgnite;
 		internalComp.DamageMultiplier = 1f;
 		internalComp.CookoffFillerKg = 0f;

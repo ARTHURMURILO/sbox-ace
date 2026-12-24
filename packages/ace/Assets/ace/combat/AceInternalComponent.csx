@@ -101,11 +101,23 @@ public sealed class AceInternalComponent : AceEntity
 
 	protected override void OnStart()
 	{
-		base.OnStart();
-		// A freshly added component (Health 0, not destroyed) starts full; a persisted
-		// destroyed internal legitimately has Health 0 and must not be revived on paste.
-		if ( Health <= 0.0 && !IsDestroyed ) Health = MaxHealth;
-		if ( DerivedAreaCm2 <= 0.0 ) RecalculateFromPhysics();
+		// Defensive: spawned mobility roots enable components from NetworkSpawn; Breen has
+		// been observed to abort an OnStart call with a receiver-type error in some scripted
+		// spawn contexts (Health stayed 0 and a fresh engine looked destroyed). Still perform
+		// the idempotent initialisation and log the failure instead of leaving state half-set.
+		string failure = "";
+		try { base.OnStart(); }
+		catch ( Exception ex ) { failure = ex.Message; }
+		try
+		{
+			// A freshly added component (Health 0, not destroyed) starts full; a persisted
+			// destroyed internal legitimately has Health 0 and must not be revived on paste.
+			if ( Health <= 0.0 && !IsDestroyed ) Health = MaxHealth;
+			if ( DerivedAreaCm2 <= 0.0 ) RecalculateFromPhysics();
+		}
+		catch ( Exception ex2 ) { failure = failure.Length > 0 ? failure + "; " + ex2.Message : ex2.Message; }
+		if ( failure.Length > 0 )
+			AceLog.Warning( $"AceInternal '{GameObject.Name}': start init recovered after error ({failure}); health={Health:0.##}/{MaxHealth:0.##}" );
 	}
 
 	/// <summary>Derives projected area from collider/model bounds (mirrors AceArmor).</summary>

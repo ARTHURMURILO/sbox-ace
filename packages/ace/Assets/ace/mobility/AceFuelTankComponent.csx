@@ -30,23 +30,23 @@ public sealed class AceFuelTankComponent : AceEntity
 	public override bool UniquePerRoot => true;
 
 	/// <summary>Procedural tank length in inches (ACE Crate Config X; 5..250).</summary>
-	[Property, Title( "Length (in)" )]
+	[Property, Sync, Title( "Length (in)" )]
 	public float LengthIn { get; set; } = DefaultSizeIn;
 
 	/// <summary>Procedural tank width in inches (ACE Crate Config Y; 5..250).</summary>
-	[Property, Title( "Width (in)" )]
+	[Property, Sync, Title( "Width (in)" )]
 	public float WidthIn { get; set; } = DefaultSizeIn;
 
 	/// <summary>Procedural tank height in inches (ACE Crate Config Z; 5..250).</summary>
-	[Property, Title( "Height (in)" )]
+	[Property, Sync, Title( "Height (in)" )]
 	public float HeightIn { get; set; } = DefaultSizeIn;
 
 	/// <summary>Petrol / Diesel / Electric (ACE FuelDensity keys).</summary>
-	[Property, Title( "Fuel type" )]
+	[Property, Sync, Title( "Fuel type" )]
 	public string FuelType { get; set; } = "Petrol";
 
 	/// <summary>Shape id; upstream modern tanks default to Box and the S&amp;box port implements Box (L*W*H).</summary>
-	[Property, Title( "Shape" )]
+	[Property, Sync, Title( "Shape" )]
 	public string Shape { get; set; } = "Box";
 
 	/// <summary>Engines linked to this tank (kept in sync with AceEngineComponent.FuelLinks). Persisted for AD3.</summary>

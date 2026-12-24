@@ -31,6 +31,31 @@ public static class AceToolkit
 	}
 
 	/// <summary>
+	/// Maximum distance (in) between the requesting player and a world entity for remote
+	/// tool RPCs (linking / tank edits). Host callers are never range-limited. This is a
+	/// griefing guard for servers running with sandbox ownership checks off (the default),
+	/// where Ownable would otherwise allow any client to edit any prop.
+	/// </summary>
+	public const float RemoteToolRangeIn = 1024f;
+
+	/// <summary>
+	/// True when a host RPC from <paramref name="caller"/> may touch these world objects:
+	/// host/local callers always pass; a remote client must have a live player within
+	/// RemoteToolRangeIn of every valid target. Missing player/target fails closed for
+	/// remote callers.
+	/// </summary>
+	public static bool CallerCanReach( GameObject a, GameObject b, Connection caller )
+	{
+		if ( caller == null || caller.IsHost ) return true;
+		Player player = Player.FindForConnection( caller );
+		if ( player == null || !player.IsValid() ) return false;
+		Vector3 pos = player.WorldPosition;
+		if ( a != null && a.IsValid() && a.WorldPosition.Distance( pos ) > RemoteToolRangeIn ) return false;
+		if ( b != null && b.IsValid() && b.WorldPosition.Distance( pos ) > RemoteToolRangeIn ) return false;
+		return true;
+	}
+
+	/// <summary>
 	/// Builds a deterministic key for per-player maps (undo groups, cooldowns, ...). Using the
 	/// Steam id instead of a Connection object survives reconnects.
 	/// </summary>

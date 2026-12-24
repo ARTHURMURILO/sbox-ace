@@ -125,6 +125,16 @@ public sealed class AceMobilityProbe : Component
 			Check( _tank.FuelL <= _tank.CapacityL + 0.01f, "tank fuel should not exceed capacity" );
 			Check( ropeCount >= 7, $"mobility rope visuals should be drawn for the 7 links (ropes={ropeCount})" );
 
+			// Networking/client-presentation plumbing that runs even in singleplayer:
+			// the host link-sync system observes all 7 link edges for client mirroring,
+			// and the client-only audio system must stay silent on the host peer.
+			AceMobilityLinkSyncSystem linkSync = Scene.GetSystem<AceMobilityLinkSyncSystem>();
+			int trackedEdges = linkSync != null ? linkSync.TrackedEdges : -1;
+			AceMobilityClientAudioSystem clientAudio = Scene.GetSystem<AceMobilityClientAudioSystem>();
+			AceLog.Info( $"[AceMobility] net systems: linkSync={( linkSync != null )} trackedEdges={trackedEdges} clientAudio={( clientAudio != null )} clientVoices={( clientAudio != null ? clientAudio.ActiveVoices : -1 )}" );
+			Check( linkSync != null && trackedEdges >= 7, $"host link sync should track all 7 link edges for clients (tracked={trackedEdges})" );
+			Check( clientAudio != null && clientAudio.ActiveVoices == 0, $"client audio system should exist and stay silent on the host peer (voices={( clientAudio != null ? clientAudio.ActiveVoices : -1 )})" );
+
 			_engine.Throttle = 1f;
 			_autoEngine.Throttle = 0.6f;
 			_phase = 3;

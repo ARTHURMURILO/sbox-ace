@@ -51,7 +51,18 @@ v0.3.0 - Ballistics overhaul update
 - Still early alpha: no vehicles, no infantry weapons, guidance/rendering still being polished.
 ```
 
-## Change log (v0.4.2 update, next upload)
+## Change log (v0.4.3 update, next upload)
+
+```
+v0.4.3 - Mobility networking pass + stability
+- Link state now mirrors host -> clients (reliable broadcast RPC, full refresh for joining clients), so clients can render link ropes and see the link graph like the host. Client engines/gearboxes play the engine loop and shift clunk from synced RPM/throttle/gear (host keeps its own audio).
+- Synced EngineId/GearboxId/SoundEnabled/Throttle, tank dimensions/type/shape and contraption mass readouts; link/tank-update RPCs are ownership-checked and now also range-limited (1024 in) for remote callers.
+- Fixed an intermittent fresh-spawn internal health=0 (engine looked destroyed) and made internal start-up defensive; health initialization verified x4.
+- Transaxial turbine side link rule live-tested (gearbox on the +Y side links; behind/right rejected; normal engines behind only).
+- Single-editor smoke only: ropes/audio on a real second client, late join, MP dupes and client-side missile/tank FX are not yet verified.
+```
+
+## Change log (v0.4.2 update)
 
 ```
 v0.4.2 - Engine loop sound fix (radial)
@@ -97,7 +108,7 @@ WHAT WORKS RIGHT NOW
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
 - ACE Menu (Guns, Missiles, Ammo, Mobility, Options) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
-- Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props with angle rules, success/fail notices and visible link ropes; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs.
+- Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props with angle rules, success/fail notices and visible link ropes; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs. Link state/ropes and engine/shift audio are mirrored to clients from the host (single-editor smoke tested; real two-client run still pending).
 - Options: gunfire/damage/spalling (+ multiplier) gates, points budget enforcement, armor and health modifiers, host-local and live.
 - Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
 - Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.
@@ -105,7 +116,8 @@ WHAT WORKS RIGHT NOW
 - Sonic-crack and incoming-shell pass-by audio near the listener, including a lesser crack for shrapnel.
 
 NOT HERE YET
-- No crew seats, driver requirements, vehicle HUD, test car or tracked vehicles (wheels are props you link to a gearbox, like ACE). 5 fuel tank sizes whose HL2 world-prop models are not in ACE are hidden.
+- No crew seats, driver requirements, vehicle HUD, test car, tire/suspension/steering-angle physics or tracked vehicles (wheels are props you link to a gearbox, like ACE). Fuel tanks are Box-only; legacy preset sizes are data-only. No fuel leaks/probabilistic tank explosions/refuel sounds.
+- Client presentation is partial: link state/ropes and engine/shift audio are mirrored to clients, but there has been no real two-client test yet; client missile motor audio, tank-explosion FX on clients, and client-local wire inputs driving host engines are not implemented.
 - No infantry weapons (ACE's 41 SWEPs).
 - 10 round types, most missile guidance types and some fuses are missing.
 - Missing ACE Menu sections (Explosives, Sensors, Tools, Crew, Extras), the 3D model preview and radar / RWR HUD.

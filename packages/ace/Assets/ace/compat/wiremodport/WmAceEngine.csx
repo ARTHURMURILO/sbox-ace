@@ -99,8 +99,8 @@ public sealed class WmAceEngine : Component
 		part.SetOutput( "Fuel Use", Math.Round( engine.FuelUseLpm, 3 ) );
 		part.SetOutput( "Total Fuel", engine.TotalFuel );
 		part.SetOutput( "Entity", GameObject );
-		part.SetOutput( "Mass", Math.Round( engine.LastTotalMass, 2 ) );
-		part.SetOutput( "Physical Mass", Math.Round( engine.LastPhysicalMass, 2 ) );
+		part.SetOutput( "Mass", Math.Round( engine.ContraptionMassKg, 2 ) );
+		part.SetOutput( "Physical Mass", Math.Round( engine.PhysicalMassKg, 2 ) );
 		part.SetOutput( "EngineHeat", Math.Round( engine.EngineHeatC ) );
 	}
 }

@@ -34,14 +34,14 @@ public sealed class AceEngineComponent : AceEntity
 	/// <summary>ACE driveshaft angle tolerance: cosine 0.7 (~45 degrees).</summary>
 	public const double DriveshaftMaxAngleCos = 0.7;
 
-	[Property, Title( "Engine id" )]
+	[Property, Sync, Title( "Engine id" )]
 	public string EngineId { get; set; } = "1.4-B4";
 
 	/// <summary>When true (upstream default, ACE.EnginesRequireFuel = 1) a linked tank with fuel is required.</summary>
 	[Property, Title( "Requires fuel" )]
 	public bool RequiresFuel { get; set; } = true;
 
-	[Property, Title( "Engine loop sound" )]
+	[Property, Sync, Title( "Engine loop sound" )]
 	public bool SoundEnabled { get; set; } = true;
 
 	/// <summary>Linked fuel tanks (upstream FuelLink). Persisted for AD3.</summary>
@@ -60,7 +60,8 @@ public sealed class AceEngineComponent : AceEntity
 	/// </summary>
 	public bool Active { get; private set; }
 
-	/// <summary>Wire `Throttle` input, 0..1 (wire value 0..100 divided by 100).</summary>
+	/// <summary>Wire `Throttle` input, 0..1 (wire value 0..100 divided by 100). [Sync] so client presentation/UI can read it.</summary>
+	[Sync, Title( "Throttle" )]
 	public float Throttle { get; set; }
 
 	// ---- synced readouts ----
@@ -90,6 +91,14 @@ public sealed class AceEngineComponent : AceEntity
 
 	[Sync, Title( "Health ratio" )]
 	public double EngineHealthRatio { get; set; } = 1.0;
+
+	/// <summary>Total contraption mass in kg (mirrored for client wire outputs/UI; host readouts use LastTotalMass).</summary>
+	[Sync, Title( "Contraption mass (kg)" )]
+	public double ContraptionMassKg { get; set; }
+
+	/// <summary>Physically constrained mass in kg (mirrored for client wire outputs/UI).</summary>
+	[Sync, Title( "Physical mass (kg)" )]
+	public double PhysicalMassKg { get; set; }
 
 	AceEngineSpec _spec;
 	AceEnginePerformance _performance;
@@ -248,6 +257,18 @@ public sealed class AceEngineComponent : AceEntity
 	}
 
 	// ------------------------------------------------------------------ links
+
+	/// <summary>
+	/// Host->client link mirror broadcast. Sent by AceMobilityLinkSyncSystem when a
+	/// link edge appears/disappears (and as a full refresh when a client joins).
+	/// Runs on every peer; the client-side apply ignores the host and ignores invalid
+	/// or duplicate edges, so this is safe even if the host also executes it locally.
+	/// </summary>
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
+	public static void RpcMobilityLinkMirror( GameObject master, GameObject target, int kind, bool linked )
+	{
+		AceMobilityLink.ApplyMirroredEdge( master, target, kind, linked );
+	}
 
 	/// <summary>
 	/// Link this engine to a gearbox, fuel tank (upstream acf_engine:Link). Crew
@@ -975,6 +996,8 @@ public sealed class AceEngineComponent : AceEntity
 		PowerKw = _powerKw;
 		FuelUseLpm = _fuelUseLpm;
 		TotalFuel = SumLinkedFuel();
+		ContraptionMassKg = _totalMass;
+		PhysicalMassKg = _physMass;
 		Running = _running;
 	}
 

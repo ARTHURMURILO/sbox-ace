@@ -6,8 +6,11 @@ committed in `4b8b025`); this file describes the corrected build including the l
 
 Status: **live-verified** on `packages/ace` (`AceMobilityProbe` PASS, all checks green), staged dual-wire
 probe PASS (`mobility_wire_probe.log`, fails=0), damage/explosion probe, fuel-tank menu + tool
-spawn/update and link-toast/rope capture. Offline suites: mobility 3,402 checks, damage 66,111,
-guns 5,168, points 200, lua-extract PASS, asset selftest OK.
+spawn/update and link-toast/rope capture, radial loop audio capture, transaxial side-link test.
+Networking pass: link-sync/mirror, client-audio path and spawn-health fixes verified in a
+single-editor host smoke (client branches via tools; **no real two-client test**). Offline suites:
+mobility 3,402 checks + loop-duration table, damage 66,111, guns 5,168, points 200, lua-extract
+PASS, asset selftest OK.
 
 ## What the user reported after the first mobility port
 
@@ -99,6 +102,12 @@ based anchors shape the rope.
   `Rpc.Caller != null`, so single-player saw nothing); remote callers get the RPC notice.
 - `AceCombatTool.RequestLink` is now `[Rpc.Host(NetFlags.OwnerOnly)]` so a client's RMB link
   request actually reaches the host (previously the client failed with "not host").
+  Authorisation runs host-side: `AceMobilityLink.Link/Unlink` calls `AceToolkit.CanEdit` on both
+  roots (Sandbox `OwnableExtensions.HasAccess`), and the networking pass added
+  `AceToolkit.CallerCanReach` (remote callers must have a live player within 1024 in of both
+  endpoints; host/local exempt) to both `RequestLink` and `UpdateFuelTank`. Note the game's
+  default `sandbox.ownership.checks=false` lets `HasAccess` pass for everyone, so the range check
+  is the practical guard on default servers; full permission/team policy is not implemented.
 - Tool feedback:
   - selecting a part: "Selected engine 3.2-B4. RMB a target to link (hold E to unlink, R to
     clear)."
@@ -127,8 +136,9 @@ based anchors shape the rope.
 - Rope count is exposed for probes; live probe sees 7 ropes for 7 links; the demo screenshot
   shows the tank-engine-gearbox-wheel cables and markers.
 - Upstream `ace_mobility_rope_links` defaults to 1; ropes are always on here (no convar).
-  Host-drawn from link lists (link lists are host-side, so two-client rope replication is not
-  verified).
+  The rope system runs on every peer. Link lists are mirrored to clients by the networking
+  pass below, so client ropes are expected to appear; end-to-end two-client rendering is not
+  verified (see §4).
 
 ## 3. Engine start state and sound
 
@@ -207,7 +217,117 @@ based anchors shape the rope.
    the scene-load stall window so it measures steady-state wrapping). `AceMobilityProbe` PASS
    twice in a row; main engine loop check uses `SoundSeekLoop`, duration and no error.
 
-## 4. Other runtime details (kept from the first port)
+## 4. Multiplayer sync and client presentation (networking pass)
+
+Goal: close the "host-only mobility" gaps identified before releasing a stable build. **All
+checks in this section are single-editor host smoke checks; no real second client has been run**
+(see §7). No gameplay simulation logic moved off the host: engines/gearboxes/tanks stay
+host-authoritative and still replicate readouts via `[Sync]`.
+
+### 4.1 What is synced / mirrored
+
+- **Link state (host → clients):** the authoritative lists (`engine.FuelLinks/GearLinks`,
+  `gearbox.EngineLinks/WheelLinks`, `tank.EngineLinks`) stay `[Property]` on the host. A new
+  scene system `AceMobilityLinkSyncSystem` scans all host lists every 0.15 s, tracks edge keys
+  (`kind: 0 engine→fuel tank, 1 engine→gearbox, 2 gearbox→wheel/nested gearbox`), diffs against
+  the last set, and broadcasts additions/removals through
+  `AceEngineComponent.RpcMobilityLinkMirror` (`[Rpc.Broadcast(NetFlags.HostOnly | NetFlags.Reliable)]`).
+  When a remote client count appears (or increases), the host re-sends every current edge;
+  singleplayer sends no RPC at all. This observes the lists rather than hooking call sites, so
+  tool links/unlinks, automatic stretch/angle unlinks and AD3-pasted links are all covered.
+  Clients run `AceMobilityLink.ApplyMirroredEdge` → `MirrorEdgeLists`, which updates the same
+  lists (idempotent add/remove, no validation, no physics) and ignores the host. Invalid/
+  destroyed endpoints are skipped on removal; clients simply keep a stale invalid reference
+  that the rope renderer ignores.
+- **Client ropes:** `AceMobilityRopeSystem` already runs on every peer and builds from those
+  lists. With mirrored lists, client link cables/markers should render; the host smoke only
+  covers the mirror list helper + host ropes=3 (the actual client-side rope cost/render is
+  untested).
+- **Client audio:** new `AceMobilityClientAudioSystem` (GameObjectSystem, StartUpdate 265)
+  runs on non-host peers only. It reads synced `Running`, `SoundEnabled`, `EngineId`,
+  `FlywheelRpm`, `Throttle`, `Gear`, resolves the engine spec from `EngineId`, and:
+  - drives an engine loop via the same `AceLoopSound` event/Time-seek helpers as the host
+    (pitch/volume from synced RPM/Throttle with local smoothing; 0.15 s real-time seek guard;
+    falls back to a fresh handle if a clip ends; stops with a 0.2 s fade when Running=false);
+  - plays ACE's shift `clunk` edge-triggered on synced `Gear` changes (0.12 s rate limit);
+  - does not run on the host, so the host's verified audio path is unchanged and there is no
+    double playback there.
+  Missile motor audio remains host-only (the missile component exposes no synced flight state
+  to drive a client loop); vehicle/explosion FX on clients remain outside this pass.
+- **Newly synced config/readouts:** `EngineId`, `SoundEnabled`, `Throttle` (engine);
+  `GearboxId` (gearbox); tank `LengthIn/WidthIn/HeightIn/FuelType/Shape` (so in-place tank
+  updates and type labels can reach clients); `ContraptionMassKg`/`PhysicalMassKg` (engine
+  wire `Mass`/`Physical Mass` outputs now read these synced values instead of host-only
+  readouts). Existing synced readouts are unchanged (RPM/torque/power/fuel/heat/health/running;
+  gear/drive/ratio/requested torque/input RPM/in-gear; fuel/capacity/mass/volume/Active;
+  internal health/destroyed/burning). Wire inputs remain host-authoritative: client-local
+  wire logic still cannot drive a host engine/gearbox (only the host's wire graph can).
+- **Spawn health fix:** `AceSpawner.AddMobilityInternal` now sets `Health = maxHealth` (and
+  computes `DerivedAreaCm2`) directly after configuring a freshly spawned mobility internal
+  component instead of relying only on `AceInternalComponent.OnStart`. `OnStart` is now
+  defensive: a Breen receiver-type error seen intermittently when spawning via scripted host
+  contexts (`Exception when calling 'Start' on AceInternalComponent`) is caught/logged and the
+  idempotent initialisation still runs. Smoke: four fresh engines consecutively all read
+  16.08/16.08 (previously an occasional 0/16.08 caused a fresh engine to look destroyed).
+
+### 4.2 RPC hardening
+
+- Ownership: link/unlink/tank-update already pass through `AceToolkit.CanEdit` /
+  `OwnableExtensions.HasAccess` (host always; otherwise owner/admin, or anyone when the game's
+  ownership checks convar is off, which is the default). Added `AceToolkit.CallerCanReach`
+  (1024 in) to `RequestLink` (both endpoints) and `UpdateFuelTank`; remote callers with no
+  live player or out-of-range targets are rejected with a notice (`"Link failed: you are too
+  far from the target."` / tank update denied). Host/local calls are exempt. Client spawn
+  remains per-owner limited via `AceSpawner`. Not implemented: team/faction policies,
+  per-contraption edit locks, or anti-spam rate limits beyond the 1024 in radius.
+
+### 4.3 Transaxial turbine side-link rule (live-verified)
+
+`Turbine-Small-Trans` (`IsTrans=true`, output = S&box `WorldRotation.Right`, i.e. the local +Y
+side): gearbox on +Y side links OK (`angle=1`); behind (-X) rejected; right side (-Y) rejected.
+Contrast normal `Turbine-Small`: behind (-X) links OK (`angle=1`); +Y side rejected. Log:
+`docs/reports/logs/mobility_transaxial_link.log`.
+
+### 4.4 Host smoke evidence (single editor)
+
+`docs/reports/logs/mobility_sync_smoke.log` (editor pid 407800, `testing_scene`, host):
+- fixtures: 3 links (tank→engine→gearbox→wheel) → `AceMobilityLinkSyncSystem` exists,
+  `trackedEdges=3` (singleplayer: no broadcasts), ropes=3;
+- `MirrorEdgeLists` for kinds 0/1/2 adds all mirrored entries then removes them
+  (`added=True removed=True`); calling the broadcast RPC from the host is safe/no-op on host
+  lists;
+- spawn health ×4: `16.08/16.08` each;
+- client-audio path via its `ForceForTest` hook (runs the client-only system on the host
+  alongside host audio): B4 + Turbine-Small fixtures active/throttled → `voices=2 seeks=2
+  shifts=0 err=''`; gearbox shift `Gear=2` → `shifts=1`; clearing the hook → `voices=0`.
+`AceMobilityProbe` now also asserts the systems exist in singleplayer: `linkSync=True
+trackedEdges=7 clientAudio=True clientVoices=0` and still PASS (`net systems` line in the probe
+log).
+
+### 4.5 Still not covered (honest limits)
+
+- **No real two-client test.** The editor harness here runs one peer; client branches were
+  exercised through host tools (`MirrorEdgeLists`, `ForceForTest`, host-safe broadcast call).
+  Replication, late-join refresh, client ropes rendering and client audible output over a real
+  network remain unverified.
+- Link edges whose endpoint is destroyed are not broadcast as removals (client keeps a stale
+  invalid reference; rope renderer ignores it). Late-join full refresh is implemented (client
+  count increase) but not exercised.
+- Client audio is engine loop + shift clunk only: no client missile motor loop, no client
+  engine start/stop one-shots (same as host), no attenuation tuning against the network; pitch/
+  volume are driven from synced `FlywheelRpm`/`Throttle` (which update at network rate and are
+  smoothed locally).
+- Wheel angular velocity / rigidbody mass changes are still host-set without an explicit
+  synced wheel field; clients rely on S&box rigidbody network replication for wheel rotation/
+  transforms (untested). Tank in-place `ApplyUpdate` rescale on clients relies on transform/
+  scale replication (untested).
+- Tank explosion/burning FX remain host-only like the rest of the project's FX (no broadcast
+  FX RPCs outside this pass).
+- Client-local Wirebox/Wiremod input graphs still do not drive host engines/gearboxes; host
+  wiring remains the supported path.
+- AD3/link state in multiplayer (paste on host vs client) is untested.
+
+## 5. Other runtime details (kept from the first port)
 
 - Engines (114 defs), gearboxes (151 defs) from ACE data with models/sounds; extraction fixes:
   real gear-table semantics (final drive `[-1]`, auto reverse `[-2]`, neutral `[0]`, CVT targets
@@ -227,11 +347,13 @@ based anchors shape the rope.
 - Not ported (per user): vehicle HUD, test car, driver seat/input, custom raycast wheel drive,
   crew-seat requirement, tracked vehicles; wheels are linked props (ACF `tire` class absent).
 
-## 5. Verification (this revision)
+## 6. Verification (this revision)
 
 | Check | Result / evidence |
 |---|---|
-| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (2 consecutive runs; final log has seeks=1, restarts=0), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
+| `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (final log has seeks=1, restarts=0; `net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0`), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
+| Networking/client-presentation host smoke | `sync trackedEdges=3`, `ropes=3`, mirror add/remove OK, host broadcast safe, health ×4 `16.08/16.08`, client-audio `voices=2 seeks=2 shifts=0 err=''` → after `Gear=2`: `shifts=1` → hook off: `voices=0` - `docs/reports/logs/mobility_sync_smoke.log` |
+| Transaxial turbine side link rules | +Y side OK (angle=1), behind/right rejected; normal turbine behind OK, side rejected - `docs/reports/logs/mobility_transaxial_link.log` |
 | Radial 24.0-R7 loop audio (before/after) | Before: 25 low-energy RMS windows (150-250 ms dropouts every loop; min 50 ms RMS 0.013 vs 0.074 median). After: 0 low windows, 0 quiet windows after onset, min 0.032 vs 0.063; seeks=3/restarts=0 - `docs/reports/logs/radial_engine_loop_fix.log` |
 | `AceMissileProbe` after motor loop change | **PASS** (`RESULT OK`) - `docs/reports/logs/ace_missile_probe_soundfix.log` |
 | Staged dual-wire mobility test (`it_wire_dual_probe`) | **RESULT OK**, `fails=0` - `docs/reports/logs/mobility_wire_probe.log` |
@@ -250,14 +372,17 @@ sound playing + seek loop active + Loopback false, 1.26 s turbine loop Time-seek
 manual gear 2, automatic 1→3, reverse, unlink, dry-tank Active clear, refused dry Active,
 refill no auto-start, reactivate, Active-off stop, rope count 7.
 
-## 6. Known limits / honest gaps
+## 7. Known limits / honest gaps
 
 - Fuel tank shapes beyond Box are not implemented; legacy preset sizes are data-only (not shown
   in the menu); tank model is `fueltank_1x1x1` scaled to the box (upstream's procedural tank is
   a plain scaled cube, so the look is a scaled tank prop).
-- Rope visuals are host-drawn (link lists are host-side); two-client rope sync/link replication
-  is not verified. Feedback toasts use Sandbox's Notices; on a remote client the RPC notice was
-  not two-client tested.
+- **Networking was verified in a single-editor host smoke only** (see §4.5): link mirror lists,
+  host link-sync tracking, client-audio path via `ForceForTest`, host-safe RPC and spawn health.
+  A real two-client run (client ropes, client audible engine/shift audio, remote RPC notices,
+  late join, dupe in MP, wheel transform sync) has not been done. Client-side missile motor
+  audio and client tank-explosion FX are not implemented. Feedback toasts use Sandbox's
+  Notices; the remote path (`Notices.SendNotice(Rpc.Caller, …)`) is untested with a real client.
 - Engine↔fuel-tank links get a rope here although GMod only ropes drivetrain links (extra
   clarity; no convar toggle).
 - Looping uses `SoundHandle.Time = 0` before the clip ends because Breen cannot call
@@ -269,7 +394,18 @@ refill no auto-start, reactivate, Active-off stop, rope count 7.
   is not callable from gameplay scripts without engine/Breen Span support or compiled asset
   loop points.
 - Engine pitch at idle is low (ACE raw formula kept); missile motor loop uses the same seek
-  helper and passes `AceMissileProbe` but was not auditioned by ear.
+  helper and passes `AceMissileProbe` but was not auditioned by ear and has no client-side loop.
+- Drivetrain torque reaches linked wheel props (live single-wheel bench: linked sphere wheel
+  spun up and rolled; gearbox reaction torque also applied to its body). A scripted 4-wheel
+  jointed-chassis smoke rig did not move because the ad-hoc rig hovered ~2 in above the roof
+  (my test-rig issue); full car traction/drive was not verified and was deprioritised per user
+  ("mostly trust the drivetrain"). Wheel props need to rotate freely relative to the chassis
+  (hinge/wheel joint, not a rigid weld) and touch the ground for contact friction.
+- Transaxial turbine side rule now live-verified (see §4.3); rope anchors remain approximate
+  geometry, and rope rendering on a real client is unverified.
+- RPC hardening is ownership (`CanEdit`) + 1024 in range only; default servers have
+  `sandbox.ownership.checks=false`, so any nearby player can still edit/link unowned props;
+  team/faction/anti-spam policies are not implemented.
 - Still no fuel leak/probabilistic damage explosion, no refuel sounds, no engine heat/self-
   damage, no on-damage explosion chance; shift sound is ACE `clunk`; `Leaking` wire output is 0.
 - `AceEngineComponent` Active is wire/default-driven only (no E2/Starfall default-active API).

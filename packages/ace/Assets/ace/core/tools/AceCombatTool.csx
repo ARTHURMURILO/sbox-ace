@@ -900,6 +900,12 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			AceNotify.Fail( Rpc.Caller, "lock", "Cannot update fuel tank: no access." );
 			return;
 		}
+		if ( !AceToolkit.CallerCanReach( tank.GameObject, null, Rpc.Caller ) )
+		{
+			AceLog.Warning( "AceCombatTool: fuel tank update denied (too far)" );
+			AceNotify.Fail( Rpc.Caller, "lock", "Cannot update fuel tank: too far away." );
+			return;
+		}
 		string message;
 		bool updated = tank.ApplyUpdate( lengthIn, widthIn, heightIn, fuelType, out message );
 		if ( !updated )
@@ -1029,6 +1035,12 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		{
 			AceLog.Warning( "AceCombatTool: link needs two valid entities" );
 			AceNotify.Fail( Rpc.Caller, "link_off", "Link failed: needs two valid entities." );
+			return;
+		}
+		if ( !AceToolkit.CallerCanReach( a, b, Rpc.Caller ) )
+		{
+			AceLog.Warning( "AceCombatTool: link rejected (caller too far from target)" );
+			AceNotify.Fail( Rpc.Caller, "link_off", "Link failed: you are too far from the target." );
 			return;
 		}
 		bool ammoPair = AceMobilityLink.IsAmmoPair( a, b );

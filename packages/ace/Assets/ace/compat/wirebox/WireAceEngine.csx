@@ -101,8 +101,8 @@ public sealed class WireAceEngine : Component
 		node.SetOutput( "Fuel Use", Math.Round( engine.FuelUseLpm, 3 ) );
 		node.SetOutput( "Total Fuel", engine.TotalFuel );
 		node.SetOutput( "Entity", GameObject );
-		node.SetOutput( "Mass", Math.Round( engine.LastTotalMass, 2 ) );
-		node.SetOutput( "Physical Mass", Math.Round( engine.LastPhysicalMass, 2 ) );
+		node.SetOutput( "Mass", Math.Round( engine.ContraptionMassKg, 2 ) );
+		node.SetOutput( "Physical Mass", Math.Round( engine.PhysicalMassKg, 2 ) );
 		node.SetOutput( "EngineHeat", Math.Round( engine.EngineHeatC ) );
 	}
 }

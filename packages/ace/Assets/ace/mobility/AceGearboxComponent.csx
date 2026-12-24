@@ -30,7 +30,7 @@ public sealed class AceGearboxComponent : AceEntity
 	public override string AceType => TypeId;
 	public override bool UniquePerRoot => true;
 
-	[Property, Title( "Gearbox id" )]
+	[Property, Sync, Title( "Gearbox id" )]
 	public string GearboxId { get; set; } = "4Gear-L-S";
 
 	/// <summary>Engines linked to this gearbox (mirror of AceEngineComponent.GearLinks; persisted for AD3).</summary>
