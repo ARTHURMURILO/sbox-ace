@@ -427,10 +427,26 @@ public sealed class AceEngineComponent : AceEntity
 		if ( gearbox == null || !gearbox.IsValid() ) return 0.0;
 		Vector3 outNub = AceMobilityVisual.EngineOutputWorld( GameObject );
 		Vector3 inNub = AceMobilityVisual.GearboxInputWorld( gearbox.GameObject );
+		// Output direction = centre -> driveshaft nub (horizontal), i.e. the gearbox
+		// must sit in front of the visible nub. This replaces the old always-Forward
+		// rule, which was wrong whenever the converted model's output axis is not +X
+		// (radial/AGT/wankel axis along Y, turbine side nub along X, inline/V flywheel
+		// at -X). Transaxial turbines share their model's side nub, so the same
+		// nub-front rule applies (ACE's Forward/-GetRight split assumed GMod axes).
+		Vector3 outLocal = WorldTransform.PointToLocal( outNub );
+		Vector3 centreLocal = AceMobilityVisual.ModelCenterLocal( GameObject );
+		Vector3 nubDirLocal = outLocal - centreLocal;
+		nubDirLocal.z = 0f;
+		if ( nubDirLocal.Length > 2f )
+		{
+			Vector3 outward = ( WorldRotation * nubDirLocal ).Normal;
+			Vector3 beyond = inNub - outNub;
+			if ( beyond.LengthSquared < 1e-4f ) return 1.0;
+			return beyond.Normal.Dot( outward );
+		}
+		// Nub essentially at the model centre: fall back to upstream's entity axes.
 		Vector3 delta = outNub - inNub;
 		if ( delta.LengthSquared < 1e-4f ) return 1.0;
-		// S&box Right is local -Y. Upstream -GetRight() is +Y (S&box left), which is
-		// -WorldRotation.Right; transaxial turbines output to that side.
 		Vector3 direction = _spec != null && _spec.IsTrans ? -WorldRotation.Right : WorldRotation.Forward;
 		return delta.Normal.Dot( direction );
 	}

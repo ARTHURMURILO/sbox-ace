@@ -8,12 +8,8 @@
   marker cubes on transaxial_s/t5small; all 6 gearbox families checked numerically: `linear_s/m/l`
   inputs top at z 11.6/17.4/29 & outputs at x +8/-9.6, +12/-14.4, +20/-24; `transaxial_s` input
   -Y 8 & outputs ±8; `t5small` output +Y 20; `flywheelclutchs` output +Y 3).
-- **Engine -> gearbox rule** now uses the real nubs: `(engine driveshaft nub - gearbox input nub)`
-  within 45° of engine Forward, or upstream `-GetRight()` = local +Y (`-WorldRotation.Right`) for
-  transaxial turbines. Corrected the earlier inverted transaxial side: `Turbine-Small-Trans` now
-  accepts a gearbox on the -Y (S&box right) side (`angle=0.977`) and rejects behind/+Y; normal
-  turbines accept behind (`angle=0.985`) and reject both sides. Live log:
-  `docs/reports/logs/mobility_transaxial_link.log`.
+- **Engine -> gearbox rule** now uses the real nubs with a centre→nub outward direction (see the
+  engine follow-up below; supersedes the Forward/`-GetRight` axis rule).
 - **Gearbox -> wheel/nested gearbox rule** now chooses the real `driveshaftR/L` nub by horizontal
   outward direction and requires the target (wheel prop origin or nested gearbox `input` nub) to
   sit **in front of** that nub within 45° — no more "beside the gearbox on its left/right".
@@ -24,12 +20,19 @@
   nub → wheel origin / nested `input`; fuel-tank links no longer draw a made-up rope (upstream ACE
   only ropes drivetrain links). Probe now expects 4 ropes (its 4 drivetrain links); sync smoke 2.
   Screenshots: `docs/reports/screenshots/mobility_nub_links.png` (b4med→linear_s→wheel on nubs),
-  `mobility_attachment_markers.png`. Very large ACE engine models whose own Source `driveshaft`
-  attachment lies outside the mesh (e.g. `inline6l`, `v8l`) keep the ACE-supplied attachment value;
-  gearbox nubs were the reported mismatch and are verified.
+  `mobility_attachment_markers.png`. (Engine-family nub positions were tuned in the follow-up
+  below; an earlier note here about `inline6l`/`v8l` attachments sitting outside the mesh referred
+  to the pre-fix mapping.)
+- **Engine nub follow-up (user screenshots):** per-family `driveshaft` mapping — inline/V4/V8/V12
+  raw `(0,a,-b)` now lands on the rear flywheel `(-b,0,a)` instead of floating `b` inches out to
+  the side; `turbine_*` flipped to the visible -X side nub; radial/AGT/V10/origin nubs verified
+  unchanged. Engine direction is now centre→nub (gearbox beyond the nub): fixes radial sideways,
+  AGT/gasturbine end, rotary axis, turbine side. 12-engine live matrix PASS (nub positions +
+  beyond-nub accept / opposite reject), transaxial re-verified under nub-front rule. Screenshot
+  `docs/reports/screenshots/mobility_engine_nubs.png`.
 - Tests/docs: `AceMobilityProbe` updated (nub rules, side-wheel rejection, 4 ropes) and PASS;
-  `docs/reports/mobility.md` §2 rewritten around attachment nubs; README/parity/workshop (v0.4.3)
-  updated. Offline suites, editor check and release rebuild re-run before commit.
+  `docs/reports/mobility.md` §2/§2.1 rewritten around attachment nubs; README/parity/workshop
+  (v0.4.3) updated. Offline suites, editor check and release rebuild re-run before commit.
 
 ## Unreleased (stable, 2026-12-23, follow-up to `e3fd091`) — mobility networking pass + stability
 

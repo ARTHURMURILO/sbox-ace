@@ -86,13 +86,10 @@ in empty space next to the real nubs. Fixed:
   outputs on ±X; t5 input at one end, outputs at the other; linear outputs front/back, input on
   top). No geometry/collider anchor is used when an attachment exists; geometry is fallback only
   for placeholder models.
-- **Engine -> gearbox** now uses `OutPos = engine driveshaft nub`, `InPos = gearbox input nub`:
-  `(OutPos - InPos).normalized · Direction >= 0.7`. Direction is engine Forward (+X) for normal
-  engines, or upstream `-GetRight()` for transaxial turbines. S&box `Right` is -Y, so upstream
-  `-GetRight()` is **+Y local = `-WorldRotation.Right`** (the earlier port had used
-  `WorldRotation.Right` — inverted side). Live: `Turbine-Small-Trans` links a gearbox on the
-  **-Y (S&box right) side** (`angle=0.977, rope=61.4in`), rejects behind (-X) and +Y; normal
-  `Turbine-Small` links behind (`angle=0.985, rope=66.9in`), rejects both sides.
+- **Engine -> gearbox** uses `OutPos = engine driveshaft nub`, `InPos = gearbox input nub`.
+  The first gearbox-only pass kept ACE's entity-axis rule (`Forward`, or `-GetRight()` for
+  transaxial), which is wrong in the converted S&box models whenever the output axis is not +X.
+  The engine pass below (§2.1) replaces it with the centre→nub outward direction.
 - **Gearbox -> wheel prop / nested gearbox** now selects a real output nub and points at its
   outward direction. `GearboxOutputWorlds` gives `driveshaftR`/`driveshaftL`; each outward
   direction is the horizontal (gearbox-local XY) vector from the model-bounds centre to that
@@ -125,14 +122,48 @@ in empty space next to the real nubs. Fixed:
   (b4med rear driveshaft nub → linear_s top input nub; linear_s back output nub → wheel origin;
   no tank rope; no floating cubes).
 
+### 2.1 Engine nubs per family (follow-up from user screenshots)
+
+The gearbox fix used one axis map `(x,-z,y)` for every attachment. User screenshots showed that
+leaves several **engine** nubs sideways in mid-air (V12/V8/V4 cubes floating beside the engine,
+inline L2–L6 cubes at the bottom/side, turbine nub on the wrong side) and several engines
+connecting in the wrong direction (radial/AGT sideways, rotary to its right). Marker-cube renders
+plus Source attachment/bounds data give per-family corrections, all in
+`AceMobilityVisual.AttachmentModelPos` (driveshaft only; gearbox attachments unchanged):
+
+- **Inline + V4/V8/V12 authored raw `(0, a, -b)`** (`inline2s/3*/4*/5*/6*`, `v4m/s`, `v8l/m/s`,
+  `v12l/lbig/m/s`): the gearbox map put the nub at `(0, b, a)` — `b` inches out to the side in
+  mid-air. Correct flywheel position is **`(raw.z, 0, raw.y) = (-b, 0, a)`** on the -X axis
+  (e.g. inline6l `(-30,0,11)`, v12l `(-34,0,7.3)`, v8l `(-25.6,0,7.4)`, inline2s `(-6,0,4)`).
+  Verified: nub exactly at those coordinates; gearbox beyond the rear nub links, opposite side
+  rejected (12-model matrix in `mobility_transaxial_link.log`).
+- **Turbine (`turbine_s/m/l`, incl. transaxial) authored raw `(a,0,0)`**: visible side nub is on
+  the **-X face** — flip x: `(-a,0,0)` (turbine_s `(-7.5,0,0)`). Marker render shows the green
+  candidate on the casing side protrusion; the old +X cube sat on the opposite side.
+- **Kept on the default `(x,-z,y)` map** (verified on-nub): radial (`(0,12,0)` hub centre for
+  radial7l — user screenshot shows the cube already centred; only the direction was wrong),
+  gasturbine/AGT (`(0,21,0)` end face for gasturbine_s), V10 (`(-33,0,7.2)` rear face), V6
+  (near-origin), and all origin attachments (B4/B6/1-cyl/e-motors/V-twin/wankel `(0,0,0)`).
+- **Engine output direction** is now the horizontal **model-centre → nub** vector (same form as
+  the gearbox output rule): `(gearboxInputNub - engineDriveshaftNub) · outward >= 0.7`, i.e. the
+  gearbox must sit **in front of the engine's driveshaft nub**. This fixes radial (+Y face),
+  AGT/gasturbine (+Y end), rotary/wankel (axis along Y; nub at origin end, outward -Y), turbine
+  side nub (-X), and inline/V rear flywheels (-X) in one rule. Fallback to ACE's
+  Forward/`-GetRight` axes only when the nub sits at the model centre. Note this supersedes the
+  ACE Forward vs transaxial `-GetRight` split: in the converted models both turbine variants
+  share the side/end nub, and the user-facing rule is "in front of the nub". Live:
+  `Turbine-Small-Trans` (turbine_s) links beyond -X, rejects +X/-Y; normal `Turbine-Small`
+  (gasturbine_s) links beyond the +Y end, rejects -Y/-X (`mobility_transaxial_link.log`).
+- Screenshot: `docs/reports/screenshots/mobility_engine_nubs.png` (inline6l flywheel rope +
+  radial hub rope; no sideways floating cubes).
+
 ### Angle / distance rules (host-authoritative, attachment-based)
 
-- **Engine -> gearbox**: `(engineDriveshaftNub - gearboxInputNub)·Direction >= 0.7`; normal
-  engine Direction = Forward (+X) → input nub behind driveshaft nub; transaxial turbine
-  Direction = upstream `-GetRight()` = +Y local (S&box `-WorldRotation.Right`) → input nub on
-  the -Y side of the driveshaft nub. Error: "Cannot link due to excessive driveshaft angle!
-  Place the gearbox input nub behind the engine's driveshaft nub along its output direction (or
-  on a transaxial turbine's side output), within 45°."
+- **Engine -> gearbox**: `(gearboxInputNub - engineDriveshaftNub)·outward >= 0.7` where outward
+  is the horizontal centre→driveshaft-nub direction (per §2.1; ACE Forward/`-GetRight` fallback
+  only for centre nubs). Error: "Cannot link due to excessive driveshaft angle! Place the gearbox
+  input nub behind the engine's driveshaft nub along its output direction (or on a transaxial
+  turbine's side output), within 45°."
 - **Gearbox -> wheel prop / nested gearbox**: choose `driveshaftR/L` by horizontal outward
   direction; require target anchor in front of the chosen nub (cos >= 0.7). Wheel props are
   angle-checked like upstream (the first port skipped this). Rejection text above.
@@ -331,15 +362,15 @@ host-authoritative and still replicate readouts via `[Sync]`.
   remains per-owner limited via `AceSpawner`. Not implemented: team/faction policies,
   per-contraption edit locks, or anti-spam rate limits beyond the 1024 in radius.
 
-### 4.3 Transaxial turbine side-link rule (live-verified; side sign corrected)
+### 4.3 Transaxial turbine link rule (live-verified; superseded by §2.1 nub-front rule)
 
-With attachment-based anchors, upstream direction for `IsTrans` is `-GetRight()`, which in S&box
-is **-WorldRotation.Right = local +Y**. `Turbine-Small-Trans` (driveshaft nub at local (7.5,0,0),
-gearbox input nub at (1.6,0,11.6)) therefore links a gearbox on the **-Y (S&box right) side**
-(`angle=0.977, rope=61.4in`) and rejects behind (-X) and +Y. Normal `Turbine-Small` links behind
-(-X) (`angle=0.985, rope=66.9in`) and rejects both sides. The earlier pass used
-`WorldRotation.Right` and tested +Y — the sign was inverted; corrected and re-verified. Log:
-`docs/reports/logs/mobility_transaxial_link.log`.
+Earlier passes used ACE's entity-axis direction (`-GetRight()` for `IsTrans`). With converted
+model axes that accepted the wrong side (user: turbine nub on the wrong side, connecting at its
+front). Current rule (§2.1): gearbox input must sit beyond the driveshaft nub along
+centre→nub. `Turbine-Small-Trans` (turbine_s, side nub `(-7.5,0,0)`) links beyond -X and rejects
++X/-Y; normal `Turbine-Small` (gasturbine_s, end nub `(0,21,0)`) links beyond +Y and rejects
+-Y/-X. Log: `docs/reports/logs/mobility_transaxial_link.log` (also contains the 12-model engine
+nub matrix).
 
 ### 4.4 Host smoke evidence (single editor)
 
@@ -407,7 +438,9 @@ log).
 | `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (final log has seeks=1, restarts=0; `net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0`; attachment-nub rules; 4 drivetrain-only ropes), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
 | Networking/client-presentation host smoke | `sync trackedEdges=3`, `ropes=2` (drivetrain only), mirror add/remove OK, host broadcast safe, health ×4 `16.08/16.08`, client-audio `voices=2 seeks=2 shifts=0 err=''` → after `Gear=2`: `shifts=1` → hook off: `voices=0` - `docs/reports/logs/mobility_sync_smoke.log` |
 | Attachment-nub link rules (6 gearbox models) | **PASS**: all anchors match model attachment positions (`anchors=OK`); linear/transaxial front+back OK & sides rejected; t5/flywheel +Y OK & others rejected; engine→gearbox behind OK for all - `docs/reports/logs/mobility_nub_rules.log` |
-| Transaxial turbine side link rule (corrected sign) | -Y side OK (`angle=0.977`), behind/+Y rejected; normal turbine behind OK (`angle=0.985`), both sides rejected - `docs/reports/logs/mobility_transaxial_link.log` |
+| Transaxial turbine side link rule (corrected sign) | superseded by nub-front rule (§2.1/§4.3): transaxial beyond -X OK, +X/-Y rejected; normal beyond +Y end OK - `docs/reports/logs/mobility_transaxial_link.log` |
+| Engine nub placement + direction (12 models) | **PASS**: inline6l/inline2s/inline4m/v12l/v8l/v4m/v10big/radial7l/turbine_s/gasturbine_s/wankel_3_med/b4med nubs at expected flywheel/hub positions; beyond-nub gearbox links, opposite side rejected - `docs/reports/logs/mobility_transaxial_link.log` |
+| Engine nub demo screenshot | `docs/reports/screenshots/mobility_engine_nubs.png` (inline6l flywheel + radial hub ropes on nubs) |
 | Nub-anchored rope demo | `mobility_nub_links.png`: driveshaft→input and output→wheel ropes on visible nubs, 2 ropes, no tank rope; markers `mobility_attachment_markers.png` |
 | Radial 24.0-R7 loop audio (before/after) | Before: 25 low-energy RMS windows (150-250 ms dropouts every loop; min 50 ms RMS 0.013 vs 0.074 median). After: 0 low windows, 0 quiet windows after onset, min 0.032 vs 0.063; seeks=3/restarts=0 - `docs/reports/logs/radial_engine_loop_fix.log` |
 | `AceMissileProbe` after motor loop change | **PASS** (`RESULT OK`) - `docs/reports/logs/ace_missile_probe_soundfix.log` |
@@ -460,12 +493,13 @@ rope count 4 (drivetrain links only).
 - Transaxial turbine side rule now live-verified with the corrected side sign (see §4.3).
   Ropes now use real model attachment nubs (no geometry anchors for loaded models); rope
   rendering on a real client is still unverified.
-- Attachment nubs: all 6 gearbox model families verified live against their visible nubs.
-  Engine outputs use each model's `driveshaft` attachment with the same `(x,-z,y)` conversion
-  as upstream's Source attachment data (e.g. b4/b6 at origin, v10 rear, radial/turbine side).
-  A few large ACE engine models ship source attachments that sit outside the visible mesh
-  (e.g. `inline6l` y=30 vs mesh half-width ~14; `v8l` y=25.6 vs ~22.6) — these are the values
-  ACE's own attachment data provides, not hand-invented; no per-engine hand override was added.
+- Attachment nubs: all 6 gearbox families and 12 representative engine models (inline2/4/6,
+  V4/V8/V10/V12, radial, turbine, gasturbine/AGT, wankel, B4) verified live against visible
+  flywheels/hubs (§2.1). Remaining engine models share those families' attachment patterns
+  (same raw `(0,a,-b)` / `(a,0,0)` / origin forms), so the pattern mapping applies; they were
+  checked against Source bounds data but not each rendered. Nub points taken from ACE attachment
+  data can sit slightly inside the flywheel housing (e.g. inline6l at x=-30 vs face at -39.5);
+  the cable emerges from the flywheel face centre, which reads correctly in game.
 - Fuel-tank links have no rope now (matches ACE; only drivetrain links are roped).
 - RPC hardening is ownership (`CanEdit`) + 1024 in range only; default servers have
   `sandbox.ownership.checks=false`, so any nearby player can still edit/link unowned props;

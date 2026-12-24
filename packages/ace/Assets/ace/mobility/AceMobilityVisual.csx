@@ -115,6 +115,22 @@ public static class AceMobilityVisual
 			if ( attachment == null ) return Vector3.Zero;
 			Vector3 raw = attachment.Value.Position;
 			found = true;
+			// Engine `driveshaft` attachments do not all share the gearbox axis map.
+			// Verified against the rendered models (marker-cube overlays):
+			// - inline/V families authored as raw (0, a, -b) (inline2/3/4/5/6, V4, V8, V12):
+			//   the gearbox map (x,-z,y) threw the nub a=+b units out to the side in mid-air;
+			//   the visible flywheel sits on the -X axis at (raw.z, 0, raw.y) = (-b, 0, a).
+			// - turbine_* authored as raw (a, 0, 0): the visible side nub is on the -X face,
+			//   so flip x. (V10 raw (-33, a, 0) is a different pattern and keeps the default map.)
+			// Everything else (gearbox input/outputs, radial (0,0,-a), gasturbine (0,0,-a),
+			// V10, origin attachments) keeps the (x,-z,y) map, which lands on the visible nub.
+			if ( attachmentName == "driveshaft" )
+			{
+				if ( MathF.Abs( raw.x ) < 0.01f && raw.y > 0.5f && raw.z < -0.5f )
+					return new Vector3( raw.z, 0f, raw.y );
+				if ( MathF.Abs( raw.y ) < 0.01f && MathF.Abs( raw.z ) < 0.01f && MathF.Abs( raw.x ) > 0.5f )
+					return new Vector3( -raw.x, 0f, 0f );
+			}
 			return new Vector3( raw.x, -raw.z, raw.y );
 		}
 		catch
@@ -203,6 +219,20 @@ public static class AceMobilityVisual
 		Vector3 center, size, scale;
 		if ( ColliderWorld( go, out center, out size, out scale ) ) return center;
 		return go.WorldPosition;
+	}
+
+	/// <summary>Model-space bounds centre (local to the prop root's renderer transform).</summary>
+	public static Vector3 ModelCenterLocal( GameObject go )
+	{
+		if ( go == null || !go.IsValid() ) return Vector3.Zero;
+		ModelRenderer renderer = go.GetComponent<ModelRenderer>();
+		if ( renderer == null ) renderer = go.GetComponentInChildren<ModelRenderer>( true );
+		if ( renderer != null && renderer.Model != null && renderer.Model.IsValid() && !renderer.Model.IsError )
+		{
+			try { return renderer.Model.Bounds.Center; }
+			catch { }
+		}
+		return Vector3.Zero;
 	}
 
 	/// <summary>Engine output anchor: the engine model's <c>driveshaft</c> attachment (or root origin fallback).</summary>
