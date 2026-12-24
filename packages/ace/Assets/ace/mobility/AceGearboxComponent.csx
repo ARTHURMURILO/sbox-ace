@@ -371,6 +371,7 @@ public sealed class AceGearboxComponent : AceEntity
 	double _autoSpeed;
 	double _calcRatio;
 	Vector3 _boxAngularVec;
+	double _lastWheelOmegaAxis;
 
 	void PrepareTick( double inputRpm, double inputInertia, double now )
 	{
@@ -497,6 +498,14 @@ public sealed class AceGearboxComponent : AceEntity
 		if ( inputRpm > 0.0 && wheelRpm < inputRpm ) pushing = true;
 		if ( inputRpm < 0.0 && wheelRpm > inputRpm ) pushing = true;
 		if ( !pushing ) return 0.0;
+		// S&box physics hard-caps angular velocity at 39.27 rad/s (2250 deg/s; verified:
+		// setting 120 rad/s clamps instantly, no per-body API to raise it). A direct-drive
+		// wheel therefore can never reach input RPM here (375 rpm at ratio 1) and would
+		// pin even a free-revving engine at idle forever, unlike ACE/GMod. Treat a wheel
+		// already at the cap (spinning with the drive) as matched for request purposes —
+		// clutch slipping at the cap. Fixed/slow wheels (omega << cap) are unaffected.
+		if ( Math.Abs( _lastWheelOmegaAxis ) >= 39.0 && Math.Sign( wheelRpm ) == Math.Sign( inputRpm ) )
+			wheelRpm = inputRpm - Math.Sign( inputRpm ) * Math.Max( 1.0, Math.Abs( inputRpm ) * 0.02 );
 		if ( !_spec.DoubleDiff )
 			return Math.Min( clutch, ( inputRpm - wheelRpm ) * inputInertia );
 		// Double differential: base request plus/minus clamped steering torque (upstream).
@@ -527,7 +536,9 @@ public sealed class AceGearboxComponent : AceEntity
 		Vector3 axisWorld = WorldRotation.Right;
 		// Upstream: BaseRPM = (WheelAngVel - SelfAngVel) . Axis, then BaseRPM / GearRatio / -6.
 		// BaseRPM is degrees/second; S&box angular velocity is rad/s, so convert (rad/s * 57.29578).
-		double baseRpm = ( wheelAngular - boxAngularWorld ).Dot( axisWorld ) * 57.29578;
+		double omegaAxis = ( wheelAngular - boxAngularWorld ).Dot( axisWorld );
+		_lastWheelOmegaAxis = omegaAxis;
+		double baseRpm = omegaAxis * 57.29578;
 		return baseRpm / ratio / -6.0;
 	}
 
@@ -591,15 +602,17 @@ public sealed class AceGearboxComponent : AceEntity
 		LastReactTq = reactTq;
 
 		// Reaction on the gearbox body (upstream Act: GetRight() * clamp(2*deg(ReactTq*MassRatio)*dt, ...)).
-		// Scaled conservatively so a free gearbox prop rocks instead of exploding; welded
-		// chassis constraints absorb the rest.
+		// NOTE: the engine applies NO torque to any body; this is the gearbox's own reaction,
+		// absorbed by the chassis in a welded build (upstream applies it to the root parent).
+		// Scaled as a per-second rate (x dt): the previous per-tick form spun a free-floating
+		// clutch/gearbox up like a wheel (user report), which reads as direct engine drive.
 		Rigidbody boxBody = GetComponent<Rigidbody>();
 		if ( boxBody != null && boxBody.IsValid() && Math.Abs( reactTq ) > 1e-9 && ReactionTorqueScale > 0f && boxBody.PhysicsBody != null )
 		{
 			// Opposite angular direction to the wheel drive, mass-ratio damped. Applied as an
 			// angular-velocity change like the wheel delta (ApplyTorque is a no-op here); in a
 			// real contraption the welded chassis absorbs the reaction.
-			double reactDelta = Math.Clamp( -reactTq * 0.001 * massRatio, -2.0, 2.0 ) * ReactionTorqueScale * Math.Min( dt * 60.0, 2.0 );
+			double reactDelta = Math.Clamp( -reactTq * 0.001 * massRatio, -2.0, 2.0 ) * ReactionTorqueScale * dt;
 			Vector3 boxAngVel = boxBody.PhysicsBody.AngularVelocity;
 			boxBody.PhysicsBody.AngularVelocity = boxAngVel + WorldRotation.Right * (float)reactDelta;
 		}

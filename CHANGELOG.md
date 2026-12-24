@@ -34,6 +34,27 @@
   `docs/reports/mobility.md` §2/§2.1 rewritten around attachment nubs; README/parity/workshop
   (v0.4.3) updated. Offline suites, editor check and release rebuild re-run before commit.
 
+## Unreleased (stable, 2026-12-23, follow-up to `8574e4f`) — clutch reaction spin + engine load verification
+
+- **Free clutch/gearbox no longer spins up like a wheel.** The engine applies no torque to any
+  body (verified in code); the rotation was the gearbox's own reaction torque accumulating on an
+  unwelded prop (upstream ACE applies reaction to the root parent / welded chassis absorbs it).
+  Reaction is now scaled per-second (`x dt`) instead of per-tick: live test clutch angular
+  velocity stays at 0.00 rad/s under drive (was climbing to 1.71 rad/s in 2.5 s).
+  `ReactionTorqueScale` property can still zero it for free props.
+- **Engine load verified ACE-faithful** (inertia `flywheelmass·π²`, clutch-capped requests,
+  `min(TorqueDiff, TotalReq)/Inertia` subtract): 1.4-B4 against a fixed wheel pins at idle
+  (600 rpm, full throttle). Big engine + small clutch slips by design (ACE behaviour): 19.0-V8
+  vs fixed wheel — Clutch-S-S (1140 Nm) revs to 2474 rpm, Clutch-S-L (14000 Nm) holds 500 rpm.
+  If your engine won't slow against resistance, the clutch/gearbox torque cap is below engine
+  torque — fit a larger clutch/gearbox (or lower gear).
+- **S&box angular-velocity cap workaround:** physics hard-caps bodies at 39.27 rad/s (2250°/s;
+  verified by setting 120 rad/s — clamps instantly, no per-body API). Direct-drive wheels max at
+  375 rpm, which would pin a small engine at idle even with a free wheel; wheel requests now
+  treat a capped wheel as matched (clutch slipping at the cap). Free-wheel rig now revs to
+  4410 rpm; fixed-wheel rig still holds idle. Evidence: `docs/reports/logs/mobility_clutch_load.log`,
+  `docs/reports/logs/mobility_v8_load.log`. Probe PASS; offline suites green.
+
 ## Unreleased (stable, 2026-12-23, follow-up to `e3fd091`) — mobility networking pass + stability
 
 - **Link-state replication (host → clients):** new `AceMobilityLinkSyncSystem` scans the host's

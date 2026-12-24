@@ -441,6 +441,8 @@ log).
 | Transaxial turbine side link rule (corrected sign) | superseded by nub-front rule (§2.1/§4.3): transaxial beyond -X OK, +X/-Y rejected; normal beyond +Y end OK - `docs/reports/logs/mobility_transaxial_link.log` |
 | Engine nub placement + direction (12 models) | **PASS**: inline6l/inline2s/inline4m/v12l/v8l/v4m/v10big/radial7l/turbine_s/gasturbine_s/wankel_3_med/b4med nubs at expected flywheel/hub positions; beyond-nub gearbox links, opposite side rejected - `docs/reports/logs/mobility_transaxial_link.log` |
 | Engine nub demo screenshot | `docs/reports/screenshots/mobility_engine_nubs.png` (inline6l flywheel + radial hub ropes on nubs) |
+| Clutch reaction + engine load | Fixed wheel: 1.4-B4 pinned at idle 600 at full throttle (req 403, clutchOm 0 after fix; was spinning to 1.71 rad/s). Free wheel revs to 4410 with cap-aware requests (wheel capped at 39.27 rad/s) - `docs/reports/logs/mobility_clutch_load.log` |
+| V8 load vs clutch size (ACE slip) | Fixed wheel, full throttle: Clutch-S-S (1140 Nm) → 2474 rpm (slips); Clutch-S-L (14000 Nm) → 500 rpm idle. Cap probe: setting 120 rad/s clamps to 39.27 - `docs/reports/logs/mobility_v8_load.log` |
 | Nub-anchored rope demo | `mobility_nub_links.png`: driveshaft→input and output→wheel ropes on visible nubs, 2 ropes, no tank rope; markers `mobility_attachment_markers.png` |
 | Radial 24.0-R7 loop audio (before/after) | Before: 25 low-energy RMS windows (150-250 ms dropouts every loop; min 50 ms RMS 0.013 vs 0.074 median). After: 0 low windows, 0 quiet windows after onset, min 0.032 vs 0.063; seeks=3/restarts=0 - `docs/reports/logs/radial_engine_loop_fix.log` |
 | `AceMissileProbe` after motor loop change | **PASS** (`RESULT OK`) - `docs/reports/logs/ace_missile_probe_soundfix.log` |
@@ -485,7 +487,18 @@ rope count 4 (drivetrain links only).
 - Engine pitch at idle is low (ACE raw formula kept); missile motor loop uses the same seek
   helper and passes `AceMissileProbe` but was not auditioned by ear and has no client-side loop.
 - Drivetrain torque reaches linked wheel props (live single-wheel bench: linked sphere wheel
-  spun up and rolled; gearbox reaction torque also applied to its body). A scripted 4-wheel
+  spun up and rolled; gearbox reaction torque also applied to its body — scaled per-second
+  since the clutch-spin report so a free-floating gearbox no longer spin-ups like a wheel;
+  welded builds absorb it, and `ReactionTorqueScale` can zero it). Engine load through a
+  clutch matches ACE math (inertia `flywheelmass·π²`, req capped by clutch torque, load
+  subtracts `min(TorqueDiff, TotalReq)/Inertia`): a small clutch behind a big engine slips
+  and lets it rev against a fixed wheel, a large clutch pins it near idle
+  (`mobility_v8_load.log`: 19.0-V8 fixed wheel — Clutch-S-S 1140 Nm → 2474 rpm, Clutch-S-L
+  14000 Nm → 500 rpm idle). S&box physics hard-caps body angular velocity at 39.27 rad/s
+  (2250°/s, no per-body API to raise it), so direct-drive wheels max at 375 rpm; the
+  request calculation treats a capped wheel as matched (clutch slipping at the cap) so a
+  free wheel no longer pins a small engine at idle (`mobility_clutch_load.log`: free wheel
+  revs to 4410, fixed wheel holds 600). A scripted 4-wheel
   jointed-chassis smoke rig did not move because the ad-hoc rig hovered ~2 in above the roof
   (my test-rig issue); full car traction/drive was not verified and was deprioritised per user
   ("mostly trust the drivetrain"). Wheel props need to rotate freely relative to the chassis

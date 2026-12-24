@@ -60,6 +60,7 @@ v0.4.3 - Mobility networking pass + attachment-nub link fixes + stability
 - Synced EngineId/GearboxId/SoundEnabled/Throttle, tank dimensions/type/shape and contraption mass readouts; link/tank-update RPCs are ownership-checked and now also range-limited (1024 in) for remote callers.
 - Fixed an intermittent fresh-spawn internal health=0 (engine looked destroyed) and made internal start-up defensive; health initialization verified x4.
 - Engine driveshaft nubs tuned per family (inline/V rear flywheel, radial hub face, turbine side/end flipped to the visible nub, AGT end face, rotary end); engines now connect in front of their nub instead of sideways. Transaxial Turbine-*-Trans links beyond its side nub; normal turbines beyond their end nub.
+- Clutch/gearbox reaction no longer spin-ups a free-floating clutch like a wheel (welded builds unaffected); engine load verified against ACE clutch-torque math (small clutch slips behind a big engine by design - fit a larger clutch/gearbox to slow it).
 - Single-editor smoke only: ropes/audio on a real second client, late join, MP dupes and client-side missile/tank FX are not yet verified.
 ```
 
