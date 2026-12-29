@@ -34,6 +34,7 @@ public static class Program
 		Run("mobility_graph", TestMobilityGraph);
 		Run("fuel_tank_sizes", () => TestFuelTankSizes(root));
 		Run("gearbox_database", () => TestGearboxDatabase(root));
+		Run("gearbox_tune", TestGearboxTune);
 
 		Console.WriteLine();
 		Console.WriteLine("TOTAL checks=" + _checks + " failures=" + _failures);
@@ -495,4 +496,72 @@ public static class Program
 		Check(AceGearboxDatabase.Gearboxes.Length == count, "database count " + AceGearboxDatabase.Gearboxes.Length + " vs fixture " + count);
 		Check(AceGearboxDatabase.Find("nope") == null, "unknown gearbox should not resolve");
 	}
+	static void TestGearboxTune()
+	{
+		AceGearboxSpec manual = AceGearboxDatabase.Find( "4Gear-L-S" );
+		AceGearboxSpec auto = AceGearboxDatabase.Find( "3Gear-A-L-S" );
+		AceGearboxSpec cvt = AceGearboxDatabase.Find( "CVT-L-S" );
+		AceGearboxSpec clutch = AceGearboxDatabase.Find( "Clutch-S-S" );
+		Check( manual != null && auto != null && cvt != null && clutch != null, "gearbox tune fixtures missing" );
+		if ( manual == null || auto == null || cvt == null || clutch == null ) return;
+
+		// Defaults round-trip through the stored CSV.
+		foreach ( var spec in new[] { manual, auto, cvt, clutch } )
+		{
+			AceGearboxTune def = AceGearboxTune.FromSpec( spec );
+			AceGearboxTune back = AceGearboxTune.Parse( def.Serialize(), spec );
+			Check( Math.Abs( back.FinalDrive - def.FinalDrive ) < 1e-9, spec.Id + ": final drive round-trip" );
+			Check( back.ForwardRatios.Length == def.ForwardRatios.Length, spec.Id + ": gear count round-trip" );
+			for ( int i = 0; i < def.ForwardRatios.Length; i++ )
+				Check( Math.Abs( back.ForwardRatios[i] - def.ForwardRatios[i] ) < 1e-9, spec.Id + ": gear " + ( i + 1 ) + " round-trip" );
+			Check( Math.Abs( back.ReverseRatio - def.ReverseRatio ) < 1e-9, spec.Id + ": reverse round-trip" );
+			Check( Math.Abs( back.CvtMinRpm - def.CvtMinRpm ) < 1e-9 && Math.Abs( back.CvtMaxRpm - def.CvtMaxRpm ) < 1e-9, spec.Id + ": cvt band round-trip" );
+		}
+
+		// Empty / malformed strings fall back to spec defaults; malformed gear list keeps spec list.
+		AceGearboxTune empty = AceGearboxTune.Parse( "", manual );
+		Check( Math.Abs( empty.FinalDrive - manual.FinalDrive ) < 1e-9 && empty.ForwardRatios.Length == manual.ForwardRatios.Length, "empty tune uses spec defaults" );
+		AceGearboxTune bad = AceGearboxTune.Parse( "final=abc;gears=1,2;reverse=zzz", manual );
+		Check( Math.Abs( bad.FinalDrive - manual.FinalDrive ) < 1e-9 && bad.ForwardRatios.Length == manual.ForwardRatios.Length, "malformed tune falls back" );
+		Check( Math.Abs( bad.ForwardRatios[0] - manual.ForwardRatios[0] ) < 1e-9, "malformed gear list keeps spec ratios" );
+
+		// Clamping matches the upstream slider ranges and CVT band rules.
+		AceGearboxTune clamped = AceGearboxTune.Parse( "final=9;gears=5,-5,0.25,1;reverse=-9;cvtmin=0;cvtmax=1", manual );
+		Check( Math.Abs( clamped.FinalDrive - AceGearboxTune.MaxRatio ) < 1e-9, "final drive clamps to +2" );
+		Check( Math.Abs( clamped.ForwardRatios[0] - AceGearboxTune.MaxRatio ) < 1e-9 && Math.Abs( clamped.ForwardRatios[1] - AceGearboxTune.MinRatio ) < 1e-9, "gear ratios clamp to -2..2" );
+		Check( Math.Abs( clamped.ReverseRatio - AceGearboxTune.MinRatio ) < 1e-9, "reverse ratio clamps to -2" );
+		AceGearboxTune cvtTune = AceGearboxTune.Parse( "final=1;gears=0,-0.1;reverse=0;cvtmin=15000;cvtmax=10000", cvt );
+		Check( cvtTune.CvtMinRpm >= 1.0 && cvtTune.CvtMaxRpm >= cvtTune.CvtMinRpm + 100.0 - 1e-9 && cvtTune.CvtMaxRpm <= AceGearboxTune.MaxCvtRpm + 1e-9, "cvt band clamps with min+100 gap" );
+		AceGearboxTune cvtLowMax = AceGearboxTune.Parse( "final=1;gears=0,-0.1;reverse=0;cvtmin=2500;cvtmax=1000", cvt );
+		CheckNumber( cvtLowMax.CvtMinRpm, 2500.0, "cvt low max keeps min" );
+		CheckNumber( cvtLowMax.CvtMaxRpm, 2600.0, "cvt low max is raised to min+100" );
+
+		// Custom tune drives UpdateRatio (gear ratio * final drive, reverse, CVT band).
+		AceGearboxTune tuned = AceGearboxTune.Parse( "final=1;gears=0.25,0.5,0.75,-0.2;reverse=-0.1", manual );
+		var st = new AceGearboxState();
+		st.Gear = 1;
+		double r1 = AceGearboxMath.UpdateRatio( manual, st, 1000.0, 3000.0, 5000.0, tuned );
+		Check( Math.Abs( r1 - 0.25 ) < 1e-9 && Math.Abs( st.GearRatio - 0.25 ) < 1e-9, "tuned gear 1 ratio" );
+		st.Gear = 2;
+		double r2 = AceGearboxMath.UpdateRatio( manual, st, 1000.0, 3000.0, 5000.0, tuned );
+		Check( Math.Abs( r2 - 0.5 ) < 1e-9, "tuned gear 2 ratio" );
+		st.Gear = 4;
+		double r4 = AceGearboxMath.UpdateRatio( manual, st, 1000.0, 3000.0, 5000.0, tuned );
+		Check( Math.Abs( r4 - -0.2 ) < 1e-9, "tuned manual negative gear 4" );
+		var stAuto = new AceGearboxState();
+		stAuto.Reverse = true;
+		double rr = AceGearboxMath.UpdateRatio( auto, stAuto, 1000.0, 3000.0, 5000.0, AceGearboxTune.Parse( "final=0.5;gears=0.1,0.2,0.3;reverse=-0.3", auto ) );
+		Check( Math.Abs( rr - -0.15 ) < 1e-9, "tuned automatic reverse ratio" );
+
+		// CVT band comes from the tune's target RPM values.
+		AceGearboxTune cvtCustom = AceGearboxTune.Parse( "final=1;gears=0,-0.1;reverse=0;cvtmin=2000;cvtmax=6000", cvt );
+		var stCvt = new AceGearboxState();
+		stCvt.Gear = 1;
+		double rcvt = AceGearboxMath.UpdateRatio( cvt, stCvt, 4000.0, cvtCustom.CvtMinRpm, cvtCustom.CvtMaxRpm, cvtCustom );
+		Check( Math.Abs( rcvt - 0.5 ) < 1e-9, "tuned cvt ratio at mid band (got " + rcvt + ")" );
+
+		// Serialize is canonical and stable.
+		Check( tuned.Serialize() == AceGearboxTune.Parse( tuned.Serialize(), manual ).Serialize(), "tune serialize canonical round-trip" );
+	}
+
 }

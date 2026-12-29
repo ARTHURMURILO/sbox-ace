@@ -89,6 +89,17 @@ public sealed class WmAceGearbox : Component
 		if ( input != null ) part.ReceiveInput( input, value );
 	}
 
+	/// <summary>Probe/tool helper: read a named output as a number (0 when missing/non-numeric).</summary>
+	public double ProbeOutputNumber( string name )
+	{
+		var part = Part as WmWirePart;
+		if ( part == null ) return 0.0;
+		WmWireOutput output = part.GetOutput( name );
+		if ( output == null || output.Value == null ) return 0.0;
+		if ( output.Value is double d ) return d;
+		return 0.0;
+	}
+
 	/// <summary>Called by the "acegearbox" part definition when an input value changes (host).</summary>
 	public void OnWireInput( string name )
 	{
@@ -99,12 +110,9 @@ public sealed class WmAceGearbox : Component
 	{
 		part.SetOutput( "Ratio", gearbox.GearRatio );
 		part.SetOutput( "Current Gear", (double)gearbox.Gear );
-		AceGearboxSpec spec = gearbox.Spec;
-		if ( spec != null )
-		{
-			part.SetOutput( "Min Target RPM", spec.CvtTargetMinRpm );
-			part.SetOutput( "Max Target RPM", spec.CvtTargetMaxRpm );
-		}
+		// Tuned CVT band (ACE Menu sliders / in-place update), falling back to the spec.
+		part.SetOutput( "Min Target RPM", gearbox.EffectiveCvtMinRpm );
+		part.SetOutput( "Max Target RPM", gearbox.EffectiveCvtMaxRpm );
 		part.SetOutput( "Entity", GameObject );
 	}
 }

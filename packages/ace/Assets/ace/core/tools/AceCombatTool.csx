@@ -114,6 +114,10 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	[Property, Title( "Gearbox (Gearboxes selection)" )]
 	public string GearboxId { get; set; } = "4Gear-L-S";
 
+	/// <summary>ACE Menu gearbox ratio sliders (AceGearboxTune CSV); empty = spec defaults.</summary>
+	[Property, Title( "Gearbox tune (ACE Menu sliders; empty = defaults)" )]
+	public string GearboxTuneCsv { get; set; } = "";
+
 	[Property, Title( "Fuel tank length (in, 5-250)" )]
 	public float FuelTankLengthIn { get; set; } = 10f;
 
@@ -151,7 +155,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		SpawnKind == 2 ? ( AimedCrate != null ? "Update crate" : "Spawn crate" )
 		: SpawnKind == 3 ? "Spawn rack"
 		: SpawnKind == 4 ? "Spawn engine"
-		: SpawnKind == 5 ? "Spawn gearbox"
+		: SpawnKind == 5 ? ( AimedGearbox != null ? "Update gearbox" : "Spawn gearbox" )
 		: SpawnKind == 6 ? ( AimedFuelTank != null ? "Update fuel tank" : "Spawn fuel tank" )
 		: "Spawn gun";
 
@@ -160,6 +164,9 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 
 	/// <summary>The fuel tank currently under the crosshair (null when none).</summary>
 	public AceFuelTankComponent AimedFuelTank => _aimedFuelTank != null && _aimedFuelTank.IsValid() ? _aimedFuelTank : null;
+
+	/// <summary>The gearbox currently under the crosshair (null when none).</summary>
+	public AceGearboxComponent AimedGearbox => _aimedGearbox != null && _aimedGearbox.IsValid() ? _aimedGearbox : null;
 
 	public override string SecondaryAction => "Select / link (hold E to unlink)";
 
@@ -331,6 +338,12 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			ShootEffects( _aim );
 			return;
 		}
+		if ( SpawnKind == 5 && AimedGearbox != null )
+		{
+			UpdateGearbox( AimedGearbox.GameObject, GearboxId, GearboxTuneCsv );
+			ShootEffects( _aim );
+			return;
+		}
 		if ( SpawnKind == 6 && AimedFuelTank != null )
 		{
 			UpdateFuelTank( AimedFuelTank.GameObject, FuelTankLengthIn, FuelTankWidthIn, FuelTankHeightIn, FuelTankFuelType );
@@ -338,7 +351,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 			return;
 		}
 		var tx = Placement( _aim, SpawnKind );
-		Spawn( tx, SpawnKind, GunId, MissileId, RackId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse, EngineId, GearboxId, FuelTankLengthIn, FuelTankWidthIn, FuelTankHeightIn, FuelTankFuelType );
+		Spawn( tx, SpawnKind, GunId, MissileId, RackId, CrateWeaponId, RoundType, loadout.Serialize(), CrateLengthIn, CrateWidthIn, CrateHeightIn, CrateGuidance, CrateFuse, EngineId, GearboxId, GearboxTuneCsv, FuelTankLengthIn, FuelTankWidthIn, FuelTankHeightIn, FuelTankFuelType );
 		ShootEffects( _aim );
 	}
 
@@ -592,7 +605,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 	}
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
-	void Spawn( Transform tx, int kind, string gunId, string missileId, string rackId, string crateWeaponId, string roundType, string loadoutText, float crateLength, float crateWidth, float crateHeight, string guidance, string fuse, string engineId, string gearboxId, float tankLength, float tankWidth, float tankHeight, string tankFuelType )
+	void Spawn( Transform tx, int kind, string gunId, string missileId, string rackId, string crateWeaponId, string roundType, string loadoutText, float crateLength, float crateWidth, float crateHeight, string guidance, string fuse, string engineId, string gearboxId, string gearboxTune, float tankLength, float tankWidth, float tankHeight, string tankFuelType )
 	{
 		if ( !FireToolAction( ToolInput.Primary ) ) return;
 
@@ -766,7 +779,7 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 				gearboxBody.Gravity = true;
 				gearboxBody.MassOverride = (float)Math.Max( spec.WeightKg, 1.0 );
 			}
-			result = AceSpawner.SpawnGearboxPropWithWire( root, spec.Id, Rpc.Caller );
+			result = AceSpawner.SpawnGearboxPropWithWire( root, spec.Id, Rpc.Caller, gearboxTune );
 		}
 		else if ( kind == 6 )
 		{
@@ -813,6 +826,52 @@ public sealed class AceCombatTool : ToolMode, ICustomSettingsSheet
 		Track( root );
 		AddUndoObject( root, string.IsNullOrEmpty( undoLabel ) ? Name : undoLabel );
 		AceLog.Info( $"AceCombatTool: spawned '{root.Name}' category={result.Category} id={result.SpawnId} owner={( Rpc.Caller == null ? "null" : "caller" )} visual=[{visualSummary}]" );
+		FirePostToolAction( ToolInput.Primary );
+	}
+
+	/// <summary>
+	/// ACE Menu LMB on an existing gearbox (upstream acf_gearbox:Update): updates the
+	/// gearbox id (same model only) and/or ratio/Final Drive/reverse/CVT tune in place.
+	/// Links, health and wire companions survive; host-authoritative with the same
+	/// edit/range checks as the fuel tank update.
+	/// </summary>
+	[Rpc.Host( NetFlags.OwnerOnly )]
+	void UpdateGearbox( GameObject gearboxGo, string gearboxId, string gearboxTune )
+	{
+		if ( !FireToolAction( ToolInput.Primary ) ) return;
+		if ( gearboxGo == null || !gearboxGo.IsValid() )
+		{
+			AceLog.Warning( "AceCombatTool: gearbox update needs a valid gearbox object" );
+			return;
+		}
+		AceGearboxComponent gearbox = gearboxGo.GetComponentInParent<AceGearboxComponent>( true );
+		if ( gearbox == null || !gearbox.IsValid() )
+		{
+			AceLog.Warning( "AceCombatTool: aimed object is not an ACE gearbox" );
+			return;
+		}
+		if ( Rpc.Caller != null && !AceToolkit.CanEdit( gearbox.GameObject, Rpc.Caller ) )
+		{
+			AceLog.Warning( "AceCombatTool: gearbox update denied (no access)" );
+			AceNotify.Fail( Rpc.Caller, "lock", "Cannot update gearbox: no access." );
+			return;
+		}
+		if ( !AceToolkit.CallerCanReach( gearbox.GameObject, null, Rpc.Caller ) )
+		{
+			AceLog.Warning( "AceCombatTool: gearbox update denied (too far)" );
+			AceNotify.Fail( Rpc.Caller, "lock", "Cannot update gearbox: too far away." );
+			return;
+		}
+		string message;
+		bool updated = gearbox.ApplyGearboxUpdate( gearboxId, gearboxTune, out message );
+		if ( !updated )
+		{
+			AceLog.Warning( "AceCombatTool: gearbox update failed: " + message );
+			AceNotify.Fail( Rpc.Caller, "error", "Gearbox update failed: " + message );
+			return;
+		}
+		AceLog.Info( $"AceCombatTool: {message} [{gearbox.GearboxId}] tune='{gearbox.GearTuneCsv}'" );
+		AceNotify.Success( Rpc.Caller, "settings", message );
 		FirePostToolAction( ToolInput.Primary );
 	}
 

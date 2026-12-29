@@ -1,19 +1,23 @@
 # ACE mobility: engines, gearboxes, procedural fuel tanks, linking, ropes and sound
 
 Date: 2026-12-23 (revision after user playtest feedback, plus radial engine loop sound
-follow-up). Branch: `stable`. Base before the mobility corrections: `545a781` (corrections
-committed in `4b8b025`); this file describes the corrected build including the loop-sound fix.
+follow-up); updated **2026-12-29** for gearbox ratio sliders, in-place gearbox updates,
+wire-control fixes and direction/mounting QA. Branch: `stable`. Base before the mobility
+corrections: `545a781` (corrections committed in `4b8b025`); this file describes the corrected
+build including the loop-sound fix and the 2026-12-29 gearbox-tune pass.
 
 Status: **live-verified** on `packages/ace` (`AceMobilityProbe` PASS, all checks green), staged dual-wire
 probe PASS (`mobility_wire_probe.log`, fails=0), damage/explosion probe, fuel-tank menu + tool
 spawn/update and link-toast/rope capture, radial loop audio capture, transaxial side-link test.
-Networking pass: link-sync/mirror, client-audio path and spawn-health fixes verified in a
-single-editor host smoke (client branches via tools; **no real two-client test**). Attachment
-nub correction: link rules and rope anchors now use each model's real `driveshaft`/`input`/
-`driveshaftL/R` attachments (verified across all 6 gearbox families + transaxial rule live).
+2026-12-29 additions: gearbox tune live test, 5-family direction matrix, Wirebox + Wiremod Port
+wire-control test and ACE Menu slider UI QA all PASS (§2.3–2.4, §6). Networking pass:
+link-sync/mirror, client-audio path and spawn-health fixes verified in a single-editor host
+smoke (client branches via tools; **no real two-client test**). Attachment nub correction: link
+rules and rope anchors now use each model's real `driveshaft`/`input`/`driveshaftL/R`
+attachments (verified across all 6 gearbox families + transaxial rule live).
 Offline suites:
-mobility 3,402 checks + loop-duration table, damage 66,111, guns 5,168, points 200, lua-extract
-PASS, asset selftest OK.
+mobility **3,443** checks + loop-duration table, damage 66,111, guns 5,168, points 200,
+lua-extract PASS, asset selftest OK.
 
 ## What the user reported after the first mobility port
 
@@ -197,6 +201,100 @@ rev above idle even with the contraption lifted off the ground. Reproduced on th
   the gearbox Right axis; weld engine/gearbox to the chassis if you want it to stay oriented.
   An engine sitting at idle in gear means the linked wheel is blocked/held/jointed and not
   turning; a small clutch can also slip behind a big engine (fit a bigger clutch/gearbox).
+
+### 2.3 Gearbox ratio tuning, in-place update and wire control (2026-12-29)
+
+Steam Workshop comment: *"Is it possible to change gear ratios in gearboxes? I cant find any
+sliders or smth"*. Upstream ACE Menu (`../ArmoredCombatExtended/lua/entities/acf_gearbox/cl_init.lua`:
+`ACE_GearboxGUICreate` / `ACE_GearsSlider`) exposes non-CVT gear ratios, automatic reverse
+ratio, final drive and (automatic) shift-point sliders; CVT gets reverse, Min/Max target RPM
+and final drive. Our port previously generated static gearbox specs with no sliders.
+
+**Implemented**
+
+- **Tune model (`AceGearboxTune` in `AceGearboxModel.csx`):** canonical CSV
+  `final=<v>;gears=<g1,g2,...>;reverse=<v>;cvtmin=<v>;cvtmax=<v>`. Empty/malformed values fall
+  back to spec defaults; ratios/final/reverse clamp to the upstream slider range **-2..2**;
+  CVT target RPM clamps to **1..20000** and keeps `max >= min + 100` (a `max` dragged below
+  `min` is raised to `min+100`, not reset). `FromSpec` copies the spec ratio array explicitly
+  (Breen cannot call `Double[].Clone()`). `UpdateRatio` takes the tune for forward, reverse,
+  final-drive and CVT band math.
+- **Component (`AceGearboxComponent`):** `[Property, Sync] string GearTuneCsv` (empty =
+  defaults; canonicalized/clamped back onto the property); parsed over the spec on init,
+  `Calc`, fixed update, `ApplyRatio`/`RatioForGear` and when read by wire adapters.
+  `ApplyGearboxUpdate(newGearboxId, tuneCsv, out message)` mirrors upstream
+  `acf_gearbox:Update`: it accepts a new id only when the **model path is the same**, resets
+  the gear state to gear 1/neutral, updates rigidbody mass, and preserves `EngineLinks`,
+  `WheelLinks`, health and all wire companions. Messages: `"Gearbox ratios updated."`,
+  `"Gearbox updated: <Name>."`, or `"The new gearbox must have the same model!"`.
+- **Spawner/tool:** `SpawnGearboxProp/WithWire(..., tuneCsv)` overloads set the tune at spawn;
+  `AceCombatTool` carries `GearboxTuneCsv` and `AimedGearbox`. With kind 5 aimed at an
+  existing gearbox, the action label becomes **Update gearbox** and LMB calls the new
+  `[Rpc.Host(NetFlags.OwnerOnly)] UpdateGearbox(...)` (access/range-checked, FireToolAction/
+  notification/post-hook) instead of spawning. Plain spawns still add `WireAceGearbox` +
+  `WmAceGearbox` companions.
+- **ACE Menu sliders (`AceArmorySheet`):** selecting a gearbox shows a **Gearbox tune**
+  block below the stats:
+  - manual/automatic: `Gear 1..N ratio` (manual 4-speed's gear 4 is the negative reverse
+    ratio, e.g. `-0.1`), automatic `Reverse ratio (gear N+1)`, `Final drive`;
+  - CVT: `Reverse ratio`, `Min target RPM`, `Max target RPM`, `Final drive`.
+  Ranges: ratios/final drive -2..2 step 0.01; RPM 1..20000 step 50. Slider readouts use
+  decimals (not the legacy integer slider formatter); the live stats (`Ratios`, `Final drive`,
+  `Reverse`, `CVT target`) update with the sliders; values are cached per gearbox id while
+  browsing; after clamping/coupling `SyncGearSliders` pushes the canonical values back into
+  every slider handle/readout (e.g. CVT min/max). The description/notes explain negative
+  ratios, final drive, LMB spawn/update and RMB linking.
+- **Wirebox + Wiremod Port (important):** both companions (`WireAceGearbox` and
+  `WmAceGearbox`) drive the same component, so `Gear`, `Gear Up/Down`, `Clutch`, `Brake`,
+  `CVT Ratio`, `Steer Rate`, `Hold Gear`, `Shift Speed Scale` all act on tuned ratios.
+  Outputs `Ratio` / `Current Gear` report live ratios; **fixed this pass:** `ChangeDrive` uses
+  the tuned reverse ratio/final drive immediately, and `Min Target RPM` / `Max Target RPM`
+  now report the tuned CVT band via `EffectiveCvtMinRpm`/`EffectiveCvtMaxRpm` (falling back
+  to spec) instead of always reporting spec defaults. In-place update keeps both adapters,
+  their input/probe state (e.g. a held `Gear=2` re-applies reverse after the reset) and
+  refreshes outputs on the next poll/fixed tick. Added probe helpers `ProbeOutputNumber` to
+  both adapters for wire-output QA.
+- **Not ported yet:** automatic shift-point sliders / unit dropdown / generator, the CVT
+  "Invert Final drive" button, changing a gearbox's gear count (same-model rule keeps the
+  ratio array length). Floating-point slider readouts keep up to 2 decimals (`0.##`).
+
+**Evidence:** `mobility_gearbox_tune.log` (tuned spawn + links + drive + shift, same-id
+update, same-model `4Gear-LD-S` swap, different-model rejection, clamp canonical CSV, tuned
+CVT), `mobility_gearbox_wire.log` (Wirebox + Wiremod Port auto reverse, Gear Up/Down pulses,
+update keeping companions, CVT band outputs + `Calc`), `mobility_gearbox_tune_ui.log` with
+screenshots `mobility_gearbox_sliders.png` (manual) and `mobility_gearbox_cvt_sliders.png`
+(CVT), and `mobility_gearbox_probe.log` (`AceMobilityProbe` RESULT OK).
+
+### 2.4 Gearbox output direction / mounting QA and comment answers (2026-12-29)
+
+A Workshop commenter (`memes4life034`, 24 Dec) reported that straight and transaxial gearboxes
+"neither worked" after an investigation with Claude, which suspected they turned the wrong
+direction; they had not tested other gearbox families. Live matrix on all five families
+(3.2-B4 petrol engine, static welded chassis, one plain free wheel placed at a valid output
+nub, full throttle; script `/tmp/gearbox_dir_test.cs`, log `mobility_gearbox_direction.log`):
+
+| Family / test id | Output nub (world, +X right) | Forward | Reverse | Result |
+|---|---|---|---|---|
+| Inline `4Gear-L-S` | `(8, 0, 3.2)` front/back | ratio 0.05, `omega.Right=-19.27`, bottom vX `-6.36` | gear 4, ratio -0.05, `omega.Right=+13.41` | rolls +X forward; reverse flips |
+| Transaxial `4Gear-T-S` | `(8, 0, 3.2)` front/back | ratio 0.05, `omega.Right=-19.27`, bottom vX `-6.36` | gear 4, ratio -0.05, `omega.Right=+13.75` | same; no sign bug |
+| Straight/T5 `4Gear-ST-S` | `(0, 20, 0)` +Y | ratio 0.10, `omega.Right=-38.45`, bottom vX `-12.70` | gear 4, ratio -0.10, `omega.Right=+22.97` | same when mounted on its intended axis |
+| Clutch `Clutch-S-S` | `(0, 3, 0)` +Y | ratio 1, `omega.Right=-39.27` (S&box cap), bottom vX `-12.97` | n/a (pass-through, no reverse gear) | forward drive; no reverse ratio |
+| Automatic `3Gear-A-L-S` | `(8, 0, 3.2)` front/back | ratio 0.05, `omega.Right=-19.27`, bottom vX `-6.36` | Drive=2, gear 4, ratio -0.05, `omega.Right=+13.41` | forward/reverse OK |
+
+**Conclusion:** there is no per-family sign/direction bug in the gearbox math. The straight/T5
+(`t5small`) and flywheel/clutch models have their output nubs on **+Y**, which is parallel to
+the gearbox's torque/Right axis; they are intended to be mounted **transverse** with their
+wheel axle coaxial with +Y. Inline/transaxial outputs point front/back. Rotating a straight
+or transaxial gearbox 90° to "point it rearward" turns its torque axis along the chassis
+instead of across it, so wheels linked after the rotation spin on the wrong axis or are
+blocked — which matches the reported Claude-assisted failure. The earlier plain-prop rule
+(§2.2) still applies: S&box Wheel/Motor-tool targets are rejected; use plain wheel props.
+If a build still fails, ask the tester for the exact gearbox id/model and a screenshot of the
+mount and wheel position/axis.
+
+The full comment investigation (all five comments, including the friend/video requests and
+the separate-branch/raycast-suspension question) is in
+`docs/reports/workshop-comments-2026-12-29.md` with paste-ready replies.
 
 ### Angle / distance rules (host-authoritative, attachment-based)
 
@@ -477,6 +575,11 @@ log).
 | Check | Result / evidence |
 |---|---|
 | `AceMobilityProbe` (`packages/ace`, models+sounds mounted) | **PASS** (final log has seeks=1, restarts=0; `net systems: linkSync=True trackedEdges=7 clientAudio=True clientVoices=0`; attachment-nub rules; 4 drivetrain-only ropes), `probe-run` RESULT OK exit 0 - `docs/reports/logs/ace_mobility_probe_pass_v2.log` |
+| `AceMobilityProbe` (2026-12-29 gearbox-tune revision) | **PASS**, RESULT OK exit 0 (final rerun; loop seek/restarts clean, link/rope rules, tank formulas) - `docs/reports/logs/mobility_gearbox_probe.log` |
+| Gearbox ratio tune live test | **PASS**: tuned spawn `4Gear-L-S` (`final=1;gears=0.2,0.4,0.6,-0.2;reverse=-0.15`) → gear 1 ratio 0.2, links, drive wheel, shift gear 2 ratio 0.4; same-id update (`final=0.5;gears=0.3,0.6,0.9,-0.3`) ratio 0.15 links 1/1; same-model `4Gear-LD-S` swap OK links 1/1; different-model `4Gear-T-S` rejected *"The new gearbox must have the same model!"*; extreme tune clamps to `final=2;gears=2,-2,0.25,1;reverse=-2;cvtmin=0;cvtmax=0` ratio 4; tuned CVT spawn ratio 0.5 - `docs/reports/logs/mobility_gearbox_tune.log` |
+| Gearbox direction matrix (5 families) | **PASS**: inline/transaxle/straight/clutch/auto; forward `omega.Right<0`, bottom vX<0 (roll +X); manual gear 4 / auto Drive=2 reverse flips positive; clutch pass-through - `docs/reports/logs/mobility_gearbox_direction.log` (table §2.4) |
+| Gearbox wire control (Wirebox + Wiremod Port) | **PASS**: auto tuned `reverse=-0.4;final=0.5` → `Gear=2` gives drive 2/gear 4/ratio -0.2 on both adapters' `Ratio` output; in-place update keeps both companions + input state and gives ratio -0.35; manual Gear Up ×2 / Gear Down pulses shift tuned ratios 0.2→0.3→0.2; CVT tuned band `2500-6500` appears on both adapters' `Min/Max Target RPM`, `Calc(4500)` ratio 0.5; update to `4000-6000;final=1.2` → outputs 4000/6000 and `Calc(5000)` ratio 0.6 - `docs/reports/logs/mobility_gearbox_wire.log` |
+| Gearbox sliders UI QA | **PASS**: ACE Menu tree → Mobility → Gearboxes; manual detail shows 5 sliders (gear 1-4 + final drive) and stats update live on slider callback (0.42 → reset 0.1); automatic shows reverse (gear 4) slider; CVT shows reverse/min/max RPM/final drive; CVT max=1000 under min 2500 clamps to 2600 and the slider readout syncs; screenshots `mobility_gearbox_sliders.png`, `mobility_gearbox_cvt_sliders.png` - `docs/reports/logs/mobility_gearbox_tune_ui.log` |
 | Networking/client-presentation host smoke | `sync trackedEdges=3`, `ropes=2` (drivetrain only), mirror add/remove OK, host broadcast safe, health ×4 `16.08/16.08`, client-audio `voices=2 seeks=2 shifts=0 err=''` → after `Gear=2`: `shifts=1` → hook off: `voices=0` - `docs/reports/logs/mobility_sync_smoke.log` |
 | Attachment-nub link rules (6 gearbox models) | **PASS**: all anchors match model attachment positions (`anchors=OK`); linear/transaxial front+back OK & sides rejected; t5/flywheel +Y OK & others rejected; engine→gearbox behind OK for all - `docs/reports/logs/mobility_nub_rules.log` |
 | Transaxial turbine side link rule (corrected sign) | superseded by nub-front rule (§2.1/§4.3): transaxial beyond -X OK, +X/-Y rejected; normal beyond +Y end OK - `docs/reports/logs/mobility_transaxial_link.log` |
@@ -494,7 +597,12 @@ log).
 | Fuel Tank Config UI | `mobility_tank_menu_smoke.log`, screenshot `docs/reports/screenshots/mobility_fuel_tank_config.png` |
 | Tank tool spawn + update | `ACE Diesel 2x1.5x1.2 Fuel Tank` 20×15×12 → updated 16×10×10 Petrol, 27.72 → 12.26 L, scale changed - `docs/reports/logs/mobility_tank_tool_probe.log` |
 | Link feedback + ropes | `mobility_links_ropes_demo.log`; screenshot `docs/reports/screenshots/mobility_links_ropes.png` (3 success toasts + 1 red rejection to the right; old made-up anchor positions, superseded by `mobility_attachment_markers.png` + `mobility_nub_links.png`) |
-| Offline | mobility 3,402 / 0 + `check_loop_durations.py` PASS (80 engine/motor WAV loops match `AceLoopSound.LoopSeconds`); damage 66,111 / 0; guns 5,168 / 0; points 200 / 0; lua-extract PASS; asset selftest OK (`/tmp/offline_suites_v3.log`) |
+| Offline (2026-12-29 rerun) | mobility **3,443** / 0 (`gearbox_tune` 41 checks; + `check_loop_durations.py` PASS, 80 engine/motor WAV loops match `AceLoopSound.LoopSeconds`); damage 66,111 / 0; guns 5,168 / 0; points 200 / 0; lua-extract PASS; asset selftest OK |
+
+Probe cold-start note (2026-12-29): one probe run immediately after several rapid editor relaunches hit the known
+startup frame-hitch flake (idle RPM stayed 900 under throttle and the 1.26 s loop handle ended before its
+seek; no exception or script error). An immediate rerun on the warm editor passed cleanly and is the
+saved `mobility_gearbox_probe.log`; the same flake class is documented in §7 / `dev-loop.md`.
 
 Probe v2 coverage: procedural tank formulas (10×10×10 Petrol 7.64 L / 3.03 kg / 8.73 kg,
 health 1.89; 20×20×20 Petrol 61.85 L), same-type resize preserves link/fill, fuel-type change
@@ -511,6 +619,17 @@ rope count 4 (drivetrain links only).
 - Fuel tank shapes beyond Box are not implemented; legacy preset sizes are data-only (not shown
   in the menu); tank model is `fueltank_1x1x1` scaled to the box (upstream's procedural tank is
   a plain scaled cube, so the look is a scaled tank prop).
+- Gearbox tune sliders cover per-gear ratios, automatic reverse, final drive and CVT
+  reverse/min/max target RPM; ACE's automatic shift-point sliders (shift speed, unit dropdown,
+  generator), CVT "Invert Final drive" and changing gear count are not ported. In-place update
+  requires the same model and keeps health rather than recalculating it. Tune sync is via
+  `[Sync] GearTuneCsv`; like the rest of mobility networking it is single-editor smoke only.
+- Gearbox direction/mounting: inline and transaxial outputs are front/back; straight/T5 and
+  flywheel/clutch outputs are on +Y (parallel to the torque axis), so mount those transverse
+  with wheel axles coaxial. Rotating a straight/transaxial gearbox 90° points its torque axis
+  along the chassis and wheels will not roll correctly. All families drive forward/reverse
+  correctly when mounted for their axis (§2.4); a linked wheel must be a plain physics prop
+  and its axle must line up with the gearbox Right axis.
 - **Networking was verified in a single-editor host smoke only** (see §4.5): link mirror lists,
   host link-sync tracking, client-audio path via `ForceForTest`, host-safe RPC and spawn health.
   A real two-client run (client ropes, client audible engine/shift audio, remote RPC notices,

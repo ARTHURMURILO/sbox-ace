@@ -1,5 +1,62 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-29, follow-up to `ed028d6`) — Gearbox ratio sliders, in-place tune updates and wire-control fixes
+
+Steam Workshop feedback: the top comment asked *"Is it possible to change gear ratios in
+gearboxes? I cant find any sliders or smth"*; another reported that straight and transaxial
+gearboxes did not work after a Claude-assisted test (and asked to test in a separate branch).
+
+- **ACE Menu gearbox ratio sliders** (`AceArmorySheet` + new `AceGearboxTune` in
+  `AceGearboxModel.csx`): selecting a gearbox now shows a **Gearbox tune** block under its
+  stats. Manual/automatic: `Gear 1..N ratio`, automatic `Reverse ratio (gear N+1)`, and
+  `Final drive` (-2..2, step 0.01). CVT: `Reverse ratio`, `Min target RPM`, `Max target RPM`
+  (1..20000, step 50) and `Final drive`. Values refresh the stats live (`Ratios`,
+  `Final drive`, `Reverse`, `CVT target`) and are cached per gearbox id while browsing the
+  tree. Upstream reference: `acf_gearbox/cl_init.lua` `ACE_GearboxGUICreate` /
+  `ACE_GearsSlider`.
+- **Tune storage / runtime:** `GearTuneCsv` (`[Property, Sync]`) is a canonical CSV
+  `final=..;gears=..;reverse=..;cvtmin=..;cvtmax=..`, parsed/clamped by `AceGearboxTune`
+  (empty = spec defaults; extreme values clamp; CVT band keeps min+100 gap). `GearTuneCsv` and
+  `GearboxTuneCsv` are on `AceGearboxComponent` and `AceCombatTool`; tuned spawns go through
+  `SpawnGearboxProp/WithWire(..., tuneCsv)`; driver math uses the tune for forward/reverse
+  ratios, final drive, and CVT target band. CVT min/max sliders sync each other after clamping.
+- **In-place update (upstream `acf_gearbox:Update`):** `AceGearboxComponent.ApplyGearboxUpdate`
+  applies a new id of the **same model** and/or a new tune, resets the gear state, updates
+  rigidbody mass, and keeps links, health and wire companions. Different-model swaps are
+  rejected with *"The new gearbox must have the same model!"*. The tool now shows
+  **Update gearbox** while aiming an existing gearbox; LMB sends `UpdateGearbox` (host-only,
+  owner/access/range-checked) instead of spawning. Messages: *"Gearbox ratios updated."* /
+  *"Gearbox updated: <Name>."*.
+- **Wirebox + Wiremod Port (important):** both companions (`WireAceGearbox`,
+  `WmAceGearbox`) keep driving tuned gearboxes through `Gear`, `Gear Up/Down`, `Clutch`,
+  `Brake`, `CVT Ratio` etc., and their `Ratio` / `Current Gear` outputs follow the tune.
+  Fixed this pass: auto reverse now takes the tuned reverse ratio immediately in `ChangeDrive`,
+  and `Min Target RPM` / `Max Target RPM` outputs report the **tuned CVT band**
+  (`EffectiveCvtMinRpm/MaxRpm`, falling back to spec) instead of only spec defaults; in-place
+  updates preserve both wire adapters, their probe/input state and outputs. Added probe helpers
+  `ProbeOutputNumber` to both adapters.
+- **Direction QA (no per-family sign bug):** live matrix (3.2-B4 engine, static welded
+  chassis, plain wheel at a valid output) on inline, transaxial, straight/T5, clutch and
+  automatic gearboxes: all forward cases give `omega.Right < 0` + negative bottom velocity X
+  (roll +X); manual gear 4 / auto reverse flips positive; clutch is pass-through. Straight/T5
+  and clutch outputs sit on +Y (parallel to the torque axis) and must be mounted transverse
+  with coaxial wheels; inline/transaxial outputs point front/back. Rotating a straight or
+  transaxial gearbox 90° points the torque axis along the chassis and blocks drive — the
+  likely cause of the reported "wrong direction" result; the plain-prop rule from `ed028d6`
+  still applies.
+- **Evidence:** `docs/reports/logs/mobility_gearbox_tune.log` (tuned spawn/links/drive/shift,
+  update, same-model swap, diff-model reject, clamp, CVT),
+  `mobility_gearbox_direction.log` (5-family direction matrix),
+  `mobility_gearbox_wire.log` (both wire adapters, auto reverse, Gear Up/Down, in-place update
+  keeping companions, CVT target outputs + Calc), `mobility_gearbox_tune_ui.log` + screenshots
+  `mobility_gearbox_sliders.png` / `mobility_gearbox_cvt_sliders.png` (ACE Menu manual, auto
+  and CVT panels + live slider edits), and `mobility_gearbox_probe.log`
+  (`AceMobilityProbe` RESULT OK exit 0). Offline: mobility 3,443 / 0 (+ loop table), damage
+  66,111 / 0, guns 5,168 / 0, points 200 / 0, lua-extract PASS, asset selftest OK.
+- **Docs:** README mobility row/quick controls/known limits; `docs/reports/mobility.md` §2.3–2.4
+  + verification/limits; `docs/reports/workshop-comments-2026-12-29.md` comment answers;
+  workshop v0.4.5 notes; parity status; release rebuilt and verified.
+
 ## Unreleased (stable, 2026-12-24, follow-up to `7ad5154`) — S&box Wheel/Motor tools rejected; wheels must be plain props
 
 Investigation of the Steam Workshop report ("0.8L I2 diesel + 4-speed manual transaxle + an

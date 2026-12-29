@@ -353,16 +353,28 @@ public static class AceSpawner
 	/// <summary>Spawn an ACE gearbox prop (AceGearboxComponent + internal health), no wire companions.</summary>
 	public static AceSpawnResult SpawnGearboxProp( GameObject root, string gearboxId, Connection owner )
 	{
-		return SpawnGearboxInternal( root, gearboxId, owner, false );
+		return SpawnGearboxInternal( root, gearboxId, owner, false, "" );
+	}
+
+	/// <summary>Spawn a tuned ACE gearbox prop (ACE Menu ratio sliders; empty tune = spec defaults).</summary>
+	public static AceSpawnResult SpawnGearboxProp( GameObject root, string gearboxId, Connection owner, string tuneCsv )
+	{
+		return SpawnGearboxInternal( root, gearboxId, owner, false, tuneCsv );
 	}
 
 	/// <summary>Spawn an ACE gearbox prop plus its wire companions (WireAceGearbox, WmAceGearbox) when installed.</summary>
 	public static AceSpawnResult SpawnGearboxPropWithWire( GameObject root, string gearboxId, Connection owner )
 	{
-		return SpawnGearboxInternal( root, gearboxId, owner, true );
+		return SpawnGearboxInternal( root, gearboxId, owner, true, "" );
 	}
 
-	static AceSpawnResult SpawnGearboxInternal( GameObject root, string gearboxId, Connection owner, bool withWire )
+	/// <summary>Spawn a tuned ACE gearbox prop plus wire companions (ACE Menu ratio sliders).</summary>
+	public static AceSpawnResult SpawnGearboxPropWithWire( GameObject root, string gearboxId, Connection owner, string tuneCsv )
+	{
+		return SpawnGearboxInternal( root, gearboxId, owner, true, tuneCsv );
+	}
+
+	static AceSpawnResult SpawnGearboxInternal( GameObject root, string gearboxId, Connection owner, bool withWire, string tuneCsv )
 	{
 		if ( root == null || !root.IsValid() )
 			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = gearboxId ?? "", Owner = owner, FailureReason = "invalid root" };
@@ -373,6 +385,7 @@ public static class AceSpawner
 		if ( gearbox == null )
 			return new AceSpawnResult { Root = root, Category = AceSpawnCategories.Misc, SpawnId = spec.Id, Owner = owner, FailureReason = "AceGearboxComponent creation failed" };
 		gearbox.GearboxId = spec.Id;
+		gearbox.GearTuneCsv = tuneCsv ?? "";
 		// Gearboxes use the generic ACE prop health (Area / 264.7; upstream has no per-type multiplier).
 		double area = MobilitySurfaceAreaCm2( root );
 		float health = (float)Math.Max( area / 264.7, 0.5 );

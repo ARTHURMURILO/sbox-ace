@@ -1,0 +1,7 @@
+# Live gearbox tune + apply test (S&box editor, scene testing_scene)
+# date=2026-12-29 pid=75463 script=/tmp/gearbox_tune_test.cs (final code)
+# Covers: tuned spawn (4Gear-L-S), links, drive ratio, gear shift, in-place update same id,
+# same-model swap (4Gear-LD-S), different-model rejection (4Gear-T-S), extreme clamp canonical CSV,
+# and tuned CVT spawn/ratio.
+
+15:15:28 [Generic] Info: [ACE] [GearTuneTest] PASS || spawn tuned: ok=True/True/True tune='final=1;gears=0.2,0.4,0.6,-0.2;reverse=-0.15;cvtmin=0;cvtmax=0' ratio1=0.2 gear=1 id=4Gear-L-S || links=True/True/True gbEngLinks=1 gbWheelLinks=1 || drive tuned gear1: rpm=2891 ratio=0.2 req=70 wheelOmega=39.27 || shift gear2: gear=2 ratio=0.4 || update same id: ok=True msg='Gearbox ratios updated.' ratio=0.15 gear=1 tune='final=0.5;gears=0.3,0.6,0.9,-0.3;reverse=-0.1;cvtmin=0;cvtmax=0' links=1/1 || same-model swap: ok=True msg='Gearbox updated: 4-Speed, Inline, Small, Dual Clutch.' id=4Gear-LD-S ratio=0.15 links=1/1 || diff-model update: ok=False msg='The new gearbox must have the same model!' id=4Gear-LD-S || clamp update: ok=True tune='final=2;gears=2,-2,0.25,1;reverse=-2;cvtmin=0;cvtmax=0' ratio=4 || cvt: spawn=True tune='final=1;gears=0,-0.15;reverse=0;cvtmin=4000;cvtmax=6000' ratio=0.5 req=0

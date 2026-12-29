@@ -33,6 +33,14 @@ public sealed class AceGearboxComponent : AceEntity
 	[Property, Sync, Title( "Gearbox id" )]
 	public string GearboxId { get; set; } = "4Gear-L-S";
 
+	/// <summary>
+	/// ACE Menu tune (upstream GearTable/FinalDrive/Gear0 sliders): forward ratios, final drive,
+	/// reverse ratio and CVT target RPM band. Empty = spec defaults. Persisted for AD3; parsed
+	/// by <see cref="AceGearboxTune"/>. Stored as a string so dupes/tools carry the whole tune.
+	/// </summary>
+	[Property, Sync, Title( "Gearbox tune (ACE Menu sliders; empty = defaults)" )]
+	public string GearTuneCsv { get; set; } = "";
+
 	/// <summary>Engines linked to this gearbox (mirror of AceEngineComponent.GearLinks; persisted for AD3).</summary>
 	[Property, Title( "Linked engines" )]
 	public List<GameObject> EngineLinks { get; set; } = new List<GameObject>();
@@ -80,6 +88,8 @@ public sealed class AceGearboxComponent : AceEntity
 
 	AceGearboxSpec _spec;
 	AceGearboxState _state;
+	AceGearboxTune _tune;
+	string _tuneKey = "";
 	double _changeFinishedTime = -1.0;
 	bool _calculating;
 	readonly List<float> _wheelRopeLen = new List<float>();
@@ -121,6 +131,30 @@ public sealed class AceGearboxComponent : AceEntity
 	public AceGearboxSpec Spec => _spec;
 	public bool IsAutomatic => _spec != null && _spec.Automatic;
 	public bool IsCvt => _spec != null && _spec.Cvt;
+
+	/// <summary>Effective CVT target band (ACE Menu tune when set, else spec); wire adapters report these as Min/Max Target RPM.</summary>
+	public double EffectiveCvtMinRpm
+	{
+		get
+		{
+			if ( _spec == null ) ResolveSpec();
+			ReloadTuneFromCsv();
+			if ( _spec != null && _spec.Cvt && _tune != null ) return _tune.CvtMinRpm;
+			return _spec != null ? _spec.CvtTargetMinRpm : 0.0;
+		}
+	}
+
+	public double EffectiveCvtMaxRpm
+	{
+		get
+		{
+			if ( _spec == null ) ResolveSpec();
+			ReloadTuneFromCsv();
+			if ( _spec != null && _spec.Cvt && _tune != null ) return _tune.CvtMaxRpm;
+			return _spec != null ? _spec.CvtTargetMaxRpm : 0.0;
+		}
+	}
+
 	public bool IsDoubleDiff => _spec != null && _spec.DoubleDiff;
 	public int CurrentGear => Gear;
 	public int DriveMode => Drive;
@@ -138,11 +172,40 @@ public sealed class AceGearboxComponent : AceEntity
 		_spec = AceGearboxDatabase.Find( GearboxId );
 		if ( _spec == null )
 			AceLog.Warning( $"AceGearbox '{GameObject.Name}': unknown gearbox id '{GearboxId}'" );
+		ReloadTuneFromCsv();
+	}
+
+	/// <summary>
+	/// Loads the ACE Menu tune (GearTuneCsv) over the spec defaults. Re-parses whenever the
+	/// id or tune string changed, so AD3 paste / property edits / RPC updates all apply.
+	/// </summary>
+	void ReloadTuneFromCsv()
+	{
+		string id = GearboxId ?? "";
+		// GearboxId is [Sync] and can change at runtime (in-place same-model update arriving on
+		// a client, AD3 paste, property edit). Keep _spec matched to the current id so the tune
+		// is parsed against the right gear table and the effective CVT band/spec stay correct.
+		if ( _spec == null || !string.Equals( _spec.Id ?? "", id, StringComparison.Ordinal ) )
+		{
+			_spec = AceGearboxDatabase.Find( id );
+			_tune = null;
+			_tuneKey = "";
+			if ( _spec == null ) return;
+		}
+		string key = id + "|" + ( GearTuneCsv ?? "" );
+		if ( _tune != null && key == _tuneKey ) return;
+		_tune = AceGearboxTune.Parse( GearTuneCsv, _spec );
+		// Keep the stored property canonical (clamped, defaults filled) so AD3 saves,
+		// tool RPCs and logs agree with the runtime tune.
+		string canonical = _tune.Serialize();
+		if ( !string.Equals( GearTuneCsv, canonical, StringComparison.Ordinal ) ) GearTuneCsv = canonical;
+		_tuneKey = id + "|" + canonical;
 	}
 
 	void InitState()
 	{
 		if ( _spec == null ) return;
+		ReloadTuneFromCsv();
 		_state = new AceGearboxState();
 		_state.Automatic = _spec.Automatic;
 		_state.InGear = true;
@@ -178,8 +241,11 @@ public sealed class AceGearboxComponent : AceEntity
 	double RatioForGear( int gear )
 	{
 		if ( _spec == null ) return 0.0;
-		if ( gear == 0 ) return _spec.NeutralRatio * _spec.FinalDrive;
-		if ( gear >= 1 && gear <= _spec.ForwardRatios.Length ) return _spec.ForwardRatios[gear - 1] * _spec.FinalDrive;
+		ReloadTuneFromCsv();
+		double finalDrive = _tune != null ? _tune.FinalDrive : _spec.FinalDrive;
+		if ( gear == 0 ) return _spec.NeutralRatio * finalDrive;
+		double[] forward = _tune != null && _tune.ForwardRatios != null ? _tune.ForwardRatios : _spec.ForwardRatios;
+		if ( gear >= 1 && gear <= forward.Length ) return forward[gear - 1] * finalDrive;
 		return 0.0;
 	}
 
@@ -244,6 +310,49 @@ public sealed class AceGearboxComponent : AceEntity
 		else if ( name == "Shift Speed Scale" ) ShiftScale = (float)Math.Clamp( value, 0.1, 1.5 );
 	}
 
+	/// <summary>
+	/// ACE Menu LMB on an existing gearbox (upstream acf_gearbox:Update): applies a new
+	/// gearbox id of the SAME model and/or new ratio tune in place. Links, health and
+	/// wiring companions stay; the gearbox state machine resets to gear 1/neutral like
+	/// upstream's Update. Returns false with a clear reason for a different model.
+	/// </summary>
+	public bool ApplyGearboxUpdate( string newGearboxId, string tuneCsv, out string message )
+	{
+		message = "";
+		if ( !Networking.IsHost ) { message = "gearboxes are host-authoritative"; return false; }
+		AceGearboxSpec next = AceGearboxDatabase.Find( newGearboxId );
+		if ( next == null ) { message = "Unknown gearbox '" + ( newGearboxId ?? "" ) + "'."; return false; }
+		if ( _spec == null ) ResolveSpec();
+		if ( _spec != null && !string.Equals( _spec.Model ?? "", next.Model ?? "", StringComparison.OrdinalIgnoreCase ) )
+		{
+			message = "The new gearbox must have the same model!";
+			return false;
+		}
+		bool idChanged = !string.Equals( GearboxId, next.Id, StringComparison.Ordinal );
+		GearboxId = next.Id;
+		GearTuneCsv = tuneCsv ?? "";
+		_spec = next;
+		_tune = null;
+		_tuneKey = "";
+		_state = null;
+		_calculating = false;
+		_lastActTime = -1.0;
+		_totalReq = 0.0;
+		_reqLinks.Clear();
+		_reqs.Clear();
+		_reqSides.Clear();
+		RequestedTorque = 0.0;
+		LastAvailTq = 0.0;
+		LastWheelRpm = 0.0;
+		ReloadTuneFromCsv();
+		InitState();
+		Rigidbody rb = GetComponent<Rigidbody>();
+		if ( rb != null && rb.IsValid() ) rb.MassOverride = (float)Math.Max( next.WeightKg, 1.0 );
+		AceLog.Info( $"AceGearbox '{GameObject.Name}': updated to '{next.Id}' (idChanged={idChanged}) tune='{GearTuneCsv}'" );
+		message = idChanged ? $"Gearbox updated: {next.Name}." : "Gearbox ratios updated.";
+		return true;
+	}
+
 	/// <summary>Manual/CVT gear selection: ACE clamps to 0..Gears (0 = neutral ratio from GearTable[0]).</summary>
 	public void ChangeGear( double value, double now )
 	{
@@ -263,7 +372,11 @@ public sealed class AceGearboxComponent : AceEntity
 		{
 			_state.Reverse = true;
 			_state.Gear = _spec.Gears + 1;
-			_state.GearRatio = _spec.ReverseRatio * _spec.FinalDrive;
+			// Use the ACE Menu tune (wire/scene update) for the immediate reverse ratio;
+			// the next Calc/ApplyRatio recomputes the same value through UpdateRatio.
+			double reverse = _tune != null ? _tune.ReverseRatio : _spec.ReverseRatio;
+			double finalDrive = _tune != null ? _tune.FinalDrive : _spec.FinalDrive;
+			_state.GearRatio = reverse * finalDrive;
 			Gear = _state.Gear;
 			GearRatio = _state.GearRatio;
 			_state.InGear = false;
@@ -336,6 +449,7 @@ public sealed class AceGearboxComponent : AceEntity
 	{
 		if ( _spec == null ) ResolveSpec();
 		if ( _spec == null || _state == null ) return 0.0;
+		ReloadTuneFromCsv();
 		if ( !Networking.IsHost ) return 0.0;
 		double now = Time.NowDouble;
 		if ( _lastActTime >= 0.0 && Math.Abs( now - _lastActTime ) < 1e-7 )
@@ -433,11 +547,18 @@ public sealed class AceGearboxComponent : AceEntity
 
 	void ApplyRatio( double inputRpm )
 	{
+		ReloadTuneFromCsv();
 		double targetMin = 3000.0;
 		if ( _spec.CvtTargetMinRpm > 0.0 ) targetMin = _spec.CvtTargetMinRpm;
 		double targetMax = Math.Max( targetMin + 100.0, 5000.0 );
 		if ( _spec.CvtTargetMaxRpm > 0.0 ) targetMax = _spec.CvtTargetMaxRpm;
-		_calcRatio = AceGearboxMath.UpdateRatio( _spec, _state, inputRpm, targetMin, targetMax );
+		if ( _spec.Cvt && _tune != null )
+		{
+			if ( _tune.CvtMinRpm > 0.0 ) targetMin = _tune.CvtMinRpm;
+			if ( _tune.CvtMaxRpm > targetMin ) targetMax = _tune.CvtMaxRpm;
+			else targetMax = targetMin + 100.0;
+		}
+		_calcRatio = AceGearboxMath.UpdateRatio( _spec, _state, inputRpm, targetMin, targetMax, _tune );
 		if ( _spec.Automatic && Drive == 2 ) _state.Gear = _spec.Gears + 1;
 		Gear = _state.Gear;
 		GearRatio = _calcRatio;
@@ -830,6 +951,7 @@ public sealed class AceGearboxComponent : AceEntity
 		if ( _spec == null ) ResolveSpec();
 		if ( _state == null && _spec != null ) InitState();
 		if ( _spec == null || _state == null ) return;
+		ReloadTuneFromCsv();
 
 		// Drop destroyed/duplicated link entries (upstream CheckEnts).
 		if ( EngineLinks != null )

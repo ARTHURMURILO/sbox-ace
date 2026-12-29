@@ -65,6 +65,15 @@ public sealed class WireAceGearbox : Component
 		node.ReceiveInput( name, WireValue.Num( value ) );
 	}
 
+	/// <summary>Probe/tool helper: read a named output as a number (0 when missing).</summary>
+	public double ProbeOutputNumber( string name )
+	{
+		var node = _nodeComp as WireNode;
+		if ( node == null ) return 0.0;
+		WirePort port = node.FindOutput( name );
+		return port != null && port.Value != null ? port.Value.AsNumber : 0.0;
+	}
+
 	public void WireOnInput( string input ) => Poll();
 
 	protected override void OnUpdate() => Poll();
@@ -108,12 +117,9 @@ public sealed class WireAceGearbox : Component
 
 		node.SetOutput( "Ratio", gearbox.GearRatio );
 		node.SetOutput( "Current Gear", (double)gearbox.Gear );
-		AceGearboxSpec spec = gearbox.Spec;
-		if ( spec != null )
-		{
-			node.SetOutput( "Min Target RPM", spec.CvtTargetMinRpm );
-			node.SetOutput( "Max Target RPM", spec.CvtTargetMaxRpm );
-		}
+		// Tuned CVT band (ACE Menu sliders / in-place update), falling back to the spec.
+		node.SetOutput( "Min Target RPM", gearbox.EffectiveCvtMinRpm );
+		node.SetOutput( "Max Target RPM", gearbox.EffectiveCvtMaxRpm );
 		node.SetOutput( "Entity", GameObject );
 	}
 }

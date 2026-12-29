@@ -1,0 +1,51 @@
+# ACE Menu gearbox ratio sliders UI QA (live S&box editor)
+# date=2026-12-29 pid=75463
+stop -> editor-ctl: IsPlaying=False scene=testing_scene
+play -> editor-ctl: IsPlaying=True scene=testing_scene
+equip ace_combat -> equipped ace_combat
+menu on -> open=True
+
+== 4-Speed, Inline, Small (4Gear-L-S) ==
+tree rows=33 mobility_open=True
+ui-click row '4-Speed' (0/2/0/1/0/0/0/1/0/1/0/0/1/1/1/0/0/0/6) -> clicked Panel '' event=onclick
+ui-click row '4-Speed, Inline, Small' (0/2/0/1/0/0/0/1/0/1/0/0/1/1/1/0/0/0/7) -> clicked Panel '' event=onclick
+DETAIL title='4-Speed, Inline, Small'
+  STATS Kind=Manual; Gears=4; Max torque=1650 Nm; Switch time=0.15 s; Weight=60 kg; Final drive=0.5; Ratios=0.1 / 0.2 / 0.3 / -0.1; Model=models/engines/linear_s.mdl
+  SLIDERS Gear 1 ratio=0.1; Gear 2 ratio=0.2; Gear 3 ratio=0.3; Gear 4 ratio=-0.1; Final drive=0.5
+run ui_manual_slider_test.cs -> manual slider test done
+  15:16:19 [Generic] Info: [ACE] [UiManual] tool gb=4Gear-L-S kind=5 sliders=5 || before='final=0.5;gears=0.1,0.2,0.3,-0.1;reverse=0;cvtmin=0;cvtmax=0' || after gear1=0.42 tune='final=0.5;gears=0.42,0.2,0.3,-0.1;reverse=0;cvtmin=0;cvtmax=0' || reset gear1=0.1 tune='final=0.5;gears=0.1,0.2,0.3,-0.1;reverse=0;cvtmin=0;cvtmax=0' || PASS
+DETAIL title='4-Speed, Inline, Small'
+  STATS Kind=Manual; Gears=4; Max torque=1650 Nm; Switch time=0.15 s; Weight=60 kg; Final drive=0.5; Ratios=0.1 / 0.2 / 0.3 / -0.1; Model=models/engines/linear_s.mdl
+  SLIDERS Gear 1 ratio=0.1; Gear 2 ratio=0.2; Gear 3 ratio=0.3; Gear 4 ratio=-0.1; Final drive=0.5
+ui-scroll detail 220px -> }
+ui-shot /var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/docs/reports/screenshots/mobility_gearbox_sliders.png -> editor-ctl: image saved -> /var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/docs/reports/screenshots/mobility_gearbox_sliders.png
+
+== 3-Speed Auto, Inline, Small (3Gear-A-L-S) ==
+tree rows=48 mobility_open=True
+ui-click row 'Automatic' (0/2/0/1/0/0/0/1/0/1/0/0/1/1/1/0/0/0/25) -> clicked Panel '' event=onclick
+ui-click row '3-Speed Auto, Inline, Small' (0/2/0/1/0/0/0/1/0/1/0/0/1/1/1/0/0/0/26) -> clicked Panel '' event=onclick
+DETAIL title='3-Speed Auto, Inline, Small'
+  STATS Kind=Automatic; Gears=3; Max torque=1750 Nm; Switch time=0.25 s; Weight=90 kg; Final drive=0.5; Ratios=0.1 / 0.2 / 0.3; Reverse=-0.1 (gear 4); Model=models/engines/linear_s.mdl
+  SLIDERS Gear 1 ratio=0.1; Gear 2 ratio=0.2; Gear 3 ratio=0.3; Reverse ratio (gear 4)=-0.1; Final drive=0.5
+run ui_auto_slider_test.cs -> auto slider test done
+  15:16:30 [Generic] Info: [ACE] [UiAuto] tool gb=3Gear-A-L-S sliders=5 || before='final=0.5;gears=0.1,0.2,0.3;reverse=-0.1;cvtmin=0;cvtmax=0' || after reverse=-0.25 tune='final=0.5;gears=0.1,0.2,0.3;reverse=-0.25;cvtmin=0;cvtmax=0' || reset reverse=-0.1 tune='final=0.5;gears=0.1,0.2,0.3;reverse=-0.1;cvtmin=0;cvtmax=0' || PASS
+DETAIL title='3-Speed Auto, Inline, Small'
+  STATS Kind=Automatic; Gears=3; Max torque=1750 Nm; Switch time=0.25 s; Weight=90 kg; Final drive=0.5; Ratios=0.1 / 0.2 / 0.3; Reverse=-0.1 (gear 4); Model=models/engines/linear_s.mdl
+  SLIDERS Gear 1 ratio=0.1; Gear 2 ratio=0.2; Gear 3 ratio=0.3; Reverse ratio (gear 4)=-0.1; Final drive=0.5
+
+== CVT, Inline, Small (CVT-L-S) ==
+tree rows=93 mobility_open=True
+ui-click row 'CVT, Inline, Small' (0/2/0/1/0/0/0/1/0/1/0/0/1/1/1/0/0/0/73) -> clicked Panel '' event=onclick
+DETAIL title='CVT, Inline, Small'
+  STATS Kind=CVT; Gears=2; Max torque=880 Nm; Switch time=0.15 s; Weight=65 kg; Final drive=1; Ratios=CVT (gear 1 computed); Reverse=-0.1 (gear 2); CVT target=3000 - 5000 rpm; Model=models/engines/linear_s.mdl
+  SLIDERS Reverse ratio=-0.1; Min target RPM=3000 rpm; Max target RPM=5000 rpm; Final drive=1
+run ui_cvt_slider_test.cs -> cvt slider test done
+  15:16:38 [Generic] Info: [ACE] [UiCvt] tool gb=CVT-L-S sliders=4 || before='final=1;gears=0,-0.1;reverse=0;cvtmin=3000;cvtmax=5000' || after min=2500,max=7000,final=1.5 tune='final=1.5;gears=0,-0.1;reverse=0;cvtmin=2500;cvtmax=7000' || after max=1000 (clamped) tune='final=1.5;gears=0,-0.1;reverse=0;cvtmin=2500;cvtmax=2600' || reset tune='final=1;gears=0,-0.1;reverse=0;cvtmin=3000;cvtmax=5000' || PASS
+DETAIL title='CVT, Inline, Small'
+  STATS Kind=CVT; Gears=2; Max torque=880 Nm; Switch time=0.15 s; Weight=65 kg; Final drive=1; Ratios=CVT (gear 1 computed); Reverse=-0.1 (gear 2); CVT target=3000 - 5000 rpm; Model=models/engines/linear_s.mdl
+  SLIDERS Reverse ratio=-0.1; Min target RPM=3000 rpm; Max target RPM=5000 rpm; Final drive=1
+ui-scroll detail 260px -> }
+ui-shot /var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/docs/reports/screenshots/mobility_gearbox_cvt_sliders.png -> editor-ctl: image saved -> /var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/docs/reports/screenshots/mobility_gearbox_cvt_sliders.png
+
+# result: PASS
+stop -> editor-ctl: IsPlaying=False scene=testing_scene

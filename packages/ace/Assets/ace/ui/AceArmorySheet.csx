@@ -88,6 +88,18 @@ public sealed class AceArmorySheet : Panel
 	Label _tankFullLabel;
 	Label _tankNameLabel;
 
+	// Gearbox ratio tune (ACE Menu sliders; upstream GearTable/FinalDrive sliders).
+	AceGearboxTune _gbTune;
+	string _gbTuneId = "";
+	readonly Dictionary<string, string> _gbTuneCache = new Dictionary<string, string>();
+	Label _gbFinalLabel;
+	Label _gbRatiosLabel;
+	Label _gbReverseLabel;
+	Label _gbCvtLabel;
+	readonly List<SliderControl> _gbSliders = new List<SliderControl>();
+	readonly List<Label> _gbSliderReadouts = new List<Label>();
+	readonly List<int> _gbSliderSlots = new List<int>();
+
 	// ---------------------------------------------------------------- lifecycle
 
 	public void Bind( AceCombatTool tool )
@@ -205,6 +217,14 @@ public sealed class AceArmorySheet : Panel
 		if ( unit == "cm" ) return n + " cm";
 		if ( unit == "rds" ) return n + ( n == 1 ? " rd" : " rds" );
 		return n + " " + unit;
+	}
+
+	/// <summary>Slider readout with an explicit numeric format (gear ratios need decimals; legacy sliders round to ints).</summary>
+	static string FormatSliderValue( float value, string unit, string format )
+	{
+		if ( string.IsNullOrEmpty( format ) ) return FormatSlider( value, unit );
+		string num = value.ToString( format );
+		return string.IsNullOrEmpty( unit ) ? num : num + " " + unit;
 	}
 
 	// ------------------------------------------------------------ tool selection
@@ -960,12 +980,31 @@ public sealed class AceArmorySheet : Panel
 	{
 		AceGearboxSpec spec = AceGearboxDatabase.Find( gearboxId );
 		if ( spec == null || _tool == null ) return;
+		bool same = _kind == "gearbox" && _gearboxId == spec.Id;
+		if ( !same )
+		{
+			// Keep each gearbox's tune while switching between tree entries, like upstream's
+			// per-id GearboxData cache; first selection starts from the ACE spec defaults.
+			if ( _gbTune != null && !string.IsNullOrEmpty( _gbTuneId ) ) _gbTuneCache[_gbTuneId] = _gbTune.Serialize();
+			string csv;
+			if ( !_gbTuneCache.TryGetValue( spec.Id, out csv ) || string.IsNullOrWhiteSpace( csv ) )
+				csv = AceGearboxTune.FromSpec( spec ).Serialize();
+			_gbTune = AceGearboxTune.Parse( csv, spec );
+			_gbTuneId = spec.Id;
+			_tool.GearboxTuneCsv = _gbTune.Serialize();
+			_tool.GearboxId = spec.Id;
+		}
+		else if ( _gbTune == null || _gbTuneId != spec.Id )
+		{
+			_gbTune = AceGearboxTune.Parse( _tool.GearboxTuneCsv, spec );
+			_gbTuneId = spec.Id;
+			_tool.GearboxTuneCsv = _gbTune.Serialize();
+		}
 		_kind = "gearbox";
 		_gearboxId = spec.Id;
 		_tool.SpawnKind = 5;
-		_tool.GearboxId = spec.Id;
 		OpenSelectionPath();
-		AceLog.Info( $"AceArmory: selected gearbox '{spec.Id}' ({spec.Name})" );
+		AceLog.Info( $"AceArmory: selected gearbox '{spec.Id}' ({spec.Name}) tune='{_tool.GearboxTuneCsv}'" );
 		RebuildTree( false );
 		RebuildDetails();
 	}
@@ -1021,10 +1060,20 @@ public sealed class AceArmorySheet : Panel
 	void BuildGearboxDetails()
 	{
 		AceGearboxSpec spec = AceGearboxDatabase.Find( _gearboxId );
-		if ( spec == null ) return;
+		if ( spec == null || _tool == null ) return;
+		if ( _gbTune == null || _gbTuneId != spec.Id )
+		{
+			_gbTune = AceGearboxTune.Parse( _tool.GearboxTuneCsv, spec );
+			_gbTuneId = spec.Id;
+		}
+		// Normalise the stored tune (clamps/defaults) before drawing controls.
+		_gbTune.Clamp( spec );
+		_tool.GearboxTuneCsv = _gbTune.Serialize();
+		_gbTuneCache[spec.Id] = _tool.GearboxTuneCsv;
+
 		string kind = spec.Cvt ? "CVT" : spec.Automatic ? "Automatic" : spec.DoubleDiff ? "Double differential" : "Manual";
 		string meta = spec.Id + " · " + ( string.IsNullOrEmpty( spec.Category ) ? "Gearbox" : spec.Category ) + " · " + kind;
-		string desc = "Spawn, then link the engine to it and link wheel props (or another gearbox) to it with RMB. Mount the gearbox behind the engine's driveshaft (or on a transaxial turbine's side output, ±45°); wheel props and nested gearboxes go beside the gearbox on its left or right side (±45°).";
+		string desc = "Spawn, then link the engine to it and link wheel props (or another gearbox) to it with RMB. Place the engine's driveshaft nub at the gearbox input nub (input on top for inline, side for transaxial, end for T5/clutches) and put wheels in front of the output nubs (±45°); plain props only.";
 		AddIdentity( "mobility", "settings", spec.Name, meta, desc );
 
 		Panel stats = _detailPane.AddChild<Panel>( "stats" );
@@ -1033,19 +1082,149 @@ public sealed class AceArmorySheet : Panel
 		AddStatRow( stats, "Max torque", spec.MaxTorqueNm.ToString( "0" ) + " Nm" );
 		AddStatRow( stats, "Switch time", spec.SwitchSeconds.ToString( "0.##" ) + " s" );
 		AddStatRow( stats, "Weight", spec.WeightKg.ToString( "0.#" ) + " kg" );
-		AddStatRow( stats, "Final drive", spec.FinalDrive.ToString( "0.##" ) );
-		AddStatRow( stats, "Ratios", RatiosSummary( spec ) );
-		if ( spec.Automatic )
-			AddStatRow( stats, "Reverse", spec.ReverseRatio.ToString( "0.###" ) + " (gear " + ( spec.Gears + 1 ) + ")" );
-		if ( spec.Cvt )
-			AddStatRow( stats, "CVT target", spec.CvtTargetMinRpm.ToString( "0" ) + " - " + spec.CvtTargetMaxRpm.ToString( "0" ) + " rpm" );
+		_gbFinalLabel = AddStatRow( stats, "Final drive", "" );
+		_gbRatiosLabel = AddStatRow( stats, "Ratios", "" );
+		if ( spec.Automatic || spec.Cvt ) _gbReverseLabel = AddStatRow( stats, "Reverse", "" );
+		if ( spec.Cvt ) _gbCvtLabel = AddStatRow( stats, "CVT target", "" );
 		AddStatRow( stats, "Model", string.IsNullOrEmpty( spec.Model ) ? "-" : spec.Model );
-		AddLabel( _detailPane, "detail-note", "RMB: select the gearbox, then RMB the engine (engine is master) or a wheel prop / nested gearbox. Wire Gear (or Gear Up/Down), Clutch and Brake." );
+
+		// Upgrade over the ACE Menu: per-gearbox ratio sliders (upstream ACE Menu has
+		// Gear 1..N / Reverse / Final Drive / CVT RPM sliders + Invert Final drive).
+		Panel tuneBlock = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( tuneBlock, "mini-label", "Gearbox tune (ratios / final drive)" );
+		if ( spec.Cvt )
+		{
+			AddGearSlider( tuneBlock, spec, -1, "Reverse ratio", _gbTune.ForwardRatios.Length > 1 ? _gbTune.ForwardRatios[1] : -0.1, v =>
+			{
+				if ( _gbTune.ForwardRatios.Length > 1 ) _gbTune.ForwardRatios[1] = v;
+			} );
+			AddGearSlider( tuneBlock, spec, -2, "Min target RPM", _gbTune.CvtMinRpm, v => { _gbTune.CvtMinRpm = v; } );
+			AddGearSlider( tuneBlock, spec, -3, "Max target RPM", _gbTune.CvtMaxRpm, v => { _gbTune.CvtMaxRpm = v; } );
+		}
+		else
+		{
+			for ( int i = 0; i < _gbTune.ForwardRatios.Length; i++ )
+			{
+				int gi = i;
+				AddGearSlider( tuneBlock, spec, gi, "Gear " + ( gi + 1 ) + " ratio", _gbTune.ForwardRatios[gi], v =>
+				{
+					if ( gi >= 0 && gi < _gbTune.ForwardRatios.Length ) _gbTune.ForwardRatios[gi] = v;
+				} );
+			}
+			if ( spec.Automatic )
+				AddGearSlider( tuneBlock, spec, -1, "Reverse ratio (gear " + ( spec.Gears + 1 ) + ")", _gbTune.ReverseRatio, v => { _gbTune.ReverseRatio = v; } );
+		}
+		AddGearSlider( tuneBlock, spec, -4, "Final drive", _gbTune.FinalDrive, v => { _gbTune.FinalDrive = v; } );
+		AddLabel( _detailPane, "detail-note", "LMB spawns the gearbox with this tune; LMB an existing gearbox of the same model updates its ratios in place. Negative figures reverse; Final drive multiplies every gear ratio. ACE default: " + RatiosSummary( spec ) + " / final " + spec.FinalDrive.ToString( "0.##" ) + "." );
+		AddLabel( _detailPane, "detail-note", "RMB: select the gearbox, then RMB the engine (engine is master) or a plain wheel prop / nested gearbox. Wire Gear (or Gear Up/Down), Clutch and Brake." );
+		RefreshGearTuneStats( spec );
 	}
 
+	/// <summary>One tuned ratio/final-drive/CVT slider; range matches upstream's Gear sliders (-2..2, CVT RPM 1..20000).</summary>
+	void AddGearSlider( Panel parent, AceGearboxSpec spec, int slot, string label, double value, Action<double> apply )
+	{
+		bool cvtRpm = slot == -2 || slot == -3;
+		float min = cvtRpm ? 1f : -2f;
+		float max = cvtRpm ? 20000f : 2f;
+		float step = cvtRpm ? 50f : 0.01f;
+		string unit = cvtRpm ? "rpm" : "";
+		string format = cvtRpm ? "0" : "0.##";
+
+		Panel field = parent.AddChild<Panel>( "slider-field" );
+		Panel head = field.AddChild<Panel>( "slider-head" );
+		AddLabel( head, "slider-name", label );
+		Label readout = AddLabel( head, "slider-val", FormatSliderValue( (float)value, unit, format ) );
+
+		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
+		if ( slider == null ) return;
+		float initial = Math.Clamp( (float)value, min, max );
+		slider.Min = min;
+		slider.Max = max;
+		slider.Step = step;
+		slider.Value = initial;
+		slider.ShowTextEntry = false;
+		slider.ShowRange = false;
+		slider.ShowValueTooltip = false;
+		slider.OnValueChanged = v =>
+		{
+			if ( _tool == null || _gbTune == null ) return;
+			float snapped = SnapSlider( v, min, max, step );
+			apply( snapped );
+			_gbTune.Clamp( spec );
+			_tool.GearboxTuneCsv = _gbTune.Serialize();
+			_gbTuneCache[spec.Id] = _tool.GearboxTuneCsv;
+			RefreshGearTuneStats( spec );
+			SyncGearSliders( spec );
+		};
+		_gbSliders.Add( slider );
+		_gbSliderReadouts.Add( readout );
+		_gbSliderSlots.Add( slot );
+	}
+
+	/// <summary>Current tuned value for a slider slot (used to push clamp/coupling results back into the controls).</summary>
+	double GearTuneValue( AceGearboxSpec spec, int slot )
+	{
+		if ( _gbTune == null ) return 0.0;
+		if ( slot >= 0 ) return slot < _gbTune.ForwardRatios.Length ? _gbTune.ForwardRatios[slot] : 0.0;
+		if ( slot == -1 )
+		{
+			if ( spec != null && spec.Cvt ) return _gbTune.ForwardRatios.Length > 1 ? _gbTune.ForwardRatios[1] : 0.0;
+			return _gbTune.ReverseRatio;
+		}
+		if ( slot == -2 ) return _gbTune.CvtMinRpm;
+		if ( slot == -3 ) return _gbTune.CvtMaxRpm;
+		if ( slot == -4 ) return _gbTune.FinalDrive;
+		return 0.0;
+	}
+
+	/// <summary>Keeps slider handles and readouts aligned with the canonical tune after clamping/coupling (e.g. CVT min &lt; max).</summary>
+	void SyncGearSliders( AceGearboxSpec spec )
+	{
+		for ( int i = 0; i < _gbSliders.Count; i++ )
+		{
+			SliderControl slider = _gbSliders[i];
+			if ( slider == null || !slider.IsValid() ) continue;
+			int slot = i < _gbSliderSlots.Count ? _gbSliderSlots[i] : 0;
+			double actual = GearTuneValue( spec, slot );
+			bool cvtRpm = slot == -2 || slot == -3;
+			slider.Value = (float)actual;
+			if ( i < _gbSliderReadouts.Count && _gbSliderReadouts[i] != null )
+				SetLabelText( _gbSliderReadouts[i], FormatSliderValue( (float)actual, cvtRpm ? "rpm" : "", cvtRpm ? "0" : "0.##" ) );
+		}
+	}
+
+	void RefreshGearTuneStats( AceGearboxSpec spec )
+	{
+		if ( _gbTune == null || _tool == null ) return;
+		if ( _gbFinalLabel != null ) SetLabelText( _gbFinalLabel, _gbTune.FinalDrive.ToString( "0.##" ) );
+		if ( _gbRatiosLabel != null ) SetLabelText( _gbRatiosLabel, TunedRatiosSummary( spec, _gbTune ) );
+		if ( _gbReverseLabel != null )
+		{
+			if ( spec.Cvt ) SetLabelText( _gbReverseLabel, ( _gbTune.ForwardRatios.Length > 1 ? _gbTune.ForwardRatios[1] : 0.0 ).ToString( "0.###" ) + " (gear 2)" );
+			else if ( spec.Automatic ) SetLabelText( _gbReverseLabel, _gbTune.ReverseRatio.ToString( "0.###" ) + " (gear " + ( spec.Gears + 1 ) + ")" );
+		}
+		if ( _gbCvtLabel != null && spec.Cvt ) SetLabelText( _gbCvtLabel, _gbTune.CvtMinRpm.ToString( "0" ) + " - " + _gbTune.CvtMaxRpm.ToString( "0" ) + " rpm" );
+	}
+
+	string TunedRatiosSummary( AceGearboxSpec spec, AceGearboxTune tune )
+	{
+		if ( spec != null && spec.Cvt ) return "CVT (gear 1 computed)";
+		if ( tune == null || tune.ForwardRatios == null || tune.ForwardRatios.Length == 0 ) return "pass-through (" + ( spec != null ? spec.NeutralRatio.ToString( "0.##" ) : "0" ) + ")";
+		string text = "";
+		for ( int i = 0; i < tune.ForwardRatios.Length; i++ )
+		{
+			if ( i > 0 ) text += " / ";
+			text += tune.ForwardRatios[i].ToString( "0.###" );
+		}
+		return text;
+	}
+
+	/// <summary>Spec default ratios summary shown in the tune note (before any edits).</summary>
 	string RatiosSummary( AceGearboxSpec spec )
 	{
-		if ( spec.ForwardRatios == null || spec.ForwardRatios.Length == 0 ) return "pass-through (" + spec.NeutralRatio.ToString( "0.##" ) + ")";
+		if ( spec == null ) return "-";
+		if ( spec.Cvt ) return "CVT (gear 1 computed)";
+		if ( spec.ForwardRatios == null || spec.ForwardRatios.Length == 0 ) return "pass-through";
 		string text = "";
 		for ( int i = 0; i < spec.ForwardRatios.Length; i++ )
 		{
@@ -1263,6 +1442,13 @@ public sealed class AceArmorySheet : Panel
 		_tankEmptyLabel = null;
 		_tankFullLabel = null;
 		_tankNameLabel = null;
+		_gbFinalLabel = null;
+		_gbRatiosLabel = null;
+		_gbReverseLabel = null;
+		_gbCvtLabel = null;
+		_gbSliders.Clear();
+		_gbSliderReadouts.Clear();
+		_gbSliderSlots.Clear();
 
 		if ( _kind == "crate" ) BuildCrateDetails();
 		else if ( _kind == "missile" ) BuildMissileDetails();
@@ -1308,14 +1494,14 @@ public sealed class AceArmorySheet : Panel
 		return AddLabel( row, "stat-value", value ?? "—" );
 	}
 
-	SliderControl AddSlider( Panel parent, string label, string unit, float min, float max, float step, float value, Action<float> onChanged )
+	SliderControl AddSlider( Panel parent, string label, string unit, float min, float max, float step, float value, Action<float> onChanged, string format = null )
 	{
 		Panel field = parent.AddChild<Panel>( "slider-field" );
 		Panel head = field.AddChild<Panel>( "slider-head" );
 		AddLabel( head, "slider-name", label );
 
 		float initial = Math.Clamp( value, min, max );
-		Label readout = AddLabel( head, "slider-val", FormatSlider( initial, unit ) );
+		Label readout = AddLabel( head, "slider-val", FormatSliderValue( initial, unit, format ) );
 
 		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
 		if ( slider == null ) return null;
@@ -1330,7 +1516,7 @@ public sealed class AceArmorySheet : Panel
 		slider.OnValueChanged = v =>
 		{
 			float snapped = SnapSlider( v, min, max, step );
-			SetLabelText( readout, FormatSlider( snapped, unit ) );
+			SetLabelText( readout, FormatSliderValue( snapped, unit, format ) );
 			if ( onChanged != null ) onChanged( snapped );
 		};
 		return slider;
