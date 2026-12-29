@@ -9,6 +9,7 @@
 // light via the `.sandbox-light` root class; shared palette in ace_ui.scss).
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Sandbox.UI;
 
 public sealed class AceArmorSheet : Panel
@@ -16,10 +17,11 @@ public sealed class AceArmorSheet : Panel
 	AceArmorTool _tool;
 	Scene _scene;
 
-	Label _thickValue;
-	Label _ductValue;
+	AceInlineNumber _thickValue;
+	AceInlineNumber _ductValue;
 	SliderControl _thickSlider;
 	SliderControl _ductSlider;
+	readonly List<AceInlineNumber> _numberReadouts = new List<AceInlineNumber>();
 
 	public void Bind( AceArmorTool tool )
 	{
@@ -32,6 +34,16 @@ public sealed class AceArmorSheet : Panel
 		if ( _tool == null ) return;
 
 		Rebuild();
+	}
+
+	public override void Tick()
+	{
+		base.Tick();
+		for ( int i = 0; i < _numberReadouts.Count; i++ )
+		{
+			AceInlineNumber readout = _numberReadouts[i];
+			if ( readout != null && readout.IsValid() && readout.Editing ) readout.TickEditing();
+		}
 	}
 
 	// ------------------------------------------------------------------ helpers
@@ -72,13 +84,13 @@ public sealed class AceArmorSheet : Panel
 
 	static string FormatThickness( float mm )
 	{
-		return ( (int)MathF.Round( mm ) ) + " mm";
+		return mm.ToString( "0.##", CultureInfo.InvariantCulture ) + " mm";
 	}
 
 	static string FormatDuctility( float value )
 	{
-		int n = (int)MathF.Round( value );
-		return ( n > 0 ? "+" : "" ) + n + "%";
+		string text = value.ToString( "0.##", CultureInfo.InvariantCulture );
+		return ( value > 0f ? "+" : "" ) + text + "%";
 	}
 
 	// --------------------------------------------------------------------- build
@@ -92,6 +104,7 @@ public sealed class AceArmorSheet : Panel
 		_ductValue = null;
 		_thickSlider = null;
 		_ductSlider = null;
+		_numberReadouts.Clear();
 
 		_tool.ThicknessMm = Math.Clamp( _tool.ThicknessMm, 1f, 5000f );
 		_tool.Ductility = Math.Clamp( _tool.Ductility, -80f, 80f );
@@ -115,7 +128,19 @@ public sealed class AceArmorSheet : Panel
 		Panel thickBlock = pane.AddChild<Panel>( "field-block" );
 		Panel thickHead = thickBlock.AddChild<Panel>( "slider-head" );
 		AddLabel( thickHead, "slider-name", "Thickness" );
-		_thickValue = AddLabel( thickHead, "slider-val", FormatThickness( _tool.ThicknessMm ) );
+		_thickValue = thickHead.AddChild<AceInlineNumber>();
+		if ( _thickValue != null ) _numberReadouts.Add( _thickValue );
+		if ( _thickValue != null )
+		{
+			_thickValue.Setup( _tool.ThicknessMm, FormatThickness( _tool.ThicknessMm ), 1f, 5000f, false, "0.######" );
+			_thickValue.OnApply = v =>
+			{
+				if ( _tool == null ) return;
+				_tool.ThicknessMm = Math.Clamp( v, 1f, 5000f );
+				if ( _thickSlider != null && _thickSlider.IsValid() ) _thickSlider.Value = ThicknessToSlider( _tool.ThicknessMm );
+				if ( _thickValue != null && _thickValue.IsValid() ) _thickValue.SetValue( _tool.ThicknessMm, FormatThickness( _tool.ThicknessMm ) );
+			};
+		}
 
 		_thickSlider = thickBlock.AddChild<SliderControl>( "slider-control" );
 		if ( _thickSlider != null )
@@ -131,7 +156,7 @@ public sealed class AceArmorSheet : Panel
 			{
 				if ( _tool == null ) return;
 				_tool.ThicknessMm = ThicknessFromSlider( v );
-				SetLabelText( _thickValue, FormatThickness( _tool.ThicknessMm ) );
+				if ( _thickValue != null && _thickValue.IsValid() ) _thickValue.SetValue( _tool.ThicknessMm, FormatThickness( _tool.ThicknessMm ) );
 			};
 		}
 
@@ -154,7 +179,19 @@ public sealed class AceArmorSheet : Panel
 		Panel ductBlock = pane.AddChild<Panel>( "field-block" );
 		Panel ductHead = ductBlock.AddChild<Panel>( "slider-head" );
 		AddLabel( ductHead, "slider-name", "Ductility" );
-		_ductValue = AddLabel( ductHead, "slider-val", FormatDuctility( _tool.Ductility ) );
+		_ductValue = ductHead.AddChild<AceInlineNumber>();
+		if ( _ductValue != null ) _numberReadouts.Add( _ductValue );
+		if ( _ductValue != null )
+		{
+			_ductValue.Setup( _tool.Ductility, FormatDuctility( _tool.Ductility ), -80f, 80f, false, "0.######" );
+			_ductValue.OnApply = v =>
+			{
+				if ( _tool == null ) return;
+				_tool.Ductility = Math.Clamp( v, -80f, 80f );
+				if ( _ductSlider != null && _ductSlider.IsValid() ) _ductSlider.Value = _tool.Ductility;
+				if ( _ductValue != null && _ductValue.IsValid() ) _ductValue.SetValue( _tool.Ductility, FormatDuctility( _tool.Ductility ) );
+			};
+		}
 
 		_ductSlider = ductBlock.AddChild<SliderControl>( "slider-control" );
 		if ( _ductSlider != null )
@@ -170,7 +207,7 @@ public sealed class AceArmorSheet : Panel
 			{
 				if ( _tool == null ) return;
 				_tool.Ductility = Math.Clamp( MathF.Round( v ), -80f, 80f );
-				SetLabelText( _ductValue, FormatDuctility( _tool.Ductility ) );
+				if ( _ductValue != null && _ductValue.IsValid() ) _ductValue.SetValue( _tool.Ductility, FormatDuctility( _tool.Ductility ) );
 			};
 		}
 

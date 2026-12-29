@@ -27,9 +27,12 @@ Added in this pass (details: `docs/reports/mobility.md` §2.3):
   block appears with sliders:
   - manual / automatic: **Gear 1..N ratio**, automatic **Reverse ratio (gear N+1)**, **Final drive**;
   - CVT: **Reverse ratio**, **Min target RPM**, **Max target RPM**, **Final drive**.
-- Drag a slider, then **LMB** to spawn the gearbox with that tune. Aiming at an existing
-  gearbox of the same model shows **Update gearbox** — **LMB** applies the tune (and id swap) in
-  place and keeps links, health and Wirebox/Wiremod Port controls.
+- Drag a slider, **or click its number and type an exact value** (Enter or click away applies; the
+  handle follows), then **LMB** to spawn the gearbox with that tune. The same click-to-type works
+  on fuel-tank/crate dimensions, fuse settings, crate loadout sliders and Armor Properties
+  thickness/ductility. Aiming at an existing gearbox of the same model shows **Update gearbox**
+  — **LMB** applies the tune (and id swap) in place and keeps links, health and Wirebox/Wiremod
+  Port controls.
 - Wire controls still work: **Gear / Gear Up / Gear Down / Clutch / Brake / CVT Ratio**, and
   outputs **Ratio / Current Gear / Min Target RPM / Max Target RPM** follow the tune.
 - Not in the menu yet: automatic shift-point sliders/unit dropdown, CVT "Invert Final drive".
@@ -106,9 +109,11 @@ Suggested reply: see Reply C.
 > Good catch — there were no ratio sliders before, only fixed ACE gearbox specs. I just added
 > them in the next update: open **ACE Menu > Mobility > Gearboxes**, pick a gearbox, and the
 > detail panel now has **Gear 1..N ratio**, automatic **Reverse ratio**, and **Final drive**
-> sliders (CVTs get Reverse, Min/Max target RPM and Final drive). Drag the sliders, then **LMB**
-> to spawn it with that tune — or **LMB** an existing gearbox of the same model to update its
-> ratios in place (links, health and Wirebox/Wiremod controls are kept). Wired gearboxes still
+> sliders (CVTs get Reverse, Min/Max target RPM and Final drive). Drag the sliders, or **click
+> any number and type an exact value** (Enter or click away applies, and the handle moves to
+> match) — then **LMB** to spawn it with that tune, or **LMB** an existing gearbox of the same
+> model to update its ratios in place (links, health and Wirebox/Wiremod controls are kept).
+> The same click-to-type works on tank/crate dimensions, loadout sliders and armor settings. Wired gearboxes still
 > shift via Gear / Gear Up/Down / Clutch / Brake and report the tuned ratio and CVT RPMs on
 > their wire outputs. Automatic shift-point sliders (shift speed/unit) aren't in the menu yet —
 > let me know if you want those next.

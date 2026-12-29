@@ -56,6 +56,7 @@ v0.3.0 - Ballistics overhaul update
 ```
 v0.4.5 - Gearbox ratio sliders, in-place updates and wire-control fixes
 - ACE Menu > Mobility > Gearboxes now has sliders: each gear ratio + final drive (plus automatic reverse), or CVT reverse, min/max target RPM and final drive.
+- Click any numeric slider value across ACE Menu and ACE Armor Properties to type an exact value (Enter or click away applies; the slider handle and stats update). Manual typing is finer than the slider step and clamped to the legal range (fuel/crate dims, fuse settings, crate loadout sliders, armor thickness/ductility).
 - LMB spawns the gearbox with your tune; LMB an existing gearbox of the same model updates its ratios/id in place and keeps links, health and Wirebox/Wiremod Port controls.
 - Wired gearboxes keep working: Gear / Gear Up / Gear Down / Clutch / Brake / CVT Ratio inputs drive the tuned ratios, and Ratio / Current Gear / Min/Max Target RPM outputs follow the tune (including CVT target RPM).
 - Direction/mounting guide: inline/transaxial gearboxes output front/back; straight/T5 and clutch gearboxes output on +Y, so mount those transverse with wheel axles coaxial. All families drive forward/reverse correctly when mounted for their axis.
@@ -130,6 +131,7 @@ WHAT WORKS RIGHT NOW
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
 - ACE Menu (Guns, Missiles, Ammo, Mobility, Options) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state).
+- Numeric slider readouts across ACE Menu and Armor Properties are click-to-edit: type exact values (up to 6 decimals) and the slider handle/stats follow; empty or invalid input leaves the value unchanged.
 - Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props using the models' real attachment nubs (inline/transaxial outputs front/back, input top/side; T5/straight and clutch outputs on +Y; engines in front of their driveshaft nub; gearbox->wheel in front of an output nub) with angle rules, success/fail notices and drivetrain-only link ropes; **gearbox ratio sliders** (each gear + automatic reverse + final drive; CVT reverse + min/max target RPM + final drive) and in-place same-model gearbox updates that keep links/health/wire controls; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs, with tuned CVT target RPM and ratio reported on the wire outputs. Link state/ropes and engine/shift audio are mirrored to clients from the host (single-editor smoke tested; real two-client run still pending).
 - Options: gunfire/damage/spalling (+ multiplier) gates, points budget enforcement, armor and health modifiers, host-local and live.
 - Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
@@ -152,7 +154,7 @@ NOT HERE YET
 HOW TO USE
 1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game; friends who subscribed get it too).
 2. Open the spawn menu (Q), go to Tools, and pick ACE Menu.
-3. Pick a gun to spawn it, a missile to spawn its rack, Ammo > a round to open Crate Config, or Mobility > Engines / Gearboxes / Fuel Tanks. For a gearbox, drag the ratio/final-drive/target-RPM sliders first; LMB spawns it with that tune, or LMB an existing same-model gearbox to update it in place (links and wire controls stay).
+3. Pick a gun to spawn it, a missile to spawn its rack, Ammo > a round to open Crate Config, or Mobility > Engines / Gearboxes / Fuel Tanks. For a gearbox, drag the ratio/final-drive/target-RPM sliders first — or click any value and type a number (Enter/click away applies; the handle follows) — then LMB spawns it with that tune, or LMB an existing same-model gearbox to update it in place (links and wire controls stay). The same click-to-type works on tank/crate dimensions, fuse settings, crate loadout sliders and Armor Properties thickness/ductility.
 4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Mobility: RMB an engine/gearbox/tank (or a wheel prop), then RMB the other side; hold E while clicking to unlink. R clears the selection. Engine Active/Throttle and gearbox inputs (Gear, Gear Up/Down, Clutch, Brake, CVT Ratio) are wire inputs, like ACE; wire outputs include Ratio, Current Gear and the tuned Min/Max Target RPM.
 5. Guns and racks need a signal to fire. With Wirebox (BETA) or Wiremod Port, wire a Button to the gun's Fire input; Reload refills from the linked crate.
 6. ACE Armor Properties: LMB applies armor material, thickness and ductility to the aimed prop, RMB reads its settings, R cycles material.
@@ -196,5 +198,7 @@ Upload four or five of these after the item exists (they are already in the repo
 5. `docs/reports/screenshots/ui_crate_tracer_toggle_on.png` - Crate Config tracer toggle.
 6. `docs/reports/screenshots/mobility_gearbox_sliders.png` - Gearbox ratio sliders in ACE Menu.
 7. `docs/reports/screenshots/mobility_gearbox_cvt_sliders.png` - CVT target RPM sliders in ACE Menu.
+8. `docs/reports/screenshots/mobility_gearbox_typed.png` - Typed gearbox ratio (click-to-edit).
+9. `docs/reports/screenshots/armor_editable_readouts.png` - Typed thickness/ductility in Armor Properties.
 
 Note: a few screenshots show the player name "Arthur" in the stock OWNER panel (same as the repo owner).

@@ -97,8 +97,10 @@ public sealed class AceArmorySheet : Panel
 	Label _gbReverseLabel;
 	Label _gbCvtLabel;
 	readonly List<SliderControl> _gbSliders = new List<SliderControl>();
-	readonly List<Label> _gbSliderReadouts = new List<Label>();
+	readonly List<AceInlineNumber> _gbSliderReadouts = new List<AceInlineNumber>();
 	readonly List<int> _gbSliderSlots = new List<int>();
+	// Every editable numeric readout in the current detail pane; Tick polls the one being edited.
+	readonly List<AceInlineNumber> _numberReadouts = new List<AceInlineNumber>();
 
 	// ---------------------------------------------------------------- lifecycle
 
@@ -123,6 +125,11 @@ public sealed class AceArmorySheet : Panel
 	public override void Tick()
 	{
 		base.Tick();
+		for ( int i = 0; i < _numberReadouts.Count; i++ )
+		{
+			AceInlineNumber readout = _numberReadouts[i];
+			if ( readout != null && readout.IsValid() && readout.Editing ) readout.TickEditing();
+		}
 
 		if ( _revealPending )
 		{
@@ -179,6 +186,14 @@ public sealed class AceArmorySheet : Panel
 		return label;
 	}
 
+	/// <summary>Create an editable numeric readout and register it for Tick polling while editing.</summary>
+	AceInlineNumber AddNumberReadout( Panel parent )
+	{
+		AceInlineNumber readout = parent.AddChild<AceInlineNumber>();
+		if ( readout != null ) _numberReadouts.Add( readout );
+		return readout;
+	}
+
 	Panel AddClickable( Panel parent, string className, Action onClick )
 	{
 		Panel panel = parent.AddChild<Panel>( className );
@@ -207,7 +222,8 @@ public sealed class AceArmorySheet : Panel
 
 	static string FormatSlider( float value, string unit )
 	{
-		if ( unit == "in" ) return value.ToString( "0.#" ) + " in";
+		if ( unit == "in" ) return value.ToString( "0.######" ) + " in";
+		if ( unit == "s" ) return value.ToString( "0.######" ) + " s";
 		if ( unit == "cm³" )
 		{
 			int cm3 = (int)MathF.Round( value );
@@ -1120,7 +1136,11 @@ public sealed class AceArmorySheet : Panel
 		RefreshGearTuneStats( spec );
 	}
 
-	/// <summary>One tuned ratio/final-drive/CVT slider; range matches upstream's Gear sliders (-2..2, CVT RPM 1..20000).</summary>
+	/// <summary>
+	/// One tuned ratio/final-drive/CVT slider; range matches upstream's Gear sliders (-2..2, CVT RPM 1..20000).
+	/// Dragging snaps to the slider step; clicking the value lets the player type a finer number
+	/// (clamped by the tune, not snapped to the step), and SyncGearSliders keeps the handle in sync.
+	/// </summary>
 	void AddGearSlider( Panel parent, AceGearboxSpec spec, int slot, string label, double value, Action<double> apply )
 	{
 		bool cvtRpm = slot == -2 || slot == -3;
@@ -1128,12 +1148,11 @@ public sealed class AceArmorySheet : Panel
 		float max = cvtRpm ? 20000f : 2f;
 		float step = cvtRpm ? 50f : 0.01f;
 		string unit = cvtRpm ? "rpm" : "";
-		string format = cvtRpm ? "0" : "0.##";
+		string format = "0.######";
 
 		Panel field = parent.AddChild<Panel>( "slider-field" );
 		Panel head = field.AddChild<Panel>( "slider-head" );
 		AddLabel( head, "slider-name", label );
-		Label readout = AddLabel( head, "slider-val", FormatSliderValue( (float)value, unit, format ) );
 
 		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
 		if ( slider == null ) return;
@@ -1145,6 +1164,23 @@ public sealed class AceArmorySheet : Panel
 		slider.ShowTextEntry = false;
 		slider.ShowRange = false;
 		slider.ShowValueTooltip = false;
+
+		AceInlineNumber readout = AddNumberReadout( head );
+		if ( readout != null )
+		{
+			readout.Setup( initial, FormatSliderValue( initial, unit, format ), min, max, false, "0.######" );
+			readout.OnApply = v =>
+			{
+				if ( _tool == null || _gbTune == null ) return;
+				apply( v );
+				_gbTune.Clamp( spec );
+				_tool.GearboxTuneCsv = _gbTune.Serialize();
+				_gbTuneCache[spec.Id] = _tool.GearboxTuneCsv;
+				RefreshGearTuneStats( spec );
+				SyncGearSliders( spec );
+			};
+		}
+
 		slider.OnValueChanged = v =>
 		{
 			if ( _tool == null || _gbTune == null ) return;
@@ -1188,22 +1224,22 @@ public sealed class AceArmorySheet : Panel
 			double actual = GearTuneValue( spec, slot );
 			bool cvtRpm = slot == -2 || slot == -3;
 			slider.Value = (float)actual;
-			if ( i < _gbSliderReadouts.Count && _gbSliderReadouts[i] != null )
-				SetLabelText( _gbSliderReadouts[i], FormatSliderValue( (float)actual, cvtRpm ? "rpm" : "", cvtRpm ? "0" : "0.##" ) );
+			if ( i < _gbSliderReadouts.Count && _gbSliderReadouts[i] != null && _gbSliderReadouts[i].IsValid() )
+				_gbSliderReadouts[i].SetValue( (float)actual, FormatSliderValue( (float)actual, cvtRpm ? "rpm" : "", "0.######" ) );
 		}
 	}
 
 	void RefreshGearTuneStats( AceGearboxSpec spec )
 	{
 		if ( _gbTune == null || _tool == null ) return;
-		if ( _gbFinalLabel != null ) SetLabelText( _gbFinalLabel, _gbTune.FinalDrive.ToString( "0.##" ) );
+		if ( _gbFinalLabel != null ) SetLabelText( _gbFinalLabel, _gbTune.FinalDrive.ToString( "0.######" ) );
 		if ( _gbRatiosLabel != null ) SetLabelText( _gbRatiosLabel, TunedRatiosSummary( spec, _gbTune ) );
 		if ( _gbReverseLabel != null )
 		{
-			if ( spec.Cvt ) SetLabelText( _gbReverseLabel, ( _gbTune.ForwardRatios.Length > 1 ? _gbTune.ForwardRatios[1] : 0.0 ).ToString( "0.###" ) + " (gear 2)" );
-			else if ( spec.Automatic ) SetLabelText( _gbReverseLabel, _gbTune.ReverseRatio.ToString( "0.###" ) + " (gear " + ( spec.Gears + 1 ) + ")" );
+			if ( spec.Cvt ) SetLabelText( _gbReverseLabel, ( _gbTune.ForwardRatios.Length > 1 ? _gbTune.ForwardRatios[1] : 0.0 ).ToString( "0.######" ) + " (gear 2)" );
+			else if ( spec.Automatic ) SetLabelText( _gbReverseLabel, _gbTune.ReverseRatio.ToString( "0.######" ) + " (gear " + ( spec.Gears + 1 ) + ")" );
 		}
-		if ( _gbCvtLabel != null && spec.Cvt ) SetLabelText( _gbCvtLabel, _gbTune.CvtMinRpm.ToString( "0" ) + " - " + _gbTune.CvtMaxRpm.ToString( "0" ) + " rpm" );
+		if ( _gbCvtLabel != null && spec.Cvt ) SetLabelText( _gbCvtLabel, _gbTune.CvtMinRpm.ToString( "0.######" ) + " - " + _gbTune.CvtMaxRpm.ToString( "0.######" ) + " rpm" );
 	}
 
 	string TunedRatiosSummary( AceGearboxSpec spec, AceGearboxTune tune )
@@ -1214,7 +1250,7 @@ public sealed class AceArmorySheet : Panel
 		for ( int i = 0; i < tune.ForwardRatios.Length; i++ )
 		{
 			if ( i > 0 ) text += " / ";
-			text += tune.ForwardRatios[i].ToString( "0.###" );
+			text += tune.ForwardRatios[i].ToString( "0.######" );
 		}
 		return text;
 	}
@@ -1229,7 +1265,7 @@ public sealed class AceArmorySheet : Panel
 		for ( int i = 0; i < spec.ForwardRatios.Length; i++ )
 		{
 			if ( i > 0 ) text += " / ";
-			text += spec.ForwardRatios[i].ToString( "0.###" );
+			text += spec.ForwardRatios[i].ToString( "0.######" );
 		}
 		return text;
 	}
@@ -1259,19 +1295,19 @@ public sealed class AceArmorySheet : Panel
 			if ( _tool == null ) return;
 			_tool.FuelTankLengthIn = AceFuelTankComponent.ClampDimension( v );
 			RefreshFuelTankStats();
-		} );
+		}, null, () => _tool != null ? _tool.FuelTankLengthIn : 5f );
 		AddSlider( dimsBlock, "Width", "in", 5f, 250f, 0.5f, _tool.FuelTankWidthIn, v =>
 		{
 			if ( _tool == null ) return;
 			_tool.FuelTankWidthIn = AceFuelTankComponent.ClampDimension( v );
 			RefreshFuelTankStats();
-		} );
+		}, null, () => _tool != null ? _tool.FuelTankWidthIn : 5f );
 		AddSlider( dimsBlock, "Height", "in", 5f, 250f, 0.5f, _tool.FuelTankHeightIn, v =>
 		{
 			if ( _tool == null ) return;
 			_tool.FuelTankHeightIn = AceFuelTankComponent.ClampDimension( v );
 			RefreshFuelTankStats();
-		} );
+		}, null, () => _tool != null ? _tool.FuelTankHeightIn : 5f );
 
 		Panel stats = _detailPane.AddChild<Panel>( "stats" );
 		_tankNameLabel = AddStatRow( stats, "Name", "" );
@@ -1449,6 +1485,7 @@ public sealed class AceArmorySheet : Panel
 		_gbSliders.Clear();
 		_gbSliderReadouts.Clear();
 		_gbSliderSlots.Clear();
+		_numberReadouts.Clear();
 
 		if ( _kind == "crate" ) BuildCrateDetails();
 		else if ( _kind == "missile" ) BuildMissileDetails();
@@ -1494,15 +1531,13 @@ public sealed class AceArmorySheet : Panel
 		return AddLabel( row, "stat-value", value ?? "—" );
 	}
 
-	SliderControl AddSlider( Panel parent, string label, string unit, float min, float max, float step, float value, Action<float> onChanged, string format = null )
+	SliderControl AddSlider( Panel parent, string label, string unit, float min, float max, float step, float value, Action<float> onChanged, string format = null, Func<float> readBack = null )
 	{
 		Panel field = parent.AddChild<Panel>( "slider-field" );
 		Panel head = field.AddChild<Panel>( "slider-head" );
 		AddLabel( head, "slider-name", label );
 
 		float initial = Math.Clamp( value, min, max );
-		Label readout = AddLabel( head, "slider-val", FormatSliderValue( initial, unit, format ) );
-
 		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
 		if ( slider == null ) return null;
 
@@ -1513,11 +1548,31 @@ public sealed class AceArmorySheet : Panel
 		slider.ShowTextEntry = false;
 		slider.ShowRange = false;
 		slider.ShowValueTooltip = false;
+
+		AceInlineNumber readout = AddNumberReadout( head );
+		if ( readout != null )
+		{
+			readout.Setup( initial, FormatSliderValue( initial, unit, format ), min, max, false, "0.######" );
+			// Typed values are intentionally not snapped to the slider step; apply, then read back
+			// any rounding the callback did (e.g. fuel tank ClampDimension rounds to 0.1 in).
+			readout.OnApply = v =>
+			{
+				float clamped = Math.Clamp( v, min, max );
+				if ( onChanged != null ) onChanged( clamped );
+				float actual = readBack != null ? readBack() : clamped;
+				actual = Math.Clamp( actual, min, max );
+				slider.Value = actual;
+				if ( readout != null && readout.IsValid() ) readout.SetValue( actual, FormatSliderValue( actual, unit, format ) );
+			};
+		}
+
 		slider.OnValueChanged = v =>
 		{
 			float snapped = SnapSlider( v, min, max, step );
-			SetLabelText( readout, FormatSliderValue( snapped, unit, format ) );
 			if ( onChanged != null ) onChanged( snapped );
+			float actual = readBack != null ? readBack() : snapped;
+			actual = Math.Clamp( actual, min, max );
+			if ( readout != null && readout.IsValid() ) readout.SetValue( actual, FormatSliderValue( actual, unit, format ) );
 		};
 		return slider;
 	}
@@ -1534,7 +1589,23 @@ public sealed class AceArmorySheet : Panel
 		Panel field = parent.AddChild<Panel>( "slider-field loadout-field" );
 		Panel head = field.AddChild<Panel>( "slider-head" );
 		AddLabel( head, "slider-name", def.Title );
-		row.Readout = AddLabel( head, "slider-val", "—" );
+
+		AceInlineNumber readout = AddNumberReadout( head );
+		if ( readout != null )
+		{
+			readout.Setup( 0f, "—", 0f, 1f, false, "0.######" );
+			readout.OnApply = v =>
+			{
+				if ( _tool == null ) return;
+				// HE filler distribution is shown as "first/second %" but stored as the second
+				// share fraction; let the player type the percentage instead of 0.05..0.95.
+				float typed = row.Unit == "alloc" ? v / 100f : v;
+				float value = Math.Clamp( typed, row.Min, row.Max );
+				ApplyLoadoutKey( row.Key, value );
+				RefreshLoadout();
+			};
+		}
+		row.Readout = readout;
 
 		SliderControl slider = field.AddChild<SliderControl>( "slider-control" );
 		row.Info = AddLabel( field, "slider-info", "" );
@@ -2084,7 +2155,24 @@ public sealed class AceArmorySheet : Panel
 		row.Slider.Max = max;
 		row.Slider.Step = step;
 		row.Slider.Value = value;
-		SetLabelText( row.Readout, FormatLoadoutValue( value, row.Unit, decimals ) );
+		if ( row.Readout != null && row.Readout.IsValid() )
+		{
+			bool whole = row.Unit == "°";
+			float editMin = min;
+			float editMax = max;
+			float editValue = value;
+			string editFormat = "0.2###";
+			if ( row.Unit == "alloc" )
+			{
+				// Display is "first/second %" (e.g. 75/25); typing edits the second share in %.
+				editMin = min * 100f;
+				editMax = max * 100f;
+				editValue = value * 100f;
+				editFormat = "0.##";
+			}
+			row.Readout.SetRange( editMin, editMax, whole, editFormat );
+			row.Readout.SetValue( editValue, FormatLoadoutValue( value, row.Unit, decimals ) );
+		}
 		SetLabelText( row.Info, info );
 	}
 
@@ -2262,7 +2350,7 @@ public sealed class AceLoadoutSliderRow
 	public float Min;
 	public float Max;
 	public SliderControl Slider;
-	public Label Readout;
+	public AceInlineNumber Readout;
 	public Label Info;
 }
 

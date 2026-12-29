@@ -1,0 +1,61 @@
+# ACE UI click-to-edit numeric slider readouts — live QA transcript (2026-12-29)
+# Dev project: packages/ace (editor pid 114281); stable release smoke: release/ace (editor pid 116192).
+# Real mouse/keyboard via kwin (hitbox clicks + typed digits), UI state via editor-ctl ui-dump,
+# model/tool state via read_tool_state2.cs/read_he.cs. No Exception when calling / Breen errors
+# occurred in the final runs (editor check: Code errors 0, script diagnostics 0).
+
+== Gearbox ratios (ACE Menu > Mobility > Gearboxes > 4-Speed, Inline, Small) ==
+# Real mouse click on Gear 1 ratio hitbox (52x20 screen px at 1138x632), typed 0.123456 + Enter.
+# Dev tool state:
+[ToolState] kind=5 gb=4Gear-L-S tune='final=0.5;gears=0.123456,0.2,0.3,-0.1;reverse=0;cvtmin=0;cvtmax=0'
+# UI after commit: readout 0.123456; stats: Ratios "0.123456 / 0.2 / 0.3 / -0.1"; slider handle moved.
+# Stable release smoke (same interaction in release/ace, pid 116192):
+17:20:32 [ACE] [ToolState2] kind=5 gb=4Gear-L-S tune='final=0.5;gears=0.123456,0.2,0.3,-0.1;reverse=0;cvtmin=0;cvtmax=0'
+#   screenshot: docs/reports/screenshots/mobility_gearbox_typed.png
+
+# Out-of-range typed value: Gear 2 opened, typed 9 + Enter -> clamped to 2, handle/stat sync.
+17:03:48 [ACE] [ToolState] kind=5 gb=4Gear-L-S tune='final=0.5;gears=0.55,2,2,-0.1;reverse=0;cvtmin=0;cvtmax=0'
+#   readouts after: 0.55 / 2 / 2 / -0.1
+
+# Click-away / empty guard (before fix, clicking away from an empty numeric TextEntry wrote 0):
+#   Gear 2 = 0.777 stays 0.777 while clicking Gear 3 (editing moves to Gear 3, no value write).
+#   Gear 1 typed 0.55 + click Gear 2 -> Gear 1 committed 0.55, Gear 2 opened at its previous 0.777.
+#   (fixed: Numeric=false on inline field + focus-loss commit uses per-frame focused text snapshot)
+
+== CVT target RPM coupling ==
+# Select CVT, Inline, Small; Max target RPM opened and typed 1000 (below Min 3000) + Enter.
+17:04:27 [ACE] [ToolState] kind=5 gb=CVT-L-S tune='final=1;gears=0,-0.1;reverse=0;cvtmin=3000;cvtmax=3100'
+#   UI readouts: "3000 rpm" / "3100 rpm"; stat "3000 - 3100 rpm"; both slider handles sync.
+
+== Fuel Tanks: dimensions (generic AddSlider + ClampDimension read-back) ==
+# Fuel Tank Config Length opened, typed 12.34 + Enter.
+17:05:08 [ACE] [ToolState2] kind=6 ... fuel=12.3x96x48 crate=40.5x35x44 ...
+#   readout "12.3 in" (ClampDimension rounds to 0.1 in); slider handle at 12.3.
+
+== Crate Config: dimensions ==
+# Ammo > Armor Piercing Rounds > [AP]; Length opened, typed 12.25 + Enter.
+17:06:12 [ACE] [ToolState2] kind=2 ... crate=12.25x35x44 ...
+#   readout "12.25 in" (not snapped to 0.5 in slider step); handle follows.
+
+== Crate Config: loadout sliders ==
+# [AP] Propellant length opened (scrolled into view), typed 0.25 + Enter.
+17:09:42 [ACE] [ToolState2] kind=2 ... prop=0.25 ...
+#   readout "0.25 cm"; handle follows (typing above converter max is clamped by converter).
+# [THEAT] HE filler distribution showed "50/50"; opened, typed 30 (second share %) + Enter.
+17:15:10 [ACE] [HeState] kind=2 round=THEAT healloc=0.3 crate=12.25x35x44
+#   readout "70/30"; slider handle moved; tool HEAllocation=0.3.
+
+== ACE Armor Properties ==
+# Thickness opened, typed 123.45 + Enter; Ductility opened, typed -33.5 + Enter.
+17:10:58 [ACE] [ToolState2] no AceCombatTool || armor thick=123.45 duct=-33.5
+# Stable release smoke (pid 116192):
+17:21:32 [ACE] [ToolState2] no AceCombatTool || armor thick=123.45 duct=-33.5
+#   readouts "123.45 mm" and "-33.5%"; thickness handle ~68% along log track; ductility handle left of centre.
+#   screenshot: docs/reports/screenshots/armor_editable_readouts.png
+
+== Release/stable build ==
+# release/ace rebuilt from working tree; runtime tree identical to dev (diff exit 0), tests excluded,
+# clean scene, AceInlineNumber.csx + updated ace_ui.scss present.
+# Stable editor check: OK - Code errors: 0, script diagnostics: 0 (console cursor=444).
+# Typed gearbox ratio and armor values verified live in release/ace (pid 116192) before leaving it
+# open in play mode for the user with ACE Menu on the gearbox sliders.

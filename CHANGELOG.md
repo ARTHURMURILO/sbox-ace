@@ -1,5 +1,48 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-29, follow-up to `9ded55d`) — Click-to-edit numeric slider readouts across ACE UI
+
+Follow-up to the gearbox-slider request: *"can you make so you can click on the numbers in here and
+edit them manually! (For more accurate tuning and stuff by manually typing it out)"* — applied to
+every numeric slider readout in ACE, not just gearboxes.
+
+- **New shared control (`AceInlineNumber` in `AceArmorSheet`/`AceArmorySheet` UI):** each slider's
+  numeric readout is a padded, hoverable hitbox (`slider-val-btn`) with the value label; clicking
+  swaps it for an inline `TextEntry` at the same spot (current value shown as placeholder), and
+  **Enter** (or clicking away / losing focus) applies. Another readout clicked while editing
+  commits the previous one and opens the new one; the second editor keeps focus. Empty/invalid
+  input closes without changing the value; values clamp to the control's range and are **not**
+  snapped to `SliderControl.Step` (typed precision up to 6 decimals), so manual tuning is finer
+  than dragging. The slider handle updates to the typed value and the owning stats/model refresh
+  (`SetValue`/`OnApply`); a numeric-only `TextEntry` was avoided because it normalizes an empty
+  blur to `0`, which would turn "open and click away" into a zero.
+- **Coverage (whole ACE UI):**
+  - **ACE Menu → Gearboxes:** Gear 1..N ratios, automatic reverse, final drive, CVT reverse/min/max
+    target RPM/final drive; live stats/precision now up to 6 decimals; CVT min/max coupling still
+    syncs both readouts/handles after a typed value.
+  - **ACE Menu → Fuel Tanks:** Length/Width/Height (typed values pass through `ClampDimension`, so
+    e.g. `12.34` applies `12.3` and the readout/slider show `12.3 in`).
+  - **ACE Menu → Crate Config:** crate Length/Width/Height, gun/missile fuse settings (time,
+    distance, altitude, probe depth, plunge/arming delays), and all crate loadout sliders
+    (propellant/projectile length, filler volume, sub-caliber, det delay, cone angles, HE filler
+    distribution). Typed loadout values still pass through the round converter and readout/handle
+    show the resulting legal value; HE distribution is entered as the second share percent
+    (`30` → `70/30`).
+  - **ACE Armor Properties:** thickness (1-5000 mm) and ductility (-80..+80%), now with typed
+    decimals shown in the readout; the thickness log slider handle moves to the typed value.
+- **Visual/UX:** hover pill and blue editing highlight; inline entry right-aligned in the same
+  header slot; larger hitbox (padded panel, `pointer-events: all`, `cursor: text`); slider/readout
+  layout stays compact. Empty/invalid input no longer risks writing 0. Existing drag behavior and
+  step snapping are unchanged.
+- **QA:** live dev-editor checks covered real mouse clicks on the hitbox, typed decimals
+  (`0.123456` gear ratio, `12.34` fuel length → `12.3`, `12.25` crate length, `0.25` loadout
+  propellant length, `123.45` armor thickness, `-33.5` ductility), out-of-range clamp (`9` gear
+  ratio → `2`), CVT max-below-min coupling (`1000` → `3100 rpm`), focus-switch commit-only-when-typed,
+  and invalid/empty handling; screenshots `mobility_gearbox_typed.png` and
+  `armor_editable_readouts.png`; log `ace_editable_readouts_ui.log`.
+- **Docs:** README mobility row/quick controls/known limits, parity status, `docs/reports/ui-editable-readouts.md`
+  (+ `docs/reports/mobility.md` pointer), Workshop v0.4.5 notes and comment reply draft updated.
+
 ## Unreleased (stable, 2026-12-29, follow-up to `ed028d6`) — Gearbox ratio sliders, in-place tune updates and wire-control fixes
 
 Steam Workshop feedback: the top comment asked *"Is it possible to change gear ratios in
