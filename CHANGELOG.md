@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-30, follow-up to `03c37f8`) — Multiplayer ACE asset checks and host/client warnings
+
+Follow-up to the Steam Workshop multiplayer reports: *"other players see solid grey-beige
+placeholder boxes instead of the actual 3D models"* (Glebenator) and *"My friend see white cubes
+instead ace models on my server. And me too if we play on his server"* (Ballsack Dribling).
+
+- **Root cause reproduced in a two-client test:** S&box mirrors ACE's scripts to joining clients,
+  but ACE's models/materials and UI stylesheets only come from the mounted ACE Workshop addon. If
+  the host does not have ACE enabled in **Sandbox > Addons** before hosting (e.g. running the
+  GitHub project from the editor), clients get the scripts and physics but no ACE assets; S&box
+  draws placeholder/error meshes and logs `Error loading resource file "models/engines/*.vmdl_c"
+  (ERROR_FILEOPEN)` plus `Error opening stylesheet: /ace/ui/ace_hud.scss`. With ACE enabled on
+  the host, the same two-client setup logs `Asset check: client ACE assets present` and renders the
+  real models. Evidence: `docs/reports/multiplayer-models.md`,
+  `docs/reports/logs/multiplayer_models.log`, `docs/reports/screenshots/multiplayer_models_*.png`.
+- **New `AceAssetHealth` + `AceAssetHealthSystem`** (`packages/ace/Assets/ace/core/AceAssetHealth.csx`):
+  - **Host:** at startup checks for Workshop-only model-thumbnail markers mounted with the ACE
+    Workshop addon. If ACE is not enabled/mounted, logs the exact fix and shows a style-independent
+    top-center HUD banner ("ACE Workshop addon is not enabled on this host") for 60 s.
+  - **Client:** at startup checks core ACE mobility/UI files (`linear_s.vmdl_c`,
+    `b4small.vmdl_c`, `fueltank_1x1x1.vmdl_c`, `ace_ui.scss`, `ace_hud.scss`). If missing, logs the
+    missing list, shows a client banner with the host/player fix, and sends one reliable
+    `[Rpc.Host]` report. A runtime audit of ACE entities (ModelRenderer / SkinnedModelRenderer
+    model validity) also catches partial/old installs after spawn.
+  - **Host on client report:** logs the client name and missing files, and shows a host banner
+    ("`<Name>` is missing ACE models…"). Reports are deduplicated per client.
+  - Healthy sessions log only one info line (`ACE Workshop addon mounted on host` /
+    `client ACE assets present`) and show no banner. The banner uses inline panel styles, not
+    ACE's SCSS (which can itself be one of the missing assets), and falls back to a Sandbox notice.
+  - No gameplay, physics or networking changes; no new asset files.
+- **Docs:** README Multiplayer section and known limits, Workshop page HOW TO USE/known limits,
+  and the new report + paste-ready Workshop reply drafts. The requirement is now explicit: the
+  **host** must subscribe to ACE and enable it in **Sandbox > Addons before starting the lobby**;
+  players should subscribe/enable ACE too and rejoin. Hosts cannot rely on the open project alone
+  to deliver assets, and Breen `.csx` cannot enable/mount the addon programmatically.
+- **QA:** live two-client runs for both the ACE-enabled (models render, no warnings) and
+  ACE-disabled host (host + client warnings, RPC host report, missing-model placeholders) cases;
+  the temporary config flip was restored byte-identical. Offline checks run separately.
+
 ## Unreleased (stable, 2026-12-29, follow-up to `9ded55d`) — Click-to-edit numeric slider readouts across ACE UI
 
 Follow-up to the gearbox-slider request: *"can you make so you can click on the numbers in here and

@@ -52,6 +52,7 @@ The full subsystem matrix and gap list is in [docs/parity-status.md](docs/parity
 - A few missile rack models fall back to a cube.
 - Some guns have wrong animations or texture/model mistakes.
 - Mobility networking (host→client link mirror, client ropes, client engine-shift audio, synced gearbox tune/CVT wire outputs) is verified by single-editor smoke checks only — no real two-client run yet. Client missile motor audio and client tank-explosion FX are not replicated.
+- Clients need the ACE Workshop addon mounted to render ACE's custom models and UI stylesheets; S&box mirrors scripts but not addon assets. If the host does not have ACE enabled in **Sandbox > Addons** (or a client fails to get it), models fall back to S&box placeholders even though scripts and physics work. See the Multiplayer section and [docs/reports/multiplayer-models.md](docs/reports/multiplayer-models.md); the mod now warns the host and affected clients in-game and logs the missing files.
 - Numeric readouts accept typed manual values (up to 6 decimals, clamped to range, not snapped to the drag step); press Enter or click away to apply — Escape is not a separate cancel (empty/invalid input leaves the value unchanged). Typed values still pass through each control's own rules, so crate loadout converters may clamp a value back to a legal one; the readout/handle update to the actual value. HE filler distribution is typed as the second share percent (e.g. `30` → `70/30`).
 - Gearbox sliders cover ratios/reverse/final drive and CVT target RPM; ACE Menu automatic shift-point sliders (shift speed/unit dropdown/generator), the CVT "Invert Final drive" button and changing a gearbox's gear count are not ported yet. In-place update requires the same model, and gearbox updates are host-authoritative. Direction QA: linear/transaxial output front/back; straight/T5 and flywheel/clutch output +Y (parallel to the torque axis), so mount those transverse; all families drive forward/reverse correctly when mounted for their axis (`docs/reports/mobility.md` §2.4, `mobility_gearbox_direction.log`).
 - S&box caps rigidbody angular velocity at 39.27 rad/s (2250°/s), so linked wheel props max out around 375 rpm shaft speed no matter the gearing.
@@ -88,7 +89,11 @@ git clone https://github.com/ARTHURMURILO/sbox-ace.git
 
 ### Multiplayer
 
-S&box mirrors **scripts** to clients joining an editor-hosted session, but **assets** (SCSS, models, textures, sounds) come from the installed project or addon. A friend who joins without the addon installed gets the ACE Menu code with no stylesheet (text collapses into one-letter-per-line columns) and missing models. Make sure everyone has the same project or addon installed before joining, and keep host and client on the same project state.
+S&box mirrors **scripts** to clients joining a session, but ACE's **assets** (models, materials/textures and the UI stylesheets) come from the ACE Workshop addon mounted on each client.
+
+- **Host:** subscribe to ACE on the Steam Workshop, open **Sandbox > Addons**, enable **ACE before starting the lobby**, and restart S&box after subscribing. A host started from the GitHub project in the editor must still enable ACE in Sandbox > Addons; opening the project only sends scripts, not ACE's assets. A host with ACE enabled advertises the addon and S&box installs/mounts it for joining clients.
+- **Players:** subscribe to ACE too, enable it in Sandbox > Addons, and restart/rejoin if asked. If the addon is missing on a client, ACE scripts and physics still run but S&box draws placeholder/error meshes instead of ACE models (and the ACE UI is unstyled).
+- **Built-in check:** the host gets an in-game warning banner at startup if the ACE Workshop addon is not mounted (and the host log says why); a client missing ACE assets gets a banner with the fix and its log lists the missing `models/...vmdl_c` / stylesheet files, and the host is told which player is missing them. When both sides have the addon, ACE logs only `Asset check: ... present/mounted` and shows no banners. Details and test evidence: [docs/reports/multiplayer-models.md](docs/reports/multiplayer-models.md).
 
 ## Suggested addons
 

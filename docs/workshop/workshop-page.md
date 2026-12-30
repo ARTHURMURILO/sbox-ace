@@ -38,6 +38,16 @@ v0.2.0 - Combat feedback and polish update
 - Still early alpha: no vehicles, no infantry weapons, some round and guidance types missing.
 ```
 
+## Change log (v0.4.6 update, next upload)
+
+```
+v0.4.6 - Multiplayer ACE model fix + host/client asset warnings
+- Found why clients saw grey/white placeholder boxes instead of ACE models: S&box mirrors ACE's scripts to joining players, but ACE's models and UI only come from the ACE Workshop addon. If the host doesn't have ACE enabled in Sandbox > Addons before starting a lobby (for example when hosting from the GitHub project in the editor), clients only get the scripts and S&box draws placeholder/error meshes.
+- Host fix: subscribe to ACE, enable it in Sandbox > Addons before starting the lobby, and restart S&box after subscribing. Players should also subscribe to ACE, enable it in Sandbox > Addons, and rejoin. Do not host only from the local project without ACE enabled.
+- New in-game warnings: the host gets a banner at startup if the ACE Workshop addon is not mounted; a client missing ACE assets gets a banner with the fix and logs the missing model/stylesheet files; the host is told which client is missing models. Both sides log an informational "Asset check" line when everything is present.
+- No gameplay or networking changes in this update.
+```
+
 ## Change log (v0.3 update, next upload)
 
 ```
@@ -143,6 +153,7 @@ NOT HERE YET
 - No crew seats, driver requirements, vehicle HUD, test car, tire/suspension/steering-angle physics or tracked vehicles (wheels are props you link to a gearbox, like ACE). Fuel tanks are Box-only; legacy preset sizes are data-only. No fuel leaks/probabilistic tank explosions/refuel sounds.
 - Gearbox sliders cover ratios/reverse/final drive and CVT target RPM; ACE Menu automatic shift-point sliders (unit dropdown/generator) and the CVT "Invert Final drive" button are not in the menu yet. In-place update requires the same model. Mount straight/T5 and clutch gearboxes transverse (their +Y output is parallel to the torque axis) and inline/transaxial gearboxes with their front/back outputs along the chassis.
 - Client presentation is partial: link state/ropes and engine/shift audio are mirrored to clients, but there has been no real two-client test yet; client missile motor audio, tank-explosion FX on clients, and client-local wire inputs driving host engines are not implemented.
+- Multiplayer ACE models/UI require the ACE Workshop addon to be enabled on the host before hosting and mounted on every client (S&box mirrors scripts, not addon assets). If it is missing, S&box shows placeholder boxes; hosts and clients now get an in-game warning and the client log names the missing `models/...vmdl_c` / stylesheet files.
 - No infantry weapons (ACE's 41 SWEPs).
 - 10 round types, most missile guidance types and some fuses are missing.
 - Missing ACE Menu sections (Explosives, Sensors, Tools, Crew, Extras), the 3D model preview and radar / RWR HUD.
@@ -152,7 +163,7 @@ NOT HERE YET
 - No E2 / Starfall support (use native Pips + your wiremod).
 
 HOW TO USE
-1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game; friends who subscribed get it too).
+1. Subscribe to ACE, then start S&box Sandbox, open **Sandbox > Addons**, and make sure **ACE is enabled before starting a lobby**. Restart S&box after subscribing if it doesn't appear. Every player who joins should also subscribe to ACE and enable it in Sandbox > Addons, then rejoin. S&box sends ACE's scripts automatically, but its custom models/UI stylesheets only come from the mounted ACE addon: if it isn't enabled on the host (for example when hosting the GitHub project from the editor without it), clients see S&box placeholder boxes instead of ACE models. The next update adds an in-game warning on the host and on clients if ACE's assets are missing (with the missing files in the client log).
 2. Open the spawn menu (Q), go to Tools, and pick ACE Menu.
 3. Pick a gun to spawn it, a missile to spawn its rack, Ammo > a round to open Crate Config, or Mobility > Engines / Gearboxes / Fuel Tanks. For a gearbox, drag the ratio/final-drive/target-RPM sliders first — or click any value and type a number (Enter/click away applies; the handle follows) — then LMB spawns it with that tune, or LMB an existing same-model gearbox to update it in place (links and wire controls stay). The same click-to-type works on tank/crate dimensions, fuse settings, crate loadout sliders and Armor Properties thickness/ductility.
 4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Mobility: RMB an engine/gearbox/tank (or a wheel prop), then RMB the other side; hold E while clicking to unlink. R clears the selection. Engine Active/Throttle and gearbox inputs (Gear, Gear Up/Down, Clutch, Brake, CVT Ratio) are wire inputs, like ACE; wire outputs include Ratio, Current Gear and the tuned Min/Max Target RPM.
