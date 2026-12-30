@@ -1,8 +1,11 @@
 // Kill wreck ("slag") presentation. ACE GMod replaces a killed prop with ONE
 // same-model ace_debris body (30 s lifetime, parent velocity + impulse). This port
 // keeps the killed prop itself as the wreck (dupe/sync safety): the same model is
-// tinted dark, its physics body is woken so it falls and settles, and it is hidden
-// again after the ACE debris lifetime. Flying debris is left to the explosion
+// tinted dark, its real physics body keeps simulating so gravity makes it fall and
+// settle on the world, and it is hidden again after the ACE debris lifetime. The
+// wreck is not an obstacle: the stock nocollide_props tag lets it collide with world
+// geometry only (props/ragdolls/players ignore it) and ColliderFlags.IgnoreTraces
+// keeps ACE shots and tools passing through. Flying debris is left to the explosion
 // prefab's particles instead of spawning cube chunks (the old divergence).
 using System;
 using System.Collections.Generic;
@@ -64,9 +67,10 @@ public sealed class AceDebrisChunk : Component
 	}
 
 	/// <summary>
-	/// Takes the wreck out of the physics world for the rest of its life: colliders off
-	/// (no invisible solid leftover, nothing resting on a ghost) and the body frozen so
-	/// the phase-out scale cannot rebuild shapes or fling it.
+	/// Takes the wreck out of the physics world for the rest of its life: the body is
+	/// frozen while it still has shapes, THEN the colliders go away, so the engine never
+	/// has to snap a live dynamic body to a shape-less transform. No invisible solid is
+	/// left and nothing can rest on the ghost.
 	/// </summary>
 	void FreezeWreckPhysics()
 	{
@@ -79,6 +83,17 @@ public sealed class AceDebrisChunk : Component
 		{
 			body.MotionEnabled = false;
 			body.Gravity = false;
+			try
+			{
+				// Belt-and-braces: make sure the underlying physics body is keyframed
+				// before its shapes are removed (the kill-path pop came from the reverse
+				// order). Verified callable in a Breen script module.
+				if ( body.PhysicsBody.IsValid() ) body.PhysicsBody.MotionEnabled = false;
+			}
+			catch ( Exception ex )
+			{
+				AceLog.Warning( $"AceDebris: could not freeze wreck body for '{GameObject.Name}': {ex.Message}" );
+			}
 		}
 
 		foreach ( Collider collider in GameObject.GetComponentsInChildren<Collider>( true ) )
@@ -95,6 +110,13 @@ public static class AceDebris
 
 	/// <summary>ACE ace_debris_lifetime default (seconds).</summary>
 	public const float LifetimeSeconds = 30f;
+
+	/// <summary>
+	/// Stock Sandbox collision tag from ProjectSettings/Collision.config: collides with
+	/// world geometry + water triggers, ignores props/ragdolls/players/effects. The ACE
+	/// project inherits the rules from its parent package facepunch.sandbox.
+	/// </summary>
+	public const string NoPropCollisionsTag = "nocollide_props";
 
 	// Dark scorched-metal tint standing in for ACE's debris material override.
 	public static readonly Color SlagTint = new Color( 0.22f, 0.2f, 0.18f, 1f );
@@ -133,21 +155,58 @@ public static class AceDebris
 			renderer.Tint = SlagTint;
 		}
 
-		// Destroyed wreckage must not block shots or shove props: colliders stay
-		// disabled (the kill path turned them off) and the body is frozen, so
-		// rounds/missiles trace straight through and props phase through the
-		// slag while it phases out. (User directive: destroyed props should not
-		// act as armor or obstacles.)
+		// Keep the wreck physical so gravity makes it fall and settle on the world, but
+		// make it a non-obstacle for gameplay:
+		//  - nocollide_props (stock collision rule) = collide with world geometry only;
+		//    props, ragdolls and players pass through, so it cannot shove or hold props
+		//    up and nothing can rest on it;
+		//  - ColliderFlags.IgnoreTraces = ACE rounds/missiles/spall and tools trace
+		//    straight through while the colliders stay live for the world contact.
+		// Do NOT disable the colliders here: removing the shapes of a still-dynamic body
+		// makes the engine snap its transform to the body offset (the measured ~+108 in
+		// up / 137 in sideways "destroyed prop pops higher" bug).
+		try
+		{
+			armor.GameObject.Tags.Set( NoPropCollisionsTag, true );
+			foreach ( Collider collider in armor.GameObject.GetComponentsInChildren<Collider>( true ) )
+			{
+				if ( collider == null ) continue;
+				// Physics shape tags come from each collider's own GameObject, so tag
+				// child colliders too (multi-collider props).
+				if ( collider.GameObject != armor.GameObject )
+					collider.GameObject.Tags.Set( NoPropCollisionsTag, true );
+				collider.ColliderFlags |= ColliderFlags.IgnoreTraces;
+				collider.Enabled = true;
+			}
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( $"AceDebris: could not configure wreck collision for '{armor.GameObject.Name}': {ex.Message}" );
+		}
+
 		Rigidbody body = FindBody( armor.GameObject );
 		if ( body != null )
 		{
-			body.MotionEnabled = false;
+			body.MotionEnabled = true;
+			body.Gravity = true;
 			try
 			{
+				// The component flags alone can leave the actual body keyframed (mass 0,
+				// shapes present, asleep), which makes the wreck hang in mid-air. These
+				// direct setters were verified to execute in a Breen script module in the
+				// dev editor; the try/catch is a guard for future engine API changes.
 				if ( body.PhysicsBody.IsValid() )
-					body.PhysicsBody.MotionEnabled = false;
+				{
+					body.PhysicsBody.MotionEnabled = true;
+					body.PhysicsBody.GravityEnabled = true;
+					body.PhysicsBody.Sleeping = false;
+					body.Sleeping = false;
+				}
 			}
-			catch { }
+			catch ( Exception ex )
+			{
+				AceLog.Warning( $"AceDebris: could not wake wreck body for '{armor.GameObject.Name}': {ex.Message}" );
+			}
 		}
 
 		AceDebrisChunk slag = armor.GameObject.AddComponent<AceDebrisChunk>();
@@ -158,7 +217,7 @@ public static class AceDebris
 			slag.PhaseOutSeconds = 2.5f;
 		}
 
-		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, no collision, phases out)." );
+		AceLog.Info( $"AceDebris: slag wreck for killed '{armor.GameObject.Name}' (radius={boundingRadius:0.#}in, renderers={renderers.Count}, world-only collision, phases out)." );
 		return 1;
 	}
 

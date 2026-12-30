@@ -9,11 +9,18 @@ using System;
 /// is correct; on an ACE gun or crate it would overwrite the entity's visuals.
 ///
 /// The guard captures the entity state before the part's first update and restores it
-/// only when the renderer or collider exactly matches what Wiremod Port wrote (its part
-/// def tint, Model.Cube and Size/50 scale), so a legitimate later ACE model change is
-/// never reverted. There is no time window: a long frame hitch can delay the part's
-/// first update by seconds, and the signature match is specific enough that a false
-/// positive is effectively impossible.
+/// whenever the renderer is a Wiremod part box (Model.Cube, tinted with the part def
+/// tint) or the collider matches the part's box. There is no time window and no one-shot
+/// "done" flag: a long frame hitch can delay the part's first update, and on clients the
+/// part's box can be written again after an update or the synced transform can reset
+/// the renderer scale it wrote. A client's ModelRenderer.Model is not transform-synced,
+/// so without the repeat restore the client would keep Model.Cube and the part tint even
+/// though the root scale was put back by the network - which is exactly the
+/// "host sees engine, clients see grey-beige boxes" bug.
+///
+/// Matching on Model.Cube (while the captured ACE model was a real model) is specific:
+/// ACE's models are never cubes, and its fallback cube only exists when the model never
+/// loaded at all (then _model is already a cube and the guard leaves it alone).
 /// </summary>
 public sealed class WmAceVisualGuard
 {
@@ -29,13 +36,10 @@ public sealed class WmAceVisualGuard
 	Vector3 _colliderScale;
 	Vector3 _colliderCenter;
 
-	bool _done;
-
 	public void Capture( GameObject root, Component partObj )
 	{
 		_root = root;
 		_part = partObj;
-		_done = false;
 		if ( root == null || !root.IsValid() ) return;
 
 		_renderer = root.GetComponentInChildren<ModelRenderer>( true );
@@ -56,8 +60,7 @@ public sealed class WmAceVisualGuard
 
 	public void Restore()
 	{
-		if ( _done ) return;
-		if ( _root == null || !_root.IsValid() ) { _done = true; return; }
+		if ( _root == null || !_root.IsValid() ) return;
 
 		// The part definition may register after the companion started (scene systems
 		// are created lazily), so resolve it on demand instead of only at capture.
@@ -65,19 +68,19 @@ public sealed class WmAceVisualGuard
 		WmPartDef def = part != null && part.IsValid() ? part.PartDef : null;
 		if ( def == null ) return;
 
-		bool changed = false;
-
-		if ( _renderer != null && _renderer.IsValid() )
+		if ( _renderer != null && _renderer.IsValid() && _model != null && _model != Model.Cube )
 		{
-			Vector3 writtenScale = def.Size / 50f;
-			bool isPartWrite = _renderer.Model == Model.Cube
-				&& _renderer.Tint == def.Tint
-				&& ( _renderer.GameObject.LocalScale - writtenScale ).Length < 0.0001f;
+			// WmWirePart writes Model.Cube to a real ACE model's renderer. Do not depend
+			// on its Size/50 scale or on the tint still being present: on a client the
+			// synced transform can put the ACE scale back after Wiremod writes it, and a
+			// second Wiremod write can land after an earlier restore. A cube here can
+			// only be Wiremod's box (ACE's own model was captured as a real model).
+			bool isPartWrite = _renderer.Model == Model.Cube;
 			if ( isPartWrite )
 			{
-				if ( _renderer.Model != _model ) { _renderer.Model = _model; changed = true; }
-				if ( _renderer.GameObject.LocalScale != _rendererScale ) { _renderer.GameObject.LocalScale = _rendererScale; changed = true; }
-				if ( _renderer.Tint != _tint ) { _renderer.Tint = _tint; changed = true; }
+				_renderer.Model = _model;
+				_renderer.GameObject.LocalScale = _rendererScale;
+				_renderer.Tint = _tint;
 			}
 		}
 
@@ -85,11 +88,9 @@ public sealed class WmAceVisualGuard
 		{
 			if ( _collider.Scale == def.Size && _collider.Center == Vector3.Zero )
 			{
-				if ( _collider.Scale != _colliderScale ) { _collider.Scale = _colliderScale; changed = true; }
-				if ( _collider.Center != _colliderCenter ) { _collider.Center = _colliderCenter; changed = true; }
+				_collider.Scale = _colliderScale;
+				_collider.Center = _colliderCenter;
 			}
 		}
-
-		if ( changed ) _done = true;
 	}
 }

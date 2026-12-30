@@ -43,9 +43,11 @@ diagnostics, and both wire tools appear in the Tools tab with separate "Wire" ta
   was removed from `WireAceGun` so a gun never has two signal inputs with the same id.
 - **Visual guard** (`WmAceVisualGuard`): `WmWirePart.UpdateModel` calls
   `WmWireParts.SetModel` on its GameObject, which rewrites the first `ModelRenderer` and a
-  root `BoxCollider`. The guard captures the entity state first and restores it only when
-  the renderer exactly matches Wiremod Port's own write (its part tint, `Model.Cube` and
-  `Size/50` scale), so legitimate later ACE model changes are never reverted.
+  root `BoxCollider`. The guard captures the entity state first and restores it whenever
+  the renderer is Wiremod's part box (`Model.Cube` while the captured ACE model was a real
+  model), and whenever the collider matches the part's box. It is not one-shot: a client's
+  synced transform can reset the renderer scale after Wiremod writes it, and a second
+  Wiremod write can arrive later; both are restored.
 
 ## Spawn and detection
 
@@ -89,6 +91,20 @@ library. Final transcripts: `docs/reports/logs/wiremod_dual_probe.log` and
   paste.
 - `AceWireGunProbe` PASS (00:23), `AceWireCrateProbe` PASS (00:28), `AceWireExplosiveProbe`
   PASS (00:30), `AceCrateCookoffProbe` PASS (01:18), all in the dual stage.
+- **Two-client visual guard (2026-12-30):** host + local client, ACE + Wirebox + Wiremod
+  Port enabled. Before the fix, the client saw `Model.Cube` tinted with Wiremod's part
+  tints for every wired engine, gearbox, fuel tank and gun, while unwired parts rendered
+  real ACE models and the host rendered everything. Root cause: the guard required
+  `renderer.LocalScale == def.Size / 50`, but the client's synced transform put the ACE
+  scale back after Wiremod wrote the box, so the guard never restored the model (the
+  collider was not scale-gated and did restore). Fixed by restoring on any `Model.Cube`
+  when the captured ACE model was a real model and removing the `_done` one-shot flag.
+  After the fix all six parts log real models on both sides. Evidence:
+  `docs/reports/logs/wiremod_client_models.log`,
+  `docs/reports/screenshots/wiremod_client_before_fix.png`,
+  `docs/reports/screenshots/wiremod_client_after_fix.png`; probe:
+  `packages/ace/Assets/tests/AceWireClientProbe.csx`. Details and the user-facing
+  investigation: `docs/reports/workshop-comments-2026-12-30.md`.
 
 ## QA
 
@@ -101,8 +117,11 @@ order, host guard on the Pips emitter, stale spawner comments.
 
 - Two wiremods loaded means two "Wire" tools and two wire tabs; the warning tells the user
   to unsubscribe one.
-- Two-client replication of the Wiremod Port backend has not been rerun (the Wirebox
-  two-client proof is in `docs/reports/wire-spike.md`).
+- Two-client **visuals** for wired ACE parts are now verified (2026-12-30, see above). The
+  broader Wiremod Port wire input/output replication and the two-client Wirebox proof still
+  rest on the earlier single-editor and `docs/reports/wire-spike.md` checks.
 - E2 (shipped by Wiremod) stays out of scope per decision #2; ACE does not use it.
 - Hotload: after an ACE hotload, Wiremod Port part definitions are re-registered on the
-  next scene start (the registry keeps non-core kinds across a reset).
+  next scene start (the registry keeps non-core kinds across a reset). Existing wired parts
+  keep their old guard component state until the next spawn/scene load; a fresh session
+  picks up guard changes.

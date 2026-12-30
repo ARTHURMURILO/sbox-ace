@@ -23,6 +23,15 @@ Both use the ACE Workshop icon with the red UNOFFICIAL pill and the amber EARLY 
 - **Addon types:** pick whatever Sandbox offers that fits (Tools, Weapons, Building), or leave empty if the list is not shown.
 - **Change log:** the v0.1.0 text below.
 
+## Change log (v0.4.6 update, next upload)
+
+```
+v0.4.6 - Multiplayer model and destroyed-prop fixes
+- Fixed: clients saw solid grey-beige placeholder boxes instead of ACE engines, gearboxes, fuel tanks and other wired parts when Wiremod Port was installed. Wiremod Port's wire-part box was replacing the ACE model on clients; the client visual guard now restores the ACE model (verified host + client).
+- Fixed: destroyed props froze in mid-air, popped up on the kill frame and did not fall. Wrecks now keep real gravity and world collision, fall and settle, never block shots or shove props/players, and still shrink out as before.
+- No change to assets or how addons are loaded. Hosts running the ACE Workshop addon already deliver it to clients; dedicated servers need ACE listed in config/workshop.json or the host_workshop_collection.
+```
+
 ## Change log (v0.2 update, next upload)
 
 ```
@@ -137,6 +146,7 @@ WHAT WORKS RIGHT NOW
 - Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
 - Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.
 - Explosives with timed cook-off, internal damage and debris; slagged props fall, settle and phase out.
+- Wired engines, gearboxes, fuel tanks, guns, crates, racks and explosives keep their ACE models on clients when Wiremod Port is installed.
 - Sonic-crack and incoming-shell pass-by audio near the listener, including a lesser crack for shrapnel.
 
 NOT HERE YET
@@ -152,7 +162,7 @@ NOT HERE YET
 - No E2 / Starfall support (use native Pips + your wiremod).
 
 HOW TO USE
-1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game; friends who subscribed get it too).
+1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game). The host's enabled ACE Workshop addon is sent to joining clients automatically; they do not need to pre-install it. If you host from the GitHub/editor project, also enable the ACE Workshop addon in Sandbox > Addons before hosting. Dedicated servers: add ACE to config/workshop.json or pass +host_workshop_collection.
 2. Open the spawn menu (Q), go to Tools, and pick ACE Menu.
 3. Pick a gun to spawn it, a missile to spawn its rack, Ammo > a round to open Crate Config, or Mobility > Engines / Gearboxes / Fuel Tanks. For a gearbox, drag the ratio/final-drive/target-RPM sliders first — or click any value and type a number (Enter/click away applies; the handle follows) — then LMB spawns it with that tune, or LMB an existing same-model gearbox to update it in place (links and wire controls stay). The same click-to-type works on tank/crate dimensions, fuse settings, crate loadout sliders and Armor Properties thickness/ductility.
 4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Mobility: RMB an engine/gearbox/tank (or a wheel prop), then RMB the other side; hold E while clicking to unlink. R clears the selection. Engine Active/Throttle and gearbox inputs (Gear, Gear Up/Down, Clutch, Brake, CVT Ratio) are wire inputs, like ACE; wire outputs include Ratio, Current Gear and the tuned Min/Max Target RPM.

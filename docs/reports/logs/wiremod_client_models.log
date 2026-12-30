@@ -1,0 +1,115 @@
+# Wiremod Port client visual guard: two-client evidence (2026-12-30, engine 26.12.26)
+# Host: ACE editor project (packages/ace, pid 118869) with ACE 3857938310, Wirebox 3845705274 and
+# Wiremod Port 3856907985 enabled. Client: local -joinlocal instance (pid 120175 before fix,
+# 121804 after fix), Linux/Vulkan, same Workshop install of ACE (all scripts/models current).
+#
+# Commands:
+#   tools/dev/editor-ctl warm packages/ace --timeout 600
+#   tools/dev/editor-ctl call network_start_hosting '{}'
+#   tools/dev/editor-ctl run /tmp/mp_wire_spawn.cs      # engine(3.2-B4)+gearbox+fuel tank+gun WITH wire companions,
+#                                                       # plain unwired engine, plain B6Huge engine, networked probe
+#   tools/dev/editor-ctl call network_spawn_instance '{"windowed":true}'
+#   tools/dev/editor-ctl run /tmp/mp_lineup_close.cs    # put the six parts in front of the client
+#   tools/dev/editor-ctl shot ... / import -window <client XID> ...
+# The same probe (packages/ace/Assets/tests/AceWireClientProbe.csx) runs on host and client and logs
+# each "ACE Line ..." part's renderer at t=2/5/10/16 s after the object spawns.
+#
+# Spawned parts (via AceSpawner):
+#   Wired Engine (3.2-B4) + WmWirePart/WmAceEngine + Wirebox companions
+#   Wired Gearbox (first gearbox) + WmWirePart/WmAceGearbox + Wirebox companions
+#   Wired FuelTank (60x40x40) + WmWirePart/WmAceFuelTank + Wirebox companions
+#   Wired Gun (100mmC) + WmWirePart/WmAceGun + Wirebox companions
+#   Plain Engine (3.2-B4, unwired), Plain B6Huge Engine (25.9-B6, unwired)
+#
+# ROOT CAUSE (confirmed here): on the client only, WmAceVisualGuard did not restore the ACE model
+# after Wiremod Port's WmWirePart.UpdateModel wrote its part box. The guard's signature required
+# renderer.LocalScale == def.Size/50. On a client the synced transform puts the ACE scale back after
+# WmWirePart writes it, so that condition was false forever; Model.Cube + the Wiremod part tint stayed.
+# The collider was restored (it was not scale-gated), and host-side guard worked because the host's
+# renderer scale was not reset. Fix: restore on any Model.Cube while the captured ACE model was a
+# real model, and remove the one-shot _done flag (repeat restore for late/second Wiremod writes).
+#
+# ============================ BEFORE FIX ============================
+# Client t=5: every WIRED part is Model.Cube with Wiremod's WmAceParts tint; plain parts are real models.
+
+2026/12/30 20:22:54.2524	[Generic] [AceWireProbe] t=5 side=client
+  ACE Line Wired Engine cube=True error=False tint=0.45,0.42,0.34 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=True error=False tint=0.35,0.35,0.40 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=True error=False tint=0.45,0.36,0.28 localScale=5.78,3.81,3.97 bounds=50.0,50.0,50.0 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=True error=False tint=0.35,0.50,0.30 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True	
+
+# Client t=16 (stable, not a one-frame glitch):
+
+2026/12/30 20:23:04.9307	[Generic] [AceWireProbe] t=16 side=client
+  ACE Line Wired Engine cube=True error=False tint=0.45,0.42,0.34 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=True error=False tint=0.35,0.35,0.40 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=True error=False tint=0.45,0.36,0.28 localScale=5.78,3.81,3.97 bounds=50.0,50.0,50.0 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=True error=False tint=0.35,0.50,0.30 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True	
+
+# Host t=5 at the same time: every part is the real ACE model (guard restored on host):
+
+2026/12/30 20:21:36.7733	[Generic] [AceWireProbe] t=5 side=host
+  ACE Line Wired Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=18.2,8.0,16.4 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=False error=False tint=1.00,1.00,1.00 localScale=5.78,3.81,3.97 bounds=10.4,10.5,10.1 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=222.1,20.8,15.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True	
+
+# ============================ AFTER FIX ============================
+# Same host, fresh play session, fresh parts; client pid 121804. Client t=5:
+
+2026/12/30 20:28:55.7236	[Generic] [AceWireProbe] t=5 side=client
+  ACE Line Wired Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=18.2,8.0,16.4 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=False error=False tint=1.00,1.00,1.00 localScale=5.78,3.81,3.97 bounds=10.4,10.5,10.1 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=222.1,20.8,15.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True	
+
+# Client t=10:
+
+2026/12/30 20:29:00.1568	[Generic] [AceWireProbe] t=10 side=client
+  ACE Line Wired Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=18.2,8.0,16.4 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=False error=False tint=1.00,1.00,1.00 localScale=5.78,3.81,3.97 bounds=10.4,10.5,10.1 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=222.1,20.8,15.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True	
+
+# Host t=5 in the after-fix session:
+
+2026/12/30 20:26:26.5364	[Generic] [AceWireProbe] t=5 side=host
+  ACE Line Wired Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=18.2,8.0,16.4 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=False error=False tint=1.00,1.00,1.00 localScale=5.78,3.81,3.97 bounds=10.4,10.5,10.1 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=222.1,20.8,15.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True	
+
+# ===================== HOTLOAD CROSS-CHECK (pre-fix client) =====================
+# While the pre-fix client was still connected, the guard fix was hotloaded on the host. Existing
+# wired parts kept their old component state and stayed cubes, while two newly spawned wired parts
+# (ACE Line 2 Wired Engine / Gearbox) restored correctly on that client (t=2 block below). This shows
+# the fix is the guard change itself, not a different client/asset state.
+
+2026/12/30 20:25:44.3785	[Generic] [AceWireProbe] t=2 side=client
+  ACE Line Wired Engine cube=True error=False tint=0.45,0.42,0.34 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line Wired Gearbox cube=True error=False tint=0.35,0.35,0.40 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=18.2,8.0,16.4 wired=True ace=True
+  ACE Line Wired FuelTank cube=True error=False tint=0.45,0.36,0.28 localScale=5.78,3.81,3.97 bounds=50.0,50.0,50.0 box=10.4,10.5,10.1 wired=True ace=True
+  ACE Line Wired Gun cube=True error=False tint=0.35,0.50,0.30 localScale=1.00,1.00,1.00 bounds=50.0,50.0,50.0 box=222.1,20.8,15.0 wired=True ace=True
+  ACE Line Plain Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=False ace=True
+  ACE Line B6Huge Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=74.0,79.5,40.9 box=74.0,79.5,40.9 wired=False ace=True
+  ACE Line 2 Wired Engine cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=23.4,30.7,15.8 box=23.4,30.7,15.8 wired=True ace=True
+  ACE Line 2 Wired Gearbox cube=False error=False tint=1.00,1.00,1.00 localScale=1.00,1.00,1.00 bounds=18.2,8.0,16.4 box=18.2,8.0,16.4 wired=True ace=True	
+
+# ============================ SCREENSHOTS ============================
+docs/reports/screenshots/wiremod_client_before_fix.png - client view before fix: wired engine/gearbox/gun
+  are solid grey-beige/grey boxes; an unwired engine model renders next to them.
+docs/reports/screenshots/wiremod_client_after_fix.png  - same scene after fix: wired engine/gearbox/fuel tank/gun
+  render as ACE models (probe log confirms Model not Cube, tint white, ACE bounds and collider).
+

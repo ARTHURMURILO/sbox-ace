@@ -1,5 +1,61 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-30, follow-up to `6864a5a`) — Wiremod client models and destroyed-prop gravity fix
+
+Fixes two live reports from the Steam Workshop comments and the author's own testing. The
+asset-health warning/notice pass from 2026-12-30 was reverted before this work (`6864a5a` has
+the same tree as `03c37f8`); nothing here re-adds in-game warnings.
+
+- **Fixed: clients saw solid grey-beige boxes instead of wired ACE models.**
+  - **Cause:** with Wiremod Port installed (it is listed as a required Workshop item),
+    `WmWirePart.UpdateModel` writes its own part box (`Model.Cube`, part tint, `Size/50`
+    scale) to every wired ACE part on every machine. `WmAceVisualGuard` restored the ACE
+    model on the host but failed on clients: its match required `LocalScale == Size/50`, and
+    on a client the synced transform puts the ACE scale back after Wiremod writes the box,
+    so `Model.Cube` and Wiremod's tint stayed. The collider was not scale-gated and did
+    restore. A pre-fix two-client run reproduced `Model.Cube` with Wiremod's exact tints
+    (`(0.45,0.42,0.34)` engine, `(0.35,0.35,0.40)` gearbox, `(0.45,0.36,0.28)` fuel tank,
+    `(0.35,0.50,0.30)` gun) only on wired parts; unwired engine and B6Huge rendered real
+    models on the same client.
+  - **Fix:** `WmAceVisualGuard` restores whenever the renderer is `Model.Cube` while the
+    captured ACE model was a real model, and no longer stops after the first restore
+    (removed `_done`), so late/second Wiremod writes and client transform resets are
+    repaired. Collider restore is unchanged.
+  - **Evidence:** host + client Wiremod test, `AceWireClientProbe` on both sides
+    (`docs/reports/logs/wiremod_client_models.log`, before/after screenshots in
+    `docs/reports/screenshots/wiremod_client_*_fix.png`); all wired parts real on client
+    after the fix at t=2/5/10/16 s.
+- **Fixed: destroyed props popped up, froze in mid-air and never fell.**
+  - **Cause:** `82714d0` froze wrecks (`MotionEnabled = false`) and the kill path called
+    `DisableColliders()` on a still-dynamic body. Removing shapes from a live dynamic body
+    rewrites the transform to the body offset: measured +108.52 in up / 137 in sideways on
+    a shipping container per kill. The wreck then stayed frozen there. Shrinking was
+    intended and is unchanged.
+  - **Fix:** kill path no longer disables colliders. Wrecks keep real gravity physics and
+    are made non-obstructive with stock `nocollide_props` (world-only collision) on root and
+    child colliders plus `ColliderFlags.IgnoreTraces`; husks without a wreck freeze before
+    disabling colliders; phase-out freezes before shrinking; same-tick kills no longer
+    disable the wreck; `Network.Refresh()` sends the new state to clients.
+  - **Evidence:** `AceSlagPhysicsProbe` and `AceDebrisProbe` PASS. Ground kill moved 0.3 in
+    (was +108.52 in up / 137 in sideways); mid-air wreck fell 619.9 in with maxUpStep=0 and
+    landed; stack top fell through immediately; same-tick kill fell 700 in; wrecks pass
+    through props/players and are ignored by traces and ACE shots.
+    Logs: `docs/reports/logs/ace_slag_physics_probe.log`,
+    `ace_debris_probe.log`, baseline `ace_slag_baseline_2026-12-30.log`.
+- **Tests/docs:** added `packages/ace/Assets/tests/AceWireClientProbe.csx` (manual two-client
+  diagnostic), extended `AceSlagPhysicsProbe`/`AceDebrisProbe`, updated
+  `docs/reports/workshop-comments-2026-12-30.md`, `docs/reports/wiremod-dual.md`,
+  `docs/reports/slag-wrecks.md`, README multiplayer/wiring/debris notes and the Workshop
+  page v0.4.6 change log + HOW TO USE multiplayer wording.
+- **Delivery facts confirmed:** the published ACE item is complete and current (394 models,
+  179 materials, 121 scripts byte-identical to repo scripts); a normal Sandbox host running
+  the ACE Workshop addon advertises it and clients auto-download/mount it; joining clients
+  ignore their own enabled addons; missing model failures are not a normal-host delivery
+  bug. B6Huge (CamelCase source, lowercase Workshop file) rendered on a Linux client from
+  the Workshop mount, so publish path lowercasing did not cause the reported boxes.
+- Release rebuilt with `python3 tools/dev/publish/prep_release.py`; not published to the
+  Workshop.
+
 ## Unreleased (stable, 2026-12-29, follow-up to `9ded55d`) — Click-to-edit numeric slider readouts across ACE UI
 
 Follow-up to the gearbox-slider request: *"can you make so you can click on the numbers in here and

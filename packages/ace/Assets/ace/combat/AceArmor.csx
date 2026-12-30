@@ -150,8 +150,12 @@ public sealed class AceArmor : AceEntity
 		if ( Networking.IsHost || MaxHealth <= 0.0 )
 			RecalculateFromPhysics();
 		// A dupe/save of an already-destroyed plate deserializes IsDestroyed=true
-		// but fresh enabled colliders; re-apply the killed state so traces pass through.
-		if ( IsDestroyed ) DisableColliders();
+		// but fresh enabled colliders; re-apply the husk state so traces pass through.
+		// A live slag wreck (own AceDebrisChunk) is the exception: it needs its colliders
+		// enabled to settle on the world, and re-disabling them here on a still-dynamic
+		// body was the same-tick spawn+kill pop/freeze.
+		if ( IsDestroyed && GetComponent<AceDebrisChunk>() == null )
+			StopHuskPhysics();
 	}
 
 	public AceArmorMaterial MaterialData
@@ -315,13 +319,12 @@ public sealed class AceArmor : AceEntity
 		if ( impact.Kill )
 		{
 			// ACE_PropDamage kill: health/armour are left unsubtracted; APKill/debris is
-			// engine work. This slice marks the part destroyed and disables its colliders
-			// so later traces pass through the wreck placeholder.
+			// engine work. This slice marks the part destroyed; OnArmorKilled configures
+			// the slag wreck (or stops a no-wreck husk) without a collider-drop pop.
 			IsDestroyed = true;
 			result.HealthAfter = Health;
 			result.ArmourAfter = ArmourMm;
 			EnqueueExplosionIfRequested( combat, impact.Armor, GameObject.WorldPosition, "cook-off" );
-			DisableColliders();
 			AceLog.Info( $"AceArmor '{GameObject.Name}': KILLED by {input.RoundType} damage={result.Damage:0.###}." );
 			OnArmorKilled( "APKill" );
 			NotifyChanged( "armor-killed" );
@@ -413,7 +416,6 @@ public sealed class AceArmor : AceEntity
 			result.HealthAfter = Health;
 			result.ArmourAfter = ArmourMm;
 			EnqueueExplosionIfRequested( combat, hit, GameObject.WorldPosition, "cook-off" );
-			DisableColliders();
 			AceLog.Info( $"AceArmor '{GameObject.Name}': KILLED by {roundType} damage={result.Damage:0.###}." );
 			OnArmorKilled( "HEKill" );
 			NotifyChanged( "armor-killed" );
@@ -559,13 +561,18 @@ public sealed class AceArmor : AceEntity
 		if ( !Networking.IsHost ) return;
 		AceCombatSystem combat = Scene != null ? Scene.GetSystem<AceCombatSystem>() : null;
 		AceDamageRandom rng = combat != null && combat.Random != null ? combat.Random : new AceDamageRandom();
-		// The kill path disabled the colliders; AceDebris re-enables them and wakes
-		// the body so the wreck falls to the ground, then freezes and disables them
-		// before it phases out. Small or ERA parts (no wreck) stay as the old
-		// invisible, dupe/sync-safe husk.
+		// The kill path no longer disables the colliders (doing that on a still-dynamic
+		// body made the engine snap the transform by the body offset: the measured
+		// ~+108 in up / 137 in sideways "destroyed prop pops higher" bug). AceDebris
+		// turns a wreck into a real gravity-driven body that only collides with the
+		// world and is invisible to traces, so it falls/settles and phases out without
+		// blocking shots or shoving/holding props. Small or ERA parts leave no wreck:
+		// stop their physics safely (freeze the body before removing its shapes) and
+		// hide the husk.
 		int slags = AceDebris.SpawnSlagForArmor( this, LastHitDirection, rng );
-		if ( slags == 0 )
+		if ( slags == 0 && GetComponent<AceDebrisChunk>() == null )
 		{
+			StopHuskPhysics();
 			ModelRenderer ownRenderer = GetComponent<ModelRenderer>();
 			if ( ownRenderer != null ) ownRenderer.Enabled = false;
 			foreach ( ModelRenderer childRenderer in GetComponentsInChildren<ModelRenderer>( true ) )
@@ -573,7 +580,11 @@ public sealed class AceArmor : AceEntity
 				if ( childRenderer != null ) childRenderer.Enabled = false;
 			}
 		}
-		AceLog.Info( $"AceArmor '{GameObject.Name}': {cause} slag wrecks={slags} (wreck falls and phases out; explosion particles carry the flying debris)." );
+		// Runtime changes above (added wreck chunk, tags, collider flags, body state) are
+		// not part of the original network snapshot: refresh the object so clients get
+		// the same fall/settle/phase-out behaviour and non-blocking colliders.
+		if ( GameObject.Network.Active ) GameObject.Network.Refresh();
+		AceLog.Info( $"AceArmor '{GameObject.Name}': {cause} slag wrecks={slags} (wreck falls/settles, world-only collision, phases out; explosion particles carry the flying debris)." );
 	}
 
 	void PlayShatterSound()
@@ -601,5 +612,30 @@ public sealed class AceArmor : AceEntity
 		{
 			if ( collider != null ) collider.Enabled = false;
 		}
+	}
+
+	/// <summary>
+	/// Stops a killed part that leaves no wreck. The body is frozen BEFORE the colliders
+	/// are disabled: removing the shapes of a still-dynamic body makes the engine rewrite
+	/// the transform to the body's physics offset (the measured ~+108 in up / 137 in
+	/// sideways kill pop on a shipping container).
+	/// </summary>
+	void StopHuskPhysics()
+	{
+		Rigidbody body = AceDebris.FindBody( GameObject );
+		if ( body != null )
+		{
+			body.MotionEnabled = false;
+			body.Gravity = false;
+			try
+			{
+				if ( body.PhysicsBody.IsValid() ) body.PhysicsBody.MotionEnabled = false;
+			}
+			catch ( Exception ex )
+			{
+				AceLog.Warning( $"AceArmor '{GameObject.Name}': could not freeze killed husk body: {ex.Message}" );
+			}
+		}
+		DisableColliders();
 	}
 }

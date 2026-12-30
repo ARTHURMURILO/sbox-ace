@@ -1,6 +1,89 @@
 # Slag wreck physics: floating and frozen killed props
 
-Date: 2026-12-18. Status: **live validated** (AceSlagPhysicsProbe RESULT PASS, AceDebrisProbe PASS).
+Date: 2026-12-18, updated 2026-12-30. Status: **live validated** (AceSlagPhysicsProbe RESULT
+PASS, AceDebrisProbe PASS, 2026-12-30).
+
+## Update 2026-12-30: freeze regression and final fix
+
+Commit `82714d0` (2026-12-21, "Armor wear wash; destroyed wrecks stop blocking shots and
+props") froze wrecks again to keep them from blocking shots/props. That brought the user
+reported bug back, with a second symptom: the kill path still called `DisableColliders()`
+on a still-dynamic `Rigidbody`, then `AceDebris.SpawnSlagForArmor` set `MotionEnabled =
+false` and no gravity. Removing all shapes from a live dynamic body makes the engine
+rewrite the transform to the body offset; on the 900x250x250 shipping container that is
+**+108.52 in up and 137 in sideways in one frame** on a pure AP kill (no explosion impulse
+needed). The wreck then stayed frozen at that point until phase-out. The shrink/phase-out
+itself was intended and is unchanged.
+
+Baseline before this fix: [`logs/ace_slag_baseline_2026-12-30.log`](logs/ace_slag_baseline_2026-12-30.log)
+(A/B/E all pop and freeze; mid-air B pops +101.95 in and never falls).
+
+### Fix (current code)
+
+- `AceArmor` kill paths no longer call `DisableColliders()`. Wrecks keep real gravity
+  physics: colliders stay enabled, the body is woken (component flags plus direct
+  `PhysicsBody` motion/gravity/sleep setters), and the wreck is made non-obstructive:
+  - root and every child collider GameObject are tagged `nocollide_props`; the stock
+    Sandbox `ProjectSettings/Collision.config` rules give `+ world = Collide`, `+ solid =
+    Ignore`, `+ player = Ignore`, `+ ragdoll = Ignore` (all verified live via
+    `GetCollisionRule` and pass-through tests);
+  - every collider gets `ColliderFlags.IgnoreTraces`, so raw traces, ACE shots, spall and
+    tools pass through while the colliders remain live for world contact; the existing
+    `AceGun` destroyed-armor pass-through stays.
+- Wrecks with no slag (small parts / ERA) freeze the body first and then disable colliders
+  (`StopHuskPhysics`), so they do not snap either.
+- `AceDebrisChunk` phase-out still freezes the body before disabling colliders and before
+  shrinking, and restores scale only after physics is gone.
+- `AceArmor.OnStart` skips the old husk collider disable when a live `AceDebrisChunk`
+  exists, fixing the same-tick spawn+kill pop/freeze.
+- `GameObject.Network.Refresh()` runs after the kill so clients receive the added chunk,
+  tags and collider flags.
+
+Files: `packages/ace/Assets/ace/combat/AceDebris.csx`,
+`packages/ace/Assets/ace/combat/AceArmor.csx`,
+`packages/ace/Assets/tests/AceSlagPhysicsProbe.csx`,
+`packages/ace/Assets/tests/AceDebrisProbe.csx`.
+
+### Live evidence (2026-12-30)
+
+- `AceSlagPhysicsProbe`: **PASS** —
+  [`logs/ace_slag_physics_probe.log`](logs/ace_slag_physics_probe.log).
+  - A ground kill: moved 0.3 in, stays dynamic (10 shapes, 2200 kg, world-only collision);
+    trace through the wreck `hit=none`.
+  - B mid-air kill: fell 619.9 in, `maxUpStep=0` (was +101.95 in), first velocity
+    `-553.7 in/s`, landed z=8000, settled.
+  - C stack: top container fell through immediately (`topZ=8000`, `topRise=0` at hide);
+    phase-out froze the wreck (`colliders=0 shapes=0 motion=False`) before scaling; hidden
+    wreck left no colliders/shapes/renderers and drifted 0.
+  - D pre-frozen prop killed in air: fell and landed (mass 129396 kg, known caveat).
+  - E same-tick spawn+kill: fell 700 in, `maxUpStep=0`, first shapes=10 (was pop + freeze).
+  - F1/F2: wreck fell through a resting container and a container dropped onto a resting
+    wreck both passed through; resting objects moved 0.
+  - G player-tagged box passed through a resting wreck to the world; wreck unmoved.
+- `AceDebrisProbe`: **PASS** —
+  [`logs/ace_debris_probe.log`](logs/ace_debris_probe.log): visible slag wreck with
+  `nocollide_props` + `IgnoreTraces`, gravity on, trace and second ACE shot pass through,
+  phase-out/hide, ceramic shatter, cleanup.
+- Offline suites: see [`logs/offline_suites_2026-12-30.log`](logs/offline_suites_2026-12-30.log)
+  (damage, guns, points, lua verify, asset selftest).
+
+### Remaining limits
+
+- Frozen-prop wreck mass inflation (129396 kg) remains.
+- Joints/constraints are not removed from wrecks.
+- Wreck fall/phase-out replication to a remote client was not tested live in this pass
+  (`Network.Refresh` was added; the host physics transform is synced as before). Client
+  chunk lifetime starts on refresh receipt, so phase-out can lag by an RTT; collider
+  tag/flag replication on a large network root is unverified.
+- The world-only collision relies on the stock Sandbox `Collision.config` rules, which the
+  ACE editor host loads via its `facepunch.sandbox` parent. A host using a game package
+  without those rule tags would still fall/settle but keep full prop collisions. Map
+  geometry must carry the `world` tag; non-world static geometry is passed through.
+- A wreck still moving when phase-out starts (27.5 s after the kill) freezes and shrinks in
+  place. Multi-rigidbody models only wake/freeze the primary body.
+- Other manual kill-dependent probes (`AceCrateCookoffProbe`, `AceBallisticsFxProbe`,
+  `AcePhysicalShell*`, etc.) were not rerun in this pass; auto combat and contraption
+  probes passed during the live runs.
 
 ## Problem
 
@@ -94,12 +177,12 @@ dev editor:
 | `PhysicsShape.IgnoreTraces` set | **unavailable** in script |
 | `Rigidbody.BroadcastToColliders()` / `UpdateBody()` | **unavailable** in script |
 
-Because `IgnoreTraces` is not available, the wreck stays solid to traces for its lifetime
-and only becomes non-solid at phase-out. A ray through the wreck during its life hits it
-(`trace through 'A': hit=True`), which is consistent with ACE debris being a real physics
-entity. A kill-path change to keep colliders enabled with `ColliderFlags.IgnoreTraces`
-was considered but not taken: the enum member would have to be named in script and the
-`PhysicsShape` route is proven unavailable.
+At the time of the 2026-12-18 pass, `PhysicsShape.IgnoreTraces` was unavailable in script,
+so that fix kept the wreck solid to traces until phase-out (a ray through it hit;
+`trace through 'A': hit=True`). The 2026-12-30 update instead uses
+`ColliderFlags.IgnoreTraces` on `Collider`, which is script-usable and live-verified (raw
+trace through the wreck `hit=none`, second ACE shot reaches the backstop); the current
+design is the "Update 2026-12-30" section at the top of this report.
 
 ## Live evidence
 
@@ -153,17 +236,16 @@ the live probes above, not by the offline suites.
   original 2200 kg (PhysX density-derived mass, because the `Rigidbody` mass configuration
   is bypassed). The wreck falls correctly, but it is very heavy. The `PhysicsBody`
   setters are the only script route that actually unfreezes the body.
-- **Same-tick spawn and kill.** If a prop is created and killed in the same frame, the
-  wreck still pops (108.52 in up, 137 in sideways) and ends with
-  `colliders=0 shapes=0 mass=0` frozen. This is a residual edge case, not the reported
-  gameplay bug; it is logged by scenario E of the probe as a diagnostic.
+- **Same-tick spawn and kill.** Fixed 2026-12-30 (see update above): scenario E now falls
+  700 in, maxUpStep=0, firstShapes=10.
 - **Frozen props cannot be passively armored.** Armor derivation needs a rigidbody mass,
   and a frozen body reports mass 0, so `TryActivatePassive` refuses it before any of this
   path runs. The frozen scenario in the probe gives the prop armor before freezing it.
 - **Joints and constraints are not removed.** ACE removes all constraints before creating
   debris; a welded wreck may stay attached to a contraption. Not tested.
-- **Wreck is solid to traces during its lifetime** (see capability table). Only physics
-  collision is guaranteed; it becomes non-solid at phase-out.
-- **Stale comment.** `AceArmor.OnArmorKilled` still says "Colliders are already disabled by
-  the kill path, so the prop is non-solid", which no longer describes the wreck (it is
-  solid while falling). Left for the Lead to update to avoid editing during live runs.
+- **Wreck is solid to traces during its lifetime.** Fixed 2026-12-30: colliders carry
+  `ColliderFlags.IgnoreTraces`, so traces/ACE shots pass through while the colliders stay
+  live for world contact. Physically it collides only with the world (`nocollide_props`).
+- **Stale comment.** Updated 2026-12-30: `AceArmor.OnArmorKilled`, `AceDebris` and the
+  probes now describe the world-only, trace-ignored wreck and the freeze-before-disable
+  husk/phase-out rules.
