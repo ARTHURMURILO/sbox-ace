@@ -22,8 +22,16 @@ physics and constraints run on the client even when the host's ACE **assets** ar
 ACE's models, materials/textures and UI stylesheets only come from the **ACE Workshop addon**
 when that addon is mounted on the client. A client mounts it when the host advertises it through
 the S&box `WorkshopItems` table, which the host fills from its **enabled Sandbox addons**
-(`WorkshopAddons.GetEnabledAddonsAsync`). Running the open `packages/ace` project does **not**
-automatically advertise the ACE Workshop item.
+(`WorkshopAddons.GetEnabledAddonsAsync`). When the host advertises ACE, S&box's client join path
+(`WorkshopItems.InstallAllAsync` -> `Storage.RequestDownload` -> `WorkshopFileSystem.OpenAsync`)
+downloads and mounts that Workshop item before the scene loads; **clients normally do not need to
+pre-install ACE themselves**. Running the open `packages/ace` project does **not** automatically
+advertise the ACE Workshop item, which is the state we reproduced.
+
+The normal host setup is therefore: subscribe to ACE, enable it in **Sandbox > Addons before
+starting the lobby** (a host that plays ACE through the Workshop addon already has it enabled),
+and let S&box deliver it. If a client still lacks the addon after that, automatic
+download/update/mount failed; the client needs to subscribe to/update ACE (or retry the join).
 
 When ACE scripts run on a client without the ACE addon assets, every custom ACE model load fails
 and S&box draws its placeholder/error geometry where the model should be. That is the
@@ -64,17 +72,39 @@ curated logs: [`logs/multiplayer_models.log`](logs/multiplayer_models.log).
 
 The failure case is equivalent to hosting the GitHub project in the editor without ACE enabled in
 **Sandbox > Addons**, which is easy to do while developing. A host that starts Sandbox with ACE
-enabled advertises it, and clients mount it. This pass did not test a second physical machine; the
-engine's host-advertised Workshop install path is what the local client exercised, and the new
-client check reports if a remote client ends up without the addon.
+enabled advertises it, and clients mount it.
+
+### Clean-client auto-delivery
+
+The host's enabled addons are supposed to be downloaded by clients automatically; clients should
+not need to pre-install ACE when the host advertises it. We tried to simulate a clean client on
+this single Steam account by moving the installed ACE folder aside and removing its entries from
+`appworkshop_590830.acf`, while the host was advertising ACE (39 entries, version 1798576211):
+
+- The client attempted the host-required item and failed the join with
+  `Couldn't load Workshop item 3857938310 ... DirectoryNotFoundException` followed by
+  `Disconnected: Failed to download or load a required Workshop item.`
+- Steam's running client still reported the old installation path even after the ACF edit, so
+  S&box tried to mount a folder that was no longer there. This was an artificially corrupted
+  install, **not** a genuinely fresh client; it shows that a host-advertised ACE requirement
+  reaches the client's install/load path and that a broken install blocks the join rather than
+  silently producing placeholder boxes. The folder and ACF were restored byte-for-byte/checksum
+  verified after the test.
+- A truly fresh client (never installed ACE) was therefore not exercised end-to-end here. Engine
+  source (`WorkshopItems.InstallAsync` -> `Storage.RequestDownload`) is designed to download it;
+  a single-machine test with one Steam account cannot represent a second clean Steam library. If
+  remote clients still see boxes while the host has ACE enabled and advertised, the new client log
+  and host report will identify whether the item/update failed to mount or the client has stale
+  files.
 
 ### What the mod cannot do from `.csx`
 
 The mod cannot enable/subscribe the ACE Workshop item or add it to the host's `WorkshopItems`
 table itself: `WorkshopItems`, `WorkshopFileSystem` and `WorkshopAddons` are internal engine
-types, and Breen scripts have no reflection (`GetType`/`Reflection` unavailable). The fix therefore
-has to make the misconfiguration visible and actionable on both sides, and keep silent placeholder
-boxes from being mistaken for broken ACE networking.
+types, and Breen scripts have no reflection (`GetType`/`Reflection` unavailable). The per-join
+asset delivery is owned by the engine; the mod's code fix can only make a missing host-advertised
+addon/asset state visible and actionable, and keep silent placeholder boxes from being mistaken
+for broken ACE networking.
 
 ## Fix in this pass
 
@@ -90,13 +120,13 @@ New [`packages/ace/Assets/ace/core/AceAssetHealth.csx`](../../packages/ace/Asset
   open project. A healthy host logs one Info line and shows no banner.
 - **Client startup check:** verifies core ACE mobility/UI assets
   (`linear_s.vmdl_c`, `b4small.vmdl_c`, `fueltank_1x1x1.vmdl_c`, both ACE SCSS files). If any are
-  missing, logs the missing list, shows a client HUD banner with the host/player fix, and sends a
-  reliable `[Rpc.Host]` report.
+  missing, logs the missing list, shows a client HUD banner with the host fix (and client fallback), and
+  sends a reliable `[Rpc.Host]` report.
 - **Runtime audit:** listens for ACE entities on clients and checks their `ModelRenderer` /
   `SkinnedModelRenderer` models (`null`, invalid or `IsError`), catching partial/old installs even
   when the core files exist.
 - **Host report:** receives the client RPC, logs the client name and missing list, and shows a
-  host banner ("`<Name>` is missing ACE models") with the host/player fix. One report per client
+  host banner ("`<Name>` is missing ACE models") with the host fix. One report per client
   per session; no RPC spam.
 - **Style-independent banner:** built with inline `Panel.Style` in the stock Sandbox HUD, not ACE's
   SCSS (which is one of the missing assets in this state). It auto-hides after 60 s; a Sandbox
@@ -105,9 +135,11 @@ New [`packages/ace/Assets/ace/core/AceAssetHealth.csx`](../../packages/ace/Asset
   unchanged; only diagnostics/notice code was added.
 
 Docs also updated so the requirement is explicit in [README](../../README.md) and the Workshop
-page (`docs/workshop/workshop-page.md`): the host must **subscribe to ACE, enable it in
-Sandbox > Addons before starting the lobby**, and every player should subscribe/enable ACE and
-rejoin; hosts should not rely on the open GitHub project alone to send assets to clients.
+page (`docs/workshop/workshop-page.md`): the host must **subscribe to ACE and enable it in
+Sandbox > Addons before starting the lobby**; S&box then installs/mounts the addon for joining
+clients, so clients normally do not need to pre-install it. Subscribing/enabling/updating ACE on
+the client is the fallback if automatic delivery fails. Hosts should not rely on the open GitHub
+project alone to send assets to clients.
 
 ## QA
 
@@ -145,13 +177,19 @@ No data tables, generators, models or materials were changed in this pass.
 
 ## Honest limits / next diagnostic step
 
-- If a host has ACE enabled, Sandbox receives the addon requirement and the client should mount it
-  automatically. If a player still reports boxes in that state, the new client log now names the
-  exact missing files and the host receives a banner with the reported client. Ask for those lines
-  from the client's `sbox.log` (`ERROR_FILEOPEN` around `models/...vmdl_c`) and the host banner text.
-- A player without ACE must subscribe to ACE in Steam Workshop (and enable it in Sandbox > Addons)
-  if automatic delivery fails; the in-game banner tells them that. The host must also enable ACE in
-  Sandbox > Addons before starting the lobby; otherwise the ACE files are never sent.
+- **The host is the key side.** If the host has ACE enabled in Sandbox > Addons (any normal host
+  playing ACE through the Workshop addon), S&box advertises it and clients should download/mount
+  it automatically; clients do not need to pre-install ACE. The failure we reproduced is a host
+  running the local editor project without ACE enabled/advertised. The mod cannot change that host
+  setting from `.csx`; the new host banner tells the host exactly what to enable.
+- **If the host already had ACE enabled** and clients still see boxes, automatic delivery/update or
+  a stale client install is the remaining suspect. The new client log names the exact missing files
+  (`ERROR_FILEOPEN` around `models/...vmdl_c`) and the host gets a banner naming the client; ask for
+  those lines and the client's ACE version / install state. A truly clean second Steam library was
+  not available in this pass to test fresh auto-download end-to-end.
+- Clients can manually subscribe to ACE and enable it in Sandbox > Addons, then rejoin, if
+  automatic delivery fails; the in-game banner and log say that. That is a fallback, not the
+  expected normal setup.
 - Mobility model casing is generally aligned between release and the published Workshop item; a
   known `B6Huge` source-vs-Workshop case difference is separate from this failure and was not
   changed here.
@@ -161,21 +199,23 @@ No data tables, generators, models or materials were changed in this pass.
 ### To Glebenator + Ballsack Dribling (multiplayer placeholder models)
 
 > Sorry for the trouble, and thanks for the detailed reports — I reproduced this in a two-client
-> test. S&box mirrors ACE's scripts to clients, but the ACE models/UI come from the ACE Workshop
-> addon itself. If the host doesn't have ACE enabled in Sandbox > Addons before hosting (for
-> example when hosting from the GitHub project in the editor), clients only get the scripts, so
-> S&box draws its placeholder/error meshes instead of ACE's models while physics still works. The
-> client log then has lines like `Error loading resource file "models/engines/...vmdl_c"
-> (ERROR_FILEOPEN: File not found)` and `Error opening stylesheet: /ace/ui/ace_hud.scss`.
+> test. S&box mirrors ACE's **scripts** to clients, but the ACE models and UI stylesheets come from
+> the ACE Workshop addon. When a host runs the local project without **ACE enabled in Sandbox >
+> Addons** (or before clients have received the addon), clients only get the scripts and S&box
+> draws placeholder/error meshes instead of ACE models while physics still works. The client log
+> then has lines like `Error loading resource file "models/engines/...vmdl_c" (ERROR_FILEOPEN: File
+> not found)` and `Error opening stylesheet: /ace/ui/ace_hud.scss`.
 >
-> **Fix:** subscribe to ACE (Steam Workshop), open S&box **Sandbox > Addons**, enable **ACE**, and
-> host again (restart S&box after subscribing). Clients should also subscribe to ACE and enable it
-> in Sandbox > Addons, then rejoin. Don't host only from the local project without ACE enabled —
-> the open project's assets aren't sent to joining players.
+> **Host fix:** subscribe to ACE on the Steam Workshop, open **Sandbox > Addons**, tick **ACE**,
+> and start the lobby again (restart S&box after subscribing if it wasn't listed). S&box then
+> advertises ACE and installs/mounts it for joining clients automatically — players normally
+> **don't** need to pre-install it. Don't host only from the local project without ACE enabled;
+> the open project's assets aren't sent to clients. If a client still sees boxes after the host
+> has ACE enabled, have them subscribe to/update ACE, enable it in Sandbox > Addons, and rejoin.
 >
-> The next update also adds an in-game warning: the host gets a banner if the ACE Workshop addon
-> isn't enabled, and clients get a banner + log if ACE's models are missing (and the host is told).
-> If you still see boxes after updating and both sides have ACE enabled, please paste the lines
+> The next update adds an in-game warning: the host gets a banner if ACE isn't enabled/advertised,
+> clients get a banner + log if ACE's models are missing, and the host is told which client is
+> affected. If you still see boxes after that with ACE enabled on the host, please paste the lines
 > around `ERROR_FILEOPEN` from the client's `sbox.log` here and I'll dig further. Thanks!
 
 ## Files touched
