@@ -127,9 +127,9 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 {
 	const float StartupDelay = 2f;
 	const float NoticeCooldown = 20f;
-	const float NoticeSeconds = 30f;
-	const string ClientNotice = "ACE models missing — ask the host to enable ACE in Sandbox > Addons, then rejoin.";
-	const string HostNotice = "ACE addon not enabled — clients will see placeholder models. Enable ACE in Sandbox > Addons before hosting.";
+	const float BannerSeconds = 60f;
+	const string ClientNotice = "ACE models are missing on this client. Ask the host to enable ACE in Sandbox > Addons before hosting; subscribe to ACE on the Steam Workshop and rejoin.";
+	const string HostNotice = "ACE Workshop addon not detected on the host. If you host, clients will see placeholder models. Enable ACE in Sandbox > Addons before hosting (everyone should subscribe to ACE).";
 
 	readonly HashSet<Guid> _notifiedClients = new();
 
@@ -143,6 +143,8 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 	bool _clientNoticeShown;
 	bool _hostReported;
 	bool _hostStartupNoticeShown;
+	Panel _banner;
+	float _bannerHideAt;
 
 	public AceAssetHealthSystem( Scene scene ) : base( scene )
 	{
@@ -166,6 +168,12 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 		{
 			_auditPending = false;
 			AuditEntities();
+		}
+
+		if ( _banner != null && _banner.IsValid() && _elapsed >= _bannerHideAt )
+		{
+			_banner.Delete( true );
+			_banner = null;
 		}
 	}
 
@@ -220,6 +228,7 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 	void AuditEntities()
 	{
 		if ( Networking.IsHost || _world == null ) return;
+		if ( !_world.IsValid ) return;
 
 		IReadOnlyList<AceEntity> entities = _world.All;
 		if ( entities == null ) return;
@@ -270,7 +279,7 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 		if ( !_hostReported )
 		{
 			_hostReported = true;
-			AceLog.Warning( "Client asset check failed: " + detail + ". The client has ACE scripts but not the ACE model assets. Host fix: enable ACE in Sandbox > Addons before hosting so S&box installs the Workshop addon for clients. If the host already has ACE enabled, the client may need to subscribe to/update ACE on the Workshop (" + AceAssetHealth.WorkshopId + ") and rejoin. " + ClientNotice );
+			AceLog.Warning( "Client asset check failed: " + detail + ". The client has ACE scripts but not the ACE model assets. Host fix: enable ACE in Sandbox > Addons before hosting so S&box sends the Workshop addon to clients; client fix: subscribe to ACE on the Workshop (" + AceAssetHealth.WorkshopId + ") and enable it, then rejoin. " + ClientNotice );
 			try
 			{
 				AceAssetHealth.ReportMissingAssets( detail );
@@ -285,7 +294,10 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 		{
 			_clientNoticeShown = true;
 			_lastClientNoticeAt = _elapsed;
-			ShowNotice( ClientNotice );
+			ShowWarningBanner(
+				"ACE addon assets are missing on this client",
+				"Ask the host to enable ACE in Sandbox > Addons before hosting, and subscribe to ACE on the Steam Workshop (3857938310). Then rejoin. ACE models will stay as placeholders until both sides have the addon.",
+				ClientNotice );
 		}
 	}
 
@@ -293,7 +305,10 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 	{
 		if ( _hostStartupNoticeShown ) return;
 		_hostStartupNoticeShown = true;
-		ShowNotice( text );
+		ShowWarningBanner(
+			"ACE Workshop addon is not enabled on this host",
+			"Clients joining will see placeholder models instead of ACE models. Enable ACE in Sandbox > Addons before starting the lobby (everyone should subscribe to ACE on the Steam Workshop, id 3857938310).",
+			text );
 	}
 
 	/// <summary>Host-side receiver for <see cref="AceAssetHealth.ReportMissingAssets"/>.</summary>
@@ -305,31 +320,102 @@ public sealed class AceAssetHealthSystem : GameObjectSystem
 
 		string who = caller.DisplayName;
 		if ( string.IsNullOrEmpty( who ) ) who = "A client";
-		AceLog.Warning( "Client '" + who + "' reports missing ACE assets (" + detail + "). Host fix: enable ACE in Sandbox > Addons before hosting so S&box installs the ACE Workshop addon (" + AceAssetHealth.WorkshopId + ") for clients. If the host already has ACE enabled, that player may need to subscribe to/update ACE and rejoin." );
-		ShowNotice( who + " is missing ACE models. Enable ACE in Sandbox > Addons before hosting." );
+		AceLog.Warning( "Client '" + who + "' reports missing ACE assets (" + detail + "). Host fix: enable ACE in Sandbox > Addons before hosting so S&box sends the ACE Workshop addon (" + AceAssetHealth.WorkshopId + ") to clients; that player may also need to subscribe to ACE and enable it in Sandbox > Addons." );
+		ShowWarningBanner(
+			who + " is missing ACE models",
+			"Ask them to subscribe to ACE on the Steam Workshop and enable it in Sandbox > Addons. Also make sure ACE is enabled on this host before starting the lobby so S&box sends the addon to clients.",
+			who + " is missing ACE models. Enable ACE in Sandbox > Addons and rehost so S&box sends it to clients." );
 	}
 
 	/// <summary>
-	/// Shows a compact stock Sandbox notice instead of a large custom banner. We also shift the
-	/// notice column below the HUD clock so the notice text is not covered by it (the default
-	/// notice position overlaps the clock in Sandbox). ACE's own stylesheet is not used here
-	/// because it can itself be one of the missing assets.
+	/// Shows a style-independent warning banner in the stock Sandbox HUD. We do not use ACE's
+	/// own stylesheet here because the missing-assets case is exactly when that stylesheet is
+	/// unavailable. Falls back to a Sandbox notice if no HUD panel exists yet.
 	/// </summary>
-	void ShowNotice( string text )
+	void ShowWarningBanner( string title, string detail, string fallbackNotice )
 	{
-		PrepareNoticePanel();
-		AceNotify.Fail( Connection.Local, "warning", text, NoticeSeconds );
-	}
-
-	static void PrepareNoticePanel()
-	{
+		bool shown = false;
 		try
 		{
-			var notices = Notices.Current;
-			if ( notices == null ) return;
-			var panel = notices.Panel;
-			if ( panel == null || panel.Style == null ) return;
-			panel.Style.Set( "margin-top", "70px" );
+			shown = AddBannerPanel( title, detail );
+		}
+		catch ( Exception ex )
+		{
+			AceLog.Warning( "Could not create ACE asset warning banner: " + ex.Message );
+		}
+		if ( !shown ) AceNotify.Fail( Connection.Local, "warning", fallbackNotice, BannerSeconds );
+	}
+
+	bool AddBannerPanel( string title, string detail )
+	{
+		if ( Scene == null || !Scene.IsValid() ) return false;
+
+		ScreenPanel hud = null;
+		ScreenPanel fallback = null;
+		foreach ( ScreenPanel screen in Scene.GetAllComponents<ScreenPanel>() )
+		{
+			if ( screen == null || !screen.IsValid() ) continue;
+			if ( fallback == null ) fallback = screen;
+			if ( screen.GameObject != null && screen.GameObject.Name == "Hud" )
+			{
+				hud = screen;
+				break;
+			}
+		}
+		if ( hud == null ) hud = fallback;
+		if ( hud == null || !hud.IsValid() ) return false;
+		Panel root = hud.GetPanel();
+		if ( root == null ) return false;
+
+		if ( _banner != null && _banner.IsValid() ) _banner.Delete( true );
+		_banner = root.AddChild<Panel>();
+		if ( _banner == null ) return false;
+
+		SetStyle( _banner, "position", "absolute" );
+		SetStyle( _banner, "top", "24px" );
+		SetStyle( _banner, "left", "20%" );
+		SetStyle( _banner, "width", "60%" );
+		SetStyle( _banner, "padding", "12px 18px" );
+		SetStyle( _banner, "background-color", "rgba(20, 20, 20, 0.93)" );
+		SetStyle( _banner, "border", "2px solid #ffb347" );
+		SetStyle( _banner, "border-radius", "8px" );
+		SetStyle( _banner, "flex-direction", "column" );
+		SetStyle( _banner, "align-items", "center" );
+		SetStyle( _banner, "pointer-events", "none" );
+		SetStyle( _banner, "z-index", "9999" );
+
+		Label titleLabel = _banner.AddChild<Label>();
+		if ( titleLabel != null )
+		{
+			titleLabel.Text = title;
+			SetStyle( titleLabel, "color", "#ffd27a" );
+			SetStyle( titleLabel, "font-size", "20px" );
+			SetStyle( titleLabel, "font-weight", "bold" );
+			SetStyle( titleLabel, "text-align", "center" );
+			SetStyle( titleLabel, "white-space", "normal" );
+		}
+
+		Label detailLabel = _banner.AddChild<Label>();
+		if ( detailLabel != null )
+		{
+			detailLabel.Text = detail;
+			SetStyle( detailLabel, "color", "#ffffff" );
+			SetStyle( detailLabel, "font-size", "16px" );
+			SetStyle( detailLabel, "text-align", "center" );
+			SetStyle( detailLabel, "white-space", "normal" );
+			SetStyle( detailLabel, "margin-top", "6px" );
+		}
+
+		_bannerHideAt = _elapsed + BannerSeconds;
+		return true;
+	}
+
+	static void SetStyle( Panel panel, string property, string value )
+	{
+		if ( panel == null || panel.Style == null ) return;
+		try
+		{
+			panel.Style.Set( property, value );
 		}
 		catch
 		{

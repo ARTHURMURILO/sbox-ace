@@ -17,25 +17,18 @@ instead ace models on my server. And me too if we play on his server"* (Ballsack
   `docs/reports/logs/multiplayer_models.log`, `docs/reports/screenshots/multiplayer_models_*.png`.
 - **New `AceAssetHealth` + `AceAssetHealthSystem`** (`packages/ace/Assets/ace/core/AceAssetHealth.csx`):
   - **Host:** at startup checks for Workshop-only model-thumbnail markers mounted with the ACE
-    Workshop addon. If ACE is not enabled/mounted, logs the exact fix and shows a compact stock
-    Sandbox notice ("ACE addon not enabled — clients will see placeholder models…") below the HUD
-    clock.
+    Workshop addon. If ACE is not enabled/mounted, logs the exact fix and shows a style-independent
+    top-center HUD banner ("ACE Workshop addon is not enabled on this host") for 60 s.
   - **Client:** at startup checks core ACE mobility/UI files (`linear_s.vmdl_c`,
     `b4small.vmdl_c`, `fueltank_1x1x1.vmdl_c`, `ace_ui.scss`, `ace_hud.scss`). If missing, logs the
-    missing list, shows a compact client notice ("ACE models missing — ask the host to enable ACE in
-    Sandbox > Addons, then rejoin."), and sends one reliable `[Rpc.Host]` report. A runtime audit of
-    ACE entities (ModelRenderer / SkinnedModelRenderer model validity) also catches partial/old
-    installs after spawn.
-  - **Host on client report:** logs the client name and missing files, and shows a compact host
-    notice ("`<Name>` is missing ACE models. Enable ACE in Sandbox > Addons before hosting.").
-    Reports are deduplicated per client.
+    missing list, shows a client banner with the host/player fix, and sends one reliable
+    `[Rpc.Host]` report. A runtime audit of ACE entities (ModelRenderer / SkinnedModelRenderer
+    model validity) also catches partial/old installs after spawn.
+  - **Host on client report:** logs the client name and missing files, and shows a host banner
+    ("`<Name>` is missing ACE models…"). Reports are deduplicated per client.
   - Healthy sessions log only one info line (`ACE Workshop addon mounted on host` /
-    `client ACE assets present`) and show no notices. Notices use the stock Sandbox Notices panel
-    (moved below the HUD clock so it stays readable) and auto-dismiss; detailed fix instructions
-    stay in the log. ACE's SCSS is not used for the warnings because it can itself be missing.
-  - The first audit retest caught a Breen-only `IsValid` access on `AceWorld`
-    (`GetMember 'IsValid' is unavailable on AceWorld`); removed it and re-ran — the final client
-    log has no Breen errors.
+    `client ACE assets present`) and show no banner. The banner uses inline panel styles, not
+    ACE's SCSS (which can itself be one of the missing assets), and falls back to a Sandbox notice.
   - No gameplay, physics or networking changes; no new asset files.
 - **Docs:** README Multiplayer section and known limits, Workshop page HOW TO USE/known limits,
   and the new report + paste-ready Workshop reply drafts. The requirement is now explicit: the

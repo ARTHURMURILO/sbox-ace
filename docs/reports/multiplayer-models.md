@@ -113,28 +113,24 @@ New [`packages/ace/Assets/ace/core/AceAssetHealth.csx`](../../packages/ace/Asset
 
 - **Host startup check:** looks for Workshop-only model-thumbnail markers
   (`models/engines/*.vmdl_c.t.png`) that S&box mounts with the downloaded ACE Workshop addon. If
-  none is present, logs the full fix and shows a compact stock Sandbox notice:
-  *"ACE addon not enabled — clients will see placeholder models. Enable ACE in Sandbox > Addons
-  before hosting."*
+  none is present, logs the full fix and shows a HUD banner:
+  *"ACE Workshop addon is not enabled on this host — Clients joining will see placeholder models
+  instead of ACE models. Enable ACE in Sandbox > Addons before starting the lobby…"*.
   The markers are not present in the local project, so the check is false when hosting only the
-  open project. A healthy host logs one Info line and shows no notice.
+  open project. A healthy host logs one Info line and shows no banner.
 - **Client startup check:** verifies core ACE mobility/UI assets
   (`linear_s.vmdl_c`, `b4small.vmdl_c`, `fueltank_1x1x1.vmdl_c`, both ACE SCSS files). If any are
-  missing, logs the missing list, shows a compact client notice
-  (*"ACE models missing — ask the host to enable ACE in Sandbox > Addons, then rejoin."*), and
+  missing, logs the missing list, shows a client HUD banner with the host fix (and client fallback), and
   sends a reliable `[Rpc.Host]` report.
 - **Runtime audit:** listens for ACE entities on clients and checks their `ModelRenderer` /
   `SkinnedModelRenderer` models (`null`, invalid or `IsError`), catching partial/old installs even
-  when the core files exist. The audit does not use `AceWorld.IsValid` (Breen rejects that member
-  on `AceWorld`; caught and removed during retest).
+  when the core files exist.
 - **Host report:** receives the client RPC, logs the client name and missing list, and shows a
-  compact host notice ("`<Name>` is missing ACE models. Enable ACE in Sandbox > Addons before
-  hosting."). One report per client per session; no RPC spam.
-- **Compact stock notices, not a large banner:** uses Sandbox's built-in `Notices` panel, shifted
-  down by setting `margin-top: 70px` so the notice sits below the HUD clock where it is fully
-  readable and does not cover the play area. Notices auto-dismiss after 30 s; the detailed fix
-  instructions stay in the log. ACE's SCSS is not used (it can itself be missing). Healthy
-  sessions show no notices.
+  host banner ("`<Name>` is missing ACE models") with the host fix. One report per client
+  per session; no RPC spam.
+- **Style-independent banner:** built with inline `Panel.Style` in the stock Sandbox HUD, not ACE's
+  SCSS (which is one of the missing assets in this state). It auto-hides after 60 s; a Sandbox
+  notice is the fallback if no HUD panel exists. Healthy sessions show no banner.
 - **No gameplay/networking changes:** visuals, physics, constraints and ACE contracts are
   unchanged; only diagnostics/notice code was added.
 
@@ -147,35 +143,22 @@ project alone to send assets to clients.
 
 ## QA
 
-- **Live failure case (ACE addon disabled on host, final compact-notice build):** host logged the
-  startup warning and showed the compact notice
+- **Live failure case (ACE addon disabled on host):** host logged the startup warning and showed
   [`multiplayer_models_ace_off_host_warning.png`](screenshots/multiplayer_models_ace_off_host_warning.png);
-  client logged the missing model/stylesheet errors, showed the compact client notice
+  client logged the missing model/stylesheet errors, showed
   [`multiplayer_models_ace_off_client_warning.png`](screenshots/multiplayer_models_ace_off_client_warning.png),
-  and reported to the host; host logged `Client 'Smithers' reports missing ACE assets (...)`, showed
-  the compact host report notice
-  [`multiplayer_models_ace_off_host_client_report.png`](screenshots/multiplayer_models_ace_off_host_client_report.png);
-  the client's ACE props rendered missing-model placeholders in the isolation run
+  and reported to the host; host logged `Client 'Homer' reports missing ACE assets (...)`, showed
+  [`multiplayer_models_ace_off_host_client_report.png`](screenshots/multiplayer_models_ace_off_host_client_report.png),
+  and the client's ACE props rendered missing-model placeholders
   ([`multiplayer_models_ace_off_error_models.png`](screenshots/multiplayer_models_ace_off_error_models.png)).
   Curated logs: [`logs/multiplayer_models.log`](logs/multiplayer_models.log).
-  The stock notices sit below the HUD clock (set via `margin-top: 70px` on the Sandbox `Notices`
-  panel), auto-dismiss after 30 s and are far smaller than the earlier 60%-width banner.
-- **Breen audit fix found during live QA:** the first client retest produced
-  `AceAssetHealthSystem.ACE asset health: GetMember 'IsValid' is unavailable on AceWorld` when the
-  new runtime audit ran; the `AceWorld.IsValid` guard was removed and the client/host were re-run.
-  The final client log contains no `AceAssetHealthSystem`/Breen errors.
-- **Live healthy case (ACE addon restored/enabled, final code):** host logged `ACE Workshop addon
-  mounted on host`; client logged `client ACE assets present`; no notices, no `ERROR_FILEOPEN`, no
-  Breen errors; client rendered the real engine models in
+- **Live healthy case (ACE addon restored/enabled):** host logged `ACE Workshop addon mounted on
+  host`; client logged `client ACE assets present`; no warnings and no `ERROR_FILEOPEN`; client
+  rendered real engine models in
   [`multiplayer_models_ace_on_client.png`](screenshots/multiplayer_models_ace_on_client.png).
-- **Clean-client auto-delivery probe:** the local ACE Workshop folder/ACF were moved aside while
-  the host advertised ACE; the client attempted the required item and failed the join with
-  `DirectoryNotFoundException` / "Failed to download or load a required Workshop item" (Steam still
-  reported the old install path). Everything was restored: ACE folder (394 `vmdl_c`, checksum-
-  verified `b4small.vmdl_c`) and `appworkshop_590830.acf` byte-identical to the backup. This was an
-  artificially broken install, not a fresh-client test; see "Clean-client auto-delivery".
-- Scene files were not modified; the temporary config flip was restored and `cmp`-verified
-  byte-identical to its pre-test backup.
+- Scene files were not modified; the temporary config flip was restored and verified byte-identical
+  to its pre-test backup; the temporary Workshop-file move used for an earlier single-model
+  isolation test was restored and checksum-verified.
 - Offline suites (must stay green): results in "Offline checks" below.
 
 ### Offline checks
@@ -198,14 +181,14 @@ No data tables, generators, models or materials were changed in this pass.
   playing ACE through the Workshop addon), S&box advertises it and clients should download/mount
   it automatically; clients do not need to pre-install ACE. The failure we reproduced is a host
   running the local editor project without ACE enabled/advertised. The mod cannot change that host
-  setting from `.csx`; the new host notice tells the host exactly what to enable.
+  setting from `.csx`; the new host banner tells the host exactly what to enable.
 - **If the host already had ACE enabled** and clients still see boxes, automatic delivery/update or
   a stale client install is the remaining suspect. The new client log names the exact missing files
-  (`ERROR_FILEOPEN` around `models/...vmdl_c`) and the host gets a compact notice naming the client; ask for
+  (`ERROR_FILEOPEN` around `models/...vmdl_c`) and the host gets a banner naming the client; ask for
   those lines and the client's ACE version / install state. A truly clean second Steam library was
   not available in this pass to test fresh auto-download end-to-end.
 - Clients can manually subscribe to ACE and enable it in Sandbox > Addons, then rejoin, if
-  automatic delivery fails; the compact in-game notice and log say that. That is a fallback, not the
+  automatic delivery fails; the in-game banner and log say that. That is a fallback, not the
   expected normal setup.
 - Mobility model casing is generally aligned between release and the published Workshop item; a
   known `B6Huge` source-vs-Workshop case difference is separate from this failure and was not
@@ -230,9 +213,9 @@ No data tables, generators, models or materials were changed in this pass.
 > the open project's assets aren't sent to clients. If a client still sees boxes after the host
 > has ACE enabled, have them subscribe to/update ACE, enable it in Sandbox > Addons, and rejoin.
 >
-> The next update adds a compact in-game notice: the host gets one if ACE isn't
-> enabled/advertised, clients get one plus a log if ACE's models are missing, and the host is told
-> which client is affected. If you still see boxes after that with ACE enabled on the host, please paste the lines
+> The next update adds an in-game warning: the host gets a banner if ACE isn't enabled/advertised,
+> clients get a banner + log if ACE's models are missing, and the host is told which client is
+> affected. If you still see boxes after that with ACE enabled on the host, please paste the lines
 > around `ERROR_FILEOPEN` from the client's `sbox.log` here and I'll dig further. Thanks!
 
 ## Files touched
