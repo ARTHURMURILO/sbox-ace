@@ -33,10 +33,8 @@ instead ace models on my server. And me too if we play on his server"* (Ballsack
 - **Docs:** README Multiplayer section and known limits, Workshop page HOW TO USE/known limits,
   and the new report + paste-ready Workshop reply drafts. The requirement is now explicit: the
   **host** must subscribe to ACE and enable it in **Sandbox > Addons before starting the lobby**;
-  S&box then installs/mounts the addon for joining clients, so clients normally don't need to
-  pre-install it (subscribing/updating ACE on the client is the fallback if automatic delivery
-  fails). Hosts cannot rely on the open project alone to deliver assets, and Breen `.csx` cannot
-  enable/mount the addon programmatically.
+  players should subscribe/enable ACE too and rejoin. Hosts cannot rely on the open project alone
+  to deliver assets, and Breen `.csx` cannot enable/mount the addon programmatically.
 - **QA:** live two-client runs for both the ACE-enabled (models render, no warnings) and
   ACE-disabled host (host + client warnings, RPC host report, missing-model placeholders) cases;
   the temporary config flip was restored byte-identical. Offline checks run separately.
