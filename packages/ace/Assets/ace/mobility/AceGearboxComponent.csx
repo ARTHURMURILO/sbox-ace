@@ -18,6 +18,9 @@ using System.Collections.Generic;
 /// (0.7 cosine for engine->gearbox and gearbox->gearbox; linked wheel props are only
 /// checked for validity and stretch so ordinary props can be used like ACE's
 /// prop_physics links - ACF's `tire` class does not exist here).
+/// Wheel drive, wheel-speed measurement and reaction use the linked wheel's rolling axle
+/// (the drivetrain reference snapped to the wheel's nearest local axis), not the gearbox's
+/// own Right axis; a T-shaped differential mounted stem-to-gearbox needs this.
 ///
 /// Outputs/inputs mirror the upstream wire surface (Ratio, Current Gear, Entity; CVT
 /// adds Min/Max Target RPM) and are exposed by the Wirebox / Wiremod Port companions.
@@ -112,8 +115,10 @@ public sealed class AceGearboxComponent : AceEntity
 	double _totalReq;
 	double _calcInputRpm;
 	double _calcInputInertia;
-	Vector3 _calcAxisWorld;
 	Vector3 _calcBoxAngularWorld;
+	Vector3 _axisReferenceWorld;
+	Vector3 _pendingAxisReference;
+	bool _hasPendingAxisReference;
 
 	// Diagnostics (probes / logs).
 	public int ShiftCount { get; private set; }
@@ -451,6 +456,7 @@ public sealed class AceGearboxComponent : AceEntity
 		if ( _spec == null || _state == null ) return 0.0;
 		ReloadTuneFromCsv();
 		if ( !Networking.IsHost ) return 0.0;
+		BeginAxisTick();
 		double now = Time.NowDouble;
 		if ( _lastActTime >= 0.0 && Math.Abs( now - _lastActTime ) < 1e-7 )
 			return Math.Min( _totalReq, _spec.MaxTorqueNm );
@@ -518,7 +524,6 @@ public sealed class AceGearboxComponent : AceEntity
 		}
 		LastBodySpeed = _autoSpeed;
 		_calcBoxAngularWorld = _boxAngularVec;
-		_calcAxisWorld = WorldRotation.Right;
 
 		_state.InGear = now >= _changeFinishedTime;
 		InGear = _state.InGear;
@@ -609,6 +614,8 @@ public sealed class AceGearboxComponent : AceEntity
 		{
 			if ( Math.Abs( _calcRatio ) <= 1e-12 ) return 0.0;
 			double childInertia = inputInertia / _calcRatio;
+			nextBox._pendingAxisReference = _axisReferenceWorld;
+			nextBox._hasPendingAxisReference = true;
 			double childReq = nextBox.Calc( inputRpm * _calcRatio, childInertia );
 			return Math.Min( clutch, Math.Abs( childReq * _calcRatio ) );
 		}
@@ -649,12 +656,76 @@ public sealed class AceGearboxComponent : AceEntity
 		return RequestedTorque;
 	}
 
-	/// <summary>Upstream CalcWheel: input-side RPM implied by the linked prop's rotation about the axle.</summary>
+	/// <summary>
+	/// World direction the drivetrain's wheel axles should align with. For a root gearbox this
+	/// is the linked engine's right axis (the vehicle lateral axis), falling back to the
+	/// gearbox's own right when no engine is linked. Nested gearboxes inherit the parent's
+	/// reference instead of trusting their own right: the converted inline/transaxial models
+	/// render in their bind pose, which is yawed 90 deg from the pose ACE drives them in, so a
+	/// T-shaped differential mounted stem-to-gearbox has its Right pointing down the chassis.
+	/// </summary>
+	Vector3 ResolveAxisReferenceWorld()
+	{
+		if ( EngineLinks != null )
+		{
+			for ( int i = 0; i < EngineLinks.Count; i++ )
+			{
+				GameObject engine = EngineLinks[i];
+				if ( engine == null || !engine.IsValid() ) continue;
+				Vector3 engineRight = engine.WorldRotation.Right;
+				if ( engineRight.LengthSquared > 1e-8f ) return engineRight.Normal;
+			}
+		}
+		Vector3 own = WorldRotation.Right;
+		return own.LengthSquared > 1e-8f ? own.Normal : Vector3.Zero;
+	}
+
+	void BeginAxisTick()
+	{
+		Vector3 reference = _hasPendingAxisReference ? _pendingAxisReference : ResolveAxisReferenceWorld();
+		_hasPendingAxisReference = false;
+		_axisReferenceWorld = reference.LengthSquared > 1e-8f ? reference.Normal : Vector3.Zero;
+	}
+
+	/// <summary>
+	/// Axis a linked wheel prop spins about: the drivetrain's drive reference snapped to the
+	/// wheel's nearest local axis (X/Y/Z), signed to agree with that reference. This is the
+	/// wheel's own rolling axle, not the gearbox's Right axis. A wheel prop may have its axle
+	/// on any local axis; snapping keeps normal wheel props unchanged while steering and
+	/// suspension tilt still follow the wheel. Using the wheel's axle (ACF-3's fix) prevents a
+	/// yawed T-shaped differential from applying torque around the chassis longitudinal axis,
+	/// which cambers the wheels and stalls the engine against their suspension constraints.
+	/// </summary>
+	Vector3 WheelDriveAxis( GameObject wheel )
+	{
+		if ( wheel == null || !wheel.IsValid() ) return Vector3.Zero;
+		Vector3 reference = _axisReferenceWorld;
+		if ( reference.LengthSquared < 1e-8f )
+		{
+			Vector3 fallback = wheel.WorldRotation.Right;
+			return fallback.LengthSquared > 1e-8f ? fallback.Normal : Vector3.Zero;
+		}
+		Vector3 localRef = wheel.WorldRotation.Inverse * reference;
+		float ax = MathF.Abs( localRef.x );
+		float ay = MathF.Abs( localRef.y );
+		float az = MathF.Abs( localRef.z );
+		Vector3 localAxis;
+		if ( ax >= ay && ax >= az )
+			localAxis = new Vector3( localRef.x < 0f ? -1f : 1f, 0f, 0f );
+		else if ( ay >= az )
+			localAxis = new Vector3( 0f, localRef.y < 0f ? -1f : 1f, 0f );
+		else
+			localAxis = new Vector3( 0f, 0f, localRef.z < 0f ? -1f : 1f );
+		Vector3 axis = wheel.WorldRotation * localAxis;
+		return axis.LengthSquared > 1e-8f ? axis.Normal : Vector3.Zero;
+	}
+
+	/// <summary>Upstream CalcWheel: input-side RPM implied by the linked prop's rotation about its axle.</summary>
 	double CalcWheel( GameObject wheel, Rigidbody wb, Vector3 boxAngularWorld, double ratio )
 	{
 		if ( Math.Abs( ratio ) < 1e-12 ) return 0.0;
 		Vector3 wheelAngular = wb.PhysicsBody != null ? wb.PhysicsBody.AngularVelocity : Vector3.Zero;
-		Vector3 axisWorld = WorldRotation.Right;
+		Vector3 axisWorld = WheelDriveAxis( wheel );
 		// Upstream: BaseRPM = (WheelAngVel - SelfAngVel) . Axis, then BaseRPM / GearRatio / -6.
 		// BaseRPM is degrees/second; S&box angular velocity is rad/s, so convert (rad/s * 57.29578).
 		double omegaAxis = ( wheelAngular - boxAngularWorld ).Dot( axisWorld );
@@ -678,6 +749,7 @@ public sealed class AceGearboxComponent : AceEntity
 	public void Act( double torque, double dt, double massRatio )
 	{
 		if ( _spec == null || _state == null || !Networking.IsHost ) return;
+		BeginAxisTick();
 		double now = Time.NowDouble;
 		double loss = 1.0;
 		AceInternalComponent internalComp = GetComponent<AceInternalComponent>();
@@ -710,6 +782,8 @@ public sealed class AceGearboxComponent : AceEntity
 			AceGearboxComponent nextBox = wheel.GetComponent<AceGearboxComponent>();
 			if ( nextBox != null && nextBox != this )
 			{
+				nextBox._pendingAxisReference = _axisReferenceWorld;
+				nextBox._hasPendingAxisReference = true;
 				nextBox.Act( wheelTorque, dt, massRatio );
 			}
 			else
@@ -735,7 +809,8 @@ public sealed class AceGearboxComponent : AceEntity
 			// real contraption the welded chassis absorbs the reaction.
 			double reactDelta = Math.Clamp( -reactTq * 0.001 * massRatio, -2.0, 2.0 ) * ReactionTorqueScale * dt;
 			Vector3 boxAngVel = boxBody.PhysicsBody.AngularVelocity;
-			boxBody.PhysicsBody.AngularVelocity = boxAngVel + WorldRotation.Right * (float)reactDelta;
+			Vector3 reactionAxis = _axisReferenceWorld.LengthSquared > 1e-8f ? _axisReferenceWorld : WorldRotation.Right;
+			boxBody.PhysicsBody.AngularVelocity = boxAngVel + reactionAxis * (float)reactDelta;
 		}
 
 		_lastActTime = now;
@@ -743,7 +818,8 @@ public sealed class AceGearboxComponent : AceEntity
 
 	/// <summary>
 	/// Applies the wheel torque to a linked prop. Upstream acts on the prop's angular
-	/// velocity about the gearbox right axis (`ApplyTorqueCenter(axis * clamp(deg(-T - brake)*dt))`).
+	/// velocity about the gearbox right axis; this port uses <see cref="WheelDriveAxis"/>
+	/// so the axis is the wheel's own rolling axle instead.
 	/// S&box's Rigidbody.ApplyTorque adds angular velocity, so the same idea is expressed
 	/// physically: alpha = torque / estimated wheel inertia, delta omega clamped so a free
 	/// wheel never overshoots the clutch's target speed in one tick.
@@ -752,7 +828,7 @@ public sealed class AceGearboxComponent : AceEntity
 	{
 		Rigidbody wb = wheel.GetComponent<Rigidbody>();
 		if ( wb == null || !wb.IsValid() || wb.PhysicsBody == null || dt <= 0.0 ) return;
-		Vector3 axisWorld = WorldRotation.Right;
+		Vector3 axisWorld = WheelDriveAxis( wheel );
 		// A resting prop's rigidbody is asleep; script-applied torque does not wake it
 		// (same finding as the experimental wheel spike), so wake it explicitly.
 		if ( wb.Sleeping ) wb.Sleeping = false;
@@ -768,7 +844,7 @@ public sealed class AceGearboxComponent : AceEntity
 
 		// Physical angular acceleration from the delivered torque (N*m -> kg*m^2/s^2).
 		// Positive ReqTq is forward drive; forward roll is negative angular velocity about
-		// the gearbox right axis, so the added angular velocity is -torque/inertia.
+		// the wheel's signed axle, so the added angular velocity is -torque/inertia.
 		double delta = -( double.IsFinite( wheelTorqueNm ) ? wheelTorqueNm : 0.0 ) / Math.Max( inertia, 0.005 ) * dt;
 		delta *= WheelTorqueScale;
 

@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased (stable, 2026-12-31, follow-up to `4aa34b1`) — Differential wheel torque axis fix
+
+Fixes a live Steam Workshop report (Ballsack Dribling) that a T-shaped differential
+(Engine -> Gearbox -> Differential -> Wheels) cambered the wheels into their suspension and
+stalled the engine at idle under throttle.
+
+- **Fixed: wheel torque used the gearbox/differential's Right axis instead of the wheel's
+  rolling axle.**
+  - **Cause:** `AceGearboxComponent.CalcWheel`/`ActWheel` (and reaction torque) used
+    `WorldRotation.Right`. The converted `linear_*`/`transaxial_*` models render in their
+    bind pose, yawed 90° from ACE/GMod's runtime `idle` pose: their outputs land on local ±X
+    and the input on local −Y. Mounting a T-shaped differential stem-to-gearbox yaws it 90°,
+    so its Right points down the chassis while the wheels on its outputs have lateral axles.
+    Torque rolled/cambered the wheels; hinges blocked them, `CalcWheel` read ~0, the torque
+    request stayed high and the engine pinned near idle in every gear. Nested gearbox and
+    engine math matched upstream; the axis was the bug.
+  - **Fix:** root gearboxes resolve a lateral drive reference from the linked engine's Right
+    (fallback: own Right); nested gearboxes inherit it through `Calc`/`Act`. Each linked wheel
+    then drives about its nearest local X/Y/Z axis to that reference, signed to agree with
+    it. `CalcWheel`, `ActWheel` (torque, clutch target, brake) and reaction torque use that
+    wheel axle. Mirrored wheels (180° yaw) spin the same way. Standard inline/transaxial/
+    straight/clutch mounts with aligned engine, gearbox and wheel axes are unchanged.
+  - **Evidence:** new `AceDifferentialAxisProbe` with Engine 3.2-B4 -> 4Gear-L-S -> 1Gear-T-S
+    (stem to gearbox) -> two plain wheels hinged to the frozen differential about the lateral
+    axle. Old code: engine 1059.1 rpm at full throttle (idle 900), wheels `(0,0,0)`, diff
+    request 3484.3 Nm, 4 failed checks. Fixed code: engine 2807.3 rpm, both wheels
+    `(0, 3.5782, 0)` (one mirrored), drift 0 in, 2 links kept, PASS. Logs:
+    `docs/reports/logs/ace_diff_axis_probe_before.log`,
+    `ace_diff_axis_probe_after.log`, `mobility_wheel_axis_regression.log`.
+- **Tests:** `AceDifferentialAxisProbe` PASS (fixed) / FAILED (old code); `AceMobilityProbe`
+  regression PASS with the previous inline values (rpm 958.1, wheelOmega -5.174); offline
+  suites green (damage 66,111 checks, guns, points, Lua verify, asset selftest). One cold
+  `AceMobilityProbe` run transiently missed its near-threshold RPM check while the automatic
+  combat/contraption probes ran; the immediate clean rerun matched the old log exactly.
+- **Docs:** `docs/reports/workshop-comments-2026-12-31.md` (investigation, evidence, reply
+  draft), `docs/reports/mobility.md` §2.5 + updated mounting/known-limit notes, README
+  mounting/limits, Workshop page v0.4.7 draft.
+- **Not fixed / residual:** `WheelSide` still uses gearbox-local Y, so left/right
+  clutch/brake and DoubleDiff steering may not split a transverse T differential's outputs;
+  reaction torque is still applied to the gearbox body, not the physical parent; 90° snap
+  has no per-wheel override; probe uses cube wheels on hinges, not real suspension; no
+  two-client wheel-torque run. The converted models remain in bind pose.
+- Release rebuilt with `python3 tools/dev/publish/prep_release.py`; **not published** to the
+  Workshop.
+
 ## Unreleased (stable, 2026-12-30, follow-up to `6864a5a`) — Wiremod client models and destroyed-prop gravity fix
 
 Fixes two live reports from the Steam Workshop comments and the author's own testing. The

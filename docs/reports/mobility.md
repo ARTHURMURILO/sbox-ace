@@ -176,7 +176,8 @@ rev above idle even with the contraption lifted off the ground. Reproduced on th
 | C4 S&box Motor-tool prop (HingeJoint + MotorEntity, inactive) | **pinned at idle 500** | ~1.8 rad/s on its own axis, 0 about gearbox | request stays 639 |
 
 - **Root cause:** ACE gearboxes drive a linked prop by writing angular velocity about the
-  gearbox `Right` axis and read wheel RPM about that same axis (`CalcWheel`). S&box's Wheel tool
+  gearbox `Right` axis and read wheel RPM about that same axis (`CalcWheel`). (Since the
+  2026-12-31 wheel-axle fix in §2.5, both use the wheel's rolling axle instead.) S&box's Wheel tool
   puts `WheelJoint` + `WheelEntity` on its prefab (spinning on the joint's axle, with
   suspension/steering); the Motor tool puts `HingeJoint` + `MotorEntity` on a hinge prop. If
   the wheel's axle doesn't match the gearbox Right axis (very common; the wheel prefab is
@@ -197,8 +198,11 @@ rev above idle even with the contraption lifted off the ground. Reproduced on th
   rejected with the tool-specific message; `WheelLinks=0`. Breen note: `Object.GetType()` is
   unavailable in `.csx` scripts (throws `ScriptException`), so detection uses `is` / generic
   component lookups, not type-name reflection.
-- **Guidance (README/workshop):** wheels must be plain physics props with the axle aligned to
-  the gearbox Right axis; weld engine/gearbox to the chassis if you want it to stay oriented.
+- **Guidance (README/workshop; updated 2026-12-31):** wheels must be plain physics props; their
+  rolling axle (snapped to the wheel's nearest local X/Y/Z axis from the engine/root lateral
+  axis) is the drive axle, so a T-shaped differential or transaxial gearbox may be mounted
+  stem-to-gearbox with the wheels on its lateral outputs (§2.5). Weld engine/gearbox to the
+  chassis if you want it to stay oriented.
   An engine sitting at idle in gear means the linked wheel is blocked/held/jointed and not
   turning; a small clutch can also slip behind a big engine (fit a bigger clutch/gearbox).
 
@@ -283,13 +287,17 @@ nub, full throttle; script `/tmp/gearbox_dir_test.cs`, log `mobility_gearbox_dir
 | Clutch `Clutch-S-S` | `(0, 3, 0)` +Y | ratio 1, `omega.Right=-39.27` (S&box cap), bottom vX `-12.97` | n/a (pass-through, no reverse gear) | forward drive; no reverse ratio |
 | Automatic `3Gear-A-L-S` | `(8, 0, 3.2)` front/back | ratio 0.05, `omega.Right=-19.27`, bottom vX `-6.36` | Drive=2, gear 4, ratio -0.05, `omega.Right=+13.41` | forward/reverse OK |
 
-**Conclusion:** there is no per-family sign/direction bug in the gearbox math. The straight/T5
+**Conclusion (mounting note updated 2026-12-31; see §2.5):** there is no per-family
+sign/direction bug in the gearbox math. The straight/T5
 (`t5small`) and flywheel/clutch models have their output nubs on **+Y**, which is parallel to
 the gearbox's torque/Right axis; they are intended to be mounted **transverse** with their
 wheel axle coaxial with +Y. Inline/transaxial outputs point front/back. Rotating a straight
 or transaxial gearbox 90° to "point it rearward" turns its torque axis along the chassis
 instead of across it, so wheels linked after the rotation spin on the wrong axis or are
-blocked — which matches the reported Claude-assisted failure. The earlier plain-prop rule
+blocked — which matches the reported Claude-assisted failure. That last sentence described the
+old gearbox-Right axis code: as of the 2026-12-31 wheel-axle fix (§2.5), a T-shaped
+differential or transaxial gearbox mounted stem-to-gearbox drives the wheels about their
+lateral rolling axle instead. The earlier plain-prop rule
 (§2.2) still applies: S&box Wheel/Motor-tool targets are rejected; use plain wheel props.
 If a build still fails, ask the tester for the exact gearbox id/model and a screenshot of the
 mount and wheel position/axis.
@@ -297,6 +305,50 @@ mount and wheel position/axis.
 The full comment investigation (all five comments, including the friend/video requests and
 the separate-branch/raycast-suspension question) is in
 `docs/reports/workshop-comments-2026-12-29.md` with paste-ready replies.
+
+### 2.5 Wheel torque axis and T-shaped differentials (2026-12-31)
+
+A Workshop commenter (Ballsack Dribling) reported that Engine -> Gearbox -> T-shaped
+Differential -> Wheels cambered the wheels into their suspension and stalled the engine at
+idle. Live-reproduced and fixed; full write-up and reply draft are in
+[`workshop-comments-2026-12-31.md`](workshop-comments-2026-12-31.md).
+
+- **Root cause:** the drive axis was the gearbox/differential's own `WorldRotation.Right` in
+  both `CalcWheel` and `ActWheel` (and reaction torque). The converted `linear_*` /
+  `transaxial_*` models render in their **bind pose**, which is yawed 90° from ACE/GMod's
+  runtime `idle` pose: in the port's attachment map `driveshaftR/L` are on local ±X and
+  `input` is on local −Y (`transaxial_s`: R `(8,0,3.2)`, L `(-8,0,3.2)`, input `(0,-8,3.2)`).
+  Mounting a T differential stem-to-gearbox rotates it 90°, so its `Right` points down the
+  chassis while the wheels sit left/right with lateral axles. Torque around `Right` rolled
+  the wheels sideways; the hinges held them, `CalcWheel` read 0, the request stayed high and
+  the engine pinned near idle. The nested gearbox inertia/request math matches upstream.
+- **Fix (`AceGearboxComponent`):** a root gearbox uses the linked engine's `Right` as the
+  lateral drive reference (falling back to its own `Right` without an engine); nested
+  gearboxes inherit that reference. Each linked wheel's drive axis is the reference snapped
+  to the wheel's nearest local X/Y/Z axis, signed to agree with it. `CalcWheel`, `ActWheel`
+  (torque, clutch target, brake) and the reaction torque use that wheel axle. This mirrors
+  ACF-3's wheel-owned axis work (PR #694 wheel's own Right, PR #702 snap to wheel-local axis)
+  while using the engine/root reference so the bind-frame T model cannot pick its fore-aft
+  `Right`. Mirrored wheels (180° yaw) now spin the same way.
+- **Evidence:** new `AceDifferentialAxisProbe` (Engine 3.2-B4 -> 4Gear-L-S -> 1Gear-T-S stem
+  to gearbox -> two plain wheels hinged to the frozen differential about the lateral axle):
+  old code FAILED with engine 1059.1 rpm at full throttle, wheels `(0,0,0)`, diff request
+  3484.3 Nm; fixed code PASSED with engine 2807.3 rpm, both wheels `(0, 3.5782, 0)` (one
+  mirrored), drift 0 in, 2 links. `AceMobilityProbe` still PASSED with the old inline values
+  (rpm 958.1, wheelOmega -5.174). Logs:
+  `docs/reports/logs/ace_diff_axis_probe_before.log`,
+  `ace_diff_axis_probe_after.log`, `mobility_wheel_axis_regression.log`.
+- **Guidance:** wheel props are driven about their rolling axle as long as that axle is
+  closest to one of their local X/Y/Z axes; mount the wheel so its rolling axle is lateral.
+  T-shaped differentials (`1Gear-T-*`, `1Gear-TD-*`, `DoubleDiff-T-*`) and transaxial
+  gearboxes work mounted stem-to-gearbox. Inline/straight/clutch layouts with engine,
+  gearbox and wheel aligned as before produce the same world axis and unchanged behavior.
+- **Remaining limits:** 90° local-axis snap (no per-wheel override UI yet); `WheelSide` still
+  classifies left/right by gearbox-local Y, so left/right clutch/brake and DoubleDiff steering
+  may not split a transverse T differential's two outputs (plain differential drive is
+  unaffected); reaction torque is still applied to the gearbox body rather than the physical
+  parent; the test rig uses cube wheels on hinges, not a real tire/suspension model; no
+  two-client wheel-torque run.
 
 ### Angle / distance rules (host-authoritative, attachment-based)
 
@@ -629,10 +681,14 @@ rope count 4 (drivetrain links only).
   `[Sync] GearTuneCsv`; like the rest of mobility networking it is single-editor smoke only.
 - Gearbox direction/mounting: inline and transaxial outputs are front/back; straight/T5 and
   flywheel/clutch outputs are on +Y (parallel to the torque axis), so mount those transverse
-  with wheel axles coaxial. Rotating a straight/transaxial gearbox 90° points its torque axis
-  along the chassis and wheels will not roll correctly. All families drive forward/reverse
-  correctly when mounted for their axis (§2.4); a linked wheel must be a plain physics prop
-  and its axle must line up with the gearbox Right axis.
+  with wheel axles coaxial. All families drive forward/reverse correctly when mounted for
+  their axis (§2.4). **Updated 2026-12-31 (§2.5):** wheel drive now follows the wheel's
+  rolling axle (snapped to its nearest local X/Y/Z axis from the engine/root lateral
+  reference), so a T-shaped differential or transaxial gearbox mounted stem-to-gearbox drives
+  the wheels correctly instead of rolling them about the chassis. A linked wheel must still
+  be a plain physics prop. Remaining: 90° snap/no per-wheel override; `WheelSide` local-Y
+  left/right split for L/R clutch/brake and DoubleDiff; reaction applied to the gearbox body
+  rather than physical parent; real tire/suspension and two-client torque untested.
 - **Networking was verified in a single-editor host smoke only** (see §4.5): link mirror lists,
   host link-sync tracking, client-audio path via `ForceForTest`, host-safe RPC and spawn health.
   A real two-client run (client ropes, client audible engine/shift audio, remote RPC notices,

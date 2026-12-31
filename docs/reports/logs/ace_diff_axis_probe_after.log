@@ -1,0 +1,121 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/packages/ace/ace.sbproj args={'project': 'packages/ace', 'scene': None, 'probe': ['AceDifferentialAxisProbe'], 'until': 'AceDiffAxis\\] (PASS|FAILED)', 'wait': None, 'timeout': 360.0, 'grep': 'AceDiffAxis|AceGearbox', 'all': False, 'log': '/tmp/ace_diff_axis_after.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': True, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=174273
+# probe-run: added ProbeRun_AceDifferentialAxisProbe (AceDifferentialAxisProbe) id=87c69ba9-8485-4cae-8d96-3c9d54a83eeb
+# probe-run: scene changed (sweep/probe); relaunching editor so play loads it
+# probe-run: relaunched editor pid 175247; play will load the modified scene
+# probe-run: play started; collecting console...
+13:48:03 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+13:48:03 [Generic] Warn: Borealis.Vulkan: Frame 202 took 3.1 s; at 2.0 s: frame thread outside the device for 2001 ms; Graphics reached 235 of 235 flushed (235 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 95 -> 95 MiB
+13:48:05 [engine/ResourceSystem] Warn: Error loading resource file "asset.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/defs/decaltitles.lang
+13:48:05 [engine/ResourceSystem] Warn: Error loading resource file "tool.decal_c" (Error: ERROR_FILEOPEN: File not found) - from tools/decals/decaltool.lang
+13:48:05 [Generic] Info: Gave back 2244 MiB of the managed heap after a scene's load (2379 MiB committed, 388 ms)
+13:48:06 [Generic] Info: [ACE] AceWorld ready on scene 'testing_scene' (host=True).
+13:48:06 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.010s)
+13:48:06 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+13:48:06 [Generic] Warn: Borealis.Vulkan: Frame 214 took 1.7 s; at 1.0 s: frame thread outside the device for 1021 ms; Graphics reached 308 of 308 flushed (308 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 0 driver allocations and 0 frees, reserved 499 -> 499 MiB
+13:48:06 [Generic] Info: CleanupSystem: Captured baseline with 389 objects.
+13:48:05 [Generic] Warn: Agent skill: couldn't run /var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/common/sbox/bin/managed/sbox-cli: An error occurred trying to start process '/var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/common/sbox/bin/managed/sbox-cli' with working directory '/var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/common/sbox'. No such file or directory
+13:48:07 [engine/ResourceSystem] Warn: Error loading resource file "models/citizen_clothes/hair/eyebrows_bushy/models/eyebrows_bushy.vmdl_c" (Error: ERROR_FILEOPEN: File not found) - from scenes/npc_testing.scene
+13:48:07 [Generic] Info: Gave back 602 MiB of the managed heap after a scene's load (2260 MiB committed, 184 ms)
+13:48:07 [Generic] Info: game.load success facepunch.sandbox 30719ms [start=0, teardown=7, reset=439, fetch=2, install=0, assemblies=59, resources=9284, fonts=23, scene=20901]
+13:48:07 [Generic] Info: [ACE] [AceDiffAxis] begin (T differential wheel torque axis: Engine -> Gearbox -> 1Gear-T-S -> hinged wheels)
+13:48:08 [Generic] Info: 👋 Arthur has joined the game
+13:48:08 [engine/ResourceSystem] Warn: Error loading resource file "materials/generic/rubber_a.vmat_c" (Error: ERROR_FILEOPEN: File not found) - from hydraulics/tool_engine_spring_1m.vmdl
+13:48:09 [Generic] Info: [FPL] Startup complete.
+13:48:12 [Generic] Info: [ACE] AceContraptionSelfTest: begin (scene contraptions=0, parts=1; unrelated scene rigs are ignored by the checks)
+13:48:12 [Generic] Info: [ACECombatProbe] begin (first-combat slice self-test)
+13:48:12 [Generic] Info: [ACE] AceEngine 'DiffAxis_Engine': linked fuel tank 'DiffAxis_Tank' (Petrol 2x2x2 Fuel Tank) distance=60.2in links=1
+13:48:12 [Generic] Info: [ACE] AceEngine 'DiffAxis_Engine': linked gearbox 'DiffAxis_Gearbox' (4Gear-L-S) angle=1 rope=35in links=1
+13:48:12 [Generic] Info: [ACE] AceGearbox 'DiffAxis_Gearbox': linked gearbox 'DiffAxis_Differential' angle=1 rope=35in (links=1)
+13:48:12 [Generic] Info: [ACE] AceGearbox 'DiffAxis_Differential': linked wheel prop 'DiffAxis_Wheel0' angle=1 rope=40in (links=1)
+13:48:12 [Generic] Info: [ACE] AceGearbox 'DiffAxis_Differential': linked wheel prop 'DiffAxis_Wheel1' angle=1 rope=40in (links=2)
+13:48:12 [Generic] Info: [ACE] [AceDiffAxis] setup: diffRight=1,0,0 diffOutR=-89.2,1208,3191.6 dirR=-0.2425,0.9701,0 diffOutL=-89.2,1192,3191.6 dirL=-0.2425,-0.9701,0 wheel0=-98.9014,1246.806,3191.6 wheel1=-98.9014,1153.194,3191.6 | links fuel=True gear=True diff=True w0=True w1=True
+13:48:12 [Generic] Warn: Borealis.Vulkan: Frame 226 took 4.8 s; at 4.0 s: frame thread outside the device for 4041 ms; Graphics reached 559 of 559 flushed (559 submitted), Compute reached 13 of 13 flushed (13 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1131 -> 1131 MiB
+13:48:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+13:48:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+13:48:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+13:48:13 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+13:48:14 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 1 constructed (weld A-B, weld A-D, parent C->A, filter C-B)
+13:48:14 [Generic] Info: [ACECombatProbe] PASS setup gun 100mmC registered as contraption part
+13:48:14 [Generic] Info: [ACE] AceEngine 'DiffAxis_Engine': Active input on (fuel tank 'DiffAxis_Tank')
+13:48:14 [Generic] Info: [ACE] [AceDiffAxis] hinges attached (axle=0,1,0); throttle=1 active=True rpm=0
+13:48:13 [Generic] Warn: Borealis.Vulkan: Frame 227 took 1.4 s; at 1.0 s: frame thread outside the device for 997 ms; Graphics reached 563 of 563 flushed (563 submitted), Compute reached 13 of 13 flushed (13 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1131 -> 1131 MiB
+13:48:14 [Generic] Warn: Borealis.Vulkan: /var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/workshop/content/590830/3847505906/shaders/picasso/picasso_finish.shader: no GPU-driven passes, its draws go the CPU-driven way: error[E15900]: preprocessor error
+  --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_finish.slang:34:2
+   |
+34 | #error Drawn one at a time
+   |  ^^^^^ #error: Drawn one at a time
+---'
+error[E39999]: import failed due to compilation error
+ --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_finish.instance.slang:5:8
+  |
+5 | import picasso_finish;
+  |        ^^^^^^^^^^^^^^ import of module 'picasso_finish' failed because of a compilation error
+--'
+fatal error[E40003]: compilation ceased
+13:48:14 [Generic] Info: [ACE] AceEngine 'DiffAxis_Engine': started (3.2-B4, fuel=Petrol, idle=900 limit=6500 flywheel=0.15kg inertia=1.48)
+13:48:14 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=98
+13:48:15 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateAP' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact2.sound' source='acf_other/impact/Metal/impact2.mp3' ok=True
+13:48:15 [Generic] Info: [ACECombatProbe] PASS AP penetration damaged plate (damage=81.631)
+13:48:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:48:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.157s ok=True
+13:48:14 [Generic] Warn: Borealis.Vulkan: /var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/workshop/content/590830/3847505906/shaders/picasso/picasso_eye.shader: no GPU-driven passes, its draws go the CPU-driven way: error[E15900]: preprocessor error
+  --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_eye.slang:21:2
+   |
+21 | #error Drawn one at a time
+   |  ^^^^^ #error: Drawn one at a time
+---'
+error[E39999]: import failed due to compilation error
+ --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_eye.instance.slang:7:8
+  |
+7 | import picasso_eye;
+  |        ^^^^^^^^^^^ import of module 'picasso_eye' failed because of a compilation error
+--'
+fatal error[E40003]: compilation ceased
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=97
+13:48:15 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=46 ricochets=46 holes=24 segments=96 velocity=85.4 shards=40
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateFront' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=False ricochet=False continue=True health=941.8 armour=48mm
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.14 pitch=0.6 delay=0s ok=True
+13:48:15 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=74.1 shards=40
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateBack' mat=RHA angle=0 damage=81.631 overkill=65.091 loss=0.434 kill=False ricochet=False continue=True health=941.7 armour=48mm
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC': penetration sound event='sounds/acf_other/penetratingshots/penetrations/pen.sound' source='acf_other/penetratingshots/penetrations/large/close/pen*.mp3' layer='penetration' vol=0.13 pitch=0.6 delay=0s ok=True
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact3.sound' source='acf_other/impact/Metal/impact3.mp3' ok=True
+13:48:15 [Generic] Info: [ACECombatProbe] PASS AP penetrated two plates in one shot (continuation works)
+13:48:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:48:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.157s ok=True
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=96
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateRico' mat=RHA angle=85 damage=8.187 overkill=0 loss=0.8 kill=False ricochet=True continue=False health=1044.5 armour=199.2mm
+13:48:15 [Generic] Info: [ACE] AceGun '100mmC': impact sound event='sounds/acf_other/impact/Metal/impact1.sound' source='acf_other/impact/Metal/impact1.mp3' ok=True
+13:48:15 [Generic] Info: [ACECombatProbe] PASS ricochet at 85deg reflected the shot
+13:48:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:48:15 [Generic] Info: [ACE] AceGunFx '100mmC': shot sound event='sounds/ace_weapons/multi_sound/content/100/medium.sound' source='ace_weapons/multi_sound/100mm_multi.mp3' layer='medium' vol=0.66 pitch=1 delay=0.157s ok=True
+13:48:16 [Generic] Info: [ACE] AceGun '100mmC' fired HE: muzzleVel=565.8 m/s projMass=24.728kg filler=3.3kg ammoLeft=95
+13:48:16 [Generic] Info: [ACE] AceGun '100mmC' HE hit 'ACECombat_PlateHE' mat=RHA angle=0 damage=4.145 overkill=0 loss=1 kill=False ricochet=False continue=False health=1019.3 armour=49.9mm
+13:48:16 [Generic] Info: [ACE] AceGun '100mmC': HE detonation at 597.5,0,2500 (filler=3.3kg).
+13:48:16 [Generic] Info: [ACE] AceCombatEffects [HE shell]: explosion fx class=medium material=Concrete R=11.9m lifex=1.98x groups=6 particles~114 ground=no shockwave=no delayed=yes light=yes life=9.65s live=unlimited sound=event='sounds/acf_other/explosions/ambient/medium/close/close1.sound' source='acf_other/explosions/ambient/medium/close/close1.mp3' ok=True
+13:48:16 [Generic] Info: [ACE] AceCombatEffects [HE shell]: shrapnel shards=32 speed=7063.8in/s gravity=1200in/s2
+13:48:16 [Generic] Info: [ACE] AceCombatEffects HE[HE shell]: filler=3.3kg frag=21.428kg blastPenMul=1 radius=467.1in damaged=1 playersDamaged=0 npcsDamaged=0 attacker='Arthur' iterations=1 shards=32
+13:48:16 [Generic] Info: [ACECombatProbe] PASS HE detonated on plate (filler=3.3kg, ACE_HE loop)
+13:48:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:48:16 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 2 constructed (five-part weld chain)
+13:48:16 [Generic] Info: [ACE] AceGun '100mmC' fired AP: muzzleVel=461.1 m/s projMass=37.228kg filler=0kg ammoLeft=94
+13:48:16 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': KILLED by AP damage=81.631.
+13:48:16 [Generic] Info: [ACE] AceDebris: slag wreck for killed 'ACECombat_PlateKill' (radius=100in, renderers=1, world-only collision, phases out).
+13:48:16 [Generic] Info: [ACE] AceArmor 'ACECombat_PlateKill': APKill slag wrecks=1 (wreck falls/settles, world-only collision, phases out; explosion particles carry the flying debris).
+13:48:16 [Generic] Info: [ACE] AceCombatEffects spall[AP penetration]: traces=50 hits=0 ricochets=0 holes=0 segments=50 velocity=85.4 shards=40
+13:48:16 [Generic] Info: [ACE] AceGun '100mmC' AP hit 'ACECombat_PlateKill' mat=RHA angle=0 damage=81.631 overkill=99.927 loss=0.333 kill=True ricochet=False continue=True health=1 armour=50mm
+13:48:16 [Generic] Info: [ACECombatProbe] PASS lethal AP hit killed the plate (IsDestroyed)
+13:48:16 [Generic] Info: [ACE] AceGunFx '100mmC': shot fx muzzle=(60,0,2500) attachment=False shootAnim=False (animError='no skinned renderer') flash=True 'procedural:C' fx=C cal=100mm groups=5 particles~54 shockwave=False light=True sound=planned layer=medium vol=0.66 delay=0.157s event='sounds/ace_weapons/multi_sound/content/100/medium.sound'
+13:48:16 [Generic] Info: [ACECombatProbe] PASS (gun setup, AP penetration, double penetration, ricochet, HE detonation, kill, cleanup)
+13:48:17 [Generic] Info: [ACE] [AceDiffAxis] after 6s throttle: rpm=2807.3 diffReq=728 diffRight=1,0,0 wheelOmega0=-0,3.5782,-0 wheelOmega1=-0,3.5782,-0 drift0=0 drift1=0 links=2
+13:48:17 [Generic] Info: [ACE] [AceDiffAxis] PASS (T differential mounted stem-to-gearbox: engine revs, both hinged wheels spin about the lateral rolling axle, mirrored wheel spins the same way, mounts held, links kept)
+13:48:17 [Generic] Info: [ACE] AceContraptionSelfTest: scenario 3 constructed (two-part and three-part chains)
+# probe-run: marker matched (/AceDiffAxis\] (PASS|FAILED)/): 13:48:17 [Generic] Info: [ACE] [AceDiffAxis] PASS (T differential mounted stem-to-gearbox: engine revs, both hinged wheels spin about the lateral rolling axle, mirrored wheel spins the same way, mounts held, links kept); holding 0.8s
+# probe-run: play stopped
+# probe-run: removed ProbeRun_AceDifferentialAxisProbe (Deleted 'ProbeRun_AceDifferentialAxisProbe')
+13:48:18 [Generic] Warn: A OrientationGizmoSceneObject drew nothing in a view its drawing wasn't recorded for (Translucent overlay, view d9a41b85 capture 0222264a): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these.
+# probe-run: timing: total 60.9s, editor-ready 0.4s, relaunch+play-start 45.7s, setup 0.0s, wait 13.5s, ui 0.2s, stop+cleanup 1.2s
+# probe-run: RESULT OK (exit 0)
