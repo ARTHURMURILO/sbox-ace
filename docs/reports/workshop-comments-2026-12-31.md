@@ -1,7 +1,10 @@
 # Steam Workshop comment 2026-12-31: differential applied torque on the wrong wheel axis
 
-Date: 2026-12-31. Engine: 26.12.26. Base: `4aa34b1`. Status: reproduced live, fixed and
-probe-verified; `release/ace` rebuilt, **not published** to the Workshop.
+Date: 2026-12-31. Engine: 26.12.26. Base: `4aa34b1`. Status: reproduced live, fixed,
+probe-verified and **published to the Steam Workshop** on 2026-12-31 (item `3857938310`,
+1,962 files, 125,007,060 bytes, Public preserved; change note: "Fixed T-shaped differentials
+tilting the wheels and stalling the engine instead of driving."). Publication evidence:
+[`logs/workshop_publish_2026-12-31.log`](logs/workshop_publish_2026-12-31.log).
 
 ## Comment
 
@@ -151,15 +154,32 @@ the exact baseline values above. No change was made to that probe's threshold.
   separate probe; the inline + automatic paths are covered by `AceMobilityProbe` and the
   T-differential path by the new probe.
 
+## Publication
+
+Published 2026-12-31 17:23:58 UTC to [item 3857938310](https://steamcommunity.com/sharedfiles/filedetails/?id=3857938310)
+from `release/ace` using the editor's `Editor.ProjectPublisher` (the same publish path as
+the Workshop Publisher UI). The upload took about 60 seconds and staged **1,962 files /
+125,007,060 bytes**: the 1,567 previewed files (121 scripts, 2 stylesheets, 394 models,
+179 materials, 440 sound variants, 187 sound events, 1 scene) plus 394 model thumbnails and
+`metadata.json`.
+
+The public page and changelog now show:
+
+- Updated 31 Dec 2026 17:23:58 UTC (Steam page: 31 Dec @ 9:23am), 20 change notes.
+- Change note: `Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.`
+- Preserved: title `ACE - Unofficial S&box Port (Early Alpha)`, Public visibility,
+  tags `addon` / `target_ident:facepunch.sandbox`, thumbnail, description and 673 subscribers.
+- Log: [`logs/workshop_publish_2026-12-31.log`](logs/workshop_publish_2026-12-31.log).
+
 ## Reply draft
 
 > Good catch — reproduced and fixed. The wheel-drive code was using the differential's own
 > Right axis as the spin axis. In the port the T-shaped differential model is rotated 90° from
 > ACE's runtime pose, so when its input stem faces the gearbox its Right points fore-aft;
 > throttle was applying roll/camber torque around the chassis axis instead of around the wheel
-> axle, which your suspension blocked until the engine bogged down to idle. Fixed for the next
-> update: wheel drive now uses the wheel's rolling axle (snapped to the wheel's nearest local
-> axis from the engine/drivetrain lateral axis), including mirrored wheels. Verified with an
-> Engine -> Gearbox -> 1Gear-T-S -> hinged-wheel test rig: engine revs and both wheels spin on
-> the lateral axle. If you still see it after updating, tell me the exact gearbox/differential
-> IDs and how the differential and wheels are mounted.
+> axle, which your suspension blocked until the engine bogged down to idle. Fixed and now live
+> on the Workshop: wheel drive uses the wheel's rolling axle (snapped to the wheel's nearest
+> local axis from the engine/drivetrain lateral axis), including mirrored wheels. Verified
+> with an Engine -> Gearbox -> 1Gear-T-S -> hinged-wheel test rig: engine revs and both wheels
+> spin on the lateral axle. If you still see it after updating, tell me the exact
+> gearbox/differential IDs and how the differential and wheels are mounted.

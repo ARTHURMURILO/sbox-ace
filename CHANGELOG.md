@@ -42,8 +42,13 @@ stalled the engine at idle under throttle.
   reaction torque is still applied to the gearbox body, not the physical parent; 90° snap
   has no per-wheel override; probe uses cube wheels on hinges, not real suspension; no
   two-client wheel-torque run. The converted models remain in bind pose.
-- Release rebuilt with `python3 tools/dev/publish/prep_release.py`; **not published** to the
-  Workshop.
+- **Published:** release rebuilt with `python3 tools/dev/publish/prep_release.py` and uploaded
+  to Steam Workshop item `3857938310` on 2026-12-31 17:23:58 UTC (1,962 files, 125,007,060
+  bytes). Title, Public visibility, tags, thumbnail, description and 673 subscribers were
+  preserved; only `ace/mobility/acegearboxcomponent.csx` changed from the live build.
+  Change note (kept simple, no em dashes): `Fixed T-shaped differentials tilting the wheels
+  and stalling the engine instead of driving.` Evidence:
+  `docs/reports/logs/workshop_publish_2026-12-31.log`.
 
 ## Unreleased (stable, 2026-12-30, follow-up to `6864a5a`) — Wiremod client models and destroyed-prop gravity fix
 

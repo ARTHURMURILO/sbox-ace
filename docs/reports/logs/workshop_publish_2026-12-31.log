@@ -1,0 +1,33 @@
+# ACE Steam Workshop update publication: 2026-12-31 (item 3857938310)
+# Uploaded from release/ace via Editor.ProjectPublisher (same publish path as the Workshop Publisher UI).
+# Project: release/ace/ace.sbproj (title 'ACE - Unofficial S&box Port (Early Alpha)', WorkshopId 3857938310)
+# File count / size: 1962 files, 125,007,060 bytes
+# Change note: Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.
+
+== sbox-cli run_csharp result ==
+PUBLISH OK url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857938310 files=1962 bytes=125007060 beforeUpdated=2026-12-31T03:17:52.0000000+00:00 afterUpdated=2026-12-31T17:23:58.0000000+00:00 beforeSize=125022413 afterSize=125007060 visibility=Public title='ACE - Unofficial S&box Port (Early Alpha)' tags=addon|target_ident:facepunch.sandbox note='Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.'
+
+== publisher progress log ==
+2026-12-31 14:22:58 START direct Workshop publish
+2026-12-31 14:22:58 project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/release/ace/ace.sbproj title='ACE - Unofficial S&box Port (Early Alpha)'
+2026-12-31 14:22:58 savedWorkshopId=3857938310 target=3857938310
+2026-12-31 14:22:59 BEFORE title='ACE - Unofficial S&box Port (Early Alpha)' visibility=Public updated=2026-12-31T03:17:52.0000000+00:00 size=125022413 subs=673 tags=addon|target_ident:facepunch.sandbox thumb=True descLen=4277
+2026-12-31 14:22:59 manifest totalFiles=1961 targetBefore=0 hasUpload=True isWorkshopOnly=True
+2026-12-31 14:22:59 details set: title='ACE - Unofficial S&box Port (Early Alpha)' note='Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.' (no visibility/thumbnail change)
+2026-12-31 14:22:59 PREPUBLISH target=3857938310 fileCount=1962 uploadSize=125007060 status= warning=''
+2026-12-31 14:22:59 PUBLISH START bytes=125007060
+2026-12-31 14:23:59 PUBLISH DONE elapsed=59.9s uploaded=True target=3857938310 url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857938310 status=Uploaded
+2026-12-31 14:24:02 AFTER title='ACE - Unofficial S&box Port (Early Alpha)' visibility=Public updated=2026-12-31T17:23:58.0000000+00:00 size=125007060 subs=673 tags=addon|target_ident:facepunch.sandbox thumb=True descLen=4277
+2026-12-31 14:24:02 RESULT PUBLISH OK url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857938310 files=1962 bytes=125007060 beforeUpdated=2026-12-31T03:17:52.0000000+00:00 afterUpdated=2026-12-31T17:23:58.0000000+00:00 beforeSize=125022413 afterSize=125007060 visibility=Public title='ACE - Unofficial S&box Port (Early Alpha)' tags=addon|target_ident:facepunch.sandbox note='Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.'
+
+== public Steam verification (fetched 2026-12-31 after upload) ==
+URL: https://steamcommunity.com/sharedfiles/filedetails/?id=3857938310
+Title: Steam Workshop::ACE - Unofficial S&box Port (Early Alpha)
+Page: File Size 125.007 MB; Updated 31 Dec @ 9:23am; 20 Change Notes; Addon; tag target_ident:facepunch.sandbox
+Changelog top:
+  Update: 31 Dec @ 9:23am by Arthur
+  Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.
+Previous update: 30 Dec @ 7:17pm (Wiremod model + slag wreck physics fixes, the 4aa34b1 build).
+API item query before: updated=2026-12-31T03:17:52Z size=125022413 visibility=Public subs=673 tags=addon|target_ident:facepunch.sandbox
+API item query after:  updated=2026-12-31T17:23:58Z size=125007060 visibility=Public subs=673 tags=addon|target_ident:facepunch.sandbox
+Preserved: title, Public visibility, tags, thumbnail and description (4277 chars).

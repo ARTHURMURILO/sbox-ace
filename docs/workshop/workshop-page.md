@@ -23,13 +23,10 @@ Both use the ACE Workshop icon with the red UNOFFICIAL pill and the amber EARLY 
 - **Addon types:** pick whatever Sandbox offers that fits (Tools, Weapons, Building), or leave empty if the list is not shown.
 - **Change log:** the v0.1.0 text below.
 
-## Change log (v0.4.7 update, next upload)
+## Change log (v0.4.7 update, published 2026-12-31)
 
 ```
-v0.4.7 - Differential wheel torque fix
-- Fixed: a T-shaped differential (Differential, Small/Medium/Large and Double Differential) linked between a gearbox and wheels could apply torque around the chassis axis instead of the wheels' rolling axle. Under throttle the wheels tilted/cambered into their suspension and the engine bogged back to idle in every gear.
-- Wheel drive torque now follows the wheel prop's rolling axle (snapped to its nearest local X/Y/Z axis from the engine/root lateral axis), including mirrored wheels. T-shaped differentials and transaxial gearboxes can be mounted stem-to-gearbox with the wheels on their lateral outputs.
-- Standard inline/straight/clutch mounts with aligned wheels behave as before; no asset, dupe or save changes.
+Fixed T-shaped differentials tilting the wheels and stalling the engine instead of driving.
 ```
 
 ## Change log (v0.4.6 update, next upload)
