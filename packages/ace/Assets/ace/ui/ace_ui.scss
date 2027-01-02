@@ -261,6 +261,18 @@ $font: Inter;
 		color: $text-muted;
 		white-space: nowrap;
 	}
+
+	.options-field
+	{
+		flex-direction: column;
+		flex-shrink: 0;
+		gap: 1px;
+	}
+
+	.option-note
+	{
+		padding-left: 22px;
+	}
 }
 
 // --------------------------------------------------------------------- menu
@@ -285,6 +297,7 @@ $font: Inter;
 
 	.tree-row
 	{
+		position: relative;
 		flex-direction: row;
 		align-items: center;
 		flex-shrink: 0;
@@ -411,6 +424,20 @@ $font: Inter;
 				background-color: $badge-green-bg;
 				color: $badge-green-fg;
 			}
+		}
+
+		// Vertical tree guide lines: one per ancestor level, placed in the 14px
+		// indentation gutter before that level's children. Rows are contiguous 24px
+		// strips, so the 3px lines join into a continuous guide through a branch.
+		.tree-guide
+		{
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			width: 3px;
+			border-radius: 2px;
+			background-color: $tree-guide;
+			pointer-events: none;
 		}
 	}
 
@@ -1112,6 +1139,7 @@ $icon-muted: #8a929d;
 
 $line: rgba( 0, 0, 0, 0.085 );
 $line-soft: rgba( 0, 0, 0, 0.055 );
+$tree-guide: rgba( 0, 0, 0, 0.22 );
 $surface: rgba( 255, 255, 255, 0.72 );
 $surface-strong: rgba( 255, 255, 255, 0.88 );
 $row-alt: rgba( 0, 0, 0, 0.045 );
@@ -1156,6 +1184,7 @@ $icon-muted: #8c9897;
 
 $line: rgba( 255, 255, 255, 0.11 );
 $line-soft: rgba( 255, 255, 255, 0.065 );
+$tree-guide: rgba( 255, 255, 255, 0.30 );
 $surface: rgba( 33, 39, 41, 0.86 );
 $surface-strong: rgba( 42, 48, 50, 0.94 );
 $row-alt: rgba( 255, 255, 255, 0.035 );

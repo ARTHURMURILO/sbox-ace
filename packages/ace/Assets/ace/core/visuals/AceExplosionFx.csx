@@ -527,23 +527,26 @@ public static class AceExplosionFx
 
 			// --- short warm dynamic light (ACE RenderLight 255,90,15; 0.08-0.16 s) ---
 			bool hasLight = false;
-			try
+			if ( AceClientConfig.Current.EnableLighting )
 			{
-				PointLight light = root.AddComponent<PointLight>();
-				if ( light != null )
+				try
 				{
-					float lightSpan = small ? 450f : ( medium ? 950f : 1100f );
-					light.Radius = Math.Clamp( radiusMeters * lightSpan, 500f, 6000f );
-					light.LightColor = new Color( 1f, 0.62f, 0.28f );
-					light.Intensity = 5f;
-					AceExplosionFlash flash = root.AddComponent<AceExplosionFlash>();
-					if ( flash != null ) flash.LifetimeSeconds = small ? 0.09f : ( medium ? 0.12f : 0.16f );
-					hasLight = true;
+					PointLight light = root.AddComponent<PointLight>();
+					if ( light != null )
+					{
+						float lightSpan = small ? 450f : ( medium ? 950f : 1100f );
+						light.Radius = Math.Clamp( radiusMeters * lightSpan, 500f, 6000f );
+						light.LightColor = new Color( 1f, 0.62f, 0.28f );
+						light.Intensity = 5f;
+						AceExplosionFlash flash = root.AddComponent<AceExplosionFlash>();
+						if ( flash != null ) flash.LifetimeSeconds = small ? 0.09f : ( medium ? 0.12f : 0.16f );
+						hasLight = true;
+					}
 				}
-			}
-			catch ( Exception ex )
-			{
-				AceLog.Warning( "AceExplosionFx: light flash skipped: " + ex.Message );
+				catch ( Exception ex )
+				{
+					AceLog.Warning( "AceExplosionFx: light flash skipped: " + ex.Message );
+				}
 			}
 			res.HasLight = hasLight;
 

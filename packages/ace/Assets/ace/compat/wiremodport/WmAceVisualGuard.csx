@@ -18,6 +18,12 @@ using System;
 /// though the root scale was put back by the network - which is exactly the
 /// "host sees engine, clients see grey-beige boxes" bug.
 ///
+/// Restoring the renderer's Model resets its bodygroups to the model defaults. That is
+/// visible on the HMG long-barrel guns: the ACE Menu applies bodygroup 2 = 4 (long barrel)
+/// before spawning, Wiremod's first part update replaces the model with its cube, and a
+/// model assignment back would silently select the short-barrel default again. The guard
+/// therefore captures the renderer's bodygroup mask and restores it with the model.
+///
 /// Matching on Model.Cube (while the captured ACE model was a real model) is specific:
 /// ACE's models are never cubes, and its fallback cube only exists when the model never
 /// loaded at all (then _model is already a cube and the guard leaves it alone).
@@ -31,6 +37,8 @@ public sealed class WmAceVisualGuard
 	Model _model;
 	Vector3 _rendererScale;
 	Color _tint;
+	ulong _bodyGroups;
+	bool _hasBodyGroups;
 
 	BoxCollider _collider;
 	Vector3 _colliderScale;
@@ -48,6 +56,15 @@ public sealed class WmAceVisualGuard
 			_model = _renderer.Model;
 			_rendererScale = _renderer.GameObject.LocalScale;
 			_tint = _renderer.Tint;
+			try
+			{
+				_hasBodyGroups = _renderer.HasBodyGroups;
+				if ( _hasBodyGroups ) _bodyGroups = _renderer.BodyGroups;
+			}
+			catch
+			{
+				_hasBodyGroups = false;
+			}
 		}
 
 		_collider = root.GetComponent<BoxCollider>();
@@ -81,6 +98,11 @@ public sealed class WmAceVisualGuard
 				_renderer.Model = _model;
 				_renderer.GameObject.LocalScale = _rendererScale;
 				_renderer.Tint = _tint;
+				if ( _hasBodyGroups )
+				{
+					try { _renderer.BodyGroups = _bodyGroups; }
+					catch { }
+				}
 			}
 		}
 

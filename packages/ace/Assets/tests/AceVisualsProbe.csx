@@ -9,7 +9,8 @@ using System.Collections.Generic;
 ///   impact + explosion audio, explosion prefab (damage/sound components disabled)
 /// - ACE heat per shot, cooling, overheat fire gate
 /// - timed reload on a tool-feel gun (ReloadSeconds), while spawner defaults stay instant
-/// - missing-model fallbacks (84mmAT4 -> rw61 launcher tube; 9M38M1 SAM missile) and packed model coverage
+/// - packaged gun models (including the 84mm AT4 rocket launcher) and missing-model fallbacks
+///   (9M38M1 SAM missile) plus packed model coverage
 /// Logs "[ACE] AceVisualsProbe: PASS —" or "FAIL — ..." markers; cleans up its props.
 /// </summary>
 public sealed class AceVisualsProbe : Component
@@ -104,8 +105,8 @@ public sealed class AceVisualsProbe : Component
 		else
 			Check( true, "gun model loaded for " + gunId + ": " + AceVisuals.DescribeBuild( build ) );
 		if ( gunId == "84mmAT4" )
-			Check( build.AssetPath.EndsWith( "models/launcher/rw61.vmdl", StringComparison.OrdinalIgnoreCase ),
-				"84mmAT4 falls back to the packaged rocket-launcher model (asset=" + build.AssetPath + ")" );
+			Check( build.AssetPath.EndsWith( "models/weapons/w_rocket_launcher.vmdl", StringComparison.OrdinalIgnoreCase ),
+				"84mmAT4 uses the packaged rocket-launcher model (asset=" + build.AssetPath + ")" );
 
 		// Placement uses the build-time collider bounds (engine components are live
 		// only after spawn); verify the resulting root position before spawn.
@@ -246,14 +247,14 @@ public sealed class AceVisualsProbe : Component
 			Check( shortHmg.ResolveMuzzleAttachmentName() == "muzzle", "30mmHMGShort resolves muzzle attachment 'muzzle'" );
 		}
 
-		// 84mmAT4's upstream w_rocket_launcher.mdl is absent from ACE; it must mount
-		// the packaged rw61 rocket-launcher fallback instead of a placeholder cube.
+		// 84mmAT4's upstream w_rocket_launcher.mdl (GMod/HL2 base game) is now packaged
+		// as a converted w_rocket_launcher.vmdl instead of falling back to rw61's tube.
 		AceGun at4Gun = FindGun( "84mmAT4" );
 		if ( at4Gun != null )
 		{
 			ModelRenderer r = at4Gun.GetComponentInChildren<ModelRenderer>( true );
-			Check( r != null && r.Model != null && r.Model.IsValid() && r.Model != Model.Cube, "84mmAT4 mounts the rw61 fallback model (not a cube)" );
-			Check( at4Gun.GetComponent<BoxCollider>() != null, "84mmAT4 fallback model has BoxCollider" );
+			Check( r != null && r.Model != null && r.Model.IsValid() && r.Model != Model.Cube, "84mmAT4 mounts the rocket-launcher model (not a cube)" );
+			Check( at4Gun.GetComponent<BoxCollider>() != null, "84mmAT4 model has BoxCollider" );
 		}
 
 		// Crate renderer exists.

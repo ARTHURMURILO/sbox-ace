@@ -241,6 +241,7 @@ public sealed class AceShotReplay : Component
 
 	void BuildLight( GameObject root )
 	{
+		if ( !AceClientConfig.Current.EnableLighting ) return;
 		try
 		{
 			_lightGo = new GameObject( true, "tracerlight" );

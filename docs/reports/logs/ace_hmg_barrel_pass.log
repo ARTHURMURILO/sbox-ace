@@ -1,0 +1,40 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_ace_hmg_barrel/it_ace_hmg_barrel.sbproj args={'project': 'tests/integration/_staged/it_ace_hmg_barrel/it_ace_hmg_barrel.sbproj', 'scene': None, 'probe': None, 'until': '\\[ACEHmgBarrel\\] (PASS|FAILED)', 'wait': 2.0, 'timeout': 120.0, 'grep': 'ACEHmgBarrel|Exception|Error:', 'all': False, 'log': '/tmp/ace_hmg_barrel_pass.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': True, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=102939
+# probe-run: play started; collecting console...
+14:59:29 [Generic] Info: [ACE] AceWorld ready on scene 'ace_hmg_barrel' (host=True).
+14:59:31 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.055s)
+14:59:31 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+14:59:31 [Generic] Warn: Borealis.Vulkan: Frame 54984 took 2.3 s; at 2.0 s: frame thread outside the device for 2047 ms; Graphics reached 875644 of 875644 flushed (875644 submitted), Compute reached 54838 of 54838 flushed (54838 submitted); since the frame began 0 driver allocations and 0 frees, reserved 876 -> 876 MiB
+14:59:31 [Generic] Info: CleanupSystem: Captured baseline with 387 objects.
+14:59:32 [Generic] Info: Gave back 1102 MiB of the managed heap after a scene's load (2744 MiB committed, 558 ms)
+14:59:32 [Generic] Info: [ACE] AceCombatTool: gun '40mmHMG' feel rps=23.868 interval=0.042s reload=0.04s+mag=7s(empty) heat=on threshold=200C longbarrel=True physical=on gravity=600in/s2 step=0.016s range=300000in substeps=1250
+14:59:32 [Generic] Info: [ACEHmgBarrel] spawned 40mm-long-wire gun=40mmHMG longBarrel=True withWire=True model=models/machinegun/machinegun_40mm_compact.vmdl fallbackCube=False bodygroupAtBuild=4 expectedLongBodygroup=4 bodygroupIndex=2 WmWirePart=True WmAceGun=True
+14:59:32 [Generic] Info: [ACE] AceCombatTool: gun '40mmHMGShort' feel rps=17.911 interval=0.056s reload=0.06s heat=on threshold=200C longbarrel=False physical=on gravity=600in/s2 step=0.016s range=300000in substeps=1250
+14:59:32 [Generic] Info: [ACEHmgBarrel] spawned 40mm-short-wire gun=40mmHMGShort longBarrel=False withWire=True model=models/machinegun/machinegun_40mm_compact.vmdl fallbackCube=False bodygroupAtBuild=0 expectedLongBodygroup=4 bodygroupIndex=2 WmWirePart=True WmAceGun=True
+14:59:32 [Generic] Info: [ACE] AceCombatTool: gun '30mmHMG' feel rps=53.798 interval=0.019s reload=0.02s+mag=6s(empty) heat=on threshold=200C longbarrel=True physical=on gravity=600in/s2 step=0.016s range=300000in substeps=1250
+14:59:32 [Generic] Info: [ACEHmgBarrel] spawned 30mm-long-wire gun=30mmHMG longBarrel=True withWire=True model=models/machinegun/machinegun_30mm_compact.vmdl fallbackCube=False bodygroupAtBuild=4 expectedLongBodygroup=4 bodygroupIndex=2 WmWirePart=True WmAceGun=True
+14:59:32 [Generic] Info: [ACE] AceCombatTool: gun '40mmHMG' feel rps=23.868 interval=0.042s reload=0.04s+mag=7s(empty) heat=on threshold=200C longbarrel=True physical=on gravity=600in/s2 step=0.016s range=300000in substeps=1250
+14:59:32 [Generic] Info: [ACEHmgBarrel] spawned 40mm-long-nowire gun=40mmHMG longBarrel=True withWire=False model=models/machinegun/machinegun_40mm_compact.vmdl fallbackCube=False bodygroupAtBuild=4 expectedLongBodygroup=4 bodygroupIndex=2 WmWirePart=False WmAceGun=False
+14:59:32 [Generic] Info: [ACE] AceCombatTool: gun '40mmHMGShort' feel rps=17.911 interval=0.056s reload=0.06s heat=on threshold=200C longbarrel=False physical=on gravity=600in/s2 step=0.016s range=300000in substeps=1250
+14:59:32 [Generic] Info: [ACEHmgBarrel] spawned 40mm-short-nowire gun=40mmHMGShort longBarrel=False withWire=False model=models/machinegun/machinegun_40mm_compact.vmdl fallbackCube=False bodygroupAtBuild=0 expectedLongBodygroup=4 bodygroupIndex=2 WmWirePart=False WmAceGun=False
+14:59:32 [Generic] Info: 👋 Arthur has joined the game
+14:59:33 [Generic] Info: [FPL] Startup complete.
+14:59:37 [Generic] Warn: Borealis.Vulkan: Frame 55004 took 4.8 s; at 4.0 s: frame thread outside the device for 4001 ms; Graphics reached 876036 of 876036 flushed (876036 submitted), Compute reached 54859 of 54859 flushed (54859 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1411 -> 1411 MiB
+14:59:38 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+14:59:38 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+14:59:38 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+14:59:38 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+14:59:38 [Generic] Warn: Borealis.Vulkan: Frame 55005 took 1.3 s; at 1.0 s: frame thread outside the device for 29 ms; Graphics reached 876039 of 876039 flushed (876039 submitted), Compute reached 54859 of 54859 flushed (54859 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1411 -> 1411 MiB
+14:59:39 [Generic] Info: [ACEHmgBarrel] check 40mm-long-wire gun=40mmHMG long=True bodygroupAtBuild=4 bodygroupNow=4 expected=4 modelReal=True modelCube=False modelBad=False hasBodyGroups=True wirePart=True wireGun=True gunLongBarrel=True renderer=HmgBarrel_40mm-long-wire
+14:59:39 [Generic] Info: [ACEHmgBarrel] check 40mm-short-wire gun=40mmHMGShort long=False bodygroupAtBuild=0 bodygroupNow=0 expected=0 modelReal=True modelCube=False modelBad=False hasBodyGroups=True wirePart=True wireGun=True gunLongBarrel=False renderer=HmgBarrel_40mm-short-wire
+14:59:39 [Generic] Info: [ACEHmgBarrel] check 30mm-long-wire gun=30mmHMG long=True bodygroupAtBuild=4 bodygroupNow=4 expected=4 modelReal=True modelCube=False modelBad=False hasBodyGroups=True wirePart=True wireGun=True gunLongBarrel=True renderer=HmgBarrel_30mm-long-wire
+14:59:39 [Generic] Info: [ACEHmgBarrel] check 40mm-long-nowire gun=40mmHMG long=True bodygroupAtBuild=4 bodygroupNow=4 expected=4 modelReal=True modelCube=False modelBad=False hasBodyGroups=True wirePart=False wireGun=False gunLongBarrel=True renderer=HmgBarrel_40mm-long-nowire
+14:59:39 [Generic] Info: [ACEHmgBarrel] check 40mm-short-nowire gun=40mmHMGShort long=False bodygroupAtBuild=0 bodygroupNow=0 expected=0 modelReal=True modelCube=False modelBad=False hasBodyGroups=True wirePart=False wireGun=False gunLongBarrel=False renderer=HmgBarrel_40mm-short-nowire
+14:59:39 [Generic] Info: [ACEHmgBarrel] PASS (HMG long-barrel bodygroup and real model survive Wiremod Port part model sync; short variants stay short; no-wire controls stay long/short)
+14:59:41 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+14:59:41 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+14:59:41 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+# probe-run: marker matched (/\[ACEHmgBarrel\] (PASS|FAILED)/): 14:59:39 [Generic] Info: [ACEHmgBarrel] PASS (HMG long-barrel bodygroup and real model survive Wiremod Port part model sync; short variants stay short; no-wire controls stay long/short); holding 2.0s
+# probe-run: play stopped
+# probe-run: timing: total 17.2s, editor-ready 0.2s, play-start 2.9s, setup 0.0s, wait 13.6s, ui 0.1s, stop+cleanup 0.4s
+# probe-run: RESULT OK (exit 0)

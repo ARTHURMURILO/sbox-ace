@@ -1,0 +1,28 @@
+{
+  "title": "IT - ACE HMG long-barrel visual (Wiremod Port)",
+  "ident": "it_ace_hmg_barrel",
+  "startup_scene": "it/ace_hmg_barrel.scene",
+  "sources": [
+    {
+      "kind": "workshop",
+      "id": "3856907985",
+      "include": ["wire"]
+    },
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": [
+        "ace/**",
+        "models/machinegun/machinegun_40mm_compact*",
+        "models/machinegun/machinegun_30mm_compact*",
+        "materials/models/machinegun/**",
+        "materials/models/mguns/**",
+        "materials/models/ammo/**"
+      ]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/ace_hmg_barrel"
+    }
+  ]
+}

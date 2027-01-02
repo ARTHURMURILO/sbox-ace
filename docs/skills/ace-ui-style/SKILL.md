@@ -21,7 +21,7 @@ S&box light tool window (`UISettingsPane`/`UISheet`): Inter 12px, white transluc
 panes over the stock grey-blue host, one blue accent (`#3e83eb`), dark-grey text
 (`#3d434b`, muted `#6e7782`), soft 1px borders, 4–6px radii, tight spacing.
 Information architecture is GMod ACE: a collapsible file tree on top (Guns / Missiles
-/ Ammo → classes/groups → items) and a sparse detail pane below; **no hero headers,
+/ Ammo / Mobility / Options → classes/groups/entries → items) and a sparse detail pane below; **no hero headers,
 no card grids, no category home page, no full-page tab swaps.** Tree leaves are
 compact (`[AP]`, `[HE]`, `[HEAT-FS]`); full names/stats appear only on click. HUD uses
 the stock S&box dark translucent card language instead.
@@ -34,9 +34,13 @@ the stock S&box dark translucent card language instead.
 3. **Two independently scrolling panes.** `.tree-pane` (`flex: 0 0 41%`) and
    `.detail-pane` (`flex: 1 1 0`), both `min-height: 0; overflow-y: scroll`. Selection
    rebuilds only details, keeps tree expansion, scrolls the selected row into view after
-   layout. One row height 24px, 10px indent per tree level. The tree is an
+   layout. One row height 24px, 14px indent per tree level plus a 3px vertical guide
+   line per ancestor level (`$tree-guide`, light/dark palette tokens) so nested branches
+   and `Mobility > Fuel Tanks` stay readable. The tree is an
    `AceSlowScrollPanel` (`WheelScale 0.4`; measured 0.400× unscaled wheel delta), and
-   gun classes are sorted by calibre ascending.
+   gun classes are sorted by calibre ascending. Options follows the same select-then-edit
+   flow: tree has `Client` / `Server`; the detail pane holds checkboxes/sliders (no raw
+   ON/OFF tree buttons).
 4. **Sliders, not steppers.** Thickness 1–5000mm (nonlinear low-end-fine mapping),
    ductility -80..80%, crate X:Y:Z 5–250in (0.5in), and the per-round loadout slider set
    from `AceLoadoutRules.ForRound` (APFSDS propellant/projectile, HE adds filler, THEAT
@@ -161,7 +165,8 @@ tools/dev/editor-ctl ui-shot /tmp/crate.png --panel toolstab --pid <pid>
 or in-world models — use a full `editor-ctl shot` for those. Current reference images:
 `docs/reports/screenshots/ui_armory_*.png`, `ui_hud_*.png`, `ui_armor_sheet.png`,
 `ui_armory_world.png`, plus Pass 3 `ui_armory_pass3_*.png`, `ui_hud_100mm*_*.png`,
-`ui_84mmAT4_rw61_fallback.png`.
+`ui_84mmAT4_rw61_fallback.png` (historical stand-in), and `options_menu_client.png`,
+`options_menu_server.png`, `options_menu_mobility_tree.png` (2027-01-02).
 
 ## Known gaps (record, don't hide)
 
@@ -170,6 +175,10 @@ or in-world models — use a full `editor-ctl shot` for those. Current reference
   later.
 - Native `DropDown` remains avoided; legacy fixed crate rows remain for probes; HUD
   adopted rack/gun values plus new HUD layouts and `WireAceAmmoCrate.Active` are host-side
-  and not two-client verified; 84mmAT4 uses the `rw61` stand-in; wire ports remain partial
-  (`FuseTime`/`ROFLimit`, rack ports); toolgun screen text is stock art and may clip; no
-  Explosives/Mobility/Sensors/Options menu sections yet.
+  and not two-client verified; 84mmAT4 now uses the packaged converted
+  `models/weapons/w_rocket_launcher.vmdl` (HL2/GMod base-game mesh, not a custom AT4;
+  the old `rw61` screenshot is history); wire ports remain partial
+  (`FuseTime`/`ROFLimit`, rack ports); toolgun screen text is stock art and may clip;
+  Mobility HUD aim cards exist (engine/gearbox/tank) and Options has Client/Server
+  panes, but Explosives/Sensors/Crew/Extras sections and the remaining upstream Options
+  entries are still missing.

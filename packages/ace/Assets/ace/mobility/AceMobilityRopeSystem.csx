@@ -112,6 +112,12 @@ public sealed class AceMobilityRopeSystem : GameObjectSystem
 		if ( !Game.IsPlaying || Scene == null || !Scene.IsValid ) { RopeCount = 0; return; }
 		EnsureRoot();
 		if ( _root == null || !_root.IsValid() ) { RopeCount = 0; return; }
+
+		// Client option ace_mobility_rope_links: hide the whole rope root when off.
+		bool showRopes = AceClientConfig.Current.ShowMobilityRopes;
+		if ( _root.Enabled != showRopes ) _root.Enabled = showRopes;
+		if ( !showRopes ) { RopeCount = 0; return; }
+
 		InitCube();
 
 		int used = 0;

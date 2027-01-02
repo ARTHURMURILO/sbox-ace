@@ -2,7 +2,8 @@
 
 `sbox-ace` is an unofficial port of **ACE (Armored Combat Extended)** to S&box
 Sandbox. All models, textures, sounds and gameplay ideas/designs originate from
-ACE; only the S&box implementation is new.
+ACE, apart from the 84mm AT4 base-game model/texture addition noted below; only
+the S&box implementation is new.
 
 ## ACE (Armored Combat Extended)
 
@@ -44,7 +45,8 @@ SOFTWARE.
 ### Asset provenance and third-party content
 
 The converted models, materials and sounds under `packages/ace/Assets/` come
-from the ACE checkout above. Per-file provenance (first author, date and commit in ACE's git history) is recorded in:
+from the ACE checkout above, apart from the 84mm AT4 base-game addition listed
+below. Per-file provenance (first author, date and commit in ACE's git history) is recorded in:
 
 - `assets-src/manifests/model-provenance.csv` (510 models; ACE contributors
   include Mr Marty, RDC, KemGus, RedDeadlyCreeper, Agentgollem and others)
@@ -52,6 +54,19 @@ from the ACE checkout above. Per-file provenance (first author, date and commit 
 - `assets-src/manifests/sound-provenance.csv`
 - `assets-src/manifests/asset-audit.json`
 - `docs/reports/assets.md` and `docs/reports/asset-fidelity.md` (audit and gaps)
+
+### 84mm AT4 model (base-game source asset, added 2027-01-02)
+
+`packages/ace/Assets/models/weapons/w_rocket_launcher.vmdl` (and its
+`w_rocket_launcher_bp0_m0.fbx`) and
+`packages/ace/Assets/materials/models/weapons/w_rocket_launcher/w_rpg_sheet.{vmat,png}`
+are **not** from the ACE repository. They replace upstream ACE's missing
+`models/weapons/w_rocket_launcher.mdl` reference for the 84mm AT4 and were
+extracted from the local Garry's Mod / Half-Life 2 VPKs (`hl2_misc_dir.vpk`,
+`hl2_textures_dir.vpk`) and converted with the project's Source-to-S&box pipeline.
+They are Valve / Garry's Mod base-game content, not ACE's MIT-licensed assets;
+provenance notes for this addition are in
+`docs/reports/playtest-fixes-2027-01-02.md` (issue 3).
 
 Some ACE models reference external Half-Life 2, Counter-Strike: Source or
 Garry's Mod materials that are **not** part of the ACE repository and are not

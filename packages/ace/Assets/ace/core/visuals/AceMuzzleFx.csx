@@ -1256,6 +1256,7 @@ public static class AceMuzzleFx
 
 	static bool AddLight( AceMuzzleFxBuild b, GameObject root )
 	{
+		if ( !AceClientConfig.Current.EnableLighting ) return false;
 		try
 		{
 			PointLight light = root.AddComponent<PointLight>();

@@ -483,6 +483,7 @@ public sealed class AceProjectileVisual : Component
 	/// <summary>Small warm light trailing just behind a tracer round (short radius, fades near the end of flight).</summary>
 	void BuildTracerLight( GameObject root, float diameterInches )
 	{
+		if ( !AceClientConfig.Current.EnableLighting ) return;
 		try
 		{
 			_lightGo = new GameObject( true, "tracerlight" );

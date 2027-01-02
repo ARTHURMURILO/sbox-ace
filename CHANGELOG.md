@@ -1,5 +1,77 @@
 # Changelog
 
+## Unreleased (stable, 2027-01-02) — Playtest fixes: calibre labels, mobility HUD cards, 84mm model, HMG long barrel, crate filler, Options Client/Server, tree guides
+
+Seven issues reported during a playtest (issues 6-7 were the lower-priority follow-up
+requests). Full investigation, evidence and limits:
+`docs/reports/playtest-fixes-2027-01-02.md`.
+
+- **Autocannon calibre labels (issue 1):** `AceWeaponCatalog.CaliberOptionLabels` now
+  suffixes every entry in a category when any displayed calibre repeats, so lists no
+  longer mix `25 mm` with `20 mm · Autocannon` (the full Autocannon list now has
+  `25 mm · Light Autocannon`, `50 mm · Autocannon`, etc.). `AceCrateConfigProbe` checks
+  all 170 category/round lists; PASS.
+- **Mobility HUD aim cards (issue 2):** looking at an ACE engine, gearbox or fuel tank
+  now shows an aim card (same 200 ms dwell/card chrome as guns/crates): engine RPM,
+  torque/power/fuel use, throttle bar, running/stalled/no-fuel/destroyed state and link
+  counts; gearbox gear/ratio/torque/input RPM and links; tank fuel/capacity, dimensions,
+  health and fuel bar. `AceHud` extends its trace detection and quantized signatures.
+  New `AceMobilityHudProbe` PASS live.
+- **84mm AT4 model (issue 3):** removed `AceVisuals.ModelFallbacks` (which mapped the
+  missing upstream `models/weapons/w_rocket_launcher.mdl` to the 380 mm RW61 tube).
+  Extracted/converted the GMod/HL2 base-game rocket launcher to
+  `models/weapons/w_rocket_launcher.vmdl` + `w_rpg_sheet` material and packaged it.
+  `AceVisualsProbe` PASS on final code (`84mmAT4 mounts the rocket-launcher model`).
+  These assets are HL2/GMod base-game content, not ACE/MIT; provenance note in
+  `CREDITS.md`. The mesh is the stock rocket launcher, not a bespoke AT4.
+- **HMG long-barrel with Wiremod Port (issue 4):** `WmAceVisualGuard` now captures and
+  restores `ModelRenderer.BodyGroups` along with the model, so Wiremod's part-box sync
+  no longer resets long-barrel HMGs (bodygroup 2 = 4) to the short barrel. New
+  integration stage `ace_hmg_barrel` (`tests/integration/stages/ace_hmg_barrel.json`):
+  pre-fix control FAILED 2 long-barrel checks, fixed PASS; short/no-wire controls pass.
+- **Crate Config HE filler snapping Projectile length (issue 5):** removed the stale
+  `RefreshLoadout` clamp that rewrote `_tool.ProjLengthCm` down to `spec.LengthCm`
+  (RW61 RA 161 cm), which fought the filler slider while the row still showed the
+  converted length (193.1 cm). `AceCrateConfigProbe` keeps 193.1 cm through filler
+  changes and audits 95 explosive-round missiles with no length changes; PASS.
+- **Options restructured into Client / Server (issue 6):** the Options tree no longer
+  lists raw ON/OFF buttons. `Options > Client` and `Options > Server` are selectable
+  rows; selecting one fills the detail pane with grouped checkboxes/sliders (like
+  Ammo). Old `OnOff`/`ToggleBoolOption`/`CycleNumberOption`/`NextPreset` helpers removed.
+  - New `AceClientConfig` + Client pane: `Ambient overall sounds` slider (wired into
+    `AceAudio` volume), `Allow lighting rendering` checkbox (gates ACE PointLights) and
+    `Draw mobility rope links` checkbox (hides/shows rope root). Upstream tinnitus and
+    dupe-folder entries are not implemented and the pane says so.
+  - Server pane: Enable gunfire, Enable damage, Enforce points budget; Health/Armor
+    multiplier sliders (0.1-10); Enable spalling + Spalling multiplier slider (1-5).
+    Host only; non-hosts see the host-only note. Remaining upstream Server sections
+    remain unimplemented and are listed in the footer.
+  - Live UI verification: Client/Server screenshots, every toggle clicked twice, slider
+    callbacks exercised on the live `SliderControl`s; `AceClientOptionsProbe` PASS for
+    volume scaling, explosion light gate and rope toggle. Evidence in
+    `docs/reports/logs/options_menu_ui_2027-01-02.log` and
+    `ace_client_options_probe.log`, screenshots `options_menu_client.png` /
+    `options_menu_server.png`.
+- **Tree guide lines and clearer nesting (issue 7):** 14 px per-level indent (was 10)
+  with 3 px vertical guide lines for every ancestor level (`AddTreeGuides`, palette
+  `$tree-guide` light/dark); guides join across contiguous rows and run through every
+  branch (Ammo, Mobility, Options, ...), so `Mobility > Fuel Tanks` reads as a child.
+  Screenshot `options_menu_mobility_tree.png` shows the expanded Mobility/Engines tree.
+- **Tests:** live probes `AceCrateConfigProbe`, `AceMobilityHudProbe`, `AceVisualsProbe`,
+  `AceClientOptionsProbe` PASS; `ace_hmg_barrel` FAILED before / PASS after; Options UI
+  toggles/sliders PASS. Offline suites: damage 66,111/0, mobility 3,443/0, guns
+  5,168/0, points 200/0, Lua fixture verify PASS, asset selftest OK.
+- **Docs:** new report `docs/reports/playtest-fixes-2027-01-02.md`; updated
+  `docs/reports/options-menu.md` (dated follow-up), `docs/parity-status.md`, README,
+  CREDITS, `docs/ace-ui-style.md`, `docs/skills/ace-ui-style/SKILL.md`,
+  `docs/workshop/workshop-page.md`, `docs/reports/asset-fidelity.md`,
+  `docs/reports/assets.md`, `tests/integration/README.md`,
+  `tools/dev/staging/README.md`.
+- **Not published** to the Workshop in this pass; the live Workshop page still has the
+  2026-12-31 build. Not fixed / limits: no two-client rerun for HMG bodygroups or
+  Options/HUD; only the wired Options subset; runtime-only config; filler slider fix
+  verified via converter/code path, not a real mouse drag.
+
 ## Unreleased (stable, 2027-01-02) — New Advanced Duplicator 3 build supported (docs/tests only)
 
 Checked the second, independently written Workshop item called **Advanced Duplicator 3**

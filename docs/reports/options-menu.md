@@ -66,3 +66,31 @@ User request: bring the **Options** menu from `experimental` over once mobility 
 - Single live spall-gate check (fire a shot with Spalling OFF) was not automated; the spall
   math multiplier is covered by the probe, the gate is a direct `SpallingEnabled` condition in
   the two `AceGun` spall branches.
+
+## 2027-01-02 update — Options > Client / Server restructure
+
+The raw ON/OFF tree rows described above were superseded in a playtest-fix pass. The tree now
+contains `Options > Client` and `Options > Server` entries; selecting either fills the detail
+pane with grouped controls (the same select-then-edit pattern as Ammo). The raw row helpers
+(`OnOff`, `ToggleBoolOption`, `CycleNumberOption`, `NextPreset`) and the readout-only Options
+table are gone.
+
+- **Client pane** (new `AceClientConfig`, local-only, reset on session end): `Ambient overall
+  sounds` slider (0-100%) wired into `AceAudio` playback, `Allow lighting rendering` checkbox
+  gating ACE PointLights, `Draw mobility rope links` checkbox hiding/showing the drivetrain
+  rope root. Upstream's tinnitus toggle and dupe-folder remount are not ported; the pane says
+  so.
+- **Server pane** (host-local, as before): `Enable gunfire`, `Enable damage`, `Enforce points
+  budget`, `Health multiplier` / `Armor multiplier` sliders (0.1-10) and
+  `Enable spalling` / `Spalling multiplier` (1-5). Non-hosts can select Server but see the
+  host-only note.
+- Live verification: screenshots `docs/reports/screenshots/options_menu_client.png` and
+  `options_menu_server.png`; every toggle clicked through the UI; slider callbacks invoked
+  through the live `SliderControl` panels; `AceClientOptionsProbe` PASS for volume scaling,
+  explosion lighting gate and rope toggle. Evidence:
+  `docs/reports/logs/options_menu_ui_2027-01-02.log` and
+  `docs/reports/logs/ace_client_options_probe.log`.
+- New tree guide lines (14 px indent, 3 px vertical guides per ancestor level) are documented
+  in `docs/reports/playtest-fixes-2027-01-02.md` and `docs/ace-ui-style.md`.
+
+The earlier sections above remain as the 2026-12-23 record of the first Options port.

@@ -5,8 +5,11 @@ This is the working style guide for ACE's in-game UI. It exists so a future chan
 turning them back into a generic dark standalone app. Screenshots of the current
 state live in `docs/reports/screenshots/` (`ui_armory_*`, `ui_hud_*`,
 `ui_armor_sheet.png`, `ui_armory_world.png`, plus Pass 3 captures
-`ui_armory_pass3_*.png`, `ui_hud_100mm*_*.png`, `ui_84mmAT4_rw61_fallback.png`,
-and the theme captures `ui_ace_menu_dark.png` / `ui_ace_menu_light.png`).
+`ui_armory_pass3_*.png`, `ui_hud_100mm*_*.png`, `ui_84mmAT4_rw61_fallback.png`
+(historical stand-in), and the theme captures `ui_ace_menu_dark.png` /
+`ui_ace_menu_light.png`; the
+2027-01-02 Options/tree captures are `options_menu_client.png`,
+`options_menu_server.png` and `options_menu_mobility_tree.png`).
 
 **Theming (2026-12-17):** the tool sheets follow the active S&box interface
 theme (`sandbox.ui_theme`, the sun/moon button in the spawn menu). Dark is the
@@ -65,11 +68,21 @@ ACE Menu sheet (fills the stock tool sheet)
 - **Tree selection never swaps the whole page.** Selecting a row rebuilds only
   the detail pane; the tree stays mounted, keeps expansion state, and scrolls
   the selected row into view after layout (`ScrollTo`, delayed 2 ticks).
-- **Rows are short.** Folders use a 10px-per-level indent, a chevron and a
-  small tinted category chip (`guns` blue, `missiles` peach, `ammo` amber).
-  Leaves use a small grey icon; round leaves show only the ACE code (`[AP]`,
-  `[HEAT-FS]`) so the narrow pane never truncates names — the full name and
-  meta appear in the detail header once clicked.
+- **Rows are short.** Folders and leaves use a 14px-per-level indent, a chevron
+  (folders) and small icons; category folders carry a tinted chip (`guns` blue,
+  `missiles` peach, `ammo` amber, `mobility` green, `options` settings). Round
+  leaves show only the ACE code (`[AP]`, `[HEAT-FS]`) so the narrow pane never
+  truncates names — the full name and meta appear in the detail header once
+  clicked.
+- **Tree guide lines (2027-01-02).** Every row at depth `d` draws one 3px
+  vertical guide in the gutter before each ancestor level's children
+  (`AddTreeGuides`; `.tree-guide` absolute within the relative `.tree-row`).
+  Rows are contiguous 24px strips, so guides join into continuous lines through
+  expanded branches and through each descendant level; a collapsed folder draws
+  no child guides. Indent is `4px + 14px * depth`; guide `c` sits at row-local
+  left `c * 14 - 2`. Palette token `$tree-guide`: light `rgba(0,0,0,.22)`, dark
+  `rgba(255,255,255,.30)`. The guide is visible on selected rows too. This is
+  what makes `Mobility > Fuel Tanks` read as a child of Mobility.
 - **Two independent scroll panes.** `.tree-pane` is `flex: 0 0 41%; overflow-y:
   scroll`, `.detail-pane` is `flex: 1 1 0; min-height: 0; overflow-y: scroll`.
   Both need `min-height`/`flex` handling; without `min-height: 0` the sheet
@@ -125,6 +138,29 @@ ACE Menu sheet (fills the stock tool sheet)
   while preserving the detail pane's scroll offset; stats update live while
   dragging without rebuilding.
 
+### Mobility and Options detail views (2027-01-02)
+
+- **Mobility branch:** `Mobility` → `Engines` (grouped by ACE category), `Gearboxes`
+  (grouped by category), and the depth-1 `Fuel Tanks` config leaf. Engine/gearbox
+  leaves show their spec name under the category; `Fuel Tanks` opens the
+  procedural fuel-type + L/W/H config, like Crate Config. All are covered by the
+  tree guide lines, so the leaf at depth 1 lines up under the Mobility guide.
+- **Options branch:** `Options` → `Client` and `Server` selectable leaves (the
+  same select-then-edit pattern as Ammo). Selecting either sets `_kind = "options"`
+  and `_optionsSide`, rebuilds the tree highlight and fills the detail pane.
+  - Client: `Sounds` block with `Ambient overall sounds` slider (0–100%), then
+    `Rendering` block with `Allow lighting rendering` and `Draw mobility rope
+    links` checkbox rows, each with a muted note. Footer states upstream's
+    tinnitus and Dupe Loader entries are not implemented.
+  - Server: `General` (Enable gunfire, Enable damage, Enforce points budget),
+    `Damage Scaling` (Health multiplier, Armor multiplier sliders 0.1–10) and
+    `Debris & Spalling` (Enable spalling, Spalling multiplier 1–5). Non-hosts get
+    a single host-only note; the Server tree row uses a lock icon.
+  - Checkbox rows reuse `.loadout-toggle` / `.loadout-toggle-box` /
+    `.loadout-toggle-label`; notes use `.detail-note.option-note` indented under
+    the box. Sliders reuse `AddSlider` (click-to-edit readout included). Each
+    click/change logs through `LogClientOptions` / `LogServerOptions`.
+
 ## ACE Armor Properties
 
 One calm column, no hero/footer:
@@ -152,6 +188,7 @@ Use the SCSS variables in `ace/ui/ace_ui.scss` rather than literal colours:
 | `$accent-soft` / `$accent-faint` | `rgba(62,131,235,.14/.08)` | hover row, selected material, soft fills |
 | `$surface` / `$surface-strong` | `rgba(255,255,255,.72/.88)` | pane and control fills over the stock grey-blue host |
 | `$line` / `$line-soft` | `rgba(0,0,0,.085/.055)` | 1px borders, stat separators |
+| `$tree-guide` | light `rgba(0,0,0,.22)` / dark `rgba(255,255,255,.30)` | 3px vertical tree guide lines |
 | `$text` / `$text-soft` / `$text-muted` | `#3d434b` / `#5c646e` / `#6e7782` | primary text, descriptions, meta/notes |
 | `$well` | `rgba(0,0,0,.035)` | recessed tracks/chips if needed |
 
@@ -242,6 +279,15 @@ restarts the dwell.
   and both value and `.aim-ammo-unit` are `white-space: nowrap`; `rounds`
   never wraps vertically and big crate values (e.g. `123820 / 123823`) stay on
   one line inside the 232 px card.
+- **Mobility cards (2027-01-02):** the same card slot now follows engine,
+  gearbox and fuel-tank components after gun/crate/rack. Engine: spec title,
+  RUNNING/STALLED/NO FUEL/OFF/DESTROYED badge, id/fuel/heat/hp/link sub, RPM big
+  value with idle note, Torque/Power/Fuel use stats and a Throttle bar. Gearbox:
+  spec title, GEAR n/NEUTRAL/REVERSE/DESTROYED badge, id/mode/link sub, input RPM
+  big value, Gear/Ratio/Torque stats (no bar). Tank: `Petrol Fuel Tank` /
+  `Li-Ion Battery`, FULL/percent/LOW/EMPTY/DESTROYED badge, shape/dimensions/hp
+  sub, fuel/capacity big value in L or kWh, Fuel type/Capacity/Health stats and a
+  Fuel bar. Dwell is the shared 200 ms; `AceMobilityHudProbe` checks the text.
 - **Tool strip visibility:** the bottom-left chip only appears when the
   **active** weapon is a Toolgun whose current mode is `AceCombatTool` or
   `AceArmorTool`. Do not use `Player.FindLocalToolMode<T>()` for this: every
@@ -382,9 +428,11 @@ Notes for reading screenshots:
   earlier two-client wire PASS covered gun ammo/charge only.
 - Legacy fixed crate rows (`AmmoMedium` etc.) are still used by older probes
   and exotic crates; the Crate Config uses the procedural X:Y:Z path only.
-- **84mmAT4 fallback is a stand-in** (`rw61.vmdl` rocket-launcher tube); the
-  upstream `w_rocket_launcher.mdl` is missing even in ACE. Other missing model
-  paths still fall back to a cube.
+- **84mmAT4 model (updated 2027-01-02):** now uses the packaged converted
+  `models/weapons/w_rocket_launcher.vmdl` + `w_rpg_sheet` material, extracted from
+  GMod/HL2 base-game content (the stock rocket launcher). The earlier `rw61`
+  stand-in is history. Other missing model paths (e.g. `9M38M1 SAM`) still fall
+  back to a cube.
 - **Wire ports remain partial:** `WireAceGun` has Fire/Reload/Unload and the
   Pass 3 outputs but not `FuseTime`/`ROFLimit`; rack ports/Pips coverage are
   still limited. Standalone ACE cold start still logs the pre-existing

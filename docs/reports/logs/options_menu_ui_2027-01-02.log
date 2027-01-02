@@ -1,0 +1,73 @@
+# ACE Menu > Options Client/Server restructure and tree guide lines (2027-01-02)
+# Environment: warm S&box editor on packages/ace (host, testing_scene), tool window 354x534 px
+# (1138x632 game window; UI logical units are 0.65x the crop pixels), Assets compiled, 0 script diagnostics.
+#
+# 1) probe-run packages/ace --equip ace_combat --menu-hold
+#      --ui-click text:Ammo --ui-click text:Options --ui-click text:Client
+#      --ui-shot docs/reports/screenshots/options_menu_client.png
+probe-run: ui click text 'Options' rc=0 -> clicked Label (Options) event=onclick
+probe-run: ui click text 'Client' rc=0 -> clicked Label (Client) event=onclick
+15:22:01 [Generic] Info: [ACE] AceArmory: opened Options > client
+probe-run: UI screenshot saved -> docs/reports/screenshots/options_menu_client.png
+# UI dump from that run:
+tree row 'Options'    folder.open  logical rect X=797 Y=163 W=205 H=15
+tree row 'Client'     leaf.selected X=797 Y=178 W=205 H=15   (detail title 'Client')
+tree row 'Server'     leaf          X=797 Y=193 W=205 H=15
+tree-guide (Client)                 X=805 Y=178 W=2 H=15
+tree-guide (Server)                 X=805 Y=193 W=2 H=15
+detail: title 'Client'; meta 'ACE client options · local to this client · applied live';
+        slider 'Ambient overall sounds' (0..100, step 5, readout '100 %');
+        toggles 'Allow lighting rendering' (checked) and 'Draw mobility rope links' (checked);
+        notes under both; footer notes upstream tinnitus / Dupe Loader are not implemented.
+
+# 2) probe-run packages/ace --equip ace_combat --menu-hold
+#      --ui-click text:Ammo --ui-click text:Options --ui-click text:Server
+#      --ui-shot docs/reports/screenshots/options_menu_server.png
+probe-run: ui click text 'Options' rc=0 -> clicked Label (Options) event=onclick
+probe-run: ui click text 'Server' rc=0 -> clicked Label (Server) event=onclick
+15:22:31 [Generic] Info: [ACE] AceArmory: opened Options > server
+probe-run: UI screenshot saved -> docs/reports/screenshots/options_menu_server.png
+# UI dump: detail title 'Server'; sections General (Enable gunfire, Enable damage,
+# Enforce points budget), Damage Scaling (Health multiplier, Armor multiplier),
+# Debris & Spalling (Enable spalling, Spalling multiplier), each with its note.
+
+# 3) Mobility branch with guide lines:
+#    probe-run packages/ace --equip ace_combat --menu-hold
+#      --ui-click text:Ammo --ui-click text:Mobility --ui-click text:Engines
+#      --ui-shot docs/reports/screenshots/options_menu_mobility_tree.png
+# Screenshot shows Mobility > Engines expanded; the depth-1 guide runs through Engines
+# and all its category rows (B4, B6, Electric, ...), and the depth-2 guide runs through
+# the category rows. Fuel Tanks uses the same depth-1 guide when scrolled into view.
+
+# 4) Every toggle clicked twice through the real UI (restores the defaults):
+#    probe-run packages/ace --equip ace_combat --menu-hold
+#      --ui-click text:Options --ui-click text:Server
+#      --ui-click text:Enable\ gunfire --ui-click text:Enable\ gunfire
+#      --ui-click text:Enforce\ points\ budget --ui-click text:Enforce\ points\ budget
+#      --ui-click text:Enable\ damage --ui-click text:Enable\ damage
+#      --ui-click text:Client
+#      --ui-click text:Allow\ lighting\ rendering --ui-click text:Allow\ lighting\ rendering
+#      --ui-click text:Draw\ mobility\ rope\ links --ui-click text:Draw\ mobility\ rope\ links
+15:22:55 [Generic] Info: [ACE] AceArmory: opened Options > server
+15:22:56 [Generic] Info: [ACE] AceArmory: server option gunfire (gunfire=False damage=True spalling=True spallx=1 points=False armorx=1 healthx=1)
+15:22:56 [Generic] Info: [ACE] AceArmory: server option gunfire (gunfire=True damage=True spalling=True spallx=1 points=False armorx=1 healthx=1)
+15:22:57 [Generic] Info: [ACE] AceArmory: server option points (gunfire=True damage=True spalling=True spallx=1 points=True armorx=1 healthx=1)
+15:22:57 [Generic] Info: [ACE] AceArmory: server option points (gunfire=True damage=True spalling=True spallx=1 points=False armorx=1 healthx=1)
+15:22:58 [Generic] Info: [ACE] AceArmory: server option damage (gunfire=True damage=False spalling=True spallx=1 points=False armorx=1 healthx=1)
+15:22:58 [Generic] Info: [ACE] AceArmory: server option damage (gunfire=True damage=True spalling=True spallx=1 points=False armorx=1 healthx=1)
+15:22:59 [Generic] Info: [ACE] AceArmory: opened Options > client
+15:22:59 [Generic] Info: [ACE] AceArmory: client option lighting (soundVolume=1 lighting=False ropes=True)
+15:23:00 [Generic] Info: [ACE] AceArmory: client option lighting (soundVolume=1 lighting=True ropes=True)
+15:23:00 [Generic] Info: [ACE] AceArmory: client option ropes (soundVolume=1 lighting=True ropes=False)
+15:23:01 [Generic] Info: [ACE] AceArmory: client option ropes (soundVolume=1 lighting=True ropes=True)
+
+# 5) Slider callbacks called through the live SliderControl panels (manual editor-ctl
+#    session; walk ScreenPanel roots, set slider.Value, invoke slider.OnValueChanged,
+#    the same callback a real drag uses):
+client sliders=1 volumeSlider=50 cfg: soundVolume=0.5 lighting=True ropes=True
+server sliders=3 set[spall=2.5,armor=3,health=2] cfg: health=2 armor=3 spall=2.5
+restored: volume=1 lighting=True ropes=True health=1 armor=1 spall=1 gunfire=True damage=True points=False spalling=True
+
+# 6) Client-option wiring probe:
+docs/reports/logs/ace_client_options_probe.log
+# [ClientOpt] PASS (volume scales AceAudio, lighting gates blast PointLight, rope option hides/restores ropes; options restored)

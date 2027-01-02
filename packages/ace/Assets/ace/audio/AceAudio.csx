@@ -209,7 +209,11 @@ public static class AceAudio
 	{
 		var result = new AceAudioPlay();
 		result.EventPath = eventPath ?? "";
-		result.VolumeUsed = volume;
+		// Client option ace_sound_volume (0..100%): scale every AceAudio playback.
+		// Engine loops and other mechanic sounds are not routed through here, matching
+		// upstream's "Engines and some mechanic sounds are not affected yet".
+		float appliedVolume = Math.Clamp( volume * Math.Clamp( AceClientConfig.Current.SoundVolume, 0f, 1f ), 0f, 1f );
+		result.VolumeUsed = appliedVolume;
 		result.PitchUsed = pitch;
 		if ( string.IsNullOrEmpty( result.EventPath ) )
 		{
@@ -227,7 +231,7 @@ public static class AceAudio
 			if ( result.Played )
 			{
 				result.EventFound = true;
-				try { handle.Volume = Math.Clamp( volume, 0f, 1f ); } catch { }
+				try { handle.Volume = appliedVolume; } catch { }
 				if ( pitch != 1f )
 				{
 					try { handle.Pitch = pitch; } catch { }

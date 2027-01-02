@@ -92,16 +92,6 @@ public static class AceVisuals
 	};
 
 	/// <summary>
-	/// Stand-in models for upstream paths that do not exist in ACE (the 84mm AT4 points at
-	/// GMod's base-game w_rocket_launcher.mdl). rw61 is the packaged rocket-launcher tube,
-	/// so the one otherwise-missing gun renders as a launcher instead of a grey cube.
-	/// </summary>
-	static readonly Dictionary<string, string> ModelFallbacks = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase )
-	{
-		{ "models/weapons/w_rocket_launcher.mdl", "models/launcher/rw61.mdl" },
-	};
-
-	/// <summary>
 	/// Per-model yaw corrections for models whose long axis ended up along model +Y
 	/// instead of Source +X when they were converted (the old flat/static pipeline
 	/// rotates raw Source space 90 degrees). Every Y-dominant missile/rack model is
@@ -180,21 +170,6 @@ public static class AceVisuals
 		}
 		Model model = TryLoadPath( assetPath, out error );
 		if ( model != null ) return model;
-
-		string fallback;
-		if ( ModelFallbacks.TryGetValue( aceModelSource ?? "", out fallback ) )
-		{
-			string fallbackPath = ToAssetModelPath( fallback );
-			string fallbackError = "";
-			Model fallbackModel = TryLoadPath( fallbackPath, out fallbackError );
-			if ( fallbackModel != null )
-			{
-				assetPath = fallbackPath;
-				error = "";
-				return fallbackModel;
-			}
-			error += "; fallback '" + fallbackPath + "' failed: " + fallbackError;
-		}
 		return null;
 	}
 
@@ -675,21 +650,24 @@ public static class AceVisuals
 				{
 					try { fx.WorldScale = Vector3.One * clampedScale; } catch { }
 				}
-				try
+				if ( AceClientConfig.Current.EnableLighting )
 				{
-					PointLight light = fx.AddComponent<PointLight>();
-					if ( light != null )
+					try
 					{
-						light.Radius = Math.Clamp( 900f * Math.Clamp( scale, 0.5f, 12f ), 400f, 6000f );
-						light.LightColor = new Color( 1f, 0.62f, 0.28f );
-						light.Intensity = 5f;
+						PointLight light = fx.AddComponent<PointLight>();
+						if ( light != null )
+						{
+							light.Radius = Math.Clamp( 900f * Math.Clamp( scale, 0.5f, 12f ), 400f, 6000f );
+							light.LightColor = new Color( 1f, 0.62f, 0.28f );
+							light.Intensity = 5f;
+						}
+						AceExplosionFlash flash = fx.AddComponent<AceExplosionFlash>();
+						if ( flash != null ) flash.LifetimeSeconds = 0.14f;
 					}
-					AceExplosionFlash flash = fx.AddComponent<AceExplosionFlash>();
-					if ( flash != null ) flash.LifetimeSeconds = 0.14f;
-				}
-				catch ( Exception flashEx )
-				{
-					error = "flash skipped: " + flashEx.Message;
+					catch ( Exception flashEx )
+					{
+						error = "flash skipped: " + flashEx.Message;
+					}
 				}
 				prefabUsed = ExplosionPrefabs[i];
 				return true;

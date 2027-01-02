@@ -220,6 +220,35 @@ covered by this stage: rack/missile/mine/legacy fields, wired companions, two-cl
 saved files (not readable by the new build), real toolgun click flow. Use only one AD3 build at a
 time: both declare the global script class `AdvDupeFile`.
 
+### `ace_hmg_barrel` — HMG long-barrel bodygroup with Wiremod Port
+
+Project: `_staged/it_ace_hmg_barrel/it_ace_hmg_barrel.sbproj` (Wiremod Port
+`3856907985` `wire/**` + `packages/ace` `ace/**` and the compact HMG models/materials
+plus `tests/integration/projects/ace_hmg_barrel`). Stage manifest
+`tests/integration/stages/ace_hmg_barrel.json`; scene `it/ace_hmg_barrel.scene` has
+`ItAceHmgBarrelProbe`; console prefix **`[ACEHmgBarrel]`**. Host only.
+
+The probe replicates the ACE Combat tool's spawn path: spawns 40mmHMG long,
+40mmHMGShort, 30mmHMG long and no-wire controls, calls
+`AceVisuals.BuildGunVisual(root, data, longBarrel)` (which applies bodygroup 2 = 4 for
+long barrels), then `AceSpawner.SpawnGunPropWithWire` (or `SpawnGunProp` for the
+no-wire controls) and `AceCombatTool.ApplyGunFeel`. It waits at least 4 update frames
+so Wiremod Port's part-model sync and `WmAceVisualGuard.Restore` both run, then checks
+`GetBodyGroup(2)`, that the renderer still has a real model (not the Wiremod box/cube),
+and that wire companions exist only in the with-wire cases. There is a short stable
+delay after `BuildGunVisual`; the probe logs spawn/bodygroup state lines with the
+`[ACEHmgBarrel]` prefix.
+
+Expected: `[ACEHmgBarrel] PASS (HMG long-barrel bodygroup and real model survive
+Wiremod Port part model sync; short variants stay short; no-wire controls stay
+long/short)`; the failure marker is `[ACEHmgBarrel] FAILED with N failed check(s)`.
+
+**Live result 2027-01-02:** pre-fix guard control FAILED 2 checks
+(`docs/reports/logs/ace_hmg_barrel_before.log`: 40mm/30mm long-wire bodygroup 0,
+expected 4), fixed PASS (`ace_hmg_barrel_pass.log`). Background and fix details:
+`docs/reports/playtest-fixes-2027-01-02.md` (issue 4). Single-editor host only; no
+two-client rerun for bodygroups.
+
 ### `ace_sync` — ACE combat state, two clients
 
 Project: `_staged/it_ace_sync/it_ace_sync.sbproj` (`packages/ace` scripts + `ItAceSyncProbe`;

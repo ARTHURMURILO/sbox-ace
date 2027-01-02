@@ -585,6 +585,10 @@ Full report: [asset-fidelity.md](asset-fidelity.md).
   (86 gun definitions → 72 unique models; one model, the 84mm AT4
   `models/weapons/w_rocket_launcher.mdl`, is absent from the repo). Three
   compact HMG models also have `muzzle2` for ACE's `longbarrel` bodygroup rule.
+  *(Update 2027-01-02: the missing 84mm model was extracted from the local
+  GMod/HL2 VPKs and converted to `models/weapons/w_rocket_launcher.vmdl` with its
+  `w_rpg_sheet` material; the RW61 fallback map is gone. See
+  `docs/reports/playtest-fixes-2027-01-02.md`.)*
   The top-10 priority set converts skinned offline (10/10). At task-25 time the
   skinned FBX reported `AnimationCount=0` and sequence/audio handling was not
   done; **task-27 added animation export and live-verified `idle/shoot/load`**

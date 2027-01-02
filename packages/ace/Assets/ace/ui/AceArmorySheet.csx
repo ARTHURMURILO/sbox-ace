@@ -2,9 +2,11 @@
 //
 // Layout mirrors GMod ACE's menu: the top pane is a collapsible file tree
 // (Guns -> classes -> guns; Missiles -> groups -> missiles/racks; Ammo ->
-// AP/HE round groups -> rounds), and the bottom pane shows the selected
-// item's configuration. Both panes scroll independently; selecting an item
-// never swaps the whole sheet.
+// AP/HE round groups -> rounds; Mobility -> Engines/Gearboxes/Fuel Tanks;
+// Options -> Client/Server), and the bottom pane shows the selected item's
+// configuration. Both panes scroll independently; selecting an item never
+// swaps the whole sheet. Nested rows draw a vertical guide line per ancestor
+// level (14px indent, 3px lines) so tree membership stays readable.
 //
 // ACE semantics enforced here:
 //  - Guns spawn without an ammo selection; a linked ammo crate feeds them.
@@ -35,10 +37,15 @@ public sealed class AceArmorySheet : Panel
 	// Current selection: gun | missile | crate (crate = Crate Config for the
 	// round stored in _tool.RoundType).
 	string _kind = "gun";
+	string _optionsSide = "server";
 	string _gunId = "";
 	string _missileId = "";
 	string _engineId = "";
 	string _gearboxId = "";
+
+	// Tree indentation: 14px leaves a 3px guide-line gutter before each child level.
+	const float TreeBasePad = 4f;
+	const float TreeIndent = 14f;
 
 	// Expanded tree folders by stable key ("root:guns", "class:C", ...).
 	readonly Dictionary<string, bool> _open = new Dictionary<string, bool>();
@@ -580,6 +587,10 @@ public sealed class AceArmorySheet : Panel
 		{
 			_open["root:mobility"] = true;
 		}
+		else if ( _kind == "options" )
+		{
+			_open["root:options"] = true;
+		}
 		else
 		{
 			_open["root:ammo"] = true;
@@ -778,7 +789,8 @@ public sealed class AceArmorySheet : Panel
 	{
 		bool open = IsOpen( key );
 		Panel row = _treePane.AddChild<Panel>( "tree-row folder" + ( open ? " open" : "" ) );
-		row.Style.PaddingLeft = 4f + depth * 10f;
+		row.Style.PaddingLeft = TreeBasePad + depth * TreeIndent;
+		AddTreeGuides( row, depth );
 
 		AddIcon( row, "row-chevron", open ? "expand_more" : "chevron_right" );
 		if ( !string.IsNullOrEmpty( icon ) )
@@ -795,13 +807,30 @@ public sealed class AceArmorySheet : Panel
 	void AddLeafRow( string label, int depth, string icon, bool selected, Action onClick )
 	{
 		Panel row = _treePane.AddChild<Panel>( "tree-row leaf" + ( selected ? " selected" : "" ) );
-		row.Style.PaddingLeft = 4f + depth * 10f;
+		row.Style.PaddingLeft = TreeBasePad + depth * TreeIndent;
+		AddTreeGuides( row, depth );
 
 		AddIcon( row, "row-icon", icon );
 		AddLabel( row, "row-label", label );
 		row.AddEventListener( "onclick", onClick );
 		if ( selected ) _selectedRowIndex = _treeRowIndex;
 		_treeRowIndex++;
+	}
+
+	/// <summary>
+	/// Vertical tree guides: a row at depth d gets one line per ancestor level, in the
+	/// 14px gutter left of that ancestor's children. Rows are contiguous 24px strips, so
+	/// the lines join into one continuous guide from an expanded folder through its
+	/// children (and grandchildren get their own deeper line too).
+	/// </summary>
+	void AddTreeGuides( Panel row, int depth )
+	{
+		if ( row == null || depth <= 0 ) return;
+		for ( int c = 1; c <= depth; c++ )
+		{
+			Panel guide = row.AddChild<Panel>( "tree-guide" );
+			if ( guide != null ) guide.Style.Left = c * TreeIndent - 2f;
+		}
 	}
 
 	int CountGunsInClass( string classId )
@@ -1346,96 +1375,168 @@ public sealed class AceArmorySheet : Panel
 	}
 
 	// ------------------------------------------------------------------ Options
-	// Server/ACE options brought over from the experimental branch as an ACE Menu
-	// section (host-local settings, applied live). Kept intentionally as the same
-	// simple toggle/cycle rows: gunfire/damage gates, spalling gate + count scale,
-	// points-budget enforcement, derived armour/health multipliers.
+	// GMod ACE Menu > Settings: the tree holds only "Options" with two selectable
+	// entries, Client and Server. Selecting either fills the detail pane with that
+	// side's editable controls (the same select-then-edit pattern as Ammo), instead
+	// of listing raw ON/OFF rows as tree buttons.
 
 	void BuildOptionsBranch()
 	{
 		AddFolderRow( "root:options", "Options", 0, "settings", "options" );
 		if ( !IsOpen( "root:options" ) ) return;
 
+		AddLeafRow( "Client", 1, "person", _kind == "options" && _optionsSide == "client", () => SelectOptions( "client" ) );
 		// AceServerConfig is host-local: a client's copy holds defaults, so showing
-		// editable server settings there would lie about the host's configuration.
-		if ( !Networking.IsHost )
+		// editable server settings there would lie about the host's configuration;
+		// the Server entry stays selectable but its detail pane explains the limit.
+		AddLeafRow( "Server", 1, Networking.IsHost ? "settings" : "lock", _kind == "options" && _optionsSide == "server", () => SelectOptions( "server" ) );
+	}
+
+	void SelectOptions( string side )
+	{
+		_kind = "options";
+		_optionsSide = side == "client" ? "client" : "server";
+		OpenSelectionPath();
+		RebuildTree( false );
+		RebuildDetails();
+		AceLog.Info( $"AceArmory: opened Options > {_optionsSide}" );
+	}
+
+	/// <summary>Labelled checkbox row for a Client/Server option pane; clicking toggles and rebuilds the pane.</summary>
+	void AddOptionToggle( Panel parent, string label, bool value, string note, Action toggle )
+	{
+		Panel field = parent.AddChild<Panel>( "options-field" );
+		Panel row = AddClickable( field, "loadout-toggle" + ( value ? " checked" : "" ), () =>
 		{
-			Panel row = _treePane.AddChild<Panel>( "tree-row leaf" );
-			row.Style.PaddingLeft = 14f;
-			AddIcon( row, "row-icon", "lock" );
-			AddLabel( row, "row-label", "Host-only settings" );
-			_treeRowIndex++;
-			return;
-		}
-
-		AceServerConfig cfg = AceServerConfig.Current;
-		AddLeafRow( "Gunfire: " + OnOff( cfg.GunFireEnabled ), 1, "gps_fixed", _kind == "options", () => ToggleBoolOption( "gunfire" ) );
-		AddLeafRow( "Damage: " + OnOff( cfg.DamageEnabled ), 1, "gps_fixed", false, () => ToggleBoolOption( "damage" ) );
-		AddLeafRow( "Spalling: " + OnOff( cfg.SpallingEnabled ), 1, "gps_fixed", false, () => ToggleBoolOption( "spalling" ) );
-		AddLeafRow( "Spalling multiplier: " + cfg.SpallingMultiplier.ToString( "0.##" ), 1, "auto_awesome", false, () => CycleNumberOption( "spallmul" ) );
-		AddLeafRow( "Enforce points budget: " + OnOff( cfg.EnforcePointsBudget ), 1, "gps_fixed", false, () => ToggleBoolOption( "points" ) );
-		AddLeafRow( "Armor modifier: " + cfg.ArmorMod.ToString( "0.##" ), 1, "shield", false, () => CycleNumberOption( "armor" ) );
-		AddLeafRow( "Health modifier: " + cfg.HealthMod.ToString( "0.##" ), 1, "favorite", false, () => CycleNumberOption( "health" ) );
-	}
-
-	string OnOff( bool value )
-	{
-		return value ? "ON" : "OFF";
-	}
-
-	void ToggleBoolOption( string key )
-	{
-		if ( !Networking.IsHost ) return;
-		AceServerConfig cfg = AceServerConfig.Current;
-		if ( key == "gunfire" ) cfg.GunFireEnabled = !cfg.GunFireEnabled;
-		else if ( key == "damage" ) cfg.DamageEnabled = !cfg.DamageEnabled;
-		else if ( key == "spalling" ) cfg.SpallingEnabled = !cfg.SpallingEnabled;
-		else if ( key == "points" ) cfg.EnforcePointsBudget = !cfg.EnforcePointsBudget;
-		AceLog.Info( $"AceArmory: option {key} toggled (gunfire={cfg.GunFireEnabled} damage={cfg.DamageEnabled} spalling={cfg.SpallingEnabled} spallx={cfg.SpallingMultiplier:0.##} points={cfg.EnforcePointsBudget} armorx={cfg.ArmorMod:0.##} healthx={cfg.HealthMod:0.##})" );
-		_kind = "options";
-		RebuildTree( false );
-		RebuildDetailsKeepScroll();
-	}
-
-	void CycleNumberOption( string key )
-	{
-		if ( !Networking.IsHost ) return;
-		AceServerConfig cfg = AceServerConfig.Current;
-		if ( key == "armor" ) cfg.ArmorMod = NextPreset( cfg.ArmorMod, new double[] { 0.5, 1.0, 2.0, 5.0 } );
-		else if ( key == "health" ) cfg.HealthMod = NextPreset( cfg.HealthMod, new double[] { 0.5, 1.0, 2.0, 5.0 } );
-		else if ( key == "spallmul" ) cfg.SpallingMultiplier = NextPreset( cfg.SpallingMultiplier, new double[] { 1.0, 2.0, 3.0, 5.0 } );
-		AceLog.Info( $"AceArmory: option {key} cycled (armorx={cfg.ArmorMod:0.##} healthx={cfg.HealthMod:0.##} spallx={cfg.SpallingMultiplier:0.##})" );
-		_kind = "options";
-		RebuildTree( false );
-		RebuildDetailsKeepScroll();
-	}
-
-	double NextPreset( double current, double[] presets )
-	{
-		for ( int i = 0; i < presets.Length; i++ )
-			if ( presets[i] > current + 0.0001 ) return presets[i];
-		return presets[0];
+			toggle?.Invoke();
+			RebuildDetailsKeepScroll();
+		} );
+		if ( row == null ) return;
+		AddIcon( row, "loadout-toggle-box", value ? "check_box" : "check_box_outline_blank" );
+		AddLabel( row, "loadout-toggle-label", label );
+		if ( !string.IsNullOrEmpty( note ) ) AddLabel( field, "detail-note option-note", note );
 	}
 
 	void BuildOptionsDetails()
 	{
+		if ( _optionsSide == "client" ) BuildClientOptionsDetails();
+		else BuildServerOptionsDetails();
+	}
+
+	void BuildClientOptionsDetails()
+	{
+		AceClientConfig client = AceClientConfig.Current;
+		AddIdentity( "options", "person", "Client", "ACE client options · local to this client · applied live",
+			"GMod ACE's ACE Menu > Settings > Client tab. These options only change what this client hears and renders; nothing is sent to the server. Values reset to defaults when the session ends." );
+
+		Panel sounds = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( sounds, "mini-label", "Sounds" );
+		AddSlider( sounds, "Ambient overall sounds", "%", 0f, 100f, 5f, client.SoundVolume * 100f, v =>
+		{
+			client.SoundVolume = Math.Clamp( v / 100f, 0f, 1f );
+			LogClientOptions( "volume" );
+		}, "0", () => client.SoundVolume * 100f );
+		AddLabel( sounds, "detail-note option-note", "Adjusts the volume of ACE sounds like explosions, penetrations, ricochets, etc. Engines and some mechanic sounds are not affected yet." );
+
+		Panel effects = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( effects, "mini-label", "Rendering" );
+		AddOptionToggle( effects, "Allow lighting rendering", client.EnableLighting,
+			"Enables lighting for explosions, muzzle flashes and rocket motors, increasing the immersion during combat. May impact performance and may not render properly on some map surfaces.",
+			() =>
+			{
+				client.EnableLighting = !client.EnableLighting;
+				LogClientOptions( "lighting" );
+			} );
+		AddOptionToggle( effects, "Draw mobility rope links", client.ShowMobilityRopes,
+			"Shows the drivetrain links between linked engines, gearboxes and wheels.",
+			() =>
+			{
+				client.ShowMobilityRopes = !client.ShowMobilityRopes;
+				LogClientOptions( "ropes" );
+			} );
+
+		AddLabel( _detailPane, "detail-note", "Upstream's Allow tinnitus noise and Dupe Loader folder restore are not implemented in this port." );
+	}
+
+	void LogClientOptions( string key )
+	{
+		AceClientConfig client = AceClientConfig.Current;
+		AceLog.Info( $"AceArmory: client option {key} (soundVolume={client.SoundVolume:0.##} lighting={client.EnableLighting} ropes={client.ShowMobilityRopes})" );
+	}
+
+	void BuildServerOptionsDetails()
+	{
 		AceServerConfig cfg = AceServerConfig.Current;
-		AddIdentity( "options", "settings", "Options", "ACE server settings · host-local · applied live",
-			"Values mirror ACE's server convars (ace_gunfire, ace_damage, ace_spalling, ace_spalling_multiplier, ace_armormod, ace_healthmod, points budget) and apply to gameplay as soon as they change on the host." );
+		AddIdentity( "options", "settings", "Server", "ACE server options · host-local · applied live",
+			"GMod ACE's ACE Menu > Settings > Server tab. Only the host can change these; values apply to gameplay as soon as they change and reset when the session ends." );
 		if ( !Networking.IsHost )
 		{
-			AddLabel( _detailPane, "detail-note", "Editable on the host only; a client's local copy holds defaults." );
+			AddLabel( _detailPane, "detail-note", "Only the host can view or change server settings. A client's local copy holds defaults and is not synced with the host." );
 			return;
 		}
-		Panel stats = _detailPane.AddChild<Panel>( "stats" );
-		AddStatRow( stats, "Gunfire", OnOff( cfg.GunFireEnabled ) );
-		AddStatRow( stats, "Damage", OnOff( cfg.DamageEnabled ) );
-		AddStatRow( stats, "Spalling", OnOff( cfg.SpallingEnabled ) );
-		AddStatRow( stats, "Spalling multiplier", cfg.SpallingMultiplier.ToString( "0.##" ) + "× (clamped 1-5 in gun spall)" );
-		AddStatRow( stats, "Enforce points budget", OnOff( cfg.EnforcePointsBudget ) );
-		AddStatRow( stats, "Armor modifier", cfg.ArmorMod.ToString( "0.##" ) + "× (derived armour, new/recalculated)" );
-		AddStatRow( stats, "Health modifier", cfg.HealthMod.ToString( "0.##" ) + "× (derived health, new/recalculated)" );
-		AddLabel( _detailPane, "detail-note", "Click a row to toggle/cycle. Armor/Health modifiers affect props whose armour stats are (re)calculated after the change; Spalling gates all gun spall and scales the count (1-5x)." );
+
+		Panel general = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( general, "mini-label", "General" );
+		AddOptionToggle( general, "Enable gunfire", cfg.GunFireEnabled,
+			"Master switch for firing ACE weaponry.",
+			() =>
+			{
+				cfg.GunFireEnabled = !cfg.GunFireEnabled;
+				LogServerOptions( "gunfire" );
+			} );
+		AddOptionToggle( general, "Enable damage", cfg.DamageEnabled,
+			"Master damage switch; when off, ACE fire is denied.",
+			() =>
+			{
+				cfg.DamageEnabled = !cfg.DamageEnabled;
+				LogServerOptions( "damage" );
+			} );
+		AddOptionToggle( general, "Enforce points budget", cfg.EnforcePointsBudget,
+			"Rejects spawns whose contraption exceeds the points budget. When off, the budget is display-only.",
+			() =>
+			{
+				cfg.EnforcePointsBudget = !cfg.EnforcePointsBudget;
+				LogServerOptions( "points" );
+			} );
+
+		Panel scaling = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( scaling, "mini-label", "Damage Scaling" );
+		AddSlider( scaling, "Health multiplier", "×", 0.1f, 10f, 0.05f, (float)cfg.HealthMod, v =>
+		{
+			cfg.HealthMod = Math.Clamp( (double)v, 0.1, 10.0 );
+			LogServerOptions( "health" );
+		}, "0.00", () => (float)cfg.HealthMod );
+		AddLabel( scaling, "detail-note option-note", "Global health multiplier for props whose armor stats are recalculated after the change." );
+		AddSlider( scaling, "Armor multiplier", "×", 0.1f, 10f, 0.05f, (float)cfg.ArmorMod, v =>
+		{
+			cfg.ArmorMod = Math.Clamp( (double)v, 0.1, 10.0 );
+			LogServerOptions( "armor" );
+		}, "0.00", () => (float)cfg.ArmorMod );
+		AddLabel( scaling, "detail-note option-note", "Global armor multiplier for props whose armor stats are recalculated after the change." );
+
+		Panel debris = _detailPane.AddChild<Panel>( "detail-block" );
+		AddLabel( debris, "mini-label", "Debris & Spalling" );
+		AddOptionToggle( debris, "Enable spalling", cfg.SpallingEnabled,
+			"Enables the creation of spall fragments from armor penetrations. Moderately performance intensive.",
+			() =>
+			{
+				cfg.SpallingEnabled = !cfg.SpallingEnabled;
+				LogServerOptions( "spalling" );
+			} );
+		AddSlider( debris, "Spalling multiplier", "×", 1f, 5f, 0.25f, (float)cfg.SpallingMultiplier, v =>
+		{
+			cfg.SpallingMultiplier = Math.Clamp( (double)v, 1.0, 5.0 );
+			LogServerOptions( "spallmul" );
+		}, "0.##", () => (float)cfg.SpallingMultiplier );
+		AddLabel( debris, "detail-note option-note", "Multiplier for how much spalling is generated during impacts (clamped 1-5 in gun spalling)." );
+
+		AddLabel( _detailPane, "detail-note", "Only the host-side options wired in this port are shown. The remaining upstream Server options (debris lifetime, explosions, legality checks, prop protection and damage protection) are not implemented yet." );
+	}
+
+	void LogServerOptions( string key )
+	{
+		AceServerConfig cfg = AceServerConfig.Current;
+		AceLog.Info( $"AceArmory: server option {key} (gunfire={cfg.GunFireEnabled} damage={cfg.DamageEnabled} spalling={cfg.SpallingEnabled} spallx={cfg.SpallingMultiplier:0.##} points={cfg.EnforcePointsBudget} armorx={cfg.ArmorMod:0.##} healthx={cfg.HealthMod:0.##})" );
 	}
 
 	// ------------------------------------------------------------------ details
@@ -1990,12 +2091,13 @@ public sealed class AceArmorySheet : Panel
 		// Mirror the converter's clamps back into the tool so the sliders never lie.
 		_tool.PropLengthCm = (float)data.PropLength;
 		_tool.ProjLengthCm = (float)data.ProjLength;
-		// Missile crates: the HE converter derives projectile length from filler
-		// volume (hundreds of cm for bombs); the physical missile length is the
-		// sane slider ceiling there.
-		AceMissileSpec loadoutSpec = CratesConfiguredMissile();
-		if ( loadoutSpec != null && loadoutSpec.LengthCm > 0.0 && _tool.ProjLengthCm > loadoutSpec.LengthCm )
-			_tool.ProjLengthCm = (float)loadoutSpec.LengthCm;
+		// Missile projectile length is NOT capped to the physical spec.LengthCm here.
+		// Crate packing already uses the physical missile length/diameter (AceInfo /
+		// AceAmmoCrate / EnsureCrateFitsRound), so the old crate-fit stopgap only
+		// fought the projectile-length slider: it silently rewrote _tool.ProjLengthCm
+		// to LengthCm (e.g. 161 cm for RW61) while the rows kept showing the converted
+		// value (e.g. 193.1 cm), then snapped back as soon as any other slider fired.
+		// The round may use its full MaxLengthCm; cover the inside with filler as usual.
 		if ( round == AceDamageRoundTypes.HP ) _tool.FillerVolume = (float)data.CavVol;
 		else if ( AceLoadoutRules.IsFillerRound( round ) ) _tool.FillerVolume = (float)data.FillerVol;
 		if ( AceLoadoutRules.IsSubcaliberRound( round ) ) _tool.SubCaliberMult = (float)data.SCalMult;

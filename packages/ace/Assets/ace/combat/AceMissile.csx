@@ -338,20 +338,23 @@ public sealed class AceMissile : AceEntity
 			_smokeTrail = null;
 		}
 
-		try
+		if ( AceClientConfig.Current.EnableLighting )
 		{
-			_exhaustLight = GameObject.AddComponent<PointLight>();
-			if ( _exhaustLight != null )
+			try
 			{
-				_exhaustLight.LightColor = new Color( 1f, 0.62f, 0.32f );
-				_exhaustLight.Radius = Math.Clamp( 180f + caliber * 10f, 200f, 520f );
-				_exhaustLight.Intensity = 2.6f;
+				_exhaustLight = GameObject.AddComponent<PointLight>();
+				if ( _exhaustLight != null )
+				{
+					_exhaustLight.LightColor = new Color( 1f, 0.62f, 0.32f );
+					_exhaustLight.Radius = Math.Clamp( 180f + caliber * 10f, 200f, 520f );
+					_exhaustLight.Intensity = 2.6f;
+				}
 			}
-		}
-		catch ( Exception ex )
-		{
-			AceLog.Warning( $"AceMissile '{MissileId}': exhaust light failed: {ex.Message}" );
-			_exhaustLight = null;
+			catch ( Exception ex )
+			{
+				AceLog.Warning( $"AceMissile '{MissileId}': exhaust light failed: {ex.Message}" );
+				_exhaustLight = null;
+			}
 		}
 	}
 

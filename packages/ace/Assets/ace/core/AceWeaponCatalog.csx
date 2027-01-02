@@ -299,25 +299,31 @@ public static class AceWeaponCatalog
 	}
 
 	/// <summary>
-	/// Per-option labels for the calibre dropdown. A bare calibre is enough when unique;
-	/// duplicate calibres in one category (e.g. 20mmAC/20mmHAC) keep the weapon name to disambiguate.
+	/// Per-option labels for the calibre dropdown. A category where every calibre is unique
+	/// can show bare calibres; if any calibre repeats in the category (e.g. 20mmAC/20mmHAC)
+	/// every option in that category carries its weapon name, so the list never mixes bare
+	/// and suffixed calibres (25mmAC used to show as just "25 mm" beside "20 mm · Autocannon").
 	/// </summary>
 	public static List<string> CaliberOptionLabels( List<AceWeaponChoice> choices )
 	{
 		var labels = new List<string>();
 		if ( choices == null ) return labels;
+		bool hasDuplicateCalibre = false;
+		for ( int i = 0; i < choices.Count && !hasDuplicateCalibre; i++ )
+		{
+			string label = FormatCaliber( choices[i].CaliberCm );
+			for ( int j = i + 1; j < choices.Count; j++ )
+			{
+				// Duplicate = the same displayed calibre, so a snapped 30.1mm and a
+				// 30mm weapon in one category are disambiguated by name.
+				if ( FormatCaliber( choices[j].CaliberCm ) == label ) { hasDuplicateCalibre = true; break; }
+			}
+		}
 		for ( int i = 0; i < choices.Count; i++ )
 		{
 			AceWeaponChoice choice = choices[i];
 			string label = FormatCaliber( choice.CaliberCm );
-			int duplicates = 0;
-			for ( int j = 0; j < choices.Count; j++ )
-			{
-				// Duplicate = the same displayed calibre, so a snapped 30.1mm and a
-				// 30mm weapon in one category are disambiguated by name.
-				if ( FormatCaliber( choices[j].CaliberCm ) == label ) duplicates++;
-			}
-			if ( duplicates > 1 ) label += " · " + ShortWeaponName( choice );
+			if ( hasDuplicateCalibre ) label += " · " + ShortWeaponName( choice );
 			labels.Add( label );
 		}
 		return labels;

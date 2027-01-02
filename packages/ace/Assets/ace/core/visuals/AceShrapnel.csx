@@ -511,6 +511,7 @@ public sealed class AceShrapnelFlash : Component
 	{
 		GameObject go = GameObject;
 		if ( go == null || !go.IsValid() ) return;
+		if ( !AceClientConfig.Current.EnableLighting ) return;
 		_light = go.AddComponent<PointLight>();
 		if ( _light == null ) return;
 		_light.Radius = radius;

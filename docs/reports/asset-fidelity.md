@@ -19,6 +19,13 @@
 
 `tools/asset-pipeline/audit_gun_models.py` joined the generated `AceGunDatabase.csx` / `AceGunClassDatabase.csx` with MDL data and wrote [gun-model-fidelity.json](../../assets-src/manifests/gun-model-fidelity.json).
 
+> **Update 2027-01-02:** the one missing gun model, `models/weapons/w_rocket_launcher.mdl`
+> (84mm AT4), was extracted from the local GMod/HL2 VPKs and converted to
+> `models/weapons/w_rocket_launcher.vmdl` (plus `w_rpg_sheet` material), replacing the
+> RW61 fallback. The audit table and gap item 8 below are kept as the earlier record; see
+> [playtest-fixes-2027-01-02.md](playtest-fixes-2027-01-02.md) for the new file and
+> provenance note.
+
 Aggregate:
 
 | Measure | Value |
@@ -161,7 +168,9 @@ The 510-model default route was re-run after the default rotation change: **510/
 5. **Runtime integration.** Replace `AceGun.MuzzleOffset` hard-coded default `(60,0,0)` / `AceCombatTool`'s use with the per-gun attachment transform (or generated per-gun offsets). The autocannon's actual muzzle is `(66,0,0)`; other priority models have different offsets. Decide API: `Model.GetAttachment` (works but obsolete) vs `SkinnedModelRenderer.GetAttachment(name, worldspace)` (test it in scripts). ACE gameplay uses only the muzzle position; the entity forward defines the firing direction.
 6. **Collision/hitboxes and LODs** remain unimplemented: `.phy`/Source hitboxes are not exported, and only LOD0 is read; model colliders must be authored or generated separately.
 7. **Material and UV fidelity** remains approximate (VMT→complex shader, heuristic metalness; UV-V/normal-map convention not compared to GMod). Visual validation of the skinned model under play-mode lighting and a matching GMod reference screenshot is still to do.
-8. **84mm AT4** lacks its source model (`models/weapons/w_rocket_launcher.mdl`); `40mmgl` uses missing external HL2 materials and gets fallback VMATs.
+8. **84mm AT4** lacked its source model (`models/weapons/w_rocket_launcher.mdl`); resolved
+   2027-01-02 by packaging the converted GMod/HL2 base-game model and texture (see the
+   update note above). `40mmgl` uses missing external HL2 materials and gets fallback VMATs.
 9. **Direct OBJ mode** (`--mesh-format obj`) and the `--axis-fix` override are experimental and not part of the validated route.
 
 ## 8. Reproduce

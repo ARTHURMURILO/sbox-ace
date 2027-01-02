@@ -91,19 +91,22 @@ public sealed class AceFlare : AceEntity
 			AceLog.Warning( $"AceFlare '{GameObject.Name}': trail failed: {e.Message}" );
 		}
 
-		try
+		if ( AceClientConfig.Current.EnableLighting )
 		{
-			_light = GameObject.AddComponent<PointLight>();
-			if ( _light != null )
+			try
 			{
-				_light.LightColor = new Color( 1f, 0.55f, 0.2f );
-				_light.Radius = 900f;
-				_light.Intensity = 4f;
+				_light = GameObject.AddComponent<PointLight>();
+				if ( _light != null )
+				{
+					_light.LightColor = new Color( 1f, 0.55f, 0.2f );
+					_light.Radius = 900f;
+					_light.Intensity = 4f;
+				}
 			}
-		}
-		catch ( Exception e )
-		{
-			AceLog.Warning( $"AceFlare '{GameObject.Name}': light failed: {e.Message}" );
+			catch ( Exception e )
+			{
+				AceLog.Warning( $"AceFlare '{GameObject.Name}': light failed: {e.Message}" );
+			}
 		}
 	}
 

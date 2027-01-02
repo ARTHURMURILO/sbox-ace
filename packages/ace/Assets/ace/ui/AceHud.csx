@@ -1,7 +1,8 @@
 // ACE HUD overlay: a compact active-tool chip (bottom-left) plus a slim aim
 // readout next to the crosshair whenever the local player looks at an AceGun,
-// AceAmmoCrate or AceMissileRack, or — while the active toolgun mode is
-// AceArmorTool — at an ACE armor prop (or a plain rigidbody preview). AceHudSystem
+// AceAmmoCrate, AceMissileRack, AceEngineComponent, AceGearboxComponent or
+// AceFuelTankComponent, or — while the active toolgun mode is AceArmorTool — at
+// an ACE armor prop (or a plain rigidbody preview). AceHudSystem
 // attaches one AceHudPanel to the scene's "Hud" ScreenPanel at runtime; the panel
 // updates from live component state. The overlay deliberately stays small:
 // name/status, ammo + round (or armour), three core numbers and (for guns) the
@@ -79,6 +80,7 @@ public sealed class AceHudPanel : Panel
 	Panel[] _statCells = new Panel[3];
 	Panel _stats;
 	Panel _tempRow;
+	Label _tempLabel;
 	Label _tempValue;
 	Panel _tempFill;
 
@@ -145,8 +147,8 @@ public sealed class AceHudPanel : Panel
 
 		_tempRow = _aim.AddChild<Panel>( "aim-temp" );
 		Panel tempTop = _tempRow.AddChild<Panel>( "aim-temp-top" );
-		Label tempLabel = tempTop.AddChild<Label>( "aim-temp-label" );
-		tempLabel.Text = "Heat";
+		_tempLabel = tempTop.AddChild<Label>( "aim-temp-label" );
+		_tempLabel.Text = "Heat";
 		_tempValue = tempTop.AddChild<Label>( "aim-temp-value" );
 		Panel meter = _tempRow.AddChild<Panel>( "aim-meter" );
 		_tempFill = meter.AddChild<Panel>( "aim-meter-fill" );
@@ -335,6 +337,9 @@ public sealed class AceHudPanel : Panel
 		AceGun gun = null;
 		AceAmmoCrate crate = null;
 		AceMissileRack rack = null;
+		AceEngineComponent engine = null;
+		AceGearboxComponent gearbox = null;
+		AceFuelTankComponent fuelTank = null;
 		if ( trace.Hit && trace.GameObject != null && trace.GameObject.IsValid() )
 		{
 			gun = trace.GameObject.GetComponentInParent<AceGun>( true );
@@ -349,9 +354,24 @@ public sealed class AceHudPanel : Panel
 				rack = trace.GameObject.GetComponentInParent<AceMissileRack>( true );
 				if ( rack == null || !rack.IsValid() ) rack = null;
 			}
+			if ( gun == null && crate == null && rack == null )
+			{
+				engine = trace.GameObject.GetComponentInParent<AceEngineComponent>( true );
+				if ( engine == null || !engine.IsValid() ) engine = null;
+			}
+			if ( gun == null && crate == null && rack == null && engine == null )
+			{
+				gearbox = trace.GameObject.GetComponentInParent<AceGearboxComponent>( true );
+				if ( gearbox == null || !gearbox.IsValid() ) gearbox = null;
+			}
+			if ( gun == null && crate == null && rack == null && engine == null && gearbox == null )
+			{
+				fuelTank = trace.GameObject.GetComponentInParent<AceFuelTankComponent>( true );
+				if ( fuelTank == null || !fuelTank.IsValid() ) fuelTank = null;
+			}
 		}
 
-		if ( gun == null && crate == null && rack == null )
+		if ( gun == null && crate == null && rack == null && engine == null && gearbox == null && fuelTank == null )
 		{
 			_hoverTarget = null;
 			_hoverKind = "";
@@ -360,8 +380,16 @@ public sealed class AceHudPanel : Panel
 			return;
 		}
 
-		GameObject target = gun != null ? gun.GameObject : ( crate != null ? crate.GameObject : rack.GameObject );
-		string kind = gun != null ? "gun" : ( crate != null ? "crate" : "rack" );
+		GameObject target = gun != null ? gun.GameObject
+			: ( crate != null ? crate.GameObject
+			: ( rack != null ? rack.GameObject
+			: ( engine != null ? engine.GameObject
+			: ( gearbox != null ? gearbox.GameObject : fuelTank.GameObject ) ) ) );
+		string kind = gun != null ? "gun"
+			: ( crate != null ? "crate"
+			: ( rack != null ? "rack"
+			: ( engine != null ? "engine"
+			: ( gearbox != null ? "gearbox" : "tank" ) ) ) );
 		if ( _hoverTarget != target || _hoverKind != kind )
 		{
 			// New target: restart the dwell timer and hide any previous card.
@@ -374,11 +402,13 @@ public sealed class AceHudPanel : Panel
 		}
 		if ( Time.NowDouble - _hoverStart < AimHoverDelaySeconds ) return;
 
-		string sig = BuildSignature( gun, crate, rack, player );
+		bool combatCard = gun != null || crate != null || rack != null;
+		string sig = combatCard ? BuildSignature( gun, crate, rack, player ) : BuildMobilitySignature( engine, gearbox, fuelTank, target );
 		if ( sig != _lastAimSig )
 		{
 			_lastAimSig = sig;
-			RenderAim( gun, crate, rack, player );
+			if ( combatCard ) RenderAim( gun, crate, rack, player );
+			else RenderMobilityAim( engine, gearbox, fuelTank );
 		}
 		SetAimVisible( true );
 	}
@@ -486,6 +516,195 @@ public sealed class AceHudPanel : Panel
 		return "plain|" + body.GameObject.Id.ToString() + "|" + targetName + "|" + ok + "|" + (int)MathF.Round( (float)armourMm * 10f ) + "|" + (int)MathF.Round( (float)health * 10f );
 	}
 
+	static string LinkSummary( List<GameObject> links )
+	{
+		int count = 0;
+		if ( links != null )
+		{
+			for ( int i = 0; i < links.Count; i++ )
+			{
+				GameObject go = links[i];
+				if ( go != null && go.IsValid() ) count++;
+			}
+		}
+		return count.ToString();
+	}
+
+	static AceInternalComponent InternalOf( GameObject go )
+	{
+		return go != null && go.IsValid() ? go.GetComponent<AceInternalComponent>() : null;
+	}
+
+	static double HealthPercent( AceInternalComponent internalComp )
+	{
+		if ( internalComp == null || !internalComp.IsValid() || internalComp.MaxHealth <= 0f ) return -1.0;
+		return Math.Clamp( internalComp.Health / internalComp.MaxHealth * 100.0, 0.0, 100.0 );
+	}
+
+	static bool InternalDestroyed( AceInternalComponent internalComp )
+	{
+		return internalComp != null && internalComp.IsValid() && internalComp.IsDestroyed;
+	}
+
+	static string InternalSignature( AceInternalComponent internalComp )
+	{
+		if ( internalComp == null || !internalComp.IsValid() ) return "nointernal";
+		return (int)Math.Round( internalComp.Health * 10.0 ) + "/" + (int)Math.Round( internalComp.MaxHealth * 10.0 ) + "/" + internalComp.IsDestroyed;
+	}
+
+	string BuildMobilitySignature( AceEngineComponent engine, AceGearboxComponent gearbox, AceFuelTankComponent tank, GameObject target )
+	{
+		string targetKey = target != null && target.IsValid() ? target.Id.ToString() + "|" + target.Name : "";
+		if ( engine != null )
+		{
+			AceInternalComponent internalComp = InternalOf( engine.GameObject );
+			return "engine|" + targetKey + "|" + engine.EngineId + "|" + engine.Running + "|" + engine.Active + "|" + engine.HasFuel
+				+ "|" + (int)Math.Round( engine.FlywheelRpm ) + "|" + (int)Math.Round( engine.TorqueNm * 10.0 ) + "|" + (int)Math.Round( engine.PowerKw * 10.0 )
+				+ "|" + (int)Math.Round( engine.FuelUseLpm * 100.0 ) + "|" + (int)Math.Round( engine.EngineHeatC ) + "|" + (int)Math.Round( engine.Throttle * 100f )
+				+ "|" + LinkSummary( engine.FuelLinks ) + "|" + LinkSummary( engine.GearLinks ) + "|" + InternalSignature( internalComp );
+		}
+		if ( gearbox != null )
+		{
+			AceInternalComponent internalComp = InternalOf( gearbox.GameObject );
+			return "gearbox|" + targetKey + "|" + gearbox.GearboxId + "|" + gearbox.Gear + "|" + gearbox.Drive + "|" + gearbox.InGear
+				+ "|" + (int)Math.Round( gearbox.GearRatio * 100.0 ) + "|" + (int)Math.Round( gearbox.RequestedTorque * 10.0 ) + "|" + (int)Math.Round( gearbox.InputRpm )
+				+ "|" + gearbox.IsAutomatic + "|" + gearbox.IsCvt + "|" + LinkSummary( gearbox.EngineLinks ) + "|" + LinkSummary( gearbox.WheelLinks ) + "|" + InternalSignature( internalComp );
+		}
+		if ( tank != null )
+		{
+			AceInternalComponent internalComp = InternalOf( tank.GameObject );
+			return "tank|" + targetKey + "|" + tank.FuelType + "|" + tank.Shape + "|" + (int)Math.Round( tank.LengthIn * 10f ) + "|" + (int)Math.Round( tank.WidthIn * 10f ) + "|" + (int)Math.Round( tank.HeightIn * 10f )
+				+ "|" + (int)Math.Round( tank.FuelL * 10f ) + "|" + (int)Math.Round( tank.CapacityL * 10f ) + "|" + LinkSummary( tank.EngineLinks ) + "|" + InternalSignature( internalComp );
+		}
+		return "mobility|none";
+	}
+
+	/// <summary>ACE Menu mobility aim cards: engine, gearbox and fuel tank live state.</summary>
+	void RenderMobilityAim( AceEngineComponent engine, AceGearboxComponent gearbox, AceFuelTankComponent tank )
+	{
+		_stats.SetClass( "hidden", false );
+		_tempRow.SetClass( "hidden", true );
+		_ammoNote.SetClass( "hidden", true );
+		_tempFill.SetClass( "hot", false );
+		_tempFill.SetClass( "danger", false );
+		_tempLabel.Text = "Heat";
+		if ( engine != null ) RenderEngine( engine );
+		else if ( gearbox != null ) RenderGearbox( gearbox );
+		else if ( tank != null ) RenderTank( tank );
+		FitAmmoValue();
+	}
+
+	void RenderEngine( AceEngineComponent engine )
+	{
+		AceEngineSpec spec = engine.Spec ?? AceEngineDatabase.Find( engine.EngineId );
+		AceInternalComponent internalComp = InternalOf( engine.GameObject );
+		bool destroyed = InternalDestroyed( internalComp );
+		string badge = "OFF";
+		bool warn = false;
+		bool danger = false;
+		if ( destroyed ) { badge = "DESTROYED"; danger = true; }
+		else if ( engine.Running ) badge = "RUNNING";
+		else if ( engine.Active )
+		{
+			badge = engine.HasFuel ? "STALLED" : "NO FUEL";
+			warn = true;
+		}
+		SetBadge( badge, warn, danger );
+
+		_aimTitle.Text = spec != null && !string.IsNullOrEmpty( spec.Name ) ? spec.Name : engine.EngineId;
+		string fuelType = spec != null && !string.IsNullOrEmpty( spec.FuelType ) ? spec.FuelType : "?";
+		double hp = HealthPercent( internalComp );
+		string sub = engine.EngineId + " · " + fuelType + " · heat " + Math.Max( engine.EngineHeatC, 0.0 ).ToString( "0" ) + " °C";
+		if ( hp >= 0.0 ) sub += " · hp " + hp.ToString( "0" ) + "%";
+		sub += " · " + LinkSummary( engine.FuelLinks ) + " tank / " + LinkSummary( engine.GearLinks ) + " gearbox";
+		_aimSub.Text = sub;
+
+		_ammoValue.Text = Math.Max( engine.FlywheelRpm, 0.0 ).ToString( "0" );
+		_ammoUnit.Text = "RPM";
+		if ( spec != null && spec.IdleRpm > 0.0 )
+		{
+			_ammoNote.Text = "idle " + spec.IdleRpm.ToString( "0" );
+			_ammoNote.SetClass( "hidden", false );
+		}
+		SetStat( 0, "Torque", Math.Max( engine.TorqueNm, 0.0 ).ToString( "0.#" ) + " Nm" );
+		SetStat( 1, "Power", Math.Max( engine.PowerKw, 0.0 ).ToString( "0.#" ) + " kW" );
+		SetStat( 2, "Fuel use", Math.Max( engine.FuelUseLpm, 0.0 ).ToString( "0.##" ) + " L/min" );
+
+		_tempRow.SetClass( "hidden", false );
+		_tempLabel.Text = "Throttle";
+		float throttle = Math.Clamp( engine.Throttle, 0f, 1f );
+		_tempValue.Text = ( throttle * 100f ).ToString( "0" ) + "%";
+		_tempFill.Style.Width = Length.Percent( Math.Max( throttle * 100f, 1f ) );
+	}
+
+	void RenderGearbox( AceGearboxComponent gearbox )
+	{
+		AceGearboxSpec spec = gearbox.Spec ?? AceGearboxDatabase.Find( gearbox.GearboxId );
+		AceInternalComponent internalComp = InternalOf( gearbox.GameObject );
+		bool destroyed = InternalDestroyed( internalComp );
+		bool neutral = !gearbox.InGear || gearbox.Gear <= 0 || ( gearbox.IsAutomatic && gearbox.Drive <= 0 );
+		bool reverse = !neutral && ( gearbox.GearRatio < 0.0 || ( gearbox.IsAutomatic && gearbox.Drive == 2 ) );
+		string gearLabel = neutral ? "Neutral" : ( reverse ? "Reverse" : "Gear " + gearbox.Gear );
+
+		if ( destroyed ) SetBadge( "DESTROYED", false, true );
+		else if ( neutral ) SetBadge( "NEUTRAL", false, false );
+		else if ( reverse ) SetBadge( "REVERSE", true, false );
+		else SetBadge( "GEAR " + gearbox.Gear, false, false );
+
+		_aimTitle.Text = spec != null && !string.IsNullOrEmpty( spec.Name ) ? spec.Name : gearbox.GearboxId;
+		string mode = gearbox.IsCvt ? "CVT" : ( gearbox.IsAutomatic ? "Automatic" : "Manual" );
+		double hp = HealthPercent( internalComp );
+		string sub = gearbox.GearboxId + " · " + mode + " · " + LinkSummary( gearbox.EngineLinks ) + " engine / " + LinkSummary( gearbox.WheelLinks ) + " output";
+		if ( hp >= 0.0 ) sub += " · hp " + hp.ToString( "0" ) + "%";
+		_aimSub.Text = sub;
+
+		_ammoValue.Text = Math.Max( gearbox.InputRpm, 0.0 ).ToString( "0" );
+		_ammoUnit.Text = "input RPM";
+		SetStat( 0, "Gear", gearLabel );
+		SetStat( 1, "Ratio", gearbox.GearRatio.ToString( "0.00" ) );
+		SetStat( 2, "Torque", Math.Max( gearbox.RequestedTorque, 0.0 ).ToString( "0.#" ) + " Nm" );
+	}
+
+	void RenderTank( AceFuelTankComponent tank )
+	{
+		AceInternalComponent internalComp = InternalOf( tank.GameObject );
+		bool destroyed = InternalDestroyed( internalComp );
+		double fuel = Math.Max( tank.FuelL, 0.0 );
+		double capacity = Math.Max( tank.CapacityL, 0.0 );
+		double frac = capacity > 0.0 ? Math.Clamp( fuel / capacity, 0.0, 1.0 ) : 0.0;
+		string unit = tank.FuelType == "Electric" ? "kWh" : "L";
+
+		string badge;
+		bool warn = false;
+		bool danger = false;
+		if ( destroyed ) { badge = "DESTROYED"; danger = true; }
+		else if ( capacity <= 0.0 || fuel <= 0.0 ) { badge = "EMPTY"; danger = true; }
+		else if ( frac < 0.15 ) { badge = "LOW"; warn = true; }
+		else if ( frac >= 0.999 ) badge = "FULL";
+		else badge = ( frac * 100.0 ).ToString( "0" ) + "%";
+		SetBadge( badge, warn, danger );
+
+		_aimTitle.Text = tank.FuelType == "Electric" ? "Li-Ion Battery" : tank.FuelType + " Fuel Tank";
+		string dims = tank.LengthIn.ToString( "0.#" ) + " × " + tank.WidthIn.ToString( "0.#" ) + " × " + tank.HeightIn.ToString( "0.#" ) + " in";
+		double hp = HealthPercent( internalComp );
+		string sub = tank.Shape + " · " + dims + " · " + LinkSummary( tank.EngineLinks ) + " engine";
+		if ( hp >= 0.0 ) sub += " · hp " + hp.ToString( "0" ) + "%";
+		_aimSub.Text = sub;
+
+		_ammoValue.Text = fuel.ToString( "0.#" ) + " / " + capacity.ToString( "0.#" );
+		_ammoUnit.Text = unit;
+		SetStat( 0, "Fuel type", tank.FuelType );
+		SetStat( 1, "Capacity", capacity.ToString( "0.#" ) + " " + unit );
+		SetStat( 2, "Health", hp >= 0.0 ? hp.ToString( "0" ) + "%" : "—" );
+
+		_tempRow.SetClass( "hidden", false );
+		_tempLabel.Text = "Fuel";
+		_tempValue.Text = ( frac * 100.0 ).ToString( "0" ) + "%";
+		_tempFill.Style.Width = Length.Percent( Math.Max( (float)( frac * 100.0 ), 1f ) );
+		_tempFill.SetClass( "hot", frac < 0.25 && frac > 0.0 );
+		_tempFill.SetClass( "danger", frac <= 0.0 || destroyed );
+	}
+
 	void SetBadge( string text, bool warn, bool danger )
 	{
 		_aimBadge.Text = text;
@@ -562,6 +781,7 @@ public sealed class AceHudPanel : Panel
 		SetStat( 2, magReload > 0.0 ? "Mag reload" : "Reload", reload > 0.0 ? reload.ToString( "0.##" ) + " s" : "—" );
 
 		_tempRow.SetClass( "hidden", false );
+		_tempLabel.Text = "Heat";
 		float temp = Math.Max( gun.TemperatureC, 20f );
 		float maxTemp = gun.MaxHeatC > 1f ? gun.MaxHeatC : 200f;
 		float pct = Math.Clamp( temp / maxTemp, 0f, 1f );
