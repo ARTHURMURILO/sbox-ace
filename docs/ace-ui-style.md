@@ -9,7 +9,9 @@ state live in `docs/reports/screenshots/` (`ui_armory_*`, `ui_hud_*`,
 (historical stand-in), and the theme captures `ui_ace_menu_dark.png` /
 `ui_ace_menu_light.png`; the
 2027-01-02 Options/tree captures are `options_menu_client.png`,
-`options_menu_server.png` and `options_menu_mobility_tree.png`).
+`options_menu_server.png`, `options_menu_mobility_tree.png` and
+`options_menu_missiles_tree.png`; the mobility HUD fuel-pill sheet is
+`mobility_hud_fuel_pills.png`).
 
 **Theming (2026-12-17):** the tool sheets follow the active S&box interface
 theme (`sandbox.ui_theme`, the sun/moon button in the spawn menu). Dark is the
@@ -80,9 +82,15 @@ ACE Menu sheet (fills the stock tool sheet)
   Rows are contiguous 24px strips, so guides join into continuous lines through
   expanded branches and through each descendant level; a collapsed folder draws
   no child guides. Indent is `4px + 14px * depth`; guide `c` sits at row-local
-  left `c * 14 - 2`. Palette token `$tree-guide`: light `rgba(0,0,0,.22)`, dark
-  `rgba(255,255,255,.30)`. The guide is visible on selected rows too. This is
-  what makes `Mobility > Fuel Tanks` read as a child of Mobility.
+  left `c * 14 - 2`. Guides are colored by ancestor depth: `guide-1` blue
+  (root branch), `guide-2` amber (subfolder), `guide-3` violet (deeper
+  category); depth `c` uses `(c - 1) % 3 + 1`. Tokens in both themes:
+  `$tree-guide-1/2/3` (dark blue `rgba(125,180,255,.55)`, amber
+  `rgba(255,196,110,.55)`, violet `rgba(192,166,255,.55)`; light blue
+  `rgba(45,105,200,.48)`, amber `rgba(184,112,22,.46)`, violet
+  `rgba(112,78,190,.48)`), with neutral `$tree-guide` as fallback. The guide is
+  visible on selected rows too. This is what makes `Mobility > Fuel Tanks` read
+  as a child of Mobility and separates root rails from subfolder rails.
 - **Two independent scroll panes.** `.tree-pane` is `flex: 0 0 41%; overflow-y:
   scroll`, `.detail-pane` is `flex: 1 1 0; min-height: 0; overflow-y: scroll`.
   Both need `min-height`/`flex` handling; without `min-height: 0` the sheet
@@ -188,7 +196,7 @@ Use the SCSS variables in `ace/ui/ace_ui.scss` rather than literal colours:
 | `$accent-soft` / `$accent-faint` | `rgba(62,131,235,.14/.08)` | hover row, selected material, soft fills |
 | `$surface` / `$surface-strong` | `rgba(255,255,255,.72/.88)` | pane and control fills over the stock grey-blue host |
 | `$line` / `$line-soft` | `rgba(0,0,0,.085/.055)` | 1px borders, stat separators |
-| `$tree-guide` | light `rgba(0,0,0,.22)` / dark `rgba(255,255,255,.30)` | 3px vertical tree guide lines |
+| `$tree-guide-1/2/3` | blue / amber / violet (light and dark values above); `$tree-guide` neutral fallback | 3px depth-colored tree guide lines |
 | `$text` / `$text-soft` / `$text-muted` | `#3d434b` / `#5c646e` / `#6e7782` | primary text, descriptions, meta/notes |
 | `$well` | `rgba(0,0,0,.035)` | recessed tracks/chips if needed |
 
@@ -281,13 +289,18 @@ restarts the dwell.
   one line inside the 232 px card.
 - **Mobility cards (2027-01-02):** the same card slot now follows engine,
   gearbox and fuel-tank components after gun/crate/rack. Engine: spec title,
-  RUNNING/STALLED/NO FUEL/OFF/DESTROYED badge, id/fuel/heat/hp/link sub, RPM big
-  value with idle note, Torque/Power/Fuel use stats and a Throttle bar. Gearbox:
-  spec title, GEAR n/NEUTRAL/REVERSE/DESTROYED badge, id/mode/link sub, input RPM
-  big value, Gear/Ratio/Torque stats (no bar). Tank: `Petrol Fuel Tank` /
-  `Li-Ion Battery`, FULL/percent/LOW/EMPTY/DESTROYED badge, shape/dimensions/hp
-  sub, fuel/capacity big value in L or kWh, Fuel type/Capacity/Health stats and a
-  Fuel bar. Dwell is the shared 200 ms; `AceMobilityHudProbe` checks the text.
+  RUNNING/STALLED/NO FUEL/OFF/DESTROYED badge, `heat °C · hp% · N tank · N
+  gearbox` sub, RPM big value, **fuel-type pill** at right (Petrol amber, Diesel
+  coral red, Electric cyan, Multifuel violet; replaces the old idle pill),
+  Torque/Power/Fuel use stats and a Throttle bar. Gearbox: spec title,
+  GEAR n/NEUTRAL/REVERSE/DESTROYED badge, `mode · N engine · N output · hp%`
+  sub, input RPM big value, Gear/Ratio/Torque stats (no bar). Tank: `Petrol Fuel
+  Tank` / `Li-Ion Battery`, FULL/percent/LOW/EMPTY/DESTROYED badge, `L × W × H
+  in · N engine` sub, fuel/capacity big value in L or kWh, Fuel type/Capacity/
+  Health stats and a Fuel bar. Sub-lines are trimmed to fit the 232 px card
+  without ellipsis (engine id/gearbox id/tank shape and duplicate tank hp
+  removed). Dwell is the shared 200 ms; `AceMobilityHudProbe` checks the text
+  and the fuel pill; `mobility_hud_fuel_pills.png` shows all four fuel colors.
 - **Tool strip visibility:** the bottom-left chip only appears when the
   **active** weapon is a Toolgun whose current mode is `AceCombatTool` or
   `AceArmorTool`. Do not use `Player.FindLocalToolMode<T>()` for this: every

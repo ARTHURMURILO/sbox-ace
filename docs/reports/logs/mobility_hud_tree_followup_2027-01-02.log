@@ -1,0 +1,58 @@
+# Mobility HUD fuel pill + trimmed sub-lines + depth-colored tree guides (2027-01-02 follow-up)
+# Environment: S&box editor, ACE host. The main dev editor was in use by the live playtest during
+# the first checks, so live HUD screenshots and the first HUD probe run used a staged copy of
+# packages/ace (ace_hmg_barrel stage rebuilt with the current scripts/assets); the canonical
+# AceMobilityHudProbe run was then repeated on packages/ace itself (16:37, editor 145181).
+
+## 1. Canonical AceMobilityHudProbe on packages/ace (final code)
+# probe-run packages/ace --no-take-slot --probe AceMobilityHudProbe \
+#   --until '\[MobHud\] (PASS|FAILED)' --wait 2
+16:37:36 [Generic] Info: [MobHud] begin (engine, gearbox, fuel tank aim cards)
+16:37:45 [Generic] Info: [MobHud] spawned engine at 113,128,446.0323 (root=ProbeRun_MobHud_engine)
+16:37:50 [Generic] Info: [MobHud] engine card ok
+16:37:50 [Generic] Info: [MobHud] spawned gearbox at 113,128,446.0323 (root=ProbeRun_MobHud_gearbox)
+16:37:51 [Generic] Info: [MobHud] gearbox card ok
+16:37:51 [Generic] Info: [MobHud] spawned tank at 113,128,446.0323 (root=ProbeRun_MobHud_tank)
+16:37:52 [Generic] Info: [MobHud] tank card ok
+16:37:52 [Generic] Info: [MobHud] PASS (engine, gearbox and fuel tank aim cards show identity, state, units and live readouts)
+# Full transcript saved as docs/reports/logs/ace_mobility_hud_probe.log.
+# The probe now checks: engine card pill is exactly "Petrol" (and no "idle" text), engine ID is
+# gone from the sub-line, heat/hp/"0 tank · 0 gearbox" are present, gearbox sub is
+# "Manual · 0 engine · 0 output · hp 100%", tank sub is "40 × 30 × 30 in · 0 engine" (no Box/hp).
+# First run of the same probe in the staged copy also PASSed (16:26:23).
+
+## 2. Fuel-type pill colors captured live
+# A temporary screenshot-only probe (not committed) spawned one engine per fuel type in front
+# of the local player, aimed at it, and held the card. Four 1600x900 editor shots were cropped
+# to the 232px card and combined into docs/reports/screenshots/mobility_hud_fuel_pills.png.
+16:30:57 [Generic] Info: [MobHudShot] spawned 2.0L-R
+16:30:59 [Generic] Info: [MobHudShot] showing 2.0L-R fuel=Petrol
+16:31:02 [Generic] Info: [MobHudShot] spawned 0.8L-I2
+16:31:03 [Generic] Info: [MobHudShot] showing 0.8L-I2 fuel=Diesel
+16:31:07 [Generic] Info: [MobHudShot] spawned Electric-Small
+16:31:08 [Generic] Info: [MobHudShot] showing Electric-Small fuel=Electric
+16:31:12 [Generic] Info: [MobHudShot] spawned 2.4-B4
+16:31:13 [Generic] Info: [MobHudShot] showing 2.4-B4 fuel=Multifuel
+# Rendered cards (all sub-lines complete, no ellipsis):
+#   Petrol    title "2.0L Rotary"          sub "heat 20 °C · hp 100% · 0 tank · 0 gearbox"  pill "Petrol"    (amber)
+#   Diesel    title "0.8L I2 Diesel"       sub same                                             pill "Diesel"    (coral red)
+#   Electric  title "Electric motor, Small" sub same                                            pill "Electric"  (cyan)
+#   Multifuel title "2.4L Flat 4 Multifuel" sub same                                            pill "Multifuel" (violet)
+
+## 3. Tree guide tier colors
+# probe-run on the staged ACE build, UI clicks:
+#   'Ammo' (collapse), 'Missiles' (expand), '[UAR] Unguided' (expand), '[AAM] Air-to-Air' (expand)
+probe-run: ui click text 'Ammo' rc=0 -> clicked Label (Ammo) event=onclick
+probe-run: ui click text 'Missiles' rc=0 -> clicked Label (Missiles) event=onclick
+probe-run: ui click text 'Unguided' rc=0 -> clicked Label ([UAR] Unguided) event=onclick
+probe-run: ui click text 'Air-to-Air' rc=0 -> clicked Label ([AAM] Air-to-Air) event=onclick
+# Screenshot: docs/reports/screenshots/options_menu_missiles_tree.png
+# UI dump: guide-1 rows=33, guide-2 rows=17; guide-1 at X=805, guide-2 at X=813 (logical,
+# 0.65 UI scale), width 2 logical = 3 CSS px; blue on Missiles/group rows, amber inside groups.
+#
+# Mobility / Engines / B4 expanded (path-clicks from the live dump; Ammo and Mobility states
+# normalized first), screenshot docs/reports/screenshots/options_menu_mobility_tree.png:
+# UI dump: guide-1 rows=29 at X=805, guide-2 rows=26 at X=813, guide-3 rows=7 at X=821;
+# blue from Mobility through Engines/categories, amber on category children, violet on B4
+# engine leaves. Previous Options screenshots were recaptured with the blue Options guide:
+# docs/reports/screenshots/options_menu_client.png and options_menu_server.png.

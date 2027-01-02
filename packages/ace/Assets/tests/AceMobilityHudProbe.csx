@@ -247,9 +247,12 @@ public sealed class AceMobilityHudProbe : Component
 		if ( kind == "engine" )
 		{
 			Check( HasText( texts, "3.2L Flat 4 Petrol" ), prefix + "engine title missing" );
-			Check( HasFragment( texts, "3.2-B4" ), prefix + "engine id missing from sub line" );
-			Check( HasFragment( texts, "Petrol" ), prefix + "engine fuel type missing" );
-			Check( HasFragment( texts, "heat" ), prefix + "engine heat line missing" );
+			Check( HasText( texts, "Petrol" ), prefix + "engine fuel-type pill missing" );
+			Check( !HasFragment( texts, "3.2-B4" ), prefix + "engine id should be dropped from the trimmed sub line" );
+			Check( HasFragment( texts, "heat " ), prefix + "engine heat missing from sub line" );
+			Check( HasFragment( texts, " · hp " ), prefix + "engine health missing from sub line" );
+			Check( HasFragment( texts, "0 tank · 0 gearbox" ), prefix + "engine link counts missing from sub line" );
+			Check( !HasFragment( texts, "idle" ), prefix + "old idle pill should be replaced by the fuel type" );
 			Check( HasText( texts, "RPM" ), prefix + "engine RPM unit missing" );
 			Check( HasText( texts, "Torque" ) && HasText( texts, "Power" ) && HasText( texts, "Fuel use" ), prefix + "engine stats missing (Torque/Power/Fuel use)" );
 			Check( HasText( texts, "Throttle" ), prefix + "engine throttle gauge label missing" );
@@ -257,8 +260,8 @@ public sealed class AceMobilityHudProbe : Component
 		else if ( kind == "gearbox" )
 		{
 			Check( HasText( texts, "4-Speed, Inline, Small" ), prefix + "gearbox title missing" );
-			Check( HasFragment( texts, "4Gear-L-S" ), prefix + "gearbox id missing from sub line" );
-			Check( HasFragment( texts, "Manual" ), prefix + "gearbox mode missing from sub line" );
+			Check( !HasFragment( texts, "4Gear-L-S" ), prefix + "gearbox id should be dropped from the trimmed sub line" );
+			Check( HasFragment( texts, "Manual · 0 engine · 0 output · hp " ), prefix + "gearbox mode/link/health sub line missing" );
 			Check( HasText( texts, "input RPM" ), prefix + "gearbox input RPM unit missing" );
 			Check( HasText( texts, "Gear" ) && HasText( texts, "Ratio" ) && HasText( texts, "Torque" ), prefix + "gearbox stats missing (Gear/Ratio/Torque)" );
 			Check( HasText( texts, "Neutral" ) || HasText( texts, "Reverse" ) || HasFragment( texts, "Gear " ), prefix + "gearbox gear label missing" );
@@ -266,8 +269,7 @@ public sealed class AceMobilityHudProbe : Component
 		else if ( kind == "tank" )
 		{
 			Check( HasText( texts, "Petrol Fuel Tank" ), prefix + "fuel tank title missing" );
-			Check( HasFragment( texts, "Box" ), prefix + "tank shape missing" );
-			Check( HasFragment( texts, "40 × 30 × 30 in" ), prefix + "tank dimensions missing" );
+			Check( HasFragment( texts, "40 × 30 × 30 in · 0 engine" ), prefix + "tank dimensions/links missing from trimmed sub line" );
 			Check( HasText( texts, "Fuel type" ) && HasText( texts, "Capacity" ) && HasText( texts, "Health" ), prefix + "tank stats missing" );
 			Check( HasText( texts, "Fuel" ), prefix + "tank fuel gauge label missing" );
 			Check( HasText( texts, "75%" ), prefix + "tank 75% fill readout missing" );

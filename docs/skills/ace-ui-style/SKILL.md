@@ -35,8 +35,9 @@ the stock S&box dark translucent card language instead.
    `.detail-pane` (`flex: 1 1 0`), both `min-height: 0; overflow-y: scroll`. Selection
    rebuilds only details, keeps tree expansion, scrolls the selected row into view after
    layout. One row height 24px, 14px indent per tree level plus a 3px vertical guide
-   line per ancestor level (`$tree-guide`, light/dark palette tokens) so nested branches
-   and `Mobility > Fuel Tanks` stay readable. The tree is an
+   line per ancestor level, colored by depth (blue/amber/violet tiers via
+   `$tree-guide-1/2/3`, neutral `$tree-guide` fallback, both themes) so root and
+   subfolder rails stay distinct and `Mobility > Fuel Tanks` reads as a child. The tree is an
    `AceSlowScrollPanel` (`WheelScale 0.4`; measured 0.400× unscaled wheel delta), and
    gun classes are sorted by calibre ascending. Options follows the same select-then-edit
    flow: tree has `Client` / `Server`; the detail pane holds checkboxes/sliders (no raw
@@ -166,7 +167,8 @@ or in-world models — use a full `editor-ctl shot` for those. Current reference
 `docs/reports/screenshots/ui_armory_*.png`, `ui_hud_*.png`, `ui_armor_sheet.png`,
 `ui_armory_world.png`, plus Pass 3 `ui_armory_pass3_*.png`, `ui_hud_100mm*_*.png`,
 `ui_84mmAT4_rw61_fallback.png` (historical stand-in), and `options_menu_client.png`,
-`options_menu_server.png`, `options_menu_mobility_tree.png` (2027-01-02).
+`options_menu_server.png`, `options_menu_mobility_tree.png`,
+`options_menu_missiles_tree.png`, `mobility_hud_fuel_pills.png` (2027-01-02).
 
 ## Known gaps (record, don't hide)
 
@@ -179,6 +181,7 @@ or in-world models — use a full `editor-ctl shot` for those. Current reference
   `models/weapons/w_rocket_launcher.vmdl` (HL2/GMod base-game mesh, not a custom AT4;
   the old `rw61` screenshot is history); wire ports remain partial
   (`FuseTime`/`ROFLimit`, rack ports); toolgun screen text is stock art and may clip;
-  Mobility HUD aim cards exist (engine/gearbox/tank) and Options has Client/Server
-  panes, but Explosives/Sensors/Crew/Extras sections and the remaining upstream Options
-  entries are still missing.
+  Mobility HUD aim cards exist (engine/gearbox/tank; engine card shows a color-coded
+  fuel-type pill, Petrol amber / Diesel red / Electric cyan / Multifuel violet) and
+  Options has Client/Server panes, but Explosives/Sensors/Crew/Extras sections and the
+  remaining upstream Options entries are still missing.

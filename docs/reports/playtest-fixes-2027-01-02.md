@@ -2,29 +2,34 @@
 
 Date: 2027-01-02. Engine: 26.12.26. Base: `8bc5cbd` (`stable`). Status: all seven
 user-reported playtest issues fixed and verified; issues 6-7 were the lower-priority
-follow-ups requested during the same session.
+follow-ups requested during the same session. A same-day polish pass added the
+color-coded fuel pill, trimmed the mobility card sub-lines, and colored the tree
+guide lines by nesting depth.
 
 Evidence (all under `docs/reports/logs/` unless noted):
 
 - Issue 1 + 5: `ace_crate_config_probe.log`
-- Issue 2: `ace_mobility_hud_probe.log`
+- Issue 2: `ace_mobility_hud_probe.log`; screenshots
+  `screenshots/mobility_hud_fuel_pills.png`
 - Issue 3: `ace_visuals_probe_rocket.log` (final rerun on current code)
 - Issue 4: `ace_hmg_barrel_before.log` (pre-fix control), `ace_hmg_barrel_pass.log`
 - Issue 6 + 7: `ace_client_options_probe.log`, `options_menu_ui_2027-01-02.log`;
   screenshots `screenshots/options_menu_client.png`,
-  `screenshots/options_menu_server.png`, `screenshots/options_menu_mobility_tree.png`
+  `screenshots/options_menu_server.png`, `screenshots/options_menu_mobility_tree.png`,
+  `screenshots/options_menu_missiles_tree.png`;
+  `mobility_hud_tree_followup_2027-01-02.log`
 
 ## Summary
 
 | # | User report | Root cause | Fix |
 |---|---|---|---|
 | 1 | Autocannon calibre list showed bare `25 mm` beside `20 mm · Autocannon` | Suffix added only to calibres that repeated in the category | If a category has any repeated displayed calibre, every entry in that category gets `· Short weapon name` |
-| 2 | No ACE hover card when looking at engines, gearboxes or fuel tanks | `AceHud` aim detection only knew guns, crates and racks | Added engine/gearbox/fuel-tank detection, live signatures and full aim cards |
+| 2 | No ACE hover card when looking at engines, gearboxes or fuel tanks | `AceHud` aim detection only knew guns, crates and racks | Added engine/gearbox/fuel-tank detection, live signatures and full aim cards; engine card shows a color-coded fuel-type pill and trimmed sub-lines |
 | 3 | 84mm AT4 rendered as the giant 380mm RW61 tube | Upstream path `models/weapons/w_rocket_launcher.mdl` was missing from ACE; `AceVisuals` mapped it to `rw61` | Packaged the GMod/HL2 rocket-launcher model + texture as `w_rocket_launcher.vmdl`; removed the RW61 fallback map |
 | 4 | HMG long-barrel normal variants flashed the long barrel then collapsed to short/invisible with Wiremod Port | Re-assigning `ModelRenderer.Model` after Wiremod's part-box sync resets bodygroups to 0; the guard restored the model but not bodygroup 2 = 4 | `WmAceVisualGuard` captures and restores the renderer bodygroup mask with the model |
 | 5 | Dragging HE filler snapped missile Projectile length back to 161 cm (RW61 RA) | Stale `RefreshLoadout` stopgap clobbered `_tool.ProjLengthCm` to `spec.LengthCm` while the row still showed the converted length | Removed the clamp; physical crate packing already handles fit. Audited all 95 explosive-round missiles |
 | 6 | Options tree was a list of raw ON/OFF buttons instead of ACE's Client / Server entries | Old port listed settings directly as tree rows | Tree now has `Options > Client` and `Options > Server`; selecting either fills the detail pane with grouped checkboxes/sliders. Added the missing client-side options |
-| 7 | Nested tree rows/dropdowns had weak contrast; Mobility > Fuel Tanks did not read as part of Mobility | Only indentation separated nested levels (10 px/level) | 14 px indent and bright vertical guide lines in the gutter for every ancestor level; applies to the whole tree |
+| 7 | Nested tree rows/dropdowns had weak contrast; Mobility > Fuel Tanks did not read as part of Mobility | Only indentation separated nested levels (10 px/level) | 14 px indent and bright vertical guide lines in the gutter for every ancestor level, colored by nesting depth (blue/amber/violet); applies to the whole tree |
 
 ## Issue 1 — 25 mm Autocannon calibre label
 
@@ -52,31 +57,54 @@ and `AceFuelTankComponent` after checking gun/crate/rack, using the existing
 200 ms hover dwell and card fade. Each card reuses the ace HUD card chrome and
 polls a quantized signature so live values update without rebuilding every frame.
 
-- **Engine:** title = spec name (e.g. `3.2L Flat 4 Petrol`); badge
+- **Engine:** title = spec name (e.g. `2.0L Rotary`); badge
   `RUNNING` / `STALLED` / `NO FUEL` / `OFF` / `DESTROYED`; sub =
-  `engineId · fuelType · heat N °C · hp N% · N tank / N gearbox`;
-  big = flywheel RPM with an `idle N` note; stats
-  `Torque Nm`, `Power kW`, `Fuel use L/min`; bar labelled **Throttle**.
+  `heat N °C · hp N% · N tank · N gearbox`; big = flywheel RPM; right pill =
+  fuel type (`Petrol` / `Diesel` / `Electric` / `Multifuel`), color-coded in
+  `ace_hud.scss`; stats `Torque Nm`, `Power kW`, `Fuel use L/min`; bar labelled
+  **Throttle**.
 - **Gearbox:** title = spec name; badge `GEAR n` / `NEUTRAL` / `REVERSE` /
-  `DESTROYED`; sub = id · `Manual`/`Automatic`/`CVT` · engine/output link counts ·
-  hp; big = `InputRpm` with unit `input RPM`; stats `Gear`, `Ratio`, `Torque`;
-  no bar.
+  `DESTROYED`; sub = `Manual`/`Automatic`/`CVT` · `N engine` · `N output` ·
+  `hp N%`; big = `InputRpm` with unit `input RPM`; stats `Gear`, `Ratio`,
+  `Torque`; no bar.
 - **Fuel tank:** title `Petrol Fuel Tank` / `Li-Ion Battery` (or the configured
   fuel type); badge `FULL` / percentage / `LOW` / `EMPTY` / `DESTROYED`; sub =
-  shape · `L × W × H in` · engine link count · hp; big = `fuel / capacity` with
-  unit `L` or `kWh`; stats `Fuel type`, `Capacity`, `Health`; bar labelled
-  **Fuel** (warn below 15%, danger at empty/destroyed).
+  `L × W × H in` · `N engine`; big = `fuel / capacity` with unit `L` or `kWh`;
+  stats `Fuel type`, `Capacity`, `Health` (the old sub-line hp duplicated the
+  Health stat and was removed); bar labelled **Fuel** (warn below 15%, danger at
+  empty/destroyed).
 
 The gun card resets its bar label to `Heat`; mobility cards explicitly reset it
 before rendering.
 
+**Same-day polish after the first playtest screenshot:** the engine sub-line was
+clipped on the 232 px card and the `idle N` pill was not useful enough. The
+engine ID (already represented by the title) and fuel type (now the pill) were
+removed from the sub-line; gearbox ID, tank shape and duplicate tank hp were
+removed as well. The fuel pill replaces `idle N` and uses these colors:
+
+| Fuel | Pill color (dark HUD) |
+|---|---|
+| Petrol | amber (`#ffd98f` text, warm yellow pill) |
+| Diesel | coral red (`#ffb3a2` text, redder pill) |
+| Electric | cyan (`#8fe9ff` text) |
+| Multifuel | violet (`#d7ccff` text) |
+
+Measured in Inter Medium 10 px, the trimmed engine sub-line is about 196 px
+wide (212 px content width; 204 px even with two-digit link counts); gearbox is
+about 184 px (192 px with two-digit counts); tank is 124 px (145 px at
+`250 × 250 × 250 in` with two-digit engine count). All fit without ellipsis.
+Screenshot sheet `screenshots/mobility_hud_fuel_pills.png` shows the Petrol,
+Diesel, Electric and Multifuel cards rendered live from the staged ACE build.
+
 `AceMobilityHudProbe` (new, `packages/ace/Assets/tests/`) spawns an engine,
 gearbox and fuel tank in front of the local player, aims at each, waits for the
 aim card and traverses the live `AceHudPanel` labels to check the title, sub
-line, big value/unit and stat labels/values. Live PASS in
-`ace_mobility_hud_probe.log` (`engine card ok`, `gearbox card ok`, `tank card ok`).
-No screenshot was captured for these cards; the probe proves the live text
-contents, and the layout is the existing HUD card layout.
+line, big value/unit, pill and stat labels/values. It now also checks the
+fuel-type pill is the `Petrol` label, that no `idle` text remains, that the
+engine ID is gone from the trimmed sub-line, and the trimmed gearbox/tank sub
+text. Live PASS in `ace_mobility_hud_probe.log` (`engine card ok`, `gearbox card
+ok`, `tank card ok`).
 
 ## Issue 3 — 84mm AT4 model
 
@@ -311,28 +339,41 @@ Changes in `AceArmorySheet.csx` / `ace_ui.scss`:
 - `.tree-row` is `position: relative`; `.tree-guide` is
   `position:absolute; top:0; bottom:0; width:3px; border-radius:2px;
   pointer-events:none;`.
-- Palette variables: light theme `$tree-guide: rgba(0,0,0,0.22)`, dark theme
-  `rgba(255,255,255,0.30)`. Selected rows keep the guide visible (drawn over the
-  row background before the icon/label).
+- **Depth-colored guides (same-day polish):** the first pass drew every guide in
+  the same `$tree-guide` color, which still merged root and subfolder rails in
+  the user's screenshot. Guides now get tier classes `guide-1` / `guide-2` /
+  `guide-3` (depth `c` uses `(c - 1) % 3 + 1`), with palette tokens in both
+  themes:
+  - guide-1 (root branch): dark `rgba(125,180,255,0.55)`, light
+    `rgba(45,105,200,0.48)` (blue)
+  - guide-2 (subfolder): dark `rgba(255,196,110,0.55)`, light
+    `rgba(184,112,22,0.46)` (amber)
+  - guide-3 (deeper category): dark `rgba(192,166,255,0.55)`, light
+    `rgba(112,78,190,0.48)` (violet)
+  - `$tree-guide` remains the neutral fallback. Selected rows keep the guides
+    visible (drawn over the row background before the icon/label).
 - Guides are added centrally in `AddTreeGuides` from `AddFolderRow`/`AddLeafRow`,
   so Guns, Missiles, Ammo, Mobility and Options all use them; no per-section
   markup.
 
 Visual check:
 
-- `options_menu_mobility_tree.png` (Ammo collapsed, Mobility + Engines expanded)
-  shows the depth-1 guide from under Mobility through Engines and its calibre
-  categories, and the depth-2 guide along the category rows. `Fuel Tanks` follows
-  the same depth-1 guide when scrolled into view.
-- `options_menu_client.png` shows the depth-1 guide through `Client` and `Server`
-  under `Options`; `options_menu_mobility_tree.png` and the Options rows show
-  continuous, aligned lines matching the supplied mockup (two guide depths at
-  14 px spacing).
-- UI dump geometry from the final Client run (logical 1138×632 units at the
-  current 0.65 UI scale): rows are 15 units high and contiguous; the depth-1
-  guide is at X=805, width 2 (2 px at this scale), with the row pane starting at
-  X=793; a depth-2 leaf has guides at X=805 and X=813. CSS width 3 px renders as
-  2 logical units here.
+- `options_menu_mobility_tree.png` (Ammo/Missiles collapsed, Mobility, Engines
+  and B4 expanded) now shows all three tiers at once: blue beside Engines and
+  the category rows, amber beside the category rows, and violet beside the B4
+  engine leaves. `Fuel Tanks` uses the blue depth-1 guide when scrolled into
+  view.
+- `options_menu_missiles_tree.png` shows the same depth coloring on the Missiles
+  branch from the user's screenshot: blue for the root branch (groups + child
+  rows) and amber for each expanded group's children.
+- `options_menu_client.png` shows the blue depth-1 guide through `Client` and
+  `Server` under `Options`; the Options views were recaptured after the color
+  change.
+- UI dump geometry from the final Mobility run (logical 1138×632 units at the
+  current 0.65 UI scale): rows are 15 units high and contiguous; depth-1 guide at
+  X=805, depth-2 at X=813, depth-3 at X=821, width 2 (CSS 3 px); dump counts
+  `guide-1: 29`, `guide-2: 26`, `guide-3: 7`. The Missiles run has blue/amber
+  guide rects in the same positions.
 
 ## Verification summary
 
@@ -341,6 +382,10 @@ Live:
 - `AceCrateConfigProbe`: PASS (caliber label consistency across 170 lists; 95
   explosive-round missiles; RW61 RA projectile kept at 193.1 with filler).
 - `AceMobilityHudProbe`: PASS (engine, gearbox, fuel tank aim cards).
+- Follow-up `AceMobilityHudProbe` on the updated cards: PASS; fuel pill and
+  trimmed sub-lines verified in `ace_mobility_hud_probe.log`.
+- Fuel pill screenshots live for Petrol, Diesel, Electric and Multifuel:
+  `screenshots/mobility_hud_fuel_pills.png`.
 - `AceVisualsProbe`: PASS on final code (84mm uses
   `models/weapons/w_rocket_launcher.vmdl`; all existing visual/audio/fx/heat/
   reload checks green).
@@ -350,6 +395,8 @@ Live:
   toggle; defaults restored).
 - Options UI: Client and Server panes render; toggles and slider callbacks
   verified through the live UI; screenshots saved.
+- Tree guide tiers: blue/amber/violet rendered on Missiles and three-level
+  Mobility; screenshots recaptured. Options screenshots recaptured too.
 - Editor compile/check after final code: `editor-ctl check` OK (Code errors 0,
   script diagnostics 0).
 

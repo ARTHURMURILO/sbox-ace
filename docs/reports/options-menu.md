@@ -90,7 +90,8 @@ table are gone.
   explosion lighting gate and rope toggle. Evidence:
   `docs/reports/logs/options_menu_ui_2027-01-02.log` and
   `docs/reports/logs/ace_client_options_probe.log`.
-- New tree guide lines (14 px indent, 3 px vertical guides per ancestor level) are documented
-  in `docs/reports/playtest-fixes-2027-01-02.md` and `docs/ace-ui-style.md`.
+- New tree guide lines (14 px indent, 3 px vertical guides per ancestor level, colored by depth:
+  blue / amber / violet) are documented in `docs/reports/playtest-fixes-2027-01-02.md` and
+  `docs/ace-ui-style.md`.
 
 The earlier sections above remain as the 2026-12-23 record of the first Options port.

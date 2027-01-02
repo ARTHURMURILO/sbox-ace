@@ -34,12 +34,12 @@ Fixed T-shaped differentials tilting the wheels and stalling the engine instead 
 ```
 v0.4.8 - Playtest fixes and Options menu rework
 - Fixed the 25 mm Autocannon showing only "25 mm" in the calibre list next to named weapons.
-- Engines, gearboxes and fuel tanks now show live HUD aim cards (RPM, torque, gear, ratio, fuel, links, health).
+- Engines, gearboxes and fuel tanks now show live HUD aim cards (RPM, torque, gear, ratio, fuel, links, health); engine cards show a color-coded fuel pill.
 - Fixed the 84 mm AT4 rendering as a huge launcher tube; it now uses the base-game rocket launcher model.
 - Fixed long-barrel HMGs losing their long barrel after spawning with Wiremod Port installed.
 - Fixed the Crate Config HE filler slider dragging missile Projectile length back to the weapon length.
 - Reworked Options into Client and Server entries that show their controls in the lower panel, with client sound volume, lighting and rope-link options and server sliders.
-- Added tree guide lines so nested sections (Ammo, Mobility, Options, etc.) are easier to read.
+- Added depth-colored tree guide lines (blue, amber, violet) so nested sections (Ammo, Mobility, Options, etc.) are easier to read.
 ```
 
 ## Change log (v0.4.6 update, next upload)
@@ -158,7 +158,7 @@ WHAT WORKS RIGHT NOW
 - Guns: 86 guns from ACE's data tables, gravity and drag ballistics, visible shells with real travel time, tracer and traceless rounds with a short tracer light and glow halo, reload / ROF / heat, howitzer shoot and close animation. A penetrating shell keeps flying to later plates as a visual continuation after its first impact. The 84mm AT4 uses the base-game rocket-launcher model instead of the 380mm RW61 tube.
 - Ammo crates: Crate Config with X:Y:Z dimensions, capacity, per-round loadout sliders, allowed rounds, tracer toggle and missile guidance / fuse. Crates too small for the round spawn empty (0 rounds), like ACE. Crates can be reconfigured in place with the ACE Menu tool and cook off when destroyed.
 - Missile racks: 27 missile specs, Dumb and IR guidance, Contact / Timed / Radio / Optical fuses, crate-fed loading and launch.
-- ACE Menu (Guns, Missiles, Ammo, Mobility, Options) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state; mobility aim cards for engines, gearboxes and fuel tanks). The tree draws guide lines for nested sections.
+- ACE Menu (Guns, Missiles, Ammo, Mobility, Options) and ACE Armor Properties tools, plus the HUD (ammo, round, heat, reload, linked state; mobility aim cards for engines, gearboxes and fuel tanks, with a color-coded fuel-type pill on engine cards). The tree draws depth-colored guide lines (blue, amber, violet) for nested sections.
 - Numeric slider readouts across ACE Menu and Armor Properties are click-to-edit: type exact values (up to 6 decimals) and the slider handle/stats follow; empty or invalid input leaves the value unchanged.
 - Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props using the models' real attachment nubs (inline/transaxial outputs front/back, input top/side; T5/straight and clutch outputs on +Y; engines in front of their driveshaft nub; gearbox->wheel in front of an output nub) with angle rules, success/fail notices and drivetrain-only link ropes; **gearbox ratio sliders** (each gear + automatic reverse + final drive; CVT reverse + min/max target RPM + final drive) and in-place same-model gearbox updates that keep links/health/wire controls; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs, with tuned CVT target RPM and ratio reported on the wire outputs. Wheel drive follows the wheel prop's rolling axle (snapped to its nearest local X/Y/Z axis from the engine/root lateral axis), so a T-shaped differential or transaxial gearbox can be mounted stem-to-gearbox with wheels on its lateral outputs and mirrored wheels spin the same way. Link state/ropes and engine/shift audio are mirrored to clients from the host (single-editor smoke tested; real two-client run still pending).
 - Options: Client and Server entries, each showing its controls in the lower panel. Client has sound volume, lighting rendering and mobility rope links. Server has gunfire/damage/spalling (+ multiplier) gates, points budget enforcement, and armor/health modifiers (host-local and live).
@@ -238,6 +238,8 @@ Upload four or five of these after the item exists (they are already in the repo
 9. `docs/reports/screenshots/armor_editable_readouts.png` - Typed thickness/ductility in Armor Properties.
 10. `docs/reports/screenshots/options_menu_server.png` - Options > Server (host settings).
 11. `docs/reports/screenshots/options_menu_mobility_tree.png` - Mobility tree with guide lines.
+12. `docs/reports/screenshots/options_menu_missiles_tree.png` - Missiles tree with blue/amber guide lines.
+13. `docs/reports/screenshots/mobility_hud_fuel_pills.png` - Engine HUD cards with Petrol, Diesel, Electric and Multifuel pills.
 
 The older `ui_84mmAT4_rw61_fallback.png` is kept with the repo history but is not a page candidate: it shows the superseded RW61 stand-in. Capture the new 84mm model before using a 84mm screenshot.
 

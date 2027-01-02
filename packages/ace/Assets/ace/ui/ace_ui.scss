@@ -429,6 +429,8 @@ $font: Inter;
 		// Vertical tree guide lines: one per ancestor level, placed in the 14px
 		// indentation gutter before that level's children. Rows are contiguous 24px
 		// strips, so the 3px lines join into a continuous guide through a branch.
+		// Tiers cycle blue / amber / violet by ancestor depth, so a root branch line
+		// and a subfolder's child line never read as the same rail.
 		.tree-guide
 		{
 			position: absolute;
@@ -438,6 +440,21 @@ $font: Inter;
 			border-radius: 2px;
 			background-color: $tree-guide;
 			pointer-events: none;
+
+			&.guide-1
+			{
+				background-color: $tree-guide-1;
+			}
+
+			&.guide-2
+			{
+				background-color: $tree-guide-2;
+			}
+
+			&.guide-3
+			{
+				background-color: $tree-guide-3;
+			}
 		}
 	}
 
@@ -1140,6 +1157,9 @@ $icon-muted: #8a929d;
 $line: rgba( 0, 0, 0, 0.085 );
 $line-soft: rgba( 0, 0, 0, 0.055 );
 $tree-guide: rgba( 0, 0, 0, 0.22 );
+$tree-guide-1: rgba( 45, 105, 200, 0.48 );
+$tree-guide-2: rgba( 184, 112, 22, 0.46 );
+$tree-guide-3: rgba( 112, 78, 190, 0.48 );
 $surface: rgba( 255, 255, 255, 0.72 );
 $surface-strong: rgba( 255, 255, 255, 0.88 );
 $row-alt: rgba( 0, 0, 0, 0.045 );
@@ -1185,6 +1205,9 @@ $icon-muted: #8c9897;
 $line: rgba( 255, 255, 255, 0.11 );
 $line-soft: rgba( 255, 255, 255, 0.065 );
 $tree-guide: rgba( 255, 255, 255, 0.30 );
+$tree-guide-1: rgba( 125, 180, 255, 0.55 );
+$tree-guide-2: rgba( 255, 196, 110, 0.55 );
+$tree-guide-3: rgba( 192, 166, 255, 0.55 );
 $surface: rgba( 33, 39, 41, 0.86 );
 $surface-strong: rgba( 42, 48, 50, 0.94 );
 $row-alt: rgba( 255, 255, 255, 0.035 );

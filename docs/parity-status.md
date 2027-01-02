@@ -13,7 +13,9 @@ reference is the read-only `../ArmoredCombatExtended` checkout (465 Lua files, ~
   any repeated calibre suffixes every entry); verified across 170 category/round
   lists by `AceCrateConfigProbe`.
 - HUD aim cards now cover ACE engines, gearboxes and fuel tanks (live state, links,
-  health, RPM/throttle/fuel bars); `AceMobilityHudProbe` PASS.
+  health, RPM/throttle/fuel bars); engine cards show a color-coded fuel-type pill
+  (Petrol amber, Diesel red, Electric cyan, Multifuel violet) and trimmed sub-lines
+  that fit the 232 px card; `AceMobilityHudProbe` PASS.
 - The 84mm AT4 uses a packaged converted `models/weapons/w_rocket_launcher.vmdl` +
   `w_rpg_sheet` material instead of the giant RW61 tube; the old fallback map is
   removed; `AceVisualsProbe` PASS.
@@ -31,9 +33,11 @@ reference is the read-only `../ArmoredCombatExtended` checkout (465 Lua files, ~
   multiplier. Live UI toggles/slider callbacks verified; `AceClientOptionsProbe`
   PASS for client wiring.
 - The tree draws 14 px indents with 3 px vertical guide lines for every ancestor
-  level (Ammo, Mobility, Options, …), making `Mobility > Fuel Tanks` read as a
+  level (Ammo, Mobility, Options, …), colored by depth (blue root branch / amber
+  subfolder / violet deeper category), making `Mobility > Fuel Tanks` read as a
   child; screenshots `options_menu_client.png`, `options_menu_server.png`,
-  `options_menu_mobility_tree.png`.
+  `options_menu_mobility_tree.png`, `options_menu_missiles_tree.png` and
+  `mobility_hud_fuel_pills.png`.
 
 **FX / ballistics feedback / crates / slag / pass-by audio batch** (2026-12-18):
 

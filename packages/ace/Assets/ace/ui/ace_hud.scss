@@ -226,6 +226,35 @@
 			text-align: center;
 			color: #a9c8ff;
 			white-space: nowrap;
+
+			// Mobility engine card: fuel-type pill, colour-coded by fuel.
+			&.fuel-petrol
+			{
+				background-color: rgba( 255, 201, 92, 0.18 );
+				border-color: rgba( 255, 201, 92, 0.44 );
+				color: #ffd98f;
+			}
+
+			&.fuel-diesel
+			{
+				background-color: rgba( 255, 122, 96, 0.18 );
+				border-color: rgba( 255, 122, 96, 0.46 );
+				color: #ffb3a2;
+			}
+
+			&.fuel-electric
+			{
+				background-color: rgba( 90, 221, 255, 0.16 );
+				border-color: rgba( 90, 221, 255, 0.46 );
+				color: #8fe9ff;
+			}
+
+			&.fuel-multifuel
+			{
+				background-color: rgba( 188, 168, 255, 0.16 );
+				border-color: rgba( 188, 168, 255, 0.44 );
+				color: #d7ccff;
+			}
 		}
 
 		.aim-stats

@@ -582,6 +582,7 @@ public sealed class AceHudPanel : Panel
 	/// <summary>ACE Menu mobility aim cards: engine, gearbox and fuel tank live state.</summary>
 	void RenderMobilityAim( AceEngineComponent engine, AceGearboxComponent gearbox, AceFuelTankComponent tank )
 	{
+		ClearFuelPillStyle();
 		_stats.SetClass( "hidden", false );
 		_tempRow.SetClass( "hidden", true );
 		_ammoNote.SetClass( "hidden", true );
@@ -612,20 +613,16 @@ public sealed class AceHudPanel : Panel
 		SetBadge( badge, warn, danger );
 
 		_aimTitle.Text = spec != null && !string.IsNullOrEmpty( spec.Name ) ? spec.Name : engine.EngineId;
-		string fuelType = spec != null && !string.IsNullOrEmpty( spec.FuelType ) ? spec.FuelType : "?";
+		string fuelType = spec != null && !string.IsNullOrEmpty( spec.FuelType ) ? spec.FuelType : "";
 		double hp = HealthPercent( internalComp );
-		string sub = engine.EngineId + " · " + fuelType + " · heat " + Math.Max( engine.EngineHeatC, 0.0 ).ToString( "0" ) + " °C";
+		string sub = "heat " + Math.Max( engine.EngineHeatC, 0.0 ).ToString( "0" ) + " °C";
 		if ( hp >= 0.0 ) sub += " · hp " + hp.ToString( "0" ) + "%";
-		sub += " · " + LinkSummary( engine.FuelLinks ) + " tank / " + LinkSummary( engine.GearLinks ) + " gearbox";
+		sub += " · " + LinkSummary( engine.FuelLinks ) + " tank · " + LinkSummary( engine.GearLinks ) + " gearbox";
 		_aimSub.Text = sub;
 
 		_ammoValue.Text = Math.Max( engine.FlywheelRpm, 0.0 ).ToString( "0" );
 		_ammoUnit.Text = "RPM";
-		if ( spec != null && spec.IdleRpm > 0.0 )
-		{
-			_ammoNote.Text = "idle " + spec.IdleRpm.ToString( "0" );
-			_ammoNote.SetClass( "hidden", false );
-		}
+		SetFuelPill( fuelType );
 		SetStat( 0, "Torque", Math.Max( engine.TorqueNm, 0.0 ).ToString( "0.#" ) + " Nm" );
 		SetStat( 1, "Power", Math.Max( engine.PowerKw, 0.0 ).ToString( "0.#" ) + " kW" );
 		SetStat( 2, "Fuel use", Math.Max( engine.FuelUseLpm, 0.0 ).ToString( "0.##" ) + " L/min" );
@@ -654,7 +651,7 @@ public sealed class AceHudPanel : Panel
 		_aimTitle.Text = spec != null && !string.IsNullOrEmpty( spec.Name ) ? spec.Name : gearbox.GearboxId;
 		string mode = gearbox.IsCvt ? "CVT" : ( gearbox.IsAutomatic ? "Automatic" : "Manual" );
 		double hp = HealthPercent( internalComp );
-		string sub = gearbox.GearboxId + " · " + mode + " · " + LinkSummary( gearbox.EngineLinks ) + " engine / " + LinkSummary( gearbox.WheelLinks ) + " output";
+		string sub = mode + " · " + LinkSummary( gearbox.EngineLinks ) + " engine · " + LinkSummary( gearbox.WheelLinks ) + " output";
 		if ( hp >= 0.0 ) sub += " · hp " + hp.ToString( "0" ) + "%";
 		_aimSub.Text = sub;
 
@@ -687,9 +684,7 @@ public sealed class AceHudPanel : Panel
 		_aimTitle.Text = tank.FuelType == "Electric" ? "Li-Ion Battery" : tank.FuelType + " Fuel Tank";
 		string dims = tank.LengthIn.ToString( "0.#" ) + " × " + tank.WidthIn.ToString( "0.#" ) + " × " + tank.HeightIn.ToString( "0.#" ) + " in";
 		double hp = HealthPercent( internalComp );
-		string sub = tank.Shape + " · " + dims + " · " + LinkSummary( tank.EngineLinks ) + " engine";
-		if ( hp >= 0.0 ) sub += " · hp " + hp.ToString( "0" ) + "%";
-		_aimSub.Text = sub;
+		_aimSub.Text = dims + " · " + LinkSummary( tank.EngineLinks ) + " engine";
 
 		_ammoValue.Text = fuel.ToString( "0.#" ) + " / " + capacity.ToString( "0.#" );
 		_ammoUnit.Text = unit;
@@ -712,6 +707,30 @@ public sealed class AceHudPanel : Panel
 		_aimBadge.SetClass( "danger", danger );
 	}
 
+	/// <summary>Engine fuel-type pill; the fuel class selects its colour in ace_hud.scss.</summary>
+	void SetFuelPill( string fuelType )
+	{
+		_ammoNote.SetClass( "fuel-petrol", fuelType == "Petrol" );
+		_ammoNote.SetClass( "fuel-diesel", fuelType == "Diesel" );
+		_ammoNote.SetClass( "fuel-electric", fuelType == "Electric" );
+		_ammoNote.SetClass( "fuel-multifuel", fuelType == "Multifuel" );
+		if ( string.IsNullOrEmpty( fuelType ) )
+		{
+			_ammoNote.SetClass( "hidden", true );
+			return;
+		}
+		_ammoNote.Text = fuelType;
+		_ammoNote.SetClass( "hidden", false );
+	}
+
+	void ClearFuelPillStyle()
+	{
+		_ammoNote.SetClass( "fuel-petrol", false );
+		_ammoNote.SetClass( "fuel-diesel", false );
+		_ammoNote.SetClass( "fuel-electric", false );
+		_ammoNote.SetClass( "fuel-multifuel", false );
+	}
+
 	void SetStat( int index, string label, string value )
 	{
 		if ( index < 0 || index >= 3 ) return;
@@ -722,6 +741,7 @@ public sealed class AceHudPanel : Panel
 
 	void RenderAim( AceGun gun, AceAmmoCrate crate, AceMissileRack rack, Player player )
 	{
+		ClearFuelPillStyle();
 		_stats.SetClass( "hidden", false );
 		_tempRow.SetClass( "hidden", true );
 		if ( gun != null ) RenderGun( gun );
@@ -852,6 +872,7 @@ public sealed class AceHudPanel : Panel
 	/// <summary>ACE Armor Properties card for a prop with an AceArmor: material, thickness, ductility, health and condition.</summary>
 	void RenderArmor( AceArmor armor, string targetName )
 	{
+		ClearFuelPillStyle();
 		_stats.SetClass( "hidden", false );
 		_tempRow.SetClass( "hidden", true );
 
@@ -903,6 +924,7 @@ public sealed class AceHudPanel : Panel
 	/// <summary>Card for an aimed plain Rigidbody (no AceArmor yet): shows the passive RHA armor derived from its mass/area, which is what a hit resolves against.</summary>
 	void RenderPlain( Rigidbody body, string targetName )
 	{
+		ClearFuelPillStyle();
 		_stats.SetClass( "hidden", false );
 		_tempRow.SetClass( "hidden", true );
 

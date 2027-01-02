@@ -821,14 +821,17 @@ public sealed class AceArmorySheet : Panel
 	/// Vertical tree guides: a row at depth d gets one line per ancestor level, in the
 	/// 14px gutter left of that ancestor's children. Rows are contiguous 24px strips, so
 	/// the lines join into one continuous guide from an expanded folder through its
-	/// children (and grandchildren get their own deeper line too).
+	/// children (and grandchildren get their own deeper line too). Guide tiers cycle
+	/// 1/2/3 so a root branch, a subfolder branch and a deeper category stay visually
+	/// distinct without changing line width.
 	/// </summary>
 	void AddTreeGuides( Panel row, int depth )
 	{
 		if ( row == null || depth <= 0 ) return;
 		for ( int c = 1; c <= depth; c++ )
 		{
-			Panel guide = row.AddChild<Panel>( "tree-guide" );
+			int tier = ( ( c - 1 ) % 3 ) + 1;
+			Panel guide = row.AddChild<Panel>( "tree-guide guide-" + tier );
 			if ( guide != null ) guide.Style.Left = c * TreeIndent - 2f;
 		}
 	}

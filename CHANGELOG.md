@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased (stable, 2027-01-02) — Mobility HUD polish and depth-colored tree guides
+
+Follow-up to the 2027-01-02 playtest-fixes batch, from a live review of the new
+mobility HUD card and the tree guide lines.
+
+- **Engine HUD fuel pill:** the `idle N` pill on the engine aim card is replaced
+  by the fuel type, color-coded by fuel: Petrol amber (`#ffd98f`), Diesel
+  red-orange (`#ffb3a2`), Electric cyan (`#8fe9ff`), Multifuel violet
+  (`#d7ccff`). `AceHudPanel.SetFuelPill` sets `fuel-petrol` / `fuel-diesel` /
+  `fuel-electric` / `fuel-multifuel` on the shared aim pill; other cards clear
+  those classes so their pills keep the default blue style. Live screenshots
+  for all four fuels: `docs/reports/screenshots/mobility_hud_fuel_pills.png`.
+- **Mobility sub-lines trimmed to stop clipping on the 232 px card:**
+  - Engine: `heat N °C · hp N% · N tank · N gearbox` (engine ID and fuel type
+    removed; the title already carries the engine name and the pill carries the
+    fuel).
+  - Gearbox: `Manual`/`Automatic`/`CVT` · `N engine` · `N output` · `hp N%`
+    (gearbox ID removed).
+  - Tank: `L × W × H in` · `N engine` (redundant `Box` shape and duplicate hp
+    removed; the Health stat already shows the percentage).
+  - Inter Medium 10 px widths: engine about 196 px (up to ~204 px with
+    two-digit link counts), gearbox about 184 px (~192 px two-digit), tank
+    124 px (up to ~145 px at max dimensions) against 212 px content width.
+- **Tree guide lines colored by depth:** ancestors now map to `guide-1` (root
+  branch, blue), `guide-2` (subfolder, amber) and `guide-3` (deeper category,
+  violet), cycling `(c - 1) % 3 + 1` for any future depth. Line width and
+  placement are unchanged. New palette tokens `$tree-guide-1/2/3` in both
+  light and dark themes; `$tree-guide` remains the neutral fallback. Evidence:
+  `docs/reports/screenshots/options_menu_mobility_tree.png` (three tiers on
+  Mobility > Engines > B4), `options_menu_missiles_tree.png` (Missiles branch),
+  and UI dump counts `guide-1: 29`, `guide-2: 26`, `guide-3: 7`.
+- **Tests/docs:** `AceMobilityHudProbe` now checks the fuel pill text and the
+  trimmed engine/gearbox/tank sub-lines; live PASS
+  (`docs/reports/logs/ace_mobility_hud_probe.log`). The UI captures and the
+  four fuel-pill screenshots ran in a staged ACE test build while the dev
+  editor was in use by the playtest; the final HUD probe was rerun on
+  `packages/ace`. `options_menu_client.png` / `options_menu_server.png` were
+  recaptured with the new guide colors. Updated report sections,
+  `docs/ace-ui-style.md`, `docs/skills/ace-ui-style/SKILL.md`,
+  `docs/parity-status.md`, README and the v0.4.8 Workshop draft. Not published.
+
 ## Unreleased (stable, 2027-01-02) — Playtest fixes: calibre labels, mobility HUD cards, 84mm model, HMG long barrel, crate filler, Options Client/Server, tree guides
 
 Seven issues reported during a playtest (issues 6-7 were the lower-priority follow-up
