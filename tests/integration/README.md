@@ -169,6 +169,57 @@ in-flight shells, FX) is listed in `docs/reports/ad3-dupe.md`. Offline check: pr
 combat/core/damage/data scripts compiled with `csc` (AD3 stubbed), no errors in the probe or
 changed files; `tests/damage/run.sh` = 66,111 checks / 0 failures.
 
+### `ace_new_dupe` — ACE state + new Advanced Duplicator 3 (A R II O N) round-trip
+
+Project: `_staged/it_ace_new_dupe/it_ace_new_dupe.sbproj` (new AD3 `3859110213` `tools/advdupe` +
+`packages/ace` `ace/**` + probe; no old AD3). Stage manifest
+`tests/integration/stages/ace_new_dupe.json`. Scene `it/ace_new_dupe.scene` has
+`ItAceNewDupeProbe`; console prefix **`[ACENewDupe]`**. Host only. Full investigation and
+comparison: `docs/reports/duplicator-ad3-2027-01-02.md`.
+
+Rig (cube props spawned through `AceSpawner`): 100mmC AP gun + two 100mmC/AP crates (crateA
+39/49 active, crateB 41/49 `SupplyActive=false`), damaged RHA plate, engine + fuel tank +
+gearbox (reciprocal link lists: engine.FuelLinks/GearLinks, tank.EngineLinks,
+gearbox.EngineLinks) + wheel (gearbox.WheelLinks), and `AceContraptionLink` crateA -> gun. No
+models are staged, so engine/gearbox/wheel nubs use the collider fallbacks; the gearbox sits
+80 in behind the engine along `-Forward` and the wheel 40 in front of a fallback gearbox
+output so ACE's normal driveshaft/rope validation keeps the links alive.
+
+Steps:
+
+1. Capture with `DuplicationData.CreateFromObjects` (what the new AD3's copy calls), assert the
+   serialized JSON has the ACE components, link lists and fields, then round-trip the new AD3's
+   `AdvDupeFile` (`Json.Serialize`/`Deserialize`, `Stats.Objects == 8`).
+2. Paste through the new AD3's real pipeline: `AdvancedDuplicatorTool.SpawnFromBlock` with
+   `DuplicatorSpawner(dupe, dupeJson)` and `AdvDupePasteRunner`/`AdvDupePasteSplit`/`PasteBatch`
+   (8 objects -> progressive path), at +2000 X, frozen.
+3. Verify all values/refs on the eight pasted roots, then run two 2-object pastes (gun-first and
+   crate-first) using the stock `DuplicatorSpawner` at-once path; the gun's second crate (crateB)
+   is outside the dupe, so its external ref must be cleared.
+4. Clean up and check the `AceWorld` entity ids.
+
+Expected `[ACENewDupe]` lines: `rig spawned ...`; `main capture begin: roots=8 (progressive path)`;
+`main capture bytes=... roots=8`; `main paste queued=True ... playerForCaller=True`; new AD3's
+`[AdvDupe] Collage progressif fini : 8/8 objets ...` and `Build pasted!`; `main new roots=8 [...]`;
+`main verify: gun ammo=7/10 linkedStores=2 crateA=39/49 crateB=41/49 supply=False armorHealth=...
+engine.FuelLinks=1 engine.GearLinks=1 tank.EngineLinks=1 box.EngineLinks=1 box.WheelLinks=1
+linkTarget=ItNewDupeGun`; `small1/2 verify: ... resolved=1 crate=39/49 externalCleared=True`;
+`cleanup checked 30 entity ids`; `[ACENewDupe] PASS (...)` or `FAILED with N failed check(s)`. Each
+small paste logs one `Unknown GameObject 00000000-0000-0000-0000-000000000000` for the deliberately
+external crateB ref; new AD3 also logs `[AdvDupe] Annulation officielle indisponible...` because the
+probe drives `SpawnFromBlock` on a bare/disabled tool (no held-tool undo context). Both are expected
+and harmless.
+
+**Live result: PASS** on 2027-01-02, twice (probe-run exit 0; 38.5 s and 40.1 s, ~1.4 s
+progressive paste; second run from a clean stage rebuild): `docs/reports/logs/ace_new_dupe_pass.log`
+and `ace_new_dupe_pass2.log`. Notes: `AceArmor` derives thickness lazily and
+`AceArmor.OnStart` recalculates it after paste (health/max-health persist; the probe logs derived
+mm and checks health/max/material); the probe places gearbox/wheel for valid ACE link geometry,
+otherwise ACE's normal auto-unlink removes those links after paste (not a duplicator failure). Not
+covered by this stage: rack/missile/mine/legacy fields, wired companions, two-client paste, old AD3
+saved files (not readable by the new build), real toolgun click flow. Use only one AD3 build at a
+time: both declare the global script class `AdvDupeFile`.
+
 ### `ace_sync` — ACE combat state, two clients
 
 Project: `_staged/it_ace_sync/it_ace_sync.sbproj` (`packages/ace` scripts + `ItAceSyncProbe`;

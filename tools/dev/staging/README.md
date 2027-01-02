@@ -99,8 +99,9 @@ Workshop sources resolve `<root>/<id>` and try, in order:
 
 A source may set `"root": "<dir containing the addon id folders>"` to override that.
 
-Useful ids: AD3 `3848112733`, Precision Tool `3845075734`, Stacker `3845938460`, Wirebox
-`3845705274`, Tool Tweaks `3855983319` (steamcmd copy only).
+Useful ids: old AD3 `3848112733` (`advdupe3`), new AD3 `3859110213` (`tools/advdupe`; both
+declare `AdvDupeFile`, so don't stage both in one project), Precision Tool `3845075734`,
+Stacker `3845938460`, Wirebox `3845705274`, Tool Tweaks `3855983319` (steamcmd copy only).
 
 ### Checks the harness performs
 
@@ -122,6 +123,7 @@ the generated project (`scripts/foo.csx(line,col): ...`).
 | `sync_probe` | Script networking: `[Sync]`, `[Sync(FromHost)]`, Query mode, `[Rpc.Host]`/`[Rpc.Broadcast]`, `ClientReady` handshake, and `Network.Refresh()` / `Refresh(Component)` / `Refresh(GameObject)` with two clients (`[Change]` is unsupported in scripts and excluded). |
 | `interop` | AD3 + Precision Tool + Stacker + Wirebox + Tool Tweaks + ACE core in one project; `TypeLibrary` name lookup, `ToolMode` registry enumeration, dynamic component create/property access, and compile-time cross-source type references. |
 | `ace_combat_dupe` | ACE combat + AD3: spawn armor plate + 100mmC gun via AceSpawner, fire a scripted AP shot, AD3 capture/paste, verify AceArmor/AceGun state, tags, AceWorld, graph part status, then fire the pasted gun at the pasted plate. Probe `ItAceCombatDupeProbe`. |
+| `ace_new_dupe` | New Advanced Duplicator 3 (A R II O N, `3859110213`) + ACE: capture via `DuplicationData`, `AdvDupeFile` round-trip, progressive `SpawnFromBlock` paste of an 8-object rig, verify ACE values and remapped one-way + reciprocal links, plus small stock-spawner pastes with an external ref cleared. Probe `ItAceNewDupeProbe`; see `docs/reports/duplicator-ad3-2027-01-02.md`. |
 | `ace_sync` | Two-client ACE combat sync: host waits for `ClientReady`, then spawns/fires an armored plate + 100mmC gun; client polls `[Sync]` AceArmor/AceGun (Health/ArmourMm/IsDestroyed/AmmoCount) and asserts Health dropped, ammo decremented, material/ductility intact, final equals the host's report. Probe `ItAceSyncProbe`. |
 | `wire_spike` | Wirebox BETA x ACE: load/ToolMode check, stock Button→adapter Fire and Button+Constant→AND gate→Fire, adapter outputs, Pips bridge limits, AD3 capture/paste of the wired chain with remapped `WireNode.Links` and re-fire from the pasted Button. Probe `ItWireSpikeProbe` + spike adapter `ItAceGunWireAdapter`; see `docs/reports/wire-spike.md`. |
 

@@ -1,0 +1,83 @@
+# probe-run project=/var/home/arthur/Coding/Stuff made with AI/ACE stuff GMOD modding/sbox-ace/tests/integration/_staged/it_ace_new_dupe/it_ace_new_dupe.sbproj args={'project': 'tests/integration/_staged/it_ace_new_dupe/it_ace_new_dupe.sbproj', 'scene': None, 'probe': None, 'until': '\\[ACENewDupe\\] (PASS|FAILED)', 'wait': 2.0, 'timeout': 180.0, 'grep': 'ACENewDupe|AdvDupe|Unknown GameObject|FAIL|PASS|Exception|Error:', 'all': False, 'log': '/tmp/ace_new_dupe_4.log', 'shot': None, 'no_ui': False, 'shot_width': 1600, 'shot_height': 900, 'reopen': False, 'no_take_slot': True, 'keep_open': False, 'close': False, 'auto_close_after': None, 'no_cleanup': False, 'allow_dirty': False, 'allow_compile_errors': False, 'ready': None, 'ready_timeout': 120.0, 'equip': None, 'menu_hold': False, 'exec': None, 'press': None, 'ui_shot': None, 'panel': None, 'dump': None, 'dump_depth': 3, 'ui_scroll': None, 'scroll_panel': '.settings-body', 'ui_click': None}
+# pid=73176
+# probe-run: play started; collecting console...
+14:14:04 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+14:14:06 [Generic] Warn: A OrientationGizmoSceneObject drew nothing in a view its drawing wasn't recorded for (Translucent overlay, view 5e649560 capture 02ac2c8d): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these.
+14:14:06 [Generic] Warn: Borealis.Vulkan: Frame 568 took 2.0 s; at 1.0 s: frame thread outside the device for 1003 ms; Graphics reached 625 of 625 flushed (625 submitted), Compute reached 0 of 0 flushed (0 submitted); since the frame began 19 driver allocations and 0 frees, reserved 104 -> 234 MiB; image 1 acquired 1004 ms ago, given back, not submitted for yet
+14:14:07 [Generic] Info: [ACE] AceWorld ready on scene 'ace_new_dupe' (host=True).
+14:14:11 [Generic] Info: Added new 0 cloud reference(s) to ServerPackage table.. (took 0.058s)
+14:14:11 [Generic] Warn: Missing Component: couldn't find Component type Sandbox.Mapping.Scaler on GameObject:security_shutter_curtain_128
+14:14:11 [Generic] Info: CleanupSystem: Captured baseline with 387 objects.
+14:14:12 [Generic] Warn: Borealis.Vulkan: Frame 572 took 4.7 s; at 4.0 s: frame thread outside the device for 32 ms; Graphics reached 664 of 664 flushed (664 submitted), Compute reached 1 of 1 flushed (1 submitted); since the frame began 1 driver allocations and 0 frees, reserved 587 -> 619 MiB
+14:14:13 [Generic] Warn: Borealis.Vulkan: Frame 573 took 1.2 s; at 1.0 s: frame thread outside the device for 107 ms; Graphics reached 676 of 676 flushed (677 submitted), Compute reached 1 of 1 flushed (1 submitted); since the frame began 18 driver allocations and 0 frees, reserved 675 -> 958 MiB; image 1 acquired 1036 ms ago, given back, not submitted for yet
+14:14:19 [Generic] Info: Gave back 1672 MiB of the managed heap after a scene's load (2552 MiB committed, 5510 ms)
+14:14:20 [Generic] Info: Gave back 488 MiB of the managed heap after a scene's load (2064 MiB committed, 377 ms)
+14:14:20 [Generic] Warn: Borealis.Vulkan: Frame 583 took 6.2 s; at 5.6 s: frame thread outside the device for 5618 ms; Graphics reached 914 of 914 flushed (914 submitted), Compute reached 13 of 13 flushed (13 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1176 -> 1176 MiB
+14:14:20 [Generic] Info: game.load success facepunch.sandbox 79497ms [start=0, teardown=32, reset=537, fetch=3, install=0, assemblies=82, resources=26140, fonts=171, scene=52530]
+14:14:20 [Generic] Info: [ACENewDupe] rig spawned: gun+crateA+crateB, plate, engine+tank+gearbox+wheel; tool=AdvancedDuplicatorTool; armor=0/0 thickness=0/0
+14:14:21 [Generic] Info: 👋 Arthur has joined the game
+14:14:23 [Generic] Info: [FPL] Startup complete.
+14:14:28 [Generic] Info: [ACENewDupe] main capture begin: roots=8 (progressive path)
+14:14:28 [Generic] Info: [ACENewDupe] main capture bytes=50759 roots=8
+14:14:28 [Generic] Info: [ACENewDupe] main paste queued=True dest=2000,0,3200 playerForCaller=True
+14:14:28 [Generic] Warn: Borealis.Vulkan: Frame 584 took 8.4 s; at 8.0 s: frame thread outside the device for 7944 ms; Graphics reached 936 of 936 flushed (936 submitted), Compute reached 14 of 14 flushed (14 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1176 -> 1176 MiB
+14:14:31 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_human/human.vmdl
+14:14:31 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+14:14:31 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+14:14:31 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+14:14:31 [Generic] Warn: Borealis.Vulkan: Frame 585 took 2.9 s; at 2.0 s: frame thread outside the device for 1902 ms; Graphics reached 941 of 941 flushed (941 submitted), Compute reached 14 of 14 flushed (14 submitted); since the frame began 0 driver allocations and 0 frees, reserved 1176 -> 1176 MiB
+14:14:32 [Generic] Warn: Borealis.Vulkan: /var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/workshop/content/590830/3847505906/shaders/picasso/picasso_finish.shader: no GPU-driven passes, its draws go the CPU-driven way: error[E15900]: preprocessor error
+  --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_finish.slang:34:2
+   |
+34 | #error Drawn one at a time
+   |  ^^^^^ #error: Drawn one at a time
+---'
+error[E39999]: import failed due to compilation error
+ --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_finish.instance.slang:5:8
+  |
+5 | import picasso_finish;
+  |        ^^^^^^^^^^^^^^ import of module 'picasso_finish' failed because of a compilation error
+--'
+fatal error[E40003]: compilation ceased
+14:14:33 [Generic] Warn: Borealis.Vulkan: /var/mnt/fcef5714-9d37-4eb2-bf71-a82ea6022280/steamapps/workshop/content/590830/3847505906/shaders/picasso/picasso_eye.shader: no GPU-driven passes, its draws go the CPU-driven way: error[E15900]: preprocessor error
+  --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_eye.slang:21:2
+   |
+21 | #error Drawn one at a time
+   |  ^^^^^ #error: Drawn one at a time
+---'
+error[E39999]: import failed due to compilation error
+ --> /home/chomnr/Picasso-SDK-kMcMag/Assets/shaders/picasso/picasso_eye.instance.slang:7:8
+  |
+7 | import picasso_eye;
+  |        ^^^^^^^^^^^ import of module 'picasso_eye' failed because of a compilation error
+--'
+fatal error[E40003]: compilation ceased
+14:14:33 [Generic] Warn: [AdvDupe] Annulation officielle indisponible, retour au Z de l'outil : Object reference not set to an instance of an object.
+14:14:34 [Generic] Info: [AdvDupe] Collage progressif fini : 8/8 objets, 8/8 props, 8 pièces en 5 lots (le plus gros : 3), 0 blocs Builder, 0 refusés. Préparation 14 ms, collage 62 ms, pire image 21 ms, pire envoi 9 ms, total 2659 ms.
+14:14:34 [Generic] Info: [AdvDupe] Build pasted!
+14:14:35 [Generic] Info: [ACENewDupe] main new roots=8 [ItNewDupeCrateB, ItNewDupeGun, ItNewDupeCrateA, ItNewDupePlate, ItNewDupeWheel, ItNewDupeEngine, ItNewDupeTank, ItNewDupeGearbox]
+14:14:35 [Generic] Info: [ACENewDupe] armor: original=900.612/1023.423 armour=0.473mm; pasted=900.612/1023.423 armour=0.445mm (derived thickness recalculated by AceArmor.OnStart)
+14:14:35 [Generic] Info: [ACENewDupe] main verify: gun ammo=7/10 linkedStores=2 crateA=39/49 crateB=41/49 supply=False armorHealth=900.612 engine.FuelLinks=1 engine.GearLinks=1 tank.EngineLinks=1 box.EngineLinks=1 box.WheelLinks=1 linkTarget=ItNewDupeGun
+14:14:35 [Generic] Info: [ACENewDupe] small1 capture begin: roots=2 order=ItNewDupeGun,ItNewDupeCrateA (stock at-once path; crateB external)
+14:14:35 [Generic] Info: [ACENewDupe] small1 paste queued=True bytes=15197
+14:14:36 [Generic] Warn: Unknown GameObject 00000000-0000-0000-0000-000000000000
+14:14:36 [Generic] Info: [AdvDupe] Collé : 2 objets en 19 ms (d'un coup).
+14:14:36 [Generic] Info: [AdvDupe] Build pasted!
+14:14:37 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shirt/army_shirt/model/army_shirt_m_human.vmdl
+14:14:37 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/shoes/boots/models/army_boots_m_human.vmdl
+14:14:37 [Generic] Info: [FPL] Created local tagged lower body copy: models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl
+14:14:37 [Generic] Info: [ACENewDupe] small1 new roots=2 [ItNewDupeGun, ItNewDupeCrateA]
+14:14:37 [Generic] Info: [ACENewDupe] small1 verify: gun ammo=7/10 linkedStores=2 resolved=1 crate=39/49 externalCleared=True
+14:14:37 [Generic] Info: [ACENewDupe] small2 capture begin: roots=2 order=ItNewDupeCrateA,ItNewDupeGun (stock at-once path; crateB external)
+14:14:37 [Generic] Info: [ACENewDupe] small2 paste queued=True bytes=15197
+14:14:37 [Generic] Warn: Unknown GameObject 00000000-0000-0000-0000-000000000000
+14:14:37 [Generic] Info: [AdvDupe] Collé : 2 objets en 9 ms (d'un coup).
+14:14:37 [Generic] Info: [AdvDupe] Build pasted!
+14:14:38 [Generic] Info: [ACENewDupe] small2 new roots=2 [ItNewDupeCrateA, ItNewDupeGun]
+14:14:38 [Generic] Info: [ACENewDupe] small2 verify: gun ammo=7/10 linkedStores=2 resolved=1 crate=39/49 externalCleared=True
+14:14:39 [Generic] Info: [ACENewDupe] cleanup checked 30 entity ids
+14:14:39 [Generic] Info: [ACENewDupe] PASS (new AD3 capture + AdvDupeFile round-trip -> progressive paste -> verify ACE state and remapped links -> at-once small pastes bonus)
+# probe-run: marker matched (/\[ACENewDupe\] (PASS|FAILED)/): 14:14:39 [Generic] Info: [ACENewDupe] PASS (new AD3 capture + AdvDupeFile round-trip -> progressive paste -> verify ACE state and remapped links -> at-once small pastes bonus); holding 2.0s
+# probe-run: play stopped
+# probe-run: timing: total 40.1s, editor-ready 0.7s, play-start 4.1s, setup 0.0s, wait 34.6s, ui 0.1s, stop+cleanup 0.6s
+# probe-run: RESULT OK (exit 0)

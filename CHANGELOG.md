@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased (stable, 2027-01-02) — New Advanced Duplicator 3 build supported (docs/tests only)
+
+Checked the second, independently written Workshop item called **Advanced Duplicator 3**
+(A R II O N, `3859110213`, BETA; tool id `advdupe`, saves in `advdupe/`) against ACE. The
+port's existing dupe support was built against roo's Advanced Duplicator 3 (`3848112733`,
+tool id `advdupe3`, saves in `advdupe3/`). Both are kept documented and supported; the old
+one remains the one that opens existing `.dupe.json` saves.
+
+- **No ACE runtime code change was needed.** ACE state is carried by `[Property]` members and
+  both builds' capture/paste paths round-trip them through the engine's component JSON and
+  GUID remapping. Unlike the two wiremods, there is no ACE-side adapter or spawner branch to
+  add.
+- **New test stage `ace_new_dupe` + probe `ItAceNewDupeProbe`** (`tests/integration/`):
+  8-object rig (100mmC gun + two linked crates, damaged RHA plate, engine <-> tank <->
+  gearbox reciprocal links, gearbox -> wheel, `AceContraptionLink`). Captures with
+  `DuplicationData.CreateFromObjects`, round-trips the new build's `AdvDupeFile`, pastes
+  through its real `AdvancedDuplicatorTool.SpawnFromBlock` progressive pipeline, then runs
+  two small stock-`DuplicatorSpawner` pastes (gun-first and crate-first) with an external
+  crate link.
+  - **Live PASS** 2027-01-02: 8/8 roots, gun ammo `7/10`, `linkedStores=2` remapped to the
+    pasted crates, crates `39/49` and `41/49` (`SupplyActive=false` kept), armor
+    health/max-health kept, `engine.FuelLinks=1`, `engine.GearLinks=1`,
+    `tank.EngineLinks=1`, `gearbox.EngineLinks=1`, `gearbox.WheelLinks=1`,
+    `linkedTarget` -> pasted gun; both small pastes kept the internal link and cleared the
+    external crate reference (`ResolveLinkedStores().Count == 1`). Log:
+    `docs/reports/logs/ace_new_dupe_pass.log`.
+- **Coexistence/saves:** both builds declare the global script class `AdvDupeFile` (old:
+  `advdupe3/advdupefile.csx`, new: `tools/advdupe/advdupefile.csx`) and their save
+  folders/formats are separate. Keep both subscribed if useful, but enable only one
+  duplicator per game/preset; old `.dupe.json` files are not visible to the new build.
+- **Docs:** new report `docs/reports/duplicator-ad3-2027-01-02.md` (comparison, live
+  evidence, limits, coexistence notes); README, CREDITS, Workshop page draft,
+  `tests/integration/README.md`, `tools/dev/staging/README.md` and `docs/reports/ad3-dupe.md`
+  updated to list both builds. The new build's page lists SliceTool + Make Spherical as
+  required items (used for GMod cut/sphere import; optional in practice per its changelog).
+- Not published to the Workshop (no addon change); the live Workshop page still lists only
+  the old AD3 link until the next addon update.
+
 ## Unreleased (stable, 2026-12-31, follow-up to `4aa34b1`) — Differential wheel torque axis fix
 
 Fixes a live Steam Workshop report (Ballsack Dribling) that a T-shaped differential

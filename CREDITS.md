@@ -78,8 +78,10 @@ redistributed in this repository:
 - **Wirebox (BETA):** `3845705274`, by Marc (Marczukii). Apache-2.0. ACE
   exposes signal adapters (`packages/ace/Assets/ace/compat/wirebox/`) on top
   of its `WireComponent`/`WireNode` API.
-- **Advanced Duplicator 3:** `3848112733`. Used for dupe/paste persistence
-  (`[Property]` round-trips, linked entities, wires).
+- **Advanced Duplicator 3:** `3848112733` (roo) and `3859110213` (A R II O N). Used for
+  dupe/paste persistence (`[Property]` round-trips, linked entities, wires). ACE works with
+  either build; enable only one at a time (their saves use separate folders and both declare
+  a global `AdvDupeFile` script class).
 - **Building Tools:** `3856952480` (by kekobka).
 - **Datum:** `3856840668` (by Dark Prxphet). Adopted toolchain standards; not rebuilt
   here.

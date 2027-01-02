@@ -1,0 +1,21 @@
+{
+  "title": "IT - ACE + Advanced Duplicator 3 (ARIION) dupe",
+  "ident": "it_ace_new_dupe",
+  "startup_scene": "it/ace_new_dupe.scene",
+  "sources": [
+    {
+      "kind": "workshop",
+      "id": "3859110213",
+      "include": ["tools/advdupe"]
+    },
+    {
+      "kind": "project",
+      "path": "packages/ace",
+      "include": ["ace/**"]
+    },
+    {
+      "kind": "project",
+      "path": "tests/integration/projects/ace_new_dupe"
+    }
+  ]
+}

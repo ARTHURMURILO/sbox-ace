@@ -150,7 +150,7 @@ WHAT WORKS RIGHT NOW
 - Mobility: 114 engines, 151 gearboxes and procedural fuel tanks (fuel type + X:Y:Z inches like Crate Config, editable in place); spawn from ACE Menu > Mobility, RMB-link engine <-> gearbox/fuel tank and gearbox <-> wheel props using the models' real attachment nubs (inline/transaxial outputs front/back, input top/side; T5/straight and clutch outputs on +Y; engines in front of their driveshaft nub; gearbox->wheel in front of an output nub) with angle rules, success/fail notices and drivetrain-only link ropes; **gearbox ratio sliders** (each gear + automatic reverse + final drive; CVT reverse + min/max target RPM + final drive) and in-place same-model gearbox updates that keep links/health/wire controls; audible engine loop sounds (wire Active turns engines on), gearbox shifting, internal health/explosions; Wirebox or Wiremod Port inputs/outputs, with tuned CVT target RPM and ratio reported on the wire outputs. Wheel drive follows the wheel prop's rolling axle (snapped to its nearest local X/Y/Z axis from the engine/root lateral axis), so a T-shaped differential or transaxial gearbox can be mounted stem-to-gearbox with wheels on its lateral outputs and mirrored wheels spin the same way. Link state/ropes and engine/shift audio are mirrored to clients from the host (single-editor smoke tested; real two-client run still pending).
 - Options: gunfire/damage/spalling (+ multiplier) gates, points budget enforcement, armor and health modifiers, host-local and live.
 - Right-clicking any ACE prop adds a stock-style Collisions submenu (Prop Collisions / World Collisions).
-- Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support.
+- Wirebox (BETA) or Wiremod Port inputs and outputs, Pips signals, AD3 dupe support (either Advanced Duplicator 3 build; enable one at a time).
 - Explosives with timed cook-off, internal damage and debris; slagged props fall, settle and phase out.
 - Wired engines, gearboxes, fuel tanks, guns, crates, racks and explosives keep their ACE models on clients when Wiremod Port is installed.
 - Sonic-crack and incoming-shell pass-by audio near the listener, including a lesser crack for shrapnel.
@@ -166,6 +166,7 @@ NOT HERE YET
 - Some effects, sounds and animations are placeholders.
 - Spall fragments still do not hurt players (HE blast and fragments do).
 - No E2 / Starfall support (use native Pips + your wiremod).
+- Duplicators: either Advanced Duplicator 3 build works, but enable only one at a time; their saves use separate folders and are not interchangeable (old `advdupe3/*.dupe.json` files stay with roo's build).
 
 HOW TO USE
 1. Subscribe to ACE, then start S&box Sandbox with ACE loaded (singleplayer, or host a game). The host's enabled ACE Workshop addon is sent to joining clients automatically; they do not need to pre-install it. If you host from the GitHub/editor project, also enable the ACE Workshop addon in Sandbox > Addons before hosting. Dedicated servers: add ACE to config/workshop.json or pass +host_workshop_collection.
@@ -174,6 +175,7 @@ HOW TO USE
 4. Linking: RMB a crate or a gun / rack to select it, then RMB the other side. Mobility: RMB an engine/gearbox/tank (or a wheel prop), then RMB the other side; hold E while clicking to unlink. R clears the selection. Engine Active/Throttle and gearbox inputs (Gear, Gear Up/Down, Clutch, Brake, CVT Ratio) are wire inputs, like ACE; wire outputs include Ratio, Current Gear and the tuned Min/Max Target RPM. For a T-shaped differential, point its input stem at the gearbox output and put the wheels on its lateral outputs; wheel drive follows the wheel's rolling axle, and straight/T5 or clutch gearboxes still mount transverse.
 5. Guns and racks need a signal to fire. With Wirebox (BETA) or Wiremod Port, wire a Button to the gun's Fire input; Reload refills from the linked crate.
 6. ACE Armor Properties: LMB applies armor material, thickness and ductility to the aimed prop, RMB reads its settings, R cycles material.
+7. Duplication: either Advanced Duplicator 3 build works with ACE parts (roo's `3848112733` or A R II O N's `3859110213`). Enable only one at a time; their save libraries are separate.
 
 KNOWN LIMITS
 - Shots resolve at first impact: multi-plate penetration, APHE fuse travel and HEAT slug flight are applied when the shell arrives. The shell's continuation to later plates and their impact marks are replayed afterward as a visual catch-up.
@@ -185,7 +187,8 @@ KNOWN LIMITS
 SUGGESTED ADDONS
 - Wirebox (BETA): https://steamcommunity.com/sharedfiles/filedetails/?id=3845705274
 - Wiremod Port: https://steamcommunity.com/sharedfiles/filedetails/?id=3856907985
-- Advanced Duplicator 3: https://steamcommunity.com/sharedfiles/filedetails/?id=3848112733
+- Advanced Duplicator 3 (roo, saves in `advdupe3/`): https://steamcommunity.com/sharedfiles/filedetails/?id=3848112733
+- Advanced Duplicator 3 (A R II O N, newer BETA; page lists SliceTool + Make Spherical as required; saves in `advdupe/`): https://steamcommunity.com/sharedfiles/filedetails/?id=3859110213
 - Building Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3856952480
 - Datum - Precision Alignment Tool: https://steamcommunity.com/sharedfiles/filedetails/?id=3856840668
 
@@ -195,7 +198,7 @@ CREDITS
   https://acegmod.com
   https://steamcommunity.com/sharedfiles/filedetails/?id=3282568819
 - Workshop art: ACE Workshop icon, with UNOFFICIAL and EARLY ALPHA labels added.
-- Wirebox (BETA) by Marc or Wiremod Port by Dedlike, Advanced Duplicator 3, Building Tools by kekobka, Datum by Dark Prxphet.
+- Wirebox (BETA) by Marc or Wiremod Port by Dedlike, Advanced Duplicator 3 by roo and Advanced Duplicator 3 by A R II O N, Building Tools by kekobka, Datum by Dark Prxphet.
 - S&box Sandbox by Facepunch.
 
 SOURCE, ROADMAP AND FULL STATUS

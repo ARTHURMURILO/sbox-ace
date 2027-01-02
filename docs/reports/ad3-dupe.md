@@ -4,6 +4,11 @@ Status: **live-verified PASS** on `it_ace_combat_dupe` (AD3 3848112733 + ACE, 20
 Scope: `packages/ace/Assets/ace/combat/**`, `tests/integration/**`, `docs/reports/ad3-dupe.md`.
 No commits/pushes; everything is in the shared worktree for the Lead to integrate.
 
+2027-01-02 update: the second, independent AD3 build (A R II O N, Workshop `3859110213`,
+tool id `advdupe`) is also supported and live-verified with **no ACE code change**; see
+[`duplicator-ad3-2027-01-02.md`](duplicator-ad3-2027-01-02.md). Everything below is the
+original roo AD3 (`3848112733`, tool id `advdupe3`) stage and evidence.
+
 ## TL;DR
 
 - **Symptom:** an ACE ammo crate duplicated with Advanced Duplicator 3 came back empty (0/0
